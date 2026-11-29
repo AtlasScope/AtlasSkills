@@ -245,13 +245,13 @@
 @keyframes cd-shim{0%,100%{opacity:1}50%{opacity:.5}}
 
 /* shell: tiles, looks and compare grow to the drawing (the same arrangement the Spacing studio uses) */
-.art:has(.cd),.cmp-art:has(.cd){height:auto;min-height:150px;place-items:stretch;place-content:stretch}
-.art:has(.cd)>.art-in,.cmp-art:has(.cd)>.art-in{width:100%;transform:none!important}
-.tiles .art:has(.cd),.looks .art:has(.cd){height:auto}
-.looks .art:has(.cd){min-height:240px}
+.art:has(.cd:not(.cd-thumb)),.cmp-art:has(.cd){height:auto;min-height:150px;place-items:stretch;place-content:stretch}
+.art:has(.cd:not(.cd-thumb))>.art-in,.cmp-art:has(.cd)>.art-in{width:100%;transform:none!important}
+.tiles .art:has(.cd:not(.cd-thumb)),.looks .art:has(.cd:not(.cd-thumb)){height:auto}
+.looks .art:has(.cd:not(.cd-thumb)){min-height:240px}
 .tiles:has(.cd){align-items:start}
-.art:has(.cd)>.art-in{height:100%}
-@media (max-width:899px){.tiles.wide:has(.cd){grid-template-columns:minmax(0,1fr)}.looks:has(.cd){grid-template-columns:minmax(0,1fr)}.tiles .art:has(.cd){min-height:0}}
+.art:has(.cd:not(.cd-thumb))>.art-in{height:100%}
+
 
 /* the example page: only the structure of its card and list; their material is Surface's */
 .scene[data-mods~="cards"] .sc-card{box-shadow:var(--sc-cd-shadow,inset 0 0 0 var(--sc-border,1px) color-mix(in srgb,var(--sc-line) calc(var(--sc-border-a,1)*100%),transparent),var(--sc-shadow,0 0 #0000));background:var(--sc-cd-bg,var(--sc-texture,none),color-mix(in srgb,var(--sc-surface) calc(var(--sc-card-alpha,1)*100%),transparent))}
@@ -261,3 +261,10 @@
 .scene[data-mods~="cards"] .sc-list li:nth-child(even){background:var(--sc-cd-zebra,var(--sc-cd-row-bg,transparent))}
 .scene[data-mods~="cards"] .sc-list li::before{content:"";position:absolute;left:5px;top:0;bottom:0;width:var(--sc-cd-rail,0px);background:var(--sc-line)}
 .scene[data-mods~="cards"] .sc-card:hover{box-shadow:var(--sc-cd-hov,var(--sc-cd-shadow,inset 0 0 0 var(--sc-border,1px) color-mix(in srgb,var(--sc-line) calc(var(--sc-border-a,1)*100%),transparent),var(--sc-shadow,0 0 #0000))));background:var(--sc-cd-hov-bg,var(--sc-cd-bg,var(--sc-texture,none),color-mix(in srgb,var(--sc-surface) calc(var(--sc-card-alpha,1)*100%),transparent)));translate:0 calc(var(--sc-cd-lift,0px)*-1)}
+
+/* Thumbnails: a look or an option drawn at a fixed size and shrunk to a small, even tile, like the button's, so several
+   sit side by side. The preview is where the words are read. */
+.cd-thumb{width:680px}
+.cd-thumb-s{width:360px}
+.looks .art:has(.cd-thumb){height:150px}
+.look.feature .art.big:has(.cd-thumb){height:190px}
