@@ -383,6 +383,13 @@ details.fine .ctl+.ctl{border-top:0}
  .pfoot{padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
  .msg{bottom:76px}
 }
+/* A long drawing (cards, a form) cannot be judged in a short pinned strip, and the choices below draw it anyway: on a
+   narrow screen its preview scrolls with the page, taller, and fades where it can scroll further. frame.js marks it. */
+@media (max-width:899px){
+ .pcol.long{position:relative;top:auto;z-index:1;margin-bottom:16px}
+ .pcol.long .stage{height:min(64dvh,520px)}
+ .pcol.long #canvas{-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
+}
 @media (max-width:720px){.aslogo--full{display:none}.aslogo--mark{display:block}}
 @media (max-width:899px){.work.wide.reviewing{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "scol"}}
 .tiles .sel{display:none}

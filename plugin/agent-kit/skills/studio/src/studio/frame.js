@@ -149,6 +149,11 @@ function layoutDevice() {
   d.classList.toggle('framed', framed);
   Object.assign($('dwrap').style, { width: w * s + 'px', height: h * s + 'px', left: Math.round((w0 - w * s) / 2) + 'px', top: Math.round((h0 - h * s) / 2) + 'px' });
   $('devhint').textContent = mode === 'alone' && !AM().ground ? '' : hint; // the Actual size card says it better
+  // A drawing far taller than the pinned strip on a narrow screen (a list of cards, a form) is marked long, so the
+  // stylesheet lets that preview scroll with the page instead of cutting it off. Measured from the drawing itself,
+  // not the stage, so the taller stage this allows cannot change the answer.
+  const own = cv.firstElementChild ? cv.firstElementChild.offsetHeight : 0;
+  $('pcol').classList.toggle('long', mode === 'alone' && own > 320);
   previewExtras(s);
 }
 /** Beside an enlarged design: the same design at its real size; and, once something has changed, a small Today to

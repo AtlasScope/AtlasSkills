@@ -76,7 +76,7 @@
 .cd-rt{display:flex;flex-direction:column;min-width:0;flex:1;gap:1px}
 .cd-rt .cd-t{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:14px;font-weight:600}
 .cd-rt .cd-d{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
-.cd-ql{font-size:13px;font-weight:600;color:var(--k-accent);white-space:nowrap}
+.cd-ql{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:600;color:var(--k-accent);white-space:nowrap}
 
 /* the card's actions */
 .cd-foot{display:flex;align-items:center;gap:10px;padding:0 var(--cd-pad,16px) var(--cd-pad,16px)}
@@ -86,6 +86,12 @@
 .cd-bs{height:30px;padding:0 12px;flex:none}
 .cd-qf{gap:16px;font-size:13px;font-weight:600;color:var(--k-accent)}
 .cd-qf span:last-child{color:var(--k-text2)}
+.cd-qf span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cd-qf span:last-child{flex:none;margin-left:auto}
+/* The words of an overlay card sit on its picture, so a row of actions under the picture never runs into them. */
+.cd-a-overlay{display:grid;grid-template-columns:minmax(0,1fr)}
+.cd-a-overlay>.cd-pic,.cd-a-overlay>.cd-ovt{grid-area:1/1}
+.cd-a-overlay>.cd-ovt{position:relative;align-self:end}
 .cd-hv{opacity:0;transform:translateY(4px);transition:opacity var(--cd-dur,220ms) var(--k-ease),transform var(--cd-dur,220ms) var(--k-ease)}
 .cd-card:hover .cd-hv,.cd-card.cd-hov .cd-hv,.cd-card:focus-within .cd-hv{opacity:1;transform:none}
 .cd-menu{position:absolute;z-index:3;top:8px;right:8px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:color-mix(in srgb,var(--k-surface) 90%,transparent);color:var(--k-text)}
@@ -121,9 +127,14 @@
  .cd-lay-feature .cd-card:first-child{grid-column:1/-1}
  .cd-lay-masonry{column-count:2}
 }
+/* A tile or preview this narrow draws one column, and a tile shows only its first two cards, so words stay readable. */
+@container cd (max-width:480px){
+ .cd-lay-grid,.cd-lay-two,.cd-lay-feature{grid-template-columns:minmax(0,1fr)}
+ .cd-lay-feature .cd-card:first-child{grid-column:auto}
+ .cd-lay-masonry{column-count:1}
+ .cd-tile .cd-col>.cd-card:nth-child(n+3){display:none}
+}
 @container cd (max-width:330px){
- .cd-lay-two{grid-template-columns:minmax(0,1fr)}
- .cd-lay-feature{grid-template-columns:repeat(2,minmax(0,1fr))}
  .cd-lay-stack .cd-a-side{flex-direction:row}
 }
 @container cd (max-width:300px){
