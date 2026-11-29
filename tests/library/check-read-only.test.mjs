@@ -28,7 +28,8 @@ test("library verifier is read-only on stale outputs, missing files and generato
     // Copy the generator inputs and generated outputs, not the entire plugin/fixture collection.
     for (const p of ["library", "kits/design-kit/scripts", "kits/engineering-kit/scripts",
       `${design}/keen/SKILL.md`, `${design}/keen/jobs`, `${design}/design/references`,
-      `${engineering}/engineer/references`, `${engineering}/database/references`]) {
+      `${engineering}/engineer/references`, `${engineering}/database/references`,
+      "plugin/agent-kit/skills/engineer/references", "plugin/agent-kit/skills/database/references"]) {
       const target = path.join(dir, p);
       fs.mkdirSync(path.dirname(target), { recursive: true });
       fs.cpSync(path.join(repo, p), target, { recursive: true });
