@@ -22,6 +22,7 @@ The first command stages and rebuilds all shipped outputs; the second checks rep
 - For borrowed skills, pin the upstream commit, retain its LICENSE, record the source, changes and license in the kit's THIRD_PARTY.md and CREDITS.md; their table formats are parsed by the site. Never disguise another author's work as original.
 - Changing shipped kit files requires bumping the version in both plugin manifests, the Claude marketplace and library badges where applicable, then rebuilding library outputs. A removed public command is a breaking change.
 - Address the person running the skill as "the user". Public content must be portable and free of personal setup or secret information.
+- The single-plugin candidate in `plugin/agent-kit` holds copies of the original skills. Change a skill's `scripts/` in the kit and the candidate together: `scripts/check-catalog.mjs` fails when the copies differ, because CI runs those tests in the kit. Generated references are written to both by `node library/build.mjs --all`. Bump the candidate's version in its three manifests and three catalogs under `plugin/`.
 
 ## Verify the outcome
 

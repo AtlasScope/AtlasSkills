@@ -38,6 +38,12 @@ export function drift(root = repo) {
       if (fs.existsSync(copy) && !fs.readFileSync(copy).equals(fs.readFileSync(path.join(root, KEEN, file)))) out.push(`${rel}/${file} differs from Keen's copy. Run: node scripts/sync-page.mjs ${rel}`);
     }
   }
+  // The single-plugin candidate carries its own Keen and copies; all of them match the kit's Keen until it takes over.
+  const cand = path.join(root, "plugin", "agent-kit", "skills");
+  for (const skill of dirs(cand).filter((d) => fs.existsSync(path.join(cand, d, "scripts/worksheet.mjs")))) for (const file of FILES) {
+    const copy = path.join(cand, skill, file);
+    if (fs.existsSync(copy) && !fs.readFileSync(copy).equals(fs.readFileSync(path.join(root, KEEN, file)))) out.push(`plugin/agent-kit/skills/${skill}/${file} differs from Keen's copy in kits/design-kit.`);
+  }
   return out;
 }
 

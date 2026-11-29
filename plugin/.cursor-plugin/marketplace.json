@@ -1,0 +1,27 @@
+{
+  "name": "agent-kit-candidate",
+  "owner": {
+    "name": "AtlasScope"
+  },
+  "metadata": {
+    "description": "Candidate catalog for the single Agent Kit plugin. The five separate kits in the repository's main catalog stay the public install until this one is approved."
+  },
+  "plugins": [
+    {
+      "name": "agent-kit",
+      "source": "agent-kit",
+      "description": "Agent Kit's original skills in one plugin: /keen for design jobs with proof, /studio to choose a look in a live page, /motion for interface motion, /experience for navigation, links and page structure, /engineer to understand and fix difficult code with evidence, /database for read-only PostgreSQL investigations, /untangle-codebase for a whole-codebase refactor, and /ceo, /recommend, /harsh-review and /viewport-proof for how the agent explains, decides, critiques and checks screens. Every command runs only when you type it, and everything runs on your own computer.",
+      "version": "0.1.0",
+      "category": "developer-tools",
+      "tags": [
+        "design",
+        "motion",
+        "engineering",
+        "database",
+        "navigation",
+        "refactoring",
+        "skills"
+      ]
+    }
+  ]
+}

@@ -83,6 +83,63 @@ for (const p of claude.plugins) {
   }
 }
 
+
+// The single-plugin candidate has its own catalogs under plugin/, so it can be installed and judged while the
+// five kits above stay the public install. Its skills repeat names from the kits on purpose until it replaces them.
+const CAND = "plugin";
+if (exists(`${CAND}/.claude-plugin/marketplace.json`)) {
+  const cats = [["Claude Code", ".claude-plugin/marketplace.json", ".claude-plugin/plugin.json", (e) => e.source],
+    ["Codex", ".agents/plugins/marketplace.json", ".codex-plugin/plugin.json", (e) => e.source?.path],
+    ["Cursor", ".cursor-plugin/marketplace.json", ".cursor-plugin/plugin.json", (e) => e.source]];
+  const lead = read(`${CAND}/.claude-plugin/marketplace.json`).plugins;
+  for (const [label, catFile, mfFile, src] of cats) {
+    if (!exists(`${CAND}/${catFile}`)) { fail(`${CAND}/${catFile} is missing (${label} candidate catalog)`); continue; }
+    const entries = read(`${CAND}/${catFile}`).plugins;
+    for (const p of lead) {
+      const e = entries.find((x) => x.name === p.name);
+      if (!e) { fail(`${CAND}/${catFile}: ${p.name} is missing`); continue; }
+      const dir = `${CAND}/${norm(src(e) || "")}`;
+      if (norm(src(e) || "") !== norm(p.source)) fail(`${CAND}/${catFile}: ${p.name} points at ${src(e)}, not ${p.source}`);
+      if (!exists(`${dir}/${mfFile}`)) { fail(`${dir}/${mfFile} is missing`); continue; }
+      const m = read(`${dir}/${mfFile}`);
+      if (m.name !== p.name || m.version !== p.version || m.description !== p.description) fail(`${dir}/${mfFile}: name, version or description differs from the candidate catalog`);
+    }
+  }
+  for (const p of lead) {
+    const sdir = path.join(root, CAND, norm(p.source), "skills");
+    for (const s of fs.existsSync(sdir) ? fs.readdirSync(sdir) : []) {
+      const full = path.join(sdir, s);
+      if (!fs.statSync(full).isDirectory()) continue;
+      const file = path.join(full, "SKILL.md");
+      if (!fs.existsSync(file)) { fail(`${CAND}/${norm(p.source)}/skills/${s} has no SKILL.md`); continue; }
+      if (frontmatterName(file) !== s) fail(`${CAND}/${norm(p.source)}/skills/${s}/SKILL.md: name does not match the folder`);
+      const text = fs.readFileSync(file, "utf8");
+      if (!/^disable-model-invocation: true$/m.test(text)) fail(`${CAND}/${norm(p.source)}/skills/${s}: every candidate command is typed-only (disable-model-invocation: true)`);
+      const oa = path.join(full, "agents/openai.yaml");
+      if (!fs.existsSync(oa) || !/^  allow_implicit_invocation: false$/m.test(fs.readFileSync(oa, "utf8"))) fail(`${CAND}/${norm(p.source)}/skills/${s}: agents/openai.yaml must set allow_implicit_invocation: false`);
+      skills++;
+    }
+  }
+
+  // Until the candidate replaces the kits, CI runs each script's tests in the kit. The candidate's copies must
+  // therefore be the same bytes, so those tests cover what the candidate ships.
+  const kitScripts = { experience: "kits/experience-architecture/plugins/experience-architecture/scripts" };
+  for (const kit of fs.readdirSync(path.join(root, "kits"))) {
+    const ks = path.join(root, "kits", kit, "plugins", kit, "skills");
+    if (fs.existsSync(ks)) for (const s of fs.readdirSync(ks)) if (fs.existsSync(path.join(ks, s, "scripts"))) kitScripts[s] ??= `kits/${kit}/plugins/${kit}/skills/${s}/scripts`;
+  }
+  const files = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? files(path.join(d, e.name)).map((f) => `${e.name}/${f}`) : [e.name]);
+  for (const [skill, from] of Object.entries(kitScripts)) {
+    const mine = path.join(root, CAND, "agent-kit/skills", skill, "scripts");
+    if (!fs.existsSync(mine)) continue;
+    for (const f of files(mine)) {
+      const theirs = path.join(root, from, f);
+      if (!fs.existsSync(theirs)) fail(`${CAND}/agent-kit/skills/${skill}/scripts/${f} has no counterpart in ${from}`);
+      else if (!fs.readFileSync(theirs).equals(fs.readFileSync(path.join(mine, f)))) fail(`${CAND}/agent-kit/skills/${skill}/scripts/${f} differs from ${from}/${f}; change both together`);
+    }
+  }
+}
+
 // A skill outside Keen that publishes to the AtlasScope page carries an exact copy of Keen's page files.
 drift(root).forEach(fail);
 

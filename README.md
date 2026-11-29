@@ -28,6 +28,10 @@ Agent Kit has 5 kits (66 skills total) and 255 library entries.
 | [experience-architecture](kits/experience-architecture) | 4 | `diagnose`, `rethink`, `verify`, and `walkthrough` (preview) inspect and test how a web app's pages, navigation, URLs, and Back button hang together. |
 | [working-style](kits/working-style) | 4 | `/ceo` explains in plain English, `/recommend` makes the call, `/harsh-review` gives direct critique, and `/viewport-proof` checks a screen across sizes. |
 
+## One plugin (candidate)
+
+[`plugin/agent-kit`](plugin/agent-kit) puts every original skill in one install: `/keen`, `/studio`, `/motion`, `/experience`, `/engineer`, `/database`, `/untangle-codebase`, `/ceo`, `/recommend`, `/harsh-review` and `/viewport-proof`. Every command is typed-only and runs locally. It has its own catalog under `plugin/` until it is approved; the five kits below stay the public install, and the borrowed skills stay in them until their replacements are proven. Try it from a clone with `scripts/install-local.sh --candidate`, or see its [README](plugin/agent-kit/README.md).
+
 ## Install
 
 Commands in `design-kit`, `motion-kit`, `engineering-kit`, and `working-style` wait to be typed unless you turn on automatic start for `/design`, `/engineer`, or `/database`. The four `experience-architecture` skills, `fix-writing`, five borrowed design skills, and four engineering helper skills can also be picked by the agent when your request calls for them.

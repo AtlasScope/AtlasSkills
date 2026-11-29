@@ -1,0 +1,20 @@
+{
+  "name": "agent-kit-candidate",
+  "interface": {
+    "displayName": "Agent Kit (candidate)"
+  },
+  "plugins": [
+    {
+      "name": "agent-kit",
+      "source": {
+        "source": "local",
+        "path": "./agent-kit"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

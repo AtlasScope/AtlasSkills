@@ -29,6 +29,9 @@ export const generatedOutputs = [
   { script: "kits/engineering-kit/scripts/build_references.mjs", dir: "kits/engineering-kit/plugins/engineering-kit/skills/engineer/references", files: ["start-here.md", "investigations.md"] },
   { script: "kits/design-kit/scripts/build_references.mjs", dir: "kits/design-kit/plugins/design-kit/skills/design/references", files: ["catalog.md", "recipes.md", "situations.md"] },
   { script: "kits/engineering-kit/scripts/build_database_references.mjs", dir: "kits/engineering-kit/plugins/engineering-kit/skills/database/references", files: ["prompts.md"] },
+  // The single-plugin candidate ships the same generated references, so they cannot drift from the kits' copies.
+  { script: "kits/engineering-kit/scripts/build_references.mjs", dir: "plugin/agent-kit/skills/engineer/references", files: ["start-here.md", "investigations.md"] },
+  { script: "kits/engineering-kit/scripts/build_database_references.mjs", dir: "plugin/agent-kit/skills/database/references", files: ["prompts.md"] },
 ];
 
 export function generateOutput(output, destinationRoot) {

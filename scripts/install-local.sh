@@ -9,12 +9,39 @@
 #   Codex        registers this clone as a local plugin catalog and adds the five plugins
 #   Cursor       links each skill folder into ~/.cursor/skills (experience-architecture uses its
 #                own installer, because its skills call scripts elsewhere in the plugin)
+#
+#   --candidate  installs the single agent-kit plugin from plugin/ instead, as agent-kit@agent-kit-candidate,
+#                and removes this clone's five kits from Claude Code and Codex so no command loads twice.
+#                Run without the flag to go back.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 plugins=(design-kit motion-kit engineering-kit experience-architecture working-style)
 claude_dir="${CLAUDE_SKILLS_DIR:-$HOME/.claude/skills}"
 cursor_dir="${CURSOR_SKILLS_DIR:-$HOME/.cursor/skills}"
+
+if [ "${1:-}" = "--candidate" ]; then
+  cand="$root/plugin"
+  if command -v claude >/dev/null 2>&1; then
+    for p in "${plugins[@]}"; do claude plugin uninstall "$p@agent-kit" --scope user --keep-data >/dev/null 2>&1 || true; done
+    rm -f "$HOME/.claude/plugins/data/agent-kit-local.stamp"
+    claude plugin marketplace list 2>/dev/null | grep -q "Folder ($cand)" || claude plugin marketplace add "$cand" >/dev/null
+    claude plugin marketplace update agent-kit-candidate >/dev/null 2>&1 || true
+    claude plugin uninstall agent-kit@agent-kit-candidate --scope user --keep-data >/dev/null 2>&1 || true
+    claude plugin install agent-kit@agent-kit-candidate --scope user >/dev/null && echo "Claude Code: installed agent-kit@agent-kit-candidate from this clone"
+  fi
+  if command -v codex >/dev/null 2>&1; then
+    for p in "${plugins[@]}"; do codex plugin remove "$p@agent-kit" >/dev/null 2>&1 || true; done
+    codex plugin marketplace add "$cand" >/dev/null 2>&1 || true
+    codex plugin add agent-kit@agent-kit-candidate >/dev/null 2>&1 && echo "Codex: added agent-kit@agent-kit-candidate" || echo "Codex: could not add agent-kit@agent-kit-candidate" >&2
+  fi
+  if [ -d "$HOME/.cursor" ]; then
+    mkdir -p "$HOME/.cursor/plugins/local"
+    ln -sfn "$cand/agent-kit" "$HOME/.cursor/plugins/local/agent-kit"
+    echo "Cursor: linked plugin/agent-kit into ~/.cursor/plugins/local"
+  fi
+  exit 0
+fi
 
 link() { # link <source> <target>; replaces only an existing link, never a real folder
   local src="$1" dst="$2"
