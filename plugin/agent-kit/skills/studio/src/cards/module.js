@@ -25,8 +25,15 @@
   function items(K) {
     const seen = new Set(), out = [];
     const add = (it) => { const t = String((it && it.title) || '').trim(); if (t && !seen.has(t) && out.length < 8) { seen.add(t); out.push(it); } };
-    K.w.rows.forEach((r) => add({ title: r[0], detail: r[1], tag: r[2] }));
-    (Array.isArray(X.items) ? X.items : []).forEach(add);
+    // The project's own rows only (kitWords fills stand-ins when there are none), each joined to the item of the
+    // same title so its longer text and other fields are kept; then the remaining items.
+    const own = Array.isArray(X.items) ? X.items : [];
+    const byTitle = new Map(own.map((it) => [String((it && it.title) || '').trim(), it]));
+    (CX.rows && CX.rows.length ? K.w.rows : []).forEach((r) => {
+      const it = byTitle.get(r[0].trim()) || {};
+      add({ ...it, title: r[0], detail: r[1] || it.detail, tag: r[2] || it.tag });
+    });
+    own.forEach(add);
     STAND.forEach((r) => { if (out.length < 4) add({ title: r[0], detail: r[1], tag: r[2] }); });
     return out.map((it, i) => ({
       title: String(it.title), detail: String(it.detail || TIMES[i % 6]), tag: String(it.tag || TAGS[i % 6]), tag2: TAG2[i % 6],
