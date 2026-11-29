@@ -31,13 +31,13 @@
     const byTitle = new Map(own.map((it) => [String((it && it.title) || '').trim(), it]));
     (CX.rows && CX.rows.length ? K.w.rows : []).forEach((r) => {
       const it = byTitle.get(r[0].trim()) || {};
-      add({ ...it, title: r[0], detail: r[1] || it.detail, tag: r[2] || it.tag });
+      add({ ...it, title: r[0], detail: r[1] || it.detail, tag: r[2] || it.tag, own: true });
     });
-    own.forEach(add);
+    own.forEach((it) => add({ ...it, own: true }));
     STAND.forEach((r) => { if (out.length < 4) add({ title: r[0], detail: r[1], tag: r[2] }); });
     return out.map((it, i) => ({
       title: String(it.title), detail: String(it.detail || TIMES[i % 6]), tag: String(it.tag || TAGS[i % 6]), tag2: TAG2[i % 6],
-      number: String(it.number || NUMS[i % 6]), price: String(it.price || PRICES[i % 6]), by: String(it.by || NAMES[i % 6]), time: String(it.time || TIMES[i % 6]),
+      number: String(it.number || NUMS[i % 6]), price: String(it.price || PRICES[i % 6]), by: String(it.by || NAMES[i % 6]), time: String(it.time || (it.own ? '' : TIMES[i % 6])),
       text: String(it.text || (i === 0 && K.w.body.length >= 110 ? K.w.body : TEXTS[i % 6])),
     }));
   }
@@ -87,7 +87,7 @@
     };
   }
   function metaRow(K, s, it, i) {
-    const t = `<span class="cd-mt">${K.icon('calendar', 13)}${esc(it.time)}</span>`, p = `<span class="cd-mt">${av(K, it.by, i, 20)}${esc(it.by)}</span>`;
+    const t = it.time ? `<span class="cd-mt">${K.icon('calendar', 13)}${esc(it.time)}</span>` : '', p = `<span class="cd-mt">${av(K, it.by, i, 20)}${esc(it.by)}</span>`;
     const g = `<span class="cd-bd">${esc(it.tag)}</span><span class="cd-bd cd-bd2">${esc(it.tag2)}</span>`;
     const m = s.meta;
     if (m === 'time') return `<div class="cd-meta">${t}</div>`;
@@ -102,7 +102,7 @@
     const t = `<h4 class="cd-t">${esc(it.title)}</h4>`, x = `<p class="cd-x">${esc(it.text)}</p>`;
     switch (oneOf(s.hier, HI, 'title')) {
       case 'kicker': return `<span class="cd-k">${esc(it.tag)}</span>${t}${x}`;
-      case 'meta': return `${t}<p class="cd-mm"><span>${esc(it.detail)}</span><span>${K.icon('calendar', 12)}${esc(it.time)}</span></p>${x}`;
+      case 'meta': return `${t}<p class="cd-mm"><span>${esc(it.detail)}</span>${it.time ? `<span>${K.icon('calendar', 12)}${esc(it.time)}</span>` : ''}</p>${x}`;
       case 'badge': return `<div class="cd-tb">${t}${badge(it.tag)}</div>${x}`;
       case 'big': return `<h4 class="cd-t cd-big">${esc(it.title)}</h4>${x}`;
       case 'rule': return `${t}<i class="cd-rule"></i>${x}`;
@@ -214,6 +214,11 @@
     return root(K, s, 'tile', `<div class="cd-pad cd-stack">${collection(K, s, its, { n: compare ? 4 : 4, on: [1] })}${rowsOf(K, s, its, { n: 3 })}</div>`);
   }
 
+  // The preview draws the list only while the person is choosing a list style; elsewhere it shows the cards alone.
+  const onLists = () => NAV.cat.cards === 'lists' && !NAV.review;
+  let wasLists = false;
+  function onNav() { if (onLists() !== wasLists) { wasLists = onLists(); renderStage(); } }
+
   function live(el, s) {
     let loading = false;
     const on = new Set([1]);
@@ -222,7 +227,7 @@
       el.innerHTML = root(K, s, 'live',
         `<div class="cd-head"><span class="cd-cap">${esc(K.w.name)}: ${its.length} items</span><button type="button" class="cd-tg" data-cd="load" aria-pressed="${loading}">Show loading shapes</button></div>`
         + `<div class="cd-section">${collection(K, s, its, { n: 6, on: [...on], load: loading })}</div>`
-        + `<p class="cd-cap">As a list</p>${rowsOf(K, s, its, { n: 4, load: loading })}`
+        + (onLists() ? `<p class="cd-cap">The same things as a list</p>${rowsOf(K, s, its, { n: 4, load: loading })}` : '')
         + `<p class="cd-sum">${esc(summary(s))}. Click a card to select it; point at one to see how it answers.</p>`);
     };
     el.onclick = (e) => {
@@ -435,7 +440,7 @@
     title: () => 'cards and lists',
     defaults, today: X.today || {}, measured: !!X.measured,
     groups, keep: [], looks,
-    fix, vars, still, live, scene, warn, notes, summary,
+    fix, vars, still, live, scene, warn, notes, summary, onNav,
     tile: (c) => (c.k in TILES ? TILES[c.k] : {}),
     tall: () => true,
     states: [['rest', 'At rest'], ['hover', 'Pointed at'], ['selected', 'Selected'], ['loading', 'Loading']],
