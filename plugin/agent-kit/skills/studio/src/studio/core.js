@@ -24,6 +24,8 @@
                          | { state: 'hover' }. The same drawing code as live(), given a different state.
      ground              true when its drawings bring their own background, so tiles do not show the stage background behind them
      tile(c)             null to list a control's options as words, or { tall?, wide? } to draw each as a tile
+     words               true when a drawing is a whole collection or page: its looks are listed as words too, and
+                         the preview is the one place it is drawn (optional)
      states              [[id, 'Plain name']] the states the States view shows (optional)
      scene(s)            { vars: {...} } this module's part in the shared example page (optional)
      share(s)            foundation values other modules may follow, e.g. { accent: { H, C, L }, fonts: { body } } (optional)

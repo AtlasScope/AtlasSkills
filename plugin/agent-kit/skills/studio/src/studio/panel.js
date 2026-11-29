@@ -134,11 +134,12 @@ function looksHTML() {
   const base = { id: '@base', n: baseName(m), d: m.measured ? 'What the project has now, as measured. Keep it and refine it step by step.' : 'A plain, sensible place to begin. Not taken from your project.', patch: {} };
   const card = (l, feature) => {
     const s = l.id === '@base' ? fresh(m.id) : lookState(m, l);
-    return `<div class="look${feature ? ' feature' : ''}" role="button" tabindex="0" data-look="${esc(l.id)}" aria-pressed="${sameLook(m.id, s, now)}">${art(m, s, { look: true }, 'big')}`
+    // A studio drawn as a whole collection lists its looks as words: the preview shows the one picked.
+    return `<div class="look${feature ? ' feature' : ''}${m.words ? ' word' : ''}" role="button" tabindex="0" data-look="${esc(l.id)}" aria-pressed="${sameLook(m.id, s, now)}">${m.words ? '' : art(m, s, { look: true }, 'big')}`
       + `<span class="tn">${esc(l.n)}${feature ? '<span class="now">Recommended</span>' : ''}<span class="sel">Selected</span>${dot(m.id + '.look:' + l.id)}</span><small>${esc(l.d)}</small></div>`;
   };
   return `<div class="looks start">${card(base, true)}</div>`
-    + (m.looks.length ? `<div class="lrow ideas"><span class="lbl">Or start from an idea</span>${m.looks.length > 1 ? '<button class="addc" data-act="surprise">Surprise me</button>' : ''}</div><div class="looks">${m.looks.map((l) => card(l)).join('')}</div>` : '');
+    + (m.looks.length ? `<div class="lrow ideas"><span class="lbl">Or start from an idea</span>${m.looks.length > 1 ? '<button class="addc" data-act="surprise">Surprise me</button>' : ''}</div><div class="looks${m.words ? ' words' : ''}">${m.looks.map((l) => card(l)).join('')}</div>` : '');
 }
 function groupHTML(g) {
   const s = AS();

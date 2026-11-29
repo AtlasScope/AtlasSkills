@@ -601,3 +601,10 @@ details.fine[open]>.ctl:not(:last-child){border-bottom:0}
  .nav .xsep i{display:none}
  .nav .srow.x{padding-left:8px;border-left:1px solid var(--line)}
 }
+
+/* Looks listed as words (studios drawn as a whole collection): one short row each, read at a glance at any width. */
+.looks.words{grid-template-columns:minmax(0,1fr);gap:6px}
+.look.word{padding:2px 0 0}
+.look.word .tn{padding:10px 14px 2px}
+.look.word small{display:block;padding:0 14px 12px}
+.look.word[aria-pressed=true]::after{display:none}

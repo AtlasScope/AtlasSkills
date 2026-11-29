@@ -406,7 +406,6 @@
         o('invert', 'Filled', 'The whole card turns to the strong colour.')])] },
   ];
 
-  const TILES = { speed: null };
   const defaults = { anatomy: 'photo', edge: 'kit', hier: 'title', layout: 'grid', list: 'divided', act: 'whole', resp: 'lift', speed: 'kit', density: 'kit', meta: 'none', lines: 2, pic: 'wash', imgH: 96, scrim: 55, sel: 'ring' };
   const L = (id, n, d, p) => ({ id, n, d, patch: Object.assign({}, defaults, p) });
   const looks = [
@@ -435,7 +434,8 @@
     defaults, today: X.today || {}, measured: !!X.measured,
     groups, keep: [], looks,
     fix, vars, still, live, scene, warn, notes, summary,
-    tile: (c) => (c.k in TILES ? TILES[c.k] : { wide: true }),
+    // A collection is judged in the preview: options and looks are words, so the choices stay short at any width.
+    tile: () => null, words: true,
     tall: () => true,
     states: [['rest', 'At rest'], ['hover', 'Pointed at'], ['selected', 'Selected'], ['loading', 'Loading']],
     reach: [
