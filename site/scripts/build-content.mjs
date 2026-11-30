@@ -9,6 +9,7 @@ import { marked } from "marked";
 import YAML from "yaml";
 import { DESIGN_JOBS } from "./design-jobs.mjs";
 import { makeCopy } from "../../library/copy.mjs";
+import { safeHref } from "./safe-href.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../..");
@@ -21,8 +22,9 @@ marked.use({
     html({ text }) { return escHtml(text); },
     link({ href, title, tokens }) {
       const label = this.parser.parseInline(tokens);
-      if (!/^(https?:|mailto:|#|\/|\.{0,2}\/?[\w-])/i.test(href) || /^\s*(javascript|data|vbscript):/i.test(href)) return label;
-      return `<a href="${escHtml(href)}"${title ? ` title="${escHtml(title)}"` : ""} rel="nofollow noopener">${label}</a>`;
+      const safe = safeHref(href);
+      if (!safe) return label;
+      return `<a href="${escHtml(safe)}"${title ? ` title="${escHtml(title)}"` : ""} rel="nofollow noopener">${label}</a>`;
     },
     image({ href, text }) { return /^https:/i.test(href) ? `<img src="${escHtml(href)}" alt="${escHtml(text)}" loading="lazy">` : escHtml(text); },
   },
