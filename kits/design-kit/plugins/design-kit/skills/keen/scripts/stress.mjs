@@ -10,7 +10,9 @@
 //
 // Cases:
 //   long      every piece of text three times its length
-//   unbroken  one long word with nowhere to break (an email address, a surname, a file name)
+//   unbroken  one long word with nowhere to break (an email address, a surname, a file name). It goes into
+//             data only: headings, labels, column titles, buttons and menus are the product's own words,
+//             which get longer in translation (the long and scripts cases) but never become an address
 //   short     a single character where a word was expected
 //   scripts   a long German compound, Arabic (right to left), Japanese, Vietnamese accents, emoji families
 //   numbers   every number replaced by one in the billions with decimals
@@ -36,9 +38,11 @@ export function install() {
   const FILL = " and a considerably longer piece of text than anybody planned for when this was designed";
   const UNBROKEN = "Wolfeschlegelsteinhausenbergerdorff-Featherstonehaugh@subsidiary.international-holdings.example";
   const SCRIPTS = ["Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz", "مرحبا بكم في لوحة التحكم الخاصة بحسابكم الجديد", "これは折り返しを確認するための非常に長い日本語のテキストです", "Nguyễn Thị Minh Khai ở Thành phố Hồ Chí Minh", "👩‍👩‍👧‍👦 Ünïcødé ẞtraße 🏳️‍🌈 🎉"];
+  // Words the product wrote, as opposed to data it shows.
+  const OWN_WORDS = "label, legend, th, button, summary, h1, h2, h3, h4, h5, h6, nav, header, footer, [role='button'], [role='tab'], [role='menuitem'], [role='columnheader'], [role='navigation']";
   const make = {
     long: (t) => (t + FILL).slice(0, Math.max(40, t.length * 3)),
-    unbroken: () => UNBROKEN,
+    unbroken: (t, i, el) => (el.closest(OWN_WORDS) ? null : UNBROKEN),
     short: () => "X",
     scripts: (t, i) => SCRIPTS[i % SCRIPTS.length],
     numbers: (t) => (/\d/.test(t) ? t.replace(/\d[\d.,]*/g, "9,876,543,210.99") : null),
@@ -129,7 +133,7 @@ export function install() {
     let swapped = 0;
     nodes.forEach((node, i) => {
       const raw = node.nodeValue;
-      const next = make[kind](raw.trim(), i);
+      const next = make[kind](raw.trim(), i, node.parentElement);
       if (next === null || next === raw.trim()) return;
       original.set(node, raw);
       node.nodeValue = raw.replace(raw.trim(), () => next);
