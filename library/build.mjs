@@ -27,7 +27,6 @@ const root = path.dirname(here);
 export const generatedOutputs = [
   { script: "library/build.mjs", dir: "library/dist", files: ["prompt-library.html", "prompt-library.md"] },
   { script: "kits/engineering-kit/scripts/build_references.mjs", dir: "kits/engineering-kit/plugins/engineering-kit/skills/engineer/references", files: ["start-here.md", "investigations.md"] },
-  { script: "kits/design-kit/scripts/build_references.mjs", dir: "kits/design-kit/plugins/design-kit/skills/design/references", files: ["catalog.md", "recipes.md", "situations.md"] },
   { script: "kits/engineering-kit/scripts/build_database_references.mjs", dir: "kits/engineering-kit/plugins/engineering-kit/skills/database/references", files: ["prompts.md"] },
 ];
 

@@ -65,7 +65,7 @@ export const authors = () => {
 export const copyText = (p: Prompt) => p.payload;
 export const isCommand = (p: Prompt) => p.sec === "ecmd" || p.sec === "dcmd";
 export const kindLabel = (p: Prompt) =>
-  ({ ecmd: "Command", dcmd: "Command", recipe: "Older recipe", plan: "Recipe", think: "Way of working" } as Record<string, string>)[p.sec] || "Investigation";
+  ({ ecmd: "Command", dcmd: "Command", recipe: "Design recipe", plan: "Recipe", think: "Way of working" } as Record<string, string>)[p.sec] || "Investigation";
 // What a card or page says the entry does (the same line search and the MCP server give), and when to reach for it.
 export { whatOf };
 export const whenOf = (p: Prompt) => {

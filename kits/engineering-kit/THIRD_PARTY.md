@@ -27,7 +27,7 @@ Every skill below was read in full before it was added (checked 2026-11-06): ins
 
 ## Left out of mattpocock/skills, and why
 
-- `code-review`, `pr`, `prototype`, `handoff`: overlap with Claude Code's own `/code-review`, existing PR rules, design-kit's `/prototype` and the private `/pre-compact`.
+- `code-review`, `pr`, `prototype`, `handoff`: overlap with Claude Code's own `/code-review`, existing PR rules, design-kit's `/keen variants` and the private `/pre-compact`.
 - `to-spec`, `to-tickets`, `triage`, `wayfinder`, `implement`, `implement-spec`, `setup-matt-pocock-skills`: built around his issue-tracker setup.
 - `ask-matt`, `teach`, the `in-progress/` and `misc/` folders: routers, courses or experiments.
 

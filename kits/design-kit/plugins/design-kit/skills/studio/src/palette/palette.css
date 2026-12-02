@@ -58,7 +58,7 @@
 .pl-live{width:100%;min-height:100%}
 .pl-live .pl-scene{width:100%;min-height:100%}
 
-/* colour roles: one row per job, each opening Palette Builder's families and shades */
+/* colour roles: one row per job, each opening its families and shades */
 .panel:has(> .pl-rrow){display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:10px;align-items:start}
 .panel:has(> .pl-rrow)>:not(.pl-rrow){grid-column:1/-1}
 .pl-rrow{border-radius:13px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}

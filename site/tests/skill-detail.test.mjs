@@ -49,9 +49,9 @@ test("trigger rules need a request from the user; a short lead only takes the se
 });
 
 test("a description that is all trigger rules still gets a purpose line", () => {
-  const cro = skills.find((s) => s.name === "cro");
-  const d = describe(cro.description);
+  // No shipped skill is written this way any more, so the case is spelled out here.
+  const d = describe("When the user wants to tidy, sort, or rename the files in a folder. Use when the user mentions clutter. For backups, see another skill.");
   assert.equal(d.lead, "");
-  assert.match(d.fallback, /^Optimize, improve, or increase conversions/);
+  assert.equal(d.fallback, "Tidy, sort, or rename the files in a folder.");
   assert.equal(describe("When the user wants X. For Y, see z.").fallback, undefined);
 });

@@ -4,7 +4,7 @@ Every addition must do a job better than what already exists. Improve or replace
 
 ## Prompts and recipes
 
-Edit `library/library.json` (including its category and recipe references). Keep existing IDs stable: URLs, stars, recipes and router references depend on them. Supply the text people copy, why it exists, expected evidence or output, actual scope and stop conditions. Do not invent usage or testing history.
+Edit `library/library.json` (including its category and recipe references). Keep existing IDs stable: URLs, stars, recipes and router references depend on them. When an entry is removed, record its ID, old slug and successor in `removed` and never reuse the ID. Supply the text people copy, why it exists, expected evidence or output, actual scope and stop conditions. Do not invent usage or testing history.
 
 Rebuild affected public exports and shipped references:
 

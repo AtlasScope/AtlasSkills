@@ -1,5 +1,5 @@
-// Colour maths and the role model, shared by extract.mjs, build.mjs and the workbook page.
-// build.mjs pastes this file into the page with the `export` keywords removed, so it has no imports.
+// Colour maths and the role model. scripts/lib/build.mjs pastes this file into the page with the `export`
+// keywords removed, so it has no imports. tests/studio.test.mjs pins its answers to fixed values.
 
 export const HEX = /^#[0-9A-F]{6}$/i;
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));

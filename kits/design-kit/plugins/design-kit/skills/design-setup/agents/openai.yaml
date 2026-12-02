@@ -1,5 +1,5 @@
 interface:
   display_name: "Design setup"
-  short_description: "Choose how /design starts and whether it asks first"
+  short_description: "Choose how /keen starts and whether it asks first"
 policy:
   allow_implicit_invocation: false

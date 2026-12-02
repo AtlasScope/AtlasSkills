@@ -13,7 +13,7 @@ const design = "kits/design-kit/plugins/design-kit/skills";
 const engineering = "kits/engineering-kit/plugins/engineering-kit/skills";
 const refs = [
   `${engineering}/engineer/references/start-here.md`,
-  `${design}/design/references/catalog.md`,
+  `${engineering}/engineer/references/investigations.md`,
   `${engineering}/database/references/prompts.md`,
 ];
 const run = (dir, script, ...args) => spawnSync(process.execPath, [path.join(dir, script), ...args], { encoding: "utf8" });
@@ -26,8 +26,8 @@ test("library verifier is read-only on stale outputs, missing files and generato
   const dir = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "check-ro-"));
   try {
     // Copy the generator inputs and generated outputs, not the entire plugin/fixture collection.
-    for (const p of ["library", "kits/design-kit/scripts", "kits/engineering-kit/scripts",
-      `${design}/keen/SKILL.md`, `${design}/keen/jobs`, `${design}/design/references`,
+    for (const p of ["library", "kits/engineering-kit/scripts",
+      `${design}/keen/SKILL.md`, `${design}/keen/jobs`,
       `${engineering}/engineer/references`, `${engineering}/database/references`]) {
       const target = path.join(dir, p);
       fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -71,7 +71,7 @@ test("library verifier is read-only on stale outputs, missing files and generato
     assert.deepEqual(snapshot(dir), missing);
 
     fs.copyFileSync(path.join(repo, refs[2]), path.join(dir, refs[2]));
-    fs.writeFileSync(path.join(dir, "kits/design-kit/scripts/build_references.mjs"), "throw new Error('boom');\n");
+    fs.writeFileSync(path.join(dir, "kits/engineering-kit/scripts/build_references.mjs"), "throw new Error('boom');\n");
     const before = snapshot(dir);
     const error = run(dir, "library/check.mjs");
     assert.notEqual(error.status, 0);

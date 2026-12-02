@@ -18,14 +18,14 @@ test("the portable page and its cheat sheet copy exactly what the library compos
   const copy = makeCopy(lib, page.data.keen);
   const items = new Map([...lib.entries, ...page.data.keen, ...lib.v3.recipes].map((e) => [e.id, e]));
   const shown = page.run("E.map((e) => [e.id, copyText(e)])");
-  assert.ok(shown.length > 250, `the page lists only ${shown.length} items`);
+  assert.ok(shown.length > 200, `the page lists only ${shown.length} items`);
   for (const [id, text] of shown) assert.equal(text, copy.text(items.get(id)), `the page's Copy for ${id} differs from library/copy.mjs`);
   // Each step of a recipe, copied on its own.
   const steps = page.run("V.recipes.flatMap((r) => r.steps.map(([ref]) => { const e = stepEntry(ref); return [r.id, ref, e ? stepText(e) : null]; }))");
   for (const [id, ref, text] of steps) if (text !== null) assert.equal(text, copy.step(ref), `${id} step ${ref}`);
   const md = fs.readFileSync(path.join(root, "library/dist/prompt-library.md"), "utf8");
   const blocks = [...md.matchAll(/^\*\*([A-Z]+\d+) · [^\n]*\n\n```text\n([\s\S]*?)\n```$/gm)];
-  assert.ok(blocks.length > 250, `the cheat sheet has only ${blocks.length} copy blocks`);
+  assert.ok(blocks.length > 200, `the cheat sheet has only ${blocks.length} copy blocks`);
   for (const [, id, text] of blocks) assert.equal(text, copy.text(items.get(id)), `the cheat sheet's text for ${id} differs from library/copy.mjs`);
 });
 

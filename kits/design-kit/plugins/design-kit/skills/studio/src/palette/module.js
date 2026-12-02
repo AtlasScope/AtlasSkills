@@ -1,4 +1,4 @@
-/* ===== Palette module: a whole colour identity, built on Palette Builder's roles and colour maths (COLOUR) =====
+/* ===== Palette module: a whole colour identity, built on colour roles and the shared colour maths (COLOUR) =====
    State is a handful of plain numbers and names. roles(s) turns them into the thirteen role colours every drawing
    uses: page, surface, line, control, text, text2, text3, accent, fill, on-fill, ok, warn, bad.
    Greys and words are nudged until they are readable; the accent and the main button are not, so a choice that
@@ -82,7 +82,7 @@
     ['bad', 'Error', 'Failed, or something is wrong.'],
   ];
   /* ---- the project's own colour roles ----
-     P.palette.roles uses Palette Builder's role contract (references/palette.md): { id, name, type, side, value, used,
+     P.palette.roles uses the role contract in references/palette.md: { id, name, type, side, value, used,
      tokens: [{ name, file, scope, format }], against: [[role, minimum]] }. Each role's exact value is the baseline and
      can be changed on its own; a direction (a look, a slider) proposes values for the roles nobody has set by hand.
      Without project roles, the thirteen roles above stand in, and the page says their values are proposals. */
@@ -227,7 +227,7 @@
   };
   /** The other theme, when there is one: [side, its colours, whether it is the project's own or a matched proposal]. */
   const twin = (s) => (twinOn(s) ? [otherSide(s), slots(s, otherSide(s)), BOTH] : null);
-  /** A role as Palette Builder's helpers expect it; the thirteen stand-in roles sit on whichever side the palette is. */
+  /** A role as the colour helpers expect it; the thirteen stand-in roles sit on whichever side the palette is. */
   const roleFor = (s) => (r) => (BOTH ? r : Object.assign({}, r, { side: s.side === 'light' ? 'light' : 'dark' }));
 
   /* ---- what the project has today ---- */
@@ -364,7 +364,7 @@
       : `<div class="pl-live">${scenelet(slots(s), false)}</div>`;
   };
 
-  /* ---- a role you can change on its own: Palette Builder's families and shades ---- */
+  /* ---- a role you can change on its own: families and shades ---- */
   const status = (r, s) => {
     const v = s['r_' + r.id], base = DEFS.palette && DEFS.palette['r_' + r.id];
     if (!v) return ['Proposed', 'From the direction you chose; not a project value.'];
@@ -471,7 +471,7 @@
     const v = values(s), d = values(DEFS.palette), out = [];
     const tok = (r) => (r.tokens.length ? r.tokens.map((t) => `${t.name}${t.file ? ' in ' + t.file : ''}${t.scope && t.scope !== ':root' ? ' (' + t.scope + ')' : ''}: ${C.formatColor(v[r.id], t.format)}`).join('; ') : 'no token found; say where it should live');
     const changed = RL.filter((r) => v[r.id] !== d[r.id]);
-    out.push(`Colour roles (${BOTH ? 'light and dark' : s.side === 'light' ? 'light' : 'dark'}), by Palette Builder role id. Write each into its token in the format it already uses.`);
+    out.push(`Colour roles (${BOTH ? 'light and dark' : s.side === 'light' ? 'light' : 'dark'}), by role id. Write each into its token in the format it already uses.`);
     changed.forEach((r) => out.push(`- ${r.id} (${r.name}${r.used ? '; used for ' + r.used : ''}): ${d[r.id]} → ${v[r.id]}. Today’s value ${r.value ? (r.source === 'estimated' ? 'estimated from source' : 'found in the project') : 'was not found; the old value shown is a proposal'}. ${tok(r)}.`));
     const same = RL.filter((r) => v[r.id] === d[r.id]);
     if (same.length) out.push(`Unchanged: ${same.map((r) => `${r.id} ${v[r.id]}`).join(', ')}.`);

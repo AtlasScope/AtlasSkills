@@ -92,10 +92,16 @@ for (const e of E) {
 // Every surface adds the mode, evidence, stop and avoid lines from the fields; a prompt must not carry its own copy.
 const RULES = [...Object.values(lib.composer.mode).map(([, text]) => text), "Bring back: ", "say so and stop instead:", "\n\nAvoid: "];
 for (const e of E) if ((e.mode || e.flow) && RULES.some((r) => r && e.p?.includes(r))) fail(`${e.id} repeats a mode, evidence, stop or avoid line inside p: keep it in the entry's fields`);
-// Design overlaps in library.json name commands; each must be a real entry.
+// A removed entry's ID is never used again, and what it names as its successor is a real command or recipe.
+for (const [id, slug, next] of lib.removed || []) {
+  if (BY.has(id) || pageRecipes.has(id)) fail(`${id} was removed and its ID must not be reused`);
+  if (!slug) fail(`Removed ${id} needs the slug its page had`);
+  if (next && !knownCmds.has(next) && !pageRecipes.has(next)) fail(`Removed ${id} names ${next} as its successor, which is not a command or recipe in the library`);
+}
+// A recipe's steps are commands this library has: nothing a removed entry used to provide.
 const first = (c) => String(c).split(/\s/)[0];
-const CMDS = new Set(E.map((e) => first(e.cmd || e.t)));
-for (const [job, opts] of lib.overlaps || []) for (const [cmd] of opts) if (!CMDS.has(first(cmd))) fail(`Overlap "${job}" names ${cmd}, which is not an entry`);
+const CMDS = new Set([...E.map((e) => first(e.cmd || e.t)), "/keen"]);
+for (const e of E.filter((x) => x.sec === "recipe")) for (const [cmd] of e.steps) if (!CMDS.has(first(cmd))) fail(`Recipe ${e.id} runs ${cmd}, which is not a command in the library`);
 
 // Portable entries must not carry one person's setup.
 for (const e of E) {

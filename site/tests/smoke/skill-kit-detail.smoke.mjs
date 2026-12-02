@@ -44,7 +44,7 @@ const clipboard = (page) => page.evaluate(() => navigator.clipboard.readText());
 
 for (const size of SIZES) for (const scheme of ["light", "dark"]) {
   test(`${size.name} ${scheme}: skill pages copy exact install commands`, async () => {
-    for (const name of ["design", "apple-design", "grill-me"]) {
+    for (const name of ["keen", "studio", "grill-me"]) {
       const s = data.skills.find((x) => x.name === name);
       const { page, ctx, errors } = await open(size, scheme, `/skills/${name}`);
       // Install is reachable without scrolling past the skill's text.
@@ -82,7 +82,7 @@ for (const size of SIZES) for (const scheme of ["light", "dark"]) {
   });
 
   test(`${size.name} ${scheme}: a skill's section list jumps to its heading`, async () => {
-    const { page, ctx, errors } = await open(size, scheme, "/skills/apple-design");
+    const { page, ctx, errors } = await open(size, scheme, "/skills/keen");
     if (size.isMobile) {
       await page.locator(".sd-jump summary").click();
       await page.locator(".sd-jump a").nth(2).click();
@@ -151,7 +151,7 @@ const copyInReach = (page) => page.evaluate(() => {
 
 for (const size of SIZES) {
   test(`${size.name}: a Copy is on screen at every scroll depth`, async () => {
-    for (const path of ["/skills/design", "/kits/design-kit"]) {
+    for (const path of ["/skills/keen", "/kits/design-kit"]) {
       const { page, ctx, errors } = await open(size, "light", path);
       for (const at of [0, 0.35, 0.7, 1]) {
         await page.evaluate((f) => window.scrollTo(0, f * (document.documentElement.scrollHeight - innerHeight)), at);

@@ -2785,7 +2785,7 @@
    "sec": "ecmd",
    "group": "Engineering kit",
    "gnote": "The engineering-kit plugin in AtlasScope/agent-kit: the /engineer and /database routers plus 14 of Matt Pocock's skills, each read in full, pinned to a reviewed commit, and set to run only when you type them. Install it in Claude Code or Codex, or enable it for cloud sessions in a repo's .claude/settings.json.",
-   "badge": "plugin · v1.9.0",
+   "badge": "plugin · v1.9.1",
    "t": "/engineer",
    "cmd": "/engineer",
    "p": "/engineer",
@@ -2800,7 +2800,7 @@
    "sec": "ecmd",
    "group": "Engineering kit",
    "gnote": "The engineering-kit plugin in AtlasScope/agent-kit: the /engineer and /database routers plus 14 of Matt Pocock's skills, each read in full, pinned to a reviewed commit, and set to run only when you type them. Install it in Claude Code or Codex, or enable it for cloud sessions in a repo's .claude/settings.json.",
-   "badge": "plugin · v1.9.0",
+   "badge": "plugin · v1.9.1",
    "t": "/database",
    "cmd": "/database",
    "p": "/database",
@@ -2834,7 +2834,7 @@
    "sec": "ecmd",
    "group": "Engineering kit",
    "gnote": "The engineering-kit plugin in AtlasScope/agent-kit: the /engineer and /database routers plus 14 of Matt Pocock's skills, each read in full, pinned to a reviewed commit, and set to run only when you type them. Install it in Claude Code or Codex, or enable it for cloud sessions in a repo's .claude/settings.json.",
-   "badge": "plugin · v1.9.0",
+   "badge": "plugin · v1.9.1",
    "t": "/engineering-setup",
    "cmd": "/engineering-setup",
    "p": "/engineering-setup",
@@ -2848,7 +2848,7 @@
    "sec": "ecmd",
    "group": "Engineering kit",
    "gnote": "The engineering-kit plugin in AtlasScope/agent-kit: the /engineer router plus 14 of Matt Pocock's skills, each read in full, pinned to a reviewed commit, and set to run only when you type them. Install it in Claude Code or Codex, or enable it for cloud sessions in a repo's .claude/settings.json.",
-   "badge": "plugin · v1.9.0",
+   "badge": "plugin · v1.9.1",
    "t": "/diagnosing-bugs",
    "cmd": "/diagnosing-bugs",
    "p": "/diagnosing-bugs",
@@ -2866,7 +2866,7 @@
    "sec": "ecmd",
    "group": "Engineering kit",
    "gnote": "The engineering-kit plugin in AtlasScope/agent-kit: the /engineer router plus 14 of Matt Pocock's skills, each read in full, pinned to a reviewed commit, and set to run only when you type them. Install it in Claude Code or Codex, or enable it for cloud sessions in a repo's .claude/settings.json.",
-   "badge": "plugin · v1.9.0",
+   "badge": "plugin · v1.9.1",
    "t": "/tdd",
    "cmd": "/tdd",
    "p": "/tdd",
@@ -2883,7 +2883,7 @@
    "sec": "ecmd",
    "group": "Engineering kit",
    "gnote": "The engineering-kit plugin in AtlasScope/agent-kit: the /engineer router plus 14 of Matt Pocock's skills, each read in full, pinned to a reviewed commit, and set to run only when you type them. Install it in Claude Code or Codex, or enable it for cloud sessions in a repo's .claude/settings.json.",
-   "badge": "plugin · v1.9.0",
+   "badge": "plugin · v1.9.1",
    "t": "/improve-codebase-architecture",
    "cmd": "/improve-codebase-architecture",
    "p": "/improve-codebase-architecture",
@@ -2902,7 +2902,7 @@
    "sec": "ecmd",
    "group": "Engineering kit",
    "gnote": "The engineering-kit plugin in AtlasScope/agent-kit: the /engineer router plus 14 of Matt Pocock's skills, each read in full, pinned to a reviewed commit, and set to run only when you type them. Install it in Claude Code or Codex, or enable it for cloud sessions in a repo's .claude/settings.json.",
-   "badge": "plugin · v1.9.0",
+   "badge": "plugin · v1.9.1",
    "t": "/grill-me",
    "cmd": "/grill-me",
    "p": "/grill-me",
@@ -2917,7 +2917,7 @@
    "sec": "ecmd",
    "group": "Engineering kit",
    "gnote": "The engineering-kit plugin in AtlasScope/agent-kit: the /engineer router plus 14 of Matt Pocock's skills, each read in full, pinned to a reviewed commit, and set to run only when you type them. Install it in Claude Code or Codex, or enable it for cloud sessions in a repo's .claude/settings.json.",
-   "badge": "plugin · v1.9.0",
+   "badge": "plugin · v1.9.1",
    "t": "/grill-with-docs",
    "cmd": "/grill-with-docs",
    "p": "/grill-with-docs",
@@ -2934,7 +2934,7 @@
    "sec": "ecmd",
    "group": "Engineering kit",
    "gnote": "The engineering-kit plugin in AtlasScope/agent-kit: the /engineer router plus 14 of Matt Pocock's skills, each read in full, pinned to a reviewed commit, and set to run only when you type them. Install it in Claude Code or Codex, or enable it for cloud sessions in a repo's .claude/settings.json.",
-   "badge": "plugin · v1.9.0",
+   "badge": "plugin · v1.9.1",
    "t": "/research",
    "cmd": "/research",
    "p": "/research",
@@ -2947,7 +2947,7 @@
    "sec": "ecmd",
    "group": "Engineering kit",
    "gnote": "The engineering-kit plugin in AtlasScope/agent-kit: the /engineer router plus 14 of Matt Pocock's skills, each read in full, pinned to a reviewed commit, and set to run only when you type them. Install it in Claude Code or Codex, or enable it for cloud sessions in a repo's .claude/settings.json.",
-   "badge": "plugin · v1.9.0",
+   "badge": "plugin · v1.9.1",
    "t": "/retro",
    "cmd": "/retro",
    "p": "/retro",
@@ -2962,7 +2962,7 @@
    "sec": "ecmd",
    "group": "Engineering kit",
    "gnote": "The engineering-kit plugin in AtlasScope/agent-kit: the /engineer router plus 14 of Matt Pocock's skills, each read in full, pinned to a reviewed commit, and set to run only when you type them. Install it in Claude Code or Codex, or enable it for cloud sessions in a repo's .claude/settings.json.",
-   "badge": "plugin · v1.9.0",
+   "badge": "plugin · v1.9.1",
    "t": "/wizard",
    "cmd": "/wizard",
    "p": "/wizard",
@@ -2976,7 +2976,7 @@
    "sec": "ecmd",
    "group": "Engineering kit",
    "gnote": "The engineering-kit plugin in AtlasScope/agent-kit: the /engineer router plus 14 of Matt Pocock's skills, each read in full, pinned to a reviewed commit, and set to run only when you type them. Install it in Claude Code or Codex, or enable it for cloud sessions in a repo's .claude/settings.json.",
-   "badge": "plugin · v1.9.0",
+   "badge": "plugin · v1.9.1",
    "t": "/to-questionnaire",
    "cmd": "/to-questionnaire",
    "p": "/to-questionnaire",
@@ -2989,7 +2989,7 @@
    "sec": "ecmd",
    "group": "Engineering kit",
    "gnote": "The engineering-kit plugin in AtlasScope/agent-kit: the /engineer router plus 14 of Matt Pocock's skills, each read in full, pinned to a reviewed commit, and set to run only when you type them. Install it in Claude Code or Codex, or enable it for cloud sessions in a repo's .claude/settings.json.",
-   "badge": "plugin · v1.9.0",
+   "badge": "plugin · v1.9.1",
    "t": "/wait-what",
    "cmd": "/wait-what",
    "p": "/wait-what",
@@ -3401,7 +3401,7 @@
    "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
    "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
    "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request. Its animate is separate from Emil's /animate.",
+   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
    "t": "/impeccable",
    "cmd": "/impeccable",
    "p": "/impeccable",
@@ -3417,7 +3417,7 @@
    "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
    "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
    "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request. Its animate is separate from Emil's /animate.",
+   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
    "t": "/impeccable init",
    "cmd": "/impeccable init",
    "p": "/impeccable init",
@@ -3433,7 +3433,7 @@
    "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
    "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
    "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request. Its animate is separate from Emil's /animate.",
+   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
    "t": "/impeccable shape",
    "cmd": "/impeccable shape",
    "p": "/impeccable shape the billing settings page",
@@ -3449,7 +3449,7 @@
    "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
    "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
    "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request. Its animate is separate from Emil's /animate.",
+   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
    "t": "/impeccable document",
    "cmd": "/impeccable document",
    "p": "/impeccable document",
@@ -3465,7 +3465,7 @@
    "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
    "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
    "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request. Its animate is separate from Emil's /animate.",
+   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
    "t": "/impeccable extract",
    "cmd": "/impeccable extract",
    "p": "/impeccable extract the card styles",
@@ -3481,7 +3481,7 @@
    "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
    "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
    "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request. Its animate is separate from Emil's /animate.",
+   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
    "t": "/impeccable critique",
    "cmd": "/impeccable critique",
    "p": "/impeccable critique the dashboard",
@@ -3497,7 +3497,7 @@
    "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
    "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
    "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request. Its animate is separate from Emil's /animate.",
+   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
    "t": "/impeccable audit",
    "cmd": "/impeccable audit",
    "p": "/impeccable audit the checkout flow",
@@ -3513,7 +3513,7 @@
    "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
    "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
    "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request. Its animate is separate from Emil's /animate.",
+   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
    "t": "/impeccable polish",
    "cmd": "/impeccable polish",
    "p": "/impeccable polish the pricing page",
@@ -3529,7 +3529,7 @@
    "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
    "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
    "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request. Its animate is separate from Emil's /animate.",
+   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
    "t": "/impeccable bolder",
    "cmd": "/impeccable bolder",
    "p": "/impeccable bolder the hero",
@@ -3545,7 +3545,7 @@
    "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
    "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
    "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request. Its animate is separate from Emil's /animate.",
+   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
    "t": "/impeccable quieter",
    "cmd": "/impeccable quieter",
    "p": "/impeccable quieter the sidebar",
@@ -3561,7 +3561,7 @@
    "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
    "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
    "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request. Its animate is separate from Emil's /animate.",
+   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
    "t": "/impeccable distill",
    "cmd": "/impeccable distill",
    "p": "/impeccable distill the settings screen",
@@ -3577,7 +3577,7 @@
    "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
    "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
    "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request. Its animate is separate from Emil's /animate.",
+   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
    "t": "/impeccable harden",
    "cmd": "/impeccable harden",
    "p": "/impeccable harden the signup form",
@@ -3593,7 +3593,7 @@
    "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
    "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
    "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request. Its animate is separate from Emil's /animate.",
+   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
    "t": "/impeccable onboard",
    "cmd": "/impeccable onboard",
    "p": "/impeccable onboard new users",
@@ -3609,7 +3609,7 @@
    "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
    "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
    "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request. Its animate is separate from Emil's /animate.",
+   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
    "t": "/impeccable animate",
    "cmd": "/impeccable animate",
    "p": "/impeccable animate the modal",
@@ -3625,7 +3625,7 @@
    "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
    "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
    "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request. Its animate is separate from Emil's /animate.",
+   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
    "t": "/impeccable colorize",
    "cmd": "/impeccable colorize",
    "p": "/impeccable colorize the stats cards",
@@ -3641,7 +3641,7 @@
    "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
    "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
    "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request. Its animate is separate from Emil's /animate.",
+   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
    "t": "/impeccable typeset",
    "cmd": "/impeccable typeset",
    "p": "/impeccable typeset the article page",
@@ -3657,7 +3657,7 @@
    "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
    "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
    "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request. Its animate is separate from Emil's /animate.",
+   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
    "t": "/impeccable layout",
    "cmd": "/impeccable layout",
    "p": "/impeccable layout the home screen",
@@ -3673,7 +3673,7 @@
    "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
    "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
    "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request. Its animate is separate from Emil's /animate.",
+   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
    "t": "/impeccable delight",
    "cmd": "/impeccable delight",
    "p": "/impeccable delight the empty state",
@@ -3689,7 +3689,7 @@
    "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
    "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
    "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request. Its animate is separate from Emil's /animate.",
+   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
    "t": "/impeccable overdrive",
    "cmd": "/impeccable overdrive",
    "p": "/impeccable overdrive the landing hero",
@@ -3705,7 +3705,7 @@
    "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
    "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
    "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request. Its animate is separate from Emil's /animate.",
+   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
    "t": "/impeccable clarify",
    "cmd": "/impeccable clarify",
    "p": "/impeccable clarify the error messages",
@@ -3721,7 +3721,7 @@
    "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
    "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
    "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request. Its animate is separate from Emil's /animate.",
+   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
    "t": "/impeccable adapt",
    "cmd": "/impeccable adapt",
    "p": "/impeccable adapt the table for mobile",
@@ -3737,7 +3737,7 @@
    "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
    "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
    "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request. Its animate is separate from Emil's /animate.",
+   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
    "t": "/impeccable optimize",
    "cmd": "/impeccable optimize",
    "p": "/impeccable optimize the fund list",
@@ -3753,7 +3753,7 @@
    "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
    "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
    "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request. Its animate is separate from Emil's /animate.",
+   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
    "t": "/impeccable live",
    "cmd": "/impeccable live",
    "p": "/impeccable live",
@@ -3769,7 +3769,7 @@
    "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
    "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
    "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request. Its animate is separate from Emil's /animate.",
+   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
    "t": "/impeccable generate",
    "cmd": "/impeccable generate",
    "p": "/impeccable generate 3 bolder variants of the pricing card",
@@ -3785,7 +3785,7 @@
    "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
    "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
    "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request. Its animate is separate from Emil's /animate.",
+   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
    "t": "/impeccable hooks on|off|status",
    "cmd": "/impeccable hooks on|off|status",
    "p": "/impeccable hooks ignore-file app/legacy.tsx",
@@ -3801,7 +3801,7 @@
    "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
    "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
    "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request. Its animate is separate from Emil's /animate.",
+   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
    "t": "/impeccable doctor",
    "cmd": "/impeccable doctor",
    "p": "/impeccable doctor",
@@ -3817,7 +3817,7 @@
    "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
    "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
    "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request. Its animate is separate from Emil's /animate.",
+   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
    "t": "/impeccable pin <command>",
    "cmd": "/impeccable pin <command>",
    "p": "/impeccable pin audit",
@@ -3825,47 +3825,31 @@
    "dmode": "Changes code"
   },
   {
-   "id": "UI028",
-   "sec": "dcmd",
-   "group": "Routers and working-style",
-   "sub": "Commands",
-   "badge": "design-kit plugin",
-   "gnote": "/design comes from the design-kit plugin and the rest from the working-style plugin, both in AtlasScope/agent-kit. Each runs only when you type it.",
-   "best": "Picking the right design skill for a job, a blunt critique when you want one, and proving a page works at every screen size.",
-   "skipw": "Jobs where you already know which skill you want; call that skill directly.",
-   "note": "/design picks a skill or recipe from the same catalog, recipes and situations as this guide. Type /design, or /design-kit:design if another skill uses the name.",
-   "t": "/design",
-   "cmd": "/design",
-   "p": "/design the inbox feels cluttered on my phone",
-   "why": "One command for any design work. Say what you want and it picks the one right skill or recipe from this guide, tells you why, and starts it. /design next picks a recipe back up.",
-   "dmode": "Changes code"
-  },
-  {
    "id": "UI106",
    "sec": "dcmd",
-   "group": "Routers and working-style",
+   "group": "Setup and working-style",
    "sub": "Commands",
    "badge": "design-kit plugin",
-   "gnote": "/design comes from the design-kit plugin and the rest from the working-style plugin, both in AtlasScope/agent-kit. Each runs only when you type it.",
-   "best": "Picking the right design skill for a job, a blunt critique when you want one, and proving a page works at every screen size.",
-   "skipw": "Jobs where you already know which skill you want; call that skill directly.",
-   "note": "/design picks a skill or recipe from the same catalog, recipes and situations as this guide. Type /design, or /design-kit:design if another skill uses the name.",
+   "gnote": "/design-setup comes from the design-kit plugin and the rest from the working-style plugin, both in AtlasScope/agent-kit. Each runs only when you type it.",
+   "best": "Choosing how /keen starts, a blunt critique when you want one, and proving a page works at every screen size.",
+   "skipw": "Design work itself. That is /keen.",
+   "note": "/design-setup changes two settings for /keen and nothing in the project. It works in Claude Code only.",
    "t": "/design-setup",
    "cmd": "/design-setup",
    "p": "/design-setup",
-   "why": "Explains the design kit's two choices in plain words (whether /design starts on its own, and whether it asks before a skill edits files), then saves your answers to your Claude Code settings after showing the change. Claude Code only; takes effect next session.",
+   "why": "Explains the design kit's two choices in plain words (whether /keen starts on its own, and whether it asks before it edits files), then saves your answers to your Claude Code settings after showing the change. Claude Code only; takes effect next session.",
    "dmode": "Changes code"
   },
   {
    "id": "UI029",
    "sec": "dcmd",
-   "group": "Routers and working-style",
+   "group": "Setup and working-style",
    "sub": "Commands",
    "badge": "working-style plugin",
-   "gnote": "/design comes from the design-kit plugin and the rest from the working-style plugin, both in AtlasScope/agent-kit. Each runs only when you type it.",
-   "best": "Picking the right design skill for a job, a blunt critique when you want one, and proving a page works at every screen size.",
-   "skipw": "Jobs where you already know which skill you want; call that skill directly.",
-   "note": "/design picks a skill or recipe from the same catalog, recipes and situations as this guide. Type /design, or /design-kit:design if another skill uses the name.",
+   "gnote": "/design-setup comes from the design-kit plugin and the rest from the working-style plugin, both in AtlasScope/agent-kit. Each runs only when you type it.",
+   "best": "Choosing how /keen starts, a blunt critique when you want one, and proving a page works at every screen size.",
+   "skipw": "Design work itself. That is /keen.",
+   "note": "/design-setup changes two settings for /keen and nothing in the project. It works in Claude Code only.",
    "t": "/harsh-review",
    "cmd": "/harsh-review",
    "p": "/harsh-review the settings page",
@@ -3875,13 +3859,13 @@
   {
    "id": "UI031",
    "sec": "dcmd",
-   "group": "Routers and working-style",
+   "group": "Setup and working-style",
    "sub": "Commands",
    "badge": "working-style plugin",
-   "gnote": "/design comes from the design-kit plugin and the rest from the working-style plugin, both in AtlasScope/agent-kit. Each runs only when you type it.",
-   "best": "Picking the right design skill for a job, a blunt critique when you want one, and proving a page works at every screen size.",
-   "skipw": "Jobs where you already know which skill you want; call that skill directly.",
-   "note": "/design picks a skill or recipe from the same catalog, recipes and situations as this guide. Type /design, or /design-kit:design if another skill uses the name.",
+   "gnote": "/design-setup comes from the design-kit plugin and the rest from the working-style plugin, both in AtlasScope/agent-kit. Each runs only when you type it.",
+   "best": "Choosing how /keen starts, a blunt critique when you want one, and proving a page works at every screen size.",
+   "skipw": "Design work itself. That is /keen.",
+   "note": "/design-setup changes two settings for /keen and nothing in the project. It works in Claude Code only.",
    "t": "/viewport-proof",
    "cmd": "/viewport-proof",
    "p": "/viewport-proof the inbox page",
@@ -3905,310 +3889,22 @@
    "dmode": "Changes code"
   },
   {
-   "id": "UI033",
+   "id": "UI109",
    "sec": "dcmd",
-   "group": "Wondelai UX design",
-   "sub": "Craft",
-   "badge": "11 skills · MIT · pinned",
-   "gnote": "Design skills from wondelai based on books and known methods: Refactoring UI, web typography, usability rules of thumb, microinteractions, Don Norman's principles, Apple's design guidelines (HIG), and retention and habit design. Plain text only; nothing runs.",
-   "best": "Font choices, fixing what stands out on a page, and usability checks based on a named method.",
-   "skipw": "Choosing a page's whole look. Impeccable and Hallmark own that.",
-   "note": "Steve Jobs review and the heuristic audit run only when you type them, so a review never starts uninvited. The rest can start on their own when you talk about type, hierarchy or usability.",
-   "t": "/web-typography",
-   "cmd": "/web-typography",
-   "p": "/web-typography pair a serif with Instrument Sans for the notes page",
-   "why": "Picks fonts and pairs them, then sets text sizes, line spacing and how fonts load.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI034",
-   "sec": "dcmd",
-   "group": "Wondelai UX design",
-   "sub": "Craft",
-   "badge": "11 skills · MIT · pinned",
-   "gnote": "Design skills from wondelai based on books and known methods: Refactoring UI, web typography, usability rules of thumb, microinteractions, Don Norman's principles, Apple's design guidelines (HIG), and retention and habit design. Plain text only; nothing runs.",
-   "best": "Font choices, fixing what stands out on a page, and usability checks based on a named method.",
-   "skipw": "Choosing a page's whole look. Impeccable and Hallmark own that.",
-   "note": "Steve Jobs review and the heuristic audit run only when you type them, so a review never starts uninvited. The rest can start on their own when you talk about type, hierarchy or usability.",
-   "t": "/refactoring-ui",
-   "cmd": "/refactoring-ui",
-   "p": "/refactoring-ui the task list looks amateur",
-   "why": "Fixes what stands out, spacing, color and depth using the method from the book Refactoring UI.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI035",
-   "sec": "dcmd",
-   "group": "Wondelai UX design",
-   "sub": "Craft",
-   "badge": "11 skills · MIT · pinned",
-   "gnote": "Design skills from wondelai based on books and known methods: Refactoring UI, web typography, usability rules of thumb, microinteractions, Don Norman's principles, Apple's design guidelines (HIG), and retention and habit design. Plain text only; nothing runs.",
-   "best": "Font choices, fixing what stands out on a page, and usability checks based on a named method.",
-   "skipw": "Choosing a page's whole look. Impeccable and Hallmark own that.",
-   "note": "Steve Jobs review and the heuristic audit run only when you type them, so a review never starts uninvited. The rest can start on their own when you talk about type, hierarchy or usability.",
-   "t": "/microinteractions",
-   "cmd": "/microinteractions",
-   "p": "/microinteractions the complete-task checkbox",
-   "why": "Designs the small moments, like how buttons, switches and loading indicators react, what sets them off, and how they repeat or change.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI036",
-   "sec": "dcmd",
-   "group": "Wondelai UX design",
-   "sub": "Craft",
-   "badge": "11 skills · MIT · pinned",
-   "gnote": "Design skills from wondelai based on books and known methods: Refactoring UI, web typography, usability rules of thumb, microinteractions, Don Norman's principles, Apple's design guidelines (HIG), and retention and habit design. Plain text only; nothing runs.",
-   "best": "Font choices, fixing what stands out on a page, and usability checks based on a named method.",
-   "skipw": "Choosing a page's whole look. Impeccable and Hallmark own that.",
-   "note": "Steve Jobs review and the heuristic audit run only when you type them, so a review never starts uninvited. The rest can start on their own when you talk about type, hierarchy or usability.",
-   "t": "/top-design",
-   "cmd": "/top-design",
-   "p": "/top-design a launch page that feels cinematic",
-   "why": "Builds showpiece websites like the ones that win Awwwards: stories told as you scroll, layers that move at different speeds, and movie-like motion.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI037",
-   "sec": "dcmd",
-   "group": "Wondelai UX design",
-   "sub": "Craft",
-   "badge": "11 skills · MIT · pinned",
-   "gnote": "Design skills from wondelai based on books and known methods: Refactoring UI, web typography, usability rules of thumb, microinteractions, Don Norman's principles, Apple's design guidelines (HIG), and retention and habit design. Plain text only; nothing runs.",
-   "best": "Font choices, fixing what stands out on a page, and usability checks based on a named method.",
-   "skipw": "Choosing a page's whole look. Impeccable and Hallmark own that.",
-   "note": "Steve Jobs review and the heuristic audit run only when you type them, so a review never starts uninvited. The rest can start on their own when you talk about type, hierarchy or usability.",
-   "t": "/ios-hig-design",
-   "cmd": "/ios-hig-design",
-   "p": "/ios-hig-design the iPhone tab bar",
-   "why": "Designs iPhone and iPad screens that follow Apple's Human Interface Guidelines.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI038",
-   "sec": "dcmd",
-   "group": "Wondelai UX design",
-   "sub": "Review (command-only)",
-   "badge": "11 skills · MIT · pinned",
-   "gnote": "Design skills from wondelai based on books and known methods: Refactoring UI, web typography, usability rules of thumb, microinteractions, Don Norman's principles, Apple's design guidelines (HIG), and retention and habit design. Plain text only; nothing runs.",
-   "best": "Font choices, fixing what stands out on a page, and usability checks based on a named method.",
-   "skipw": "Choosing a page's whole look. Impeccable and Hallmark own that.",
-   "note": "Steve Jobs review and the heuristic audit run only when you type them, so a review never starts uninvited. The rest can start on their own when you talk about type, hierarchy or usability.",
-   "t": "/ux-heuristics",
-   "cmd": "/ux-heuristics",
-   "p": "/ux-heuristics the onboarding flow",
-   "why": "Checks how easy something is to use against Nielsen's well-known usability rules, and walks through it step by step as a new user would.",
-   "dmode": "Report only"
-  },
-  {
-   "id": "UI039",
-   "sec": "dcmd",
-   "group": "Wondelai UX design",
-   "sub": "Review (command-only)",
-   "badge": "11 skills · MIT · pinned",
-   "gnote": "Design skills from wondelai based on books and known methods: Refactoring UI, web typography, usability rules of thumb, microinteractions, Don Norman's principles, Apple's design guidelines (HIG), and retention and habit design. Plain text only; nothing runs.",
-   "best": "Font choices, fixing what stands out on a page, and usability checks based on a named method.",
-   "skipw": "Choosing a page's whole look. Impeccable and Hallmark own that.",
-   "note": "Steve Jobs review and the heuristic audit run only when you type them, so a review never starts uninvited. The rest can start on their own when you talk about type, hierarchy or usability.",
-   "t": "/steve-jobs-design-review",
-   "cmd": "/steve-jobs-design-review",
-   "p": "/steve-jobs-design-review the home screen",
-   "why": "A harsh review of a design or feature that pushes for simplicity and focus.",
-   "dmode": "Report only"
-  },
-  {
-   "id": "UI040",
-   "sec": "dcmd",
-   "group": "Wondelai UX design",
-   "sub": "Review (command-only)",
-   "badge": "11 skills · MIT · pinned",
-   "gnote": "Design skills from wondelai based on books and known methods: Refactoring UI, web typography, usability rules of thumb, microinteractions, Don Norman's principles, Apple's design guidelines (HIG), and retention and habit design. Plain text only; nothing runs.",
-   "best": "Font choices, fixing what stands out on a page, and usability checks based on a named method.",
-   "skipw": "Choosing a page's whole look. Impeccable and Hallmark own that.",
-   "note": "Steve Jobs review and the heuristic audit run only when you type them, so a review never starts uninvited. The rest can start on their own when you talk about type, hierarchy or usability.",
-   "t": "/design-everyday-things",
-   "cmd": "/design-everyday-things",
-   "p": "/design-everyday-things why do people miss the filter button?",
-   "why": "Explains why something is confusing: whether it shows how to use it, gives feedback, and helps people avoid mistakes.",
-   "dmode": "Advice"
-  },
-  {
-   "id": "UI041",
-   "sec": "dcmd",
-   "group": "Wondelai UX design",
-   "sub": "Product",
-   "badge": "11 skills · MIT · pinned",
-   "gnote": "Design skills from wondelai based on books and known methods: Refactoring UI, web typography, usability rules of thumb, microinteractions, Don Norman's principles, Apple's design guidelines (HIG), and retention and habit design. Plain text only; nothing runs.",
-   "best": "Font choices, fixing what stands out on a page, and usability checks based on a named method.",
-   "skipw": "Choosing a page's whole look. Impeccable and Hallmark own that.",
-   "note": "Steve Jobs review and the heuristic audit run only when you type them, so a review never starts uninvited. The rest can start on their own when you talk about type, hierarchy or usability.",
-   "t": "/improve-retention",
-   "cmd": "/improve-retention",
-   "p": "/improve-retention people stop opening the weekly brief",
-   "why": "Works out why people sign up and then stop coming back, using what is known about how habits and behavior work.",
-   "dmode": "Advice"
-  },
-  {
-   "id": "UI042",
-   "sec": "dcmd",
-   "group": "Wondelai UX design",
-   "sub": "Product",
-   "badge": "11 skills · MIT · pinned",
-   "gnote": "Design skills from wondelai based on books and known methods: Refactoring UI, web typography, usability rules of thumb, microinteractions, Don Norman's principles, Apple's design guidelines (HIG), and retention and habit design. Plain text only; nothing runs.",
-   "best": "Font choices, fixing what stands out on a page, and usability checks based on a named method.",
-   "skipw": "Choosing a page's whole look. Impeccable and Hallmark own that.",
-   "note": "Steve Jobs review and the heuristic audit run only when you type them, so a review never starts uninvited. The rest can start on their own when you talk about type, hierarchy or usability.",
-   "t": "/hooked-ux",
-   "cmd": "/hooked-ux",
-   "p": "/hooked-ux a daily check-in habit",
-   "why": "Designs habits people repeat: a prompt, an action, a reward, and something they put in that brings them back.",
-   "dmode": "Advice"
-  },
-  {
-   "id": "UI043",
-   "sec": "dcmd",
-   "group": "Wondelai UX design",
-   "sub": "Product",
-   "badge": "11 skills · MIT · pinned",
-   "gnote": "Design skills from wondelai based on books and known methods: Refactoring UI, web typography, usability rules of thumb, microinteractions, Don Norman's principles, Apple's design guidelines (HIG), and retention and habit design. Plain text only; nothing runs.",
-   "best": "Font choices, fixing what stands out on a page, and usability checks based on a named method.",
-   "skipw": "Choosing a page's whole look. Impeccable and Hallmark own that.",
-   "note": "Steve Jobs review and the heuristic audit run only when you type them, so a review never starts uninvited. The rest can start on their own when you talk about type, hierarchy or usability.",
-   "t": "/lean-ux",
-   "cmd": "/lean-ux",
-   "p": "/lean-ux should the inbox default to unread?",
-   "why": "Turns a design argument into a clear guess you can test with a quick experiment.",
-   "dmode": "Advice"
-  },
-  {
-   "id": "UI108",
-   "sec": "dcmd",
-   "group": "Palette builder",
+   "group": "Studio",
    "sub": "Command",
    "badge": "design-kit plugin",
-   "gnote": "One command that turns a repo or page into a palette workbook. It reads the colors in use, gives each one a job, and shows whole palettes on that product's own screens, with a family and shade picker for every job, finishes and contrast checks.",
-   "best": "Choosing or rethinking a product's palette when you want to see options and decide yourself.",
-   "skipw": "One color to convert or one contrast failure to fix. Use oklch-skill.",
-   "note": "Needs Node 18 or newer. Where the agent can publish artifacts, your picks save on the page. Elsewhere you get an HTML file with a Copy picks button.",
-   "t": "/palette-builder",
-   "cmd": "/palette-builder",
-   "p": "/palette-builder the marketing site in apps/web",
-   "why": "Reads a repo or page's colors and builds a workbook where you compare whole palettes on its own screens, adjust every color by family and shade, and pick. It changes tokens only when you ask.",
+   "gnote": "One command that opens a live page for choosing how an interface looks. It reads what the project has today, then draws finished looks and every option for real with the project's own words: colours, type, buttons, surfaces, spacing, fields, navigation and more. Review sends a proposal to the chat.",
+   "best": "Choosing or rethinking a palette, typefaces, buttons or other parts when you want to see the options and decide yourself.",
+   "skipw": "A screen that needs fixing rather than choosing. Use /keen.",
+   "note": "Needs Node 18 or newer. The page is served on your own computer. Nothing in the application changes until you tell the agent in the chat to build the proposal.",
+   "t": "/studio",
+   "cmd": "/studio",
+   "p": "/studio our colours and type",
+   "why": "Opens a live studio for a button, colours, type or other parts of the interface, with finished looks and every option drawn for real. You compare, undo and ask for more, then send a proposal. It changes the application only after you approve.",
    "dmode": "Asks before changing",
-   "line": "Inspects your current colors and generates an interactive palette workbook so you can preview full color schemes on your own screens before changing any tokens.",
-   "gets": "A preview workbook and plan first. Nothing changes in your app until you approve."
-  },
-  {
-   "id": "UI044",
-   "sec": "dcmd",
-   "group": "Color skills",
-   "sub": "Commands",
-   "badge": "2 skills · pinned",
-   "gnote": "Two color specialists. oklch-skill is short and practical; color-expert is a deep reference of about 200 files on color science and contrast.",
-   "best": "Building a palette scale, dark mode, fixing contrast, and Tailwind v4 color tokens (named color settings).",
-   "skipw": "Choosing a brand's mood from scratch. Start with Impeccable colorize or a studio, then fine-tune here.",
-   "note": "",
-   "t": "/oklch-skill",
-   "cmd": "/oklch-skill",
-   "p": "/oklch-skill build a 10-step scale from the brand accent",
-   "why": "Converts colors to OKLCH, a color system, then builds color scales and dark mode, fixes text that is hard to read against its background, and writes Tailwind v4 color settings.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI045",
-   "sec": "dcmd",
-   "group": "Color skills",
-   "sub": "Commands",
-   "badge": "2 skills · pinned",
-   "gnote": "Two color specialists. oklch-skill is short and practical; color-expert is a deep reference of about 200 files on color science and contrast.",
-   "best": "Building a palette scale, dark mode, fixing contrast, and Tailwind v4 color tokens (named color settings).",
-   "skipw": "Choosing a brand's mood from scratch. Start with Impeccable colorize or a studio, then fine-tune here.",
-   "note": "",
-   "t": "/color-expert",
-   "cmd": "/color-expert",
-   "p": "/color-expert why does this blue look purple in dark mode?",
-   "why": "Answers color questions: contrast checks (APCA and WCAG), ways to build a palette, and color names and history.",
-   "dmode": "Advice"
-  },
-  {
-   "id": "UI046",
-   "sec": "dcmd",
-   "group": "UX writing",
-   "sub": "Command",
-   "badge": "skill · MIT · pinned",
-   "gnote": "Rules for the words inside an app, from a staff content designer: error messages, empty screens, buttons, voice and tone, with set length limits.",
-   "best": "Writing new interface copy from scratch, or a full copy pass on a flow.",
-   "skipw": "A quick label fix inside a design pass. /impeccable clarify is enough there.",
-   "note": "",
-   "t": "/ux-writing",
-   "cmd": "/ux-writing",
-   "p": "/ux-writing the error messages on sign-in",
-   "why": "Writes or edits the words in an app so they are clear, short and in the right tone.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI047",
-   "sec": "dcmd",
-   "group": "Marketing copy",
-   "sub": "Commands",
-   "badge": "3 skills · MIT · pinned",
-   "gnote": "Landing-page and sign-up skills from coreyhaines31/marketingskills. Each reads one shared product-marketing file first, so write that once per project.",
-   "best": "Landing page headlines, value statements and calls to action that hold up.",
-   "skipw": "Writing that is not selling anything. Use the writing skills.",
-   "note": "",
-   "t": "/product-marketing",
-   "cmd": "/product-marketing",
-   "p": "/product-marketing for the app",
-   "why": "Asks you questions once and writes the product-marketing file that /copywriting and /cro both read.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI048",
-   "sec": "dcmd",
-   "group": "Marketing copy",
-   "sub": "Commands",
-   "badge": "3 skills · MIT · pinned",
-   "gnote": "Landing-page and sign-up skills from coreyhaines31/marketingskills. Each reads one shared product-marketing file first, so write that once per project.",
-   "best": "Landing page headlines, value statements and calls to action that hold up.",
-   "skipw": "Writing that is not selling anything. Use the writing skills.",
-   "note": "",
-   "t": "/copywriting",
-   "cmd": "/copywriting",
-   "p": "/copywriting the landing page hero",
-   "why": "Writes or rewrites the words on a page. It bans phrases that sound written by AI and asks you to back up every claim.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI049",
-   "sec": "dcmd",
-   "group": "Marketing copy",
-   "sub": "Commands",
-   "badge": "3 skills · MIT · pinned",
-   "gnote": "Landing-page and sign-up skills from coreyhaines31/marketingskills. Each reads one shared product-marketing file first, so write that once per project.",
-   "best": "Landing page headlines, value statements and calls to action that hold up.",
-   "skipw": "Writing that is not selling anything. Use the writing skills.",
-   "note": "",
-   "t": "/cro",
-   "cmd": "/cro",
-   "p": "/cro the signup page",
-   "why": "Finds why a page or form doesn't get people to sign up or buy, and what to change first.",
-   "dmode": "Report only"
-  },
-  {
-   "id": "UI050",
-   "sec": "dcmd",
-   "group": "SwiftUI Pro",
-   "sub": "Command",
-   "badge": "skill · Paul Hudson · pinned",
-   "gnote": "Paul Hudson's rules for modern SwiftUI: views, navigation, how data moves, design and accessibility. Plain text only.",
-   "best": "Reviewing or writing SwiftUI for an iPhone app.",
-   "skipw": "Web work. Swift language questions go to /write-swift.",
-   "note": "Runs only when you type it, because it is a review skill.",
-   "t": "/swiftui-pro",
-   "cmd": "/swiftui-pro",
-   "p": "/swiftui-pro review the task list view",
-   "why": "Reviews SwiftUI code (Apple's app-building toolkit) against current methods and best practice.",
-   "dmode": "Report only"
+   "line": "Opens a live page where you choose colours, type, buttons and other parts of the interface by looking at real options, then sends the agent a proposal.",
+   "gets": "A live studio page and a proposal first. Nothing changes in your app until you approve."
   },
   {
    "id": "UI051",
@@ -4218,7 +3914,7 @@
    "badge": "plugin · 3 commands",
    "gnote": "Careful design for dashboards, admin panels, SaaS apps and tools. Saves your decisions to .interface-design/system.md so spacing, depth and patterns stay the same across sessions.",
    "best": "Dashboards, admin screens, tables, settings and other product screens.",
-   "skipw": "Marketing and landing pages. Use Hallmark or Impeccable for those.",
+   "skipw": "Marketing and landing pages. Use Impeccable for those.",
    "t": "/interface-design",
    "cmd": "/interface-design",
    "p": "/interface-design build a fund comparison table",
@@ -4233,7 +3929,7 @@
    "badge": "plugin · 3 commands",
    "gnote": "Careful design for dashboards, admin panels, SaaS apps and tools. Saves your decisions to .interface-design/system.md so spacing, depth and patterns stay the same across sessions.",
    "best": "Dashboards, admin screens, tables, settings and other product screens.",
-   "skipw": "Marketing and landing pages. Use Hallmark or Impeccable for those.",
+   "skipw": "Marketing and landing pages. Use Impeccable for those.",
    "t": "/interface-design:design-review",
    "cmd": "/interface-design:design-review",
    "p": "/interface-design:design-review the settings page",
@@ -4248,7 +3944,7 @@
    "badge": "plugin · 3 commands",
    "gnote": "Careful design for dashboards, admin panels, SaaS apps and tools. Saves your decisions to .interface-design/system.md so spacing, depth and patterns stay the same across sessions.",
    "best": "Dashboards, admin screens, tables, settings and other product screens.",
-   "skipw": "Marketing and landing pages. Use Hallmark or Impeccable for those.",
+   "skipw": "Marketing and landing pages. Use Impeccable for those.",
    "t": "/interface-design:design-deslop",
    "cmd": "/interface-design:design-deslop",
    "p": "/interface-design:design-deslop",
@@ -4263,316 +3959,12 @@
    "badge": "plugin · 3 commands",
    "gnote": "Careful design for dashboards, admin panels, SaaS apps and tools. Saves your decisions to .interface-design/system.md so spacing, depth and patterns stay the same across sessions.",
    "best": "Dashboards, admin screens, tables, settings and other product screens.",
-   "skipw": "Marketing and landing pages. Use Hallmark or Impeccable for those.",
+   "skipw": "Marketing and landing pages. Use Impeccable for those.",
    "t": "design status / audit / extract",
    "cmd": "design status / audit / extract",
    "p": "Use interface-design to check the dashboard for drift from system.md",
    "why": "Plain requests it understands: summarize the saved design system, check files for drift from it, or find repeated values worth turning into shared patterns.",
    "dmode": "Report only"
-  },
-  {
-   "id": "UI055",
-   "sec": "dcmd",
-   "group": "Hallmark",
-   "sub": "Commands",
-   "badge": "skill · v2.0",
-   "gnote": "Makes new websites and pages look designed instead of generated. It holds every build to a fixed minimum quality, assigns a visual direction so builds don't all look alike, and runs a check before handing back.",
-   "best": "New landing pages and websites that must not look templated.",
-   "skipw": "Small tweaks to an existing design. It only touches existing pages when you say redesign.",
-   "note": "",
-   "t": "/hallmark <prompt>",
-   "cmd": "/hallmark <prompt>",
-   "p": "/hallmark a landing page for a fund research tool",
-   "why": "Designs a new page. It asks once about material, audience, use and tone, then builds the big top section (the hero) first.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI056",
-   "sec": "dcmd",
-   "group": "Hallmark",
-   "sub": "Commands",
-   "badge": "skill · v2.0",
-   "gnote": "Makes new websites and pages look designed instead of generated. It holds every build to a fixed minimum quality, assigns a visual direction so builds don't all look alike, and runs a check before handing back.",
-   "best": "New landing pages and websites that must not look templated.",
-   "skipw": "Small tweaks to an existing design. It only touches existing pages when you say redesign.",
-   "note": "",
-   "t": "/hallmark redesign <path>",
-   "cmd": "/hallmark redesign <path>",
-   "p": "/hallmark redesign src/app/page.tsx",
-   "why": "Fully redesigns an existing page while keeping its content and how it is wired up.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI057",
-   "sec": "dcmd",
-   "group": "Hallmark",
-   "sub": "Commands",
-   "badge": "skill · v2.0",
-   "gnote": "Makes new websites and pages look designed instead of generated. It holds every build to a fixed minimum quality, assigns a visual direction so builds don't all look alike, and runs a check before handing back.",
-   "best": "New landing pages and websites that must not look templated.",
-   "skipw": "Small tweaks to an existing design. It only touches existing pages when you say redesign.",
-   "note": "",
-   "t": "/hallmark audit <path>",
-   "cmd": "/hallmark audit <path>",
-   "p": "/hallmark audit src/app/page.tsx",
-   "why": "Report only. Checks a page against Hallmark's minimum quality bar.",
-   "dmode": "Report only"
-  },
-  {
-   "id": "UI058",
-   "sec": "dcmd",
-   "group": "Hallmark",
-   "sub": "Commands",
-   "badge": "skill · v2.0",
-   "gnote": "Makes new websites and pages look designed instead of generated. It holds every build to a fixed minimum quality, assigns a visual direction so builds don't all look alike, and runs a check before handing back.",
-   "best": "New landing pages and websites that must not look templated.",
-   "skipw": "Small tweaks to an existing design. It only touches existing pages when you say redesign.",
-   "note": "",
-   "t": "Genre families",
-   "cmd": "Genre families",
-   "p": "/hallmark an editorial landing page for a chess coaching app",
-   "why": "It picks from four looks: atmospheric, editorial, modern-minimal, playful. Name one to steer it.",
-   "dmode": "Advice"
-  },
-  {
-   "id": "UI059",
-   "sec": "dcmd",
-   "group": "Emil Kowalski skills",
-   "sub": "Taste and polish",
-   "badge": "15 skills",
-   "gnote": "Motion, polish and frontend craft from Emil Kowalski. The review, find and improve skills only read and do not change code unless you ask.",
-   "best": "Animation, polishing components, testing worst cases and choosing libraries.",
-   "skipw": "Choosing a whole page's visual direction. Hallmark and Impeccable handle that.",
-   "note": "The first time you call most of these, they reply with one line and wait for your question.",
-   "t": "/emil-design-eng",
-   "cmd": "/emil-design-eng",
-   "p": "/emil-design-eng review this button component",
-   "why": "Emil's core approach to polish, component design and the small details users never notice. Reviews in a fixed format.",
-   "dmode": "Report only"
-  },
-  {
-   "id": "UI060",
-   "sec": "dcmd",
-   "group": "Emil Kowalski skills",
-   "sub": "Taste and polish",
-   "badge": "15 skills",
-   "gnote": "Motion, polish and frontend craft from Emil Kowalski. The review, find and improve skills only read and do not change code unless you ask.",
-   "best": "Animation, polishing components, testing worst cases and choosing libraries.",
-   "skipw": "Choosing a whole page's visual direction. Hallmark and Impeccable handle that.",
-   "note": "The first time you call most of these, they reply with one line and wait for your question.",
-   "t": "/apple-design",
-   "cmd": "/apple-design",
-   "p": "/apple-design make this bottom sheet draggable",
-   "why": "Apple-style smooth, physical-feeling web interfaces: gestures, springy motion, slide-up sheets, see-through layers, typography.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI061",
-   "sec": "dcmd",
-   "group": "Emil Kowalski skills",
-   "sub": "Taste and polish",
-   "badge": "15 skills",
-   "gnote": "Motion, polish and frontend craft from Emil Kowalski. The review, find and improve skills only read and do not change code unless you ask.",
-   "best": "Animation, polishing components, testing worst cases and choosing libraries.",
-   "skipw": "Choosing a whole page's visual direction. Hallmark and Impeccable handle that.",
-   "note": "The first time you call most of these, they reply with one line and wait for your question.",
-   "t": "/break-ui",
-   "cmd": "/break-ui",
-   "p": "/break-ui the player card",
-   "why": "Fills a component with the worst realistic data (long names, emoji, zero items, huge numbers) behind an on/off switch and reports what broke.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI062",
-   "sec": "dcmd",
-   "group": "Emil Kowalski skills",
-   "sub": "Taste and polish",
-   "badge": "15 skills",
-   "gnote": "Motion, polish and frontend craft from Emil Kowalski. The review, find and improve skills only read and do not change code unless you ask.",
-   "best": "Animation, polishing components, testing worst cases and choosing libraries.",
-   "skipw": "Choosing a whole page's visual direction. Hallmark and Impeccable handle that.",
-   "note": "The first time you call most of these, they reply with one line and wait for your question.",
-   "t": "/prototype",
-   "cmd": "/prototype",
-   "p": "/prototype a team switcher x4",
-   "why": "Builds 3 truly different versions you can switch between. Add x5 for more. Then try variations or keep one.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI063",
-   "sec": "dcmd",
-   "group": "Emil Kowalski skills",
-   "sub": "Animation: build",
-   "badge": "15 skills",
-   "gnote": "Motion, polish and frontend craft from Emil Kowalski. The review, find and improve skills only read and do not change code unless you ask.",
-   "best": "Animation, polishing components, testing worst cases and choosing libraries.",
-   "skipw": "Choosing a whole page's visual direction. Hallmark and Impeccable handle that.",
-   "note": "The first time you call most of these, they reply with one line and wait for your question.",
-   "t": "/animate",
-   "cmd": "/animate",
-   "p": "/animate the dropdown menu",
-   "why": "Builds an animation in order: should it animate, why, which tool, what moves, how it speeds and slows, what happens if interrupted, and a version for people who turn motion off.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI064",
-   "sec": "dcmd",
-   "group": "Emil Kowalski skills",
-   "sub": "Animation: build",
-   "badge": "15 skills",
-   "gnote": "Motion, polish and frontend craft from Emil Kowalski. The review, find and improve skills only read and do not change code unless you ask.",
-   "best": "Animation, polishing components, testing worst cases and choosing libraries.",
-   "skipw": "Choosing a whole page's visual direction. Hallmark and Impeccable handle that.",
-   "note": "The first time you call most of these, they reply with one line and wait for your question.",
-   "t": "/animate-expo",
-   "cmd": "/animate-expo",
-   "p": "/animate-expo a swipe-to-dismiss card",
-   "why": "The same idea for phone apps built with React Native and Expo: Reanimated, gestures, slide-up sheets, haptics (vibration feedback).",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI065",
-   "sec": "dcmd",
-   "group": "Emil Kowalski skills",
-   "sub": "Animation: build",
-   "badge": "15 skills",
-   "gnote": "Motion, polish and frontend craft from Emil Kowalski. The review, find and improve skills only read and do not change code unless you ask.",
-   "best": "Animation, polishing components, testing worst cases and choosing libraries.",
-   "skipw": "Choosing a whole page's visual direction. Hallmark and Impeccable handle that.",
-   "note": "The first time you call most of these, they reply with one line and wait for your question.",
-   "t": "/animation-vocabulary",
-   "cmd": "/animation-vocabulary",
-   "p": "/animation-vocabulary what's it called when a list item bounces in?",
-   "why": "Turns a vague description of motion into the right term to use in a prompt.",
-   "dmode": "Advice"
-  },
-  {
-   "id": "UI066",
-   "sec": "dcmd",
-   "group": "Emil Kowalski skills",
-   "sub": "Animation: review and plan",
-   "badge": "15 skills",
-   "gnote": "Motion, polish and frontend craft from Emil Kowalski. The review, find and improve skills only read and do not change code unless you ask.",
-   "best": "Animation, polishing components, testing worst cases and choosing libraries.",
-   "skipw": "Choosing a whole page's visual direction. Hallmark and Impeccable handle that.",
-   "note": "The first time you call most of these, they reply with one line and wait for your question.",
-   "t": "/review-animations",
-   "cmd": "/review-animations",
-   "p": "/review-animations src/components/Modal.tsx",
-   "why": "Strict review of animation code against Emil's ten standards. It flags problems by default.",
-   "dmode": "Report only"
-  },
-  {
-   "id": "UI067",
-   "sec": "dcmd",
-   "group": "Emil Kowalski skills",
-   "sub": "Animation: review and plan",
-   "badge": "15 skills",
-   "gnote": "Motion, polish and frontend craft from Emil Kowalski. The review, find and improve skills only read and do not change code unless you ask.",
-   "best": "Animation, polishing components, testing worst cases and choosing libraries.",
-   "skipw": "Choosing a whole page's visual direction. Hallmark and Impeccable handle that.",
-   "note": "The first time you call most of these, they reply with one line and wait for your question.",
-   "t": "/find-animation-opportunities",
-   "cmd": "/find-animation-opportunities",
-   "p": "/find-animation-opportunities the onboarding flow",
-   "why": "Read-only sweep for places that should animate, with exact settings. It rules out the rest.",
-   "dmode": "Report only"
-  },
-  {
-   "id": "UI068",
-   "sec": "dcmd",
-   "group": "Emil Kowalski skills",
-   "sub": "Animation: review and plan",
-   "badge": "15 skills",
-   "gnote": "Motion, polish and frontend craft from Emil Kowalski. The review, find and improve skills only read and do not change code unless you ask.",
-   "best": "Animation, polishing components, testing worst cases and choosing libraries.",
-   "skipw": "Choosing a whole page's visual direction. Hallmark and Impeccable handle that.",
-   "note": "The first time you call most of these, they reply with one line and wait for your question.",
-   "t": "/improve-animations",
-   "cmd": "/improve-animations",
-   "p": "/improve-animations deep performance",
-   "why": "Checks all motion in a codebase and writes plans for other agents to carry out. Variants: quick, deep, a focus like performance, plan, execute, reconcile.",
-   "dmode": "Report only"
-  },
-  {
-   "id": "UI069",
-   "sec": "dcmd",
-   "group": "Emil Kowalski skills",
-   "sub": "Animation: review and plan",
-   "badge": "15 skills",
-   "gnote": "Motion, polish and frontend craft from Emil Kowalski. The review, find and improve skills only read and do not change code unless you ask.",
-   "best": "Animation, polishing components, testing worst cases and choosing libraries.",
-   "skipw": "Choosing a whole page's visual direction. Hallmark and Impeccable handle that.",
-   "note": "The first time you call most of these, they reply with one line and wait for your question.",
-   "t": "/animation-performance",
-   "cmd": "/animation-performance",
-   "p": "/animation-performance the scroll reveal stutters",
-   "why": "Fixes animation that stutters or drops frames. Covers properties the browser can animate cheaply, CSS vs JavaScript, and the will-change hint.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI070",
-   "sec": "dcmd",
-   "group": "Emil Kowalski skills",
-   "sub": "Libraries and platform",
-   "badge": "15 skills",
-   "gnote": "Motion, polish and frontend craft from Emil Kowalski. The review, find and improve skills only read and do not change code unless you ask.",
-   "best": "Animation, polishing components, testing worst cases and choosing libraries.",
-   "skipw": "Choosing a whole page's visual direction. Hallmark and Impeccable handle that.",
-   "note": "The first time you call most of these, they reply with one line and wait for your question.",
-   "t": "/pick-ui-library",
-   "cmd": "/pick-ui-library",
-   "p": "/pick-ui-library drag and drop for a kanban",
-   "why": "Opinionated library picks for numbers, one-time login codes, charts, command menus, drag and drop, pop-up notices (toasts), app state and styling.",
-   "dmode": "Advice"
-  },
-  {
-   "id": "UI071",
-   "sec": "dcmd",
-   "group": "Emil Kowalski skills",
-   "sub": "Libraries and platform",
-   "badge": "15 skills",
-   "gnote": "Motion, polish and frontend craft from Emil Kowalski. The review, find and improve skills only read and do not change code unless you ask.",
-   "best": "Animation, polishing components, testing worst cases and choosing libraries.",
-   "skipw": "Choosing a whole page's visual direction. Hallmark and Impeccable handle that.",
-   "note": "The first time you call most of these, they reply with one line and wait for your question.",
-   "t": "/ask-sonner",
-   "cmd": "/ask-sonner",
-   "p": "/ask-sonner toasts sit behind my modal",
-   "why": "The Sonner pop-up notice (toast) library: setup, notices that track a running task, styling, and fixes for toasts that do not show.",
-   "dmode": "Advice"
-  },
-  {
-   "id": "UI072",
-   "sec": "dcmd",
-   "group": "Emil Kowalski skills",
-   "sub": "Libraries and platform",
-   "badge": "15 skills",
-   "gnote": "Motion, polish and frontend craft from Emil Kowalski. The review, find and improve skills only read and do not change code unless you ask.",
-   "best": "Animation, polishing components, testing worst cases and choosing libraries.",
-   "skipw": "Choosing a whole page's visual direction. Hallmark and Impeccable handle that.",
-   "note": "The first time you call most of these, they reply with one line and wait for your question.",
-   "t": "/mobile-native",
-   "cmd": "/mobile-native",
-   "p": "/mobile-native the checkout page",
-   "why": "Makes a web app feel like an installed app on a phone: tap flashes, the full-screen height bug, inputs that zoom the page, the notch, pull-to-refresh.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI073",
-   "sec": "dcmd",
-   "group": "Emil Kowalski skills",
-   "sub": "Libraries and platform",
-   "badge": "15 skills",
-   "gnote": "Motion, polish and frontend craft from Emil Kowalski. The review, find and improve skills only read and do not change code unless you ask.",
-   "best": "Animation, polishing components, testing worst cases and choosing libraries.",
-   "skipw": "Choosing a whole page's visual direction. Hallmark and Impeccable handle that.",
-   "note": "The first time you call most of these, they reply with one line and wait for your question.",
-   "t": "/write-swift",
-   "cmd": "/write-swift",
-   "p": "/write-swift fix this data race",
-   "why": "Modern Swift for Apple apps: Swift 6 concurrency (code safely running at the same time), value types, Swift Testing, memory management (ARC) and performance.",
-   "dmode": "Changes code"
   },
   {
    "id": "UI100",
@@ -4706,8 +4098,8 @@
    "badge": "plugin · namespaced",
    "gnote": "Anthropic's sample skills. Call them as example-skills:<name> followed by what you want.",
    "best": "Quick themes, art, GIFs, and Playwright tests (automated browser clicks) of an app running on your computer.",
-   "skipw": "Setting the visual direction of real product UI. Hallmark and Impeccable are stronger there.",
-   "note": "frontend-design overlaps with Hallmark and Impeccable. For new pages prefer Hallmark; use frontend-design as the lighter option. The pack's non-design skills (documents, decks, MCP and skill building) are left out of this guide.",
+   "skipw": "Setting the visual direction of real product UI. Impeccable is stronger there.",
+   "note": "frontend-design overlaps with Impeccable; use frontend-design as the lighter option. The pack's non-design skills (documents, decks, MCP and skill building) are left out of this guide.",
    "t": "example-skills:frontend-design",
    "cmd": "example-skills:frontend-design",
    "p": "example-skills:frontend-design a landing page for a coaching app",
@@ -4722,8 +4114,8 @@
    "badge": "plugin · namespaced",
    "gnote": "Anthropic's sample skills. Call them as example-skills:<name> followed by what you want.",
    "best": "Quick themes, art, GIFs, and Playwright tests (automated browser clicks) of an app running on your computer.",
-   "skipw": "Setting the visual direction of real product UI. Hallmark and Impeccable are stronger there.",
-   "note": "frontend-design overlaps with Hallmark and Impeccable. For new pages prefer Hallmark; use frontend-design as the lighter option. The pack's non-design skills (documents, decks, MCP and skill building) are left out of this guide.",
+   "skipw": "Setting the visual direction of real product UI. Impeccable is stronger there.",
+   "note": "frontend-design overlaps with Impeccable; use frontend-design as the lighter option. The pack's non-design skills (documents, decks, MCP and skill building) are left out of this guide.",
    "t": "example-skills:theme-factory",
    "cmd": "example-skills:theme-factory",
    "p": "example-skills:theme-factory apply ocean-depths to this deck",
@@ -4738,8 +4130,8 @@
    "badge": "plugin · namespaced",
    "gnote": "Anthropic's sample skills. Call them as example-skills:<name> followed by what you want.",
    "best": "Quick themes, art, GIFs, and Playwright tests (automated browser clicks) of an app running on your computer.",
-   "skipw": "Setting the visual direction of real product UI. Hallmark and Impeccable are stronger there.",
-   "note": "frontend-design overlaps with Hallmark and Impeccable. For new pages prefer Hallmark; use frontend-design as the lighter option. The pack's non-design skills (documents, decks, MCP and skill building) are left out of this guide.",
+   "skipw": "Setting the visual direction of real product UI. Impeccable is stronger there.",
+   "note": "frontend-design overlaps with Impeccable; use frontend-design as the lighter option. The pack's non-design skills (documents, decks, MCP and skill building) are left out of this guide.",
    "t": "example-skills:canvas-design",
    "cmd": "example-skills:canvas-design",
    "p": "example-skills:canvas-design a poster for a chess tournament",
@@ -4754,8 +4146,8 @@
    "badge": "plugin · namespaced",
    "gnote": "Anthropic's sample skills. Call them as example-skills:<name> followed by what you want.",
    "best": "Quick themes, art, GIFs, and Playwright tests (automated browser clicks) of an app running on your computer.",
-   "skipw": "Setting the visual direction of real product UI. Hallmark and Impeccable are stronger there.",
-   "note": "frontend-design overlaps with Hallmark and Impeccable. For new pages prefer Hallmark; use frontend-design as the lighter option. The pack's non-design skills (documents, decks, MCP and skill building) are left out of this guide.",
+   "skipw": "Setting the visual direction of real product UI. Impeccable is stronger there.",
+   "note": "frontend-design overlaps with Impeccable; use frontend-design as the lighter option. The pack's non-design skills (documents, decks, MCP and skill building) are left out of this guide.",
    "t": "example-skills:brand-guidelines",
    "cmd": "example-skills:brand-guidelines",
    "p": "example-skills:brand-guidelines style this page",
@@ -4770,8 +4162,8 @@
    "badge": "plugin · namespaced",
    "gnote": "Anthropic's sample skills. Call them as example-skills:<name> followed by what you want.",
    "best": "Quick themes, art, GIFs, and Playwright tests (automated browser clicks) of an app running on your computer.",
-   "skipw": "Setting the visual direction of real product UI. Hallmark and Impeccable are stronger there.",
-   "note": "frontend-design overlaps with Hallmark and Impeccable. For new pages prefer Hallmark; use frontend-design as the lighter option. The pack's non-design skills (documents, decks, MCP and skill building) are left out of this guide.",
+   "skipw": "Setting the visual direction of real product UI. Impeccable is stronger there.",
+   "note": "frontend-design overlaps with Impeccable; use frontend-design as the lighter option. The pack's non-design skills (documents, decks, MCP and skill building) are left out of this guide.",
    "t": "example-skills:algorithmic-art",
    "cmd": "example-skills:algorithmic-art",
    "p": "example-skills:algorithmic-art a flow-field piece I can tweak",
@@ -4786,8 +4178,8 @@
    "badge": "plugin · namespaced",
    "gnote": "Anthropic's sample skills. Call them as example-skills:<name> followed by what you want.",
    "best": "Quick themes, art, GIFs, and Playwright tests (automated browser clicks) of an app running on your computer.",
-   "skipw": "Setting the visual direction of real product UI. Hallmark and Impeccable are stronger there.",
-   "note": "frontend-design overlaps with Hallmark and Impeccable. For new pages prefer Hallmark; use frontend-design as the lighter option. The pack's non-design skills (documents, decks, MCP and skill building) are left out of this guide.",
+   "skipw": "Setting the visual direction of real product UI. Impeccable is stronger there.",
+   "note": "frontend-design overlaps with Impeccable; use frontend-design as the lighter option. The pack's non-design skills (documents, decks, MCP and skill building) are left out of this guide.",
    "t": "example-skills:slack-gif-creator",
    "cmd": "example-skills:slack-gif-creator",
    "p": "example-skills:slack-gif-creator a rook sliding across the board",
@@ -4802,8 +4194,8 @@
    "badge": "plugin · namespaced",
    "gnote": "Anthropic's sample skills. Call them as example-skills:<name> followed by what you want.",
    "best": "Quick themes, art, GIFs, and Playwright tests (automated browser clicks) of an app running on your computer.",
-   "skipw": "Setting the visual direction of real product UI. Hallmark and Impeccable are stronger there.",
-   "note": "frontend-design overlaps with Hallmark and Impeccable. For new pages prefer Hallmark; use frontend-design as the lighter option. The pack's non-design skills (documents, decks, MCP and skill building) are left out of this guide.",
+   "skipw": "Setting the visual direction of real product UI. Impeccable is stronger there.",
+   "note": "frontend-design overlaps with Impeccable; use frontend-design as the lighter option. The pack's non-design skills (documents, decks, MCP and skill building) are left out of this guide.",
    "t": "example-skills:webapp-testing",
    "cmd": "example-skills:webapp-testing",
    "p": "example-skills:webapp-testing the signup flow on localhost:3000",
@@ -4818,8 +4210,8 @@
    "badge": "plugin · namespaced",
    "gnote": "Anthropic's sample skills. Call them as example-skills:<name> followed by what you want.",
    "best": "Quick themes, art, GIFs, and Playwright tests (automated browser clicks) of an app running on your computer.",
-   "skipw": "Setting the visual direction of real product UI. Hallmark and Impeccable are stronger there.",
-   "note": "frontend-design overlaps with Hallmark and Impeccable. For new pages prefer Hallmark; use frontend-design as the lighter option. The pack's non-design skills (documents, decks, MCP and skill building) are left out of this guide.",
+   "skipw": "Setting the visual direction of real product UI. Impeccable is stronger there.",
+   "note": "frontend-design overlaps with Impeccable; use frontend-design as the lighter option. The pack's non-design skills (documents, decks, MCP and skill building) are left out of this guide.",
    "t": "example-skills:web-artifacts-builder",
    "cmd": "example-skills:web-artifacts-builder",
    "p": "example-skills:web-artifacts-builder a multi-view artifact with routing",
@@ -4832,7 +4224,7 @@
    "group": "Fix writing",
    "sub": "Command",
    "badge": "design-kit plugin",
-   "gnote": "One command for text you dislike. It works out what kind of text it is, reads the project's voice and word list, picks the right rules from Humanizer, Sepia, Stop Slop or Impeccable clarify, and scores it with slop-guard before and after.",
+   "gnote": "One command for text you dislike. It works out what kind of text it is, reads the project's voice and word list, picks the right rules from Humanizer or Sepia, hands interface wording to /keen words, and scores it with slop-guard before and after.",
    "best": "Any section of text you just want fixed without picking a skill.",
    "skipw": "A whole docs folder at once. Run Vale first to find the worst files.",
    "note": "Reads PRODUCT.md, DESIGN.md, CLAUDE.md and Vale's accepted words when they exist, so product names stay and the tone matches the project.",
@@ -4955,22 +4347,6 @@
    "p": "vale docs/",
    "why": "The Vale checker itself, run in a terminal from the repo's main folder.",
    "dmode": "Report only"
-  },
-  {
-   "id": "UI091",
-   "sec": "dcmd",
-   "group": "Stop Slop",
-   "sub": "Command",
-   "badge": "skill · hardikpandya",
-   "gnote": "A strict rulebook Claude follows while it writes, so AI tells never make it in. It scores the draft 1 to 10 on directness, rhythm, trust, authenticity and density, and revises anything under 35 of 50.",
-   "best": "Writing something new that has to sound human from the first draft: posts, landing copy, bios, emails.",
-   "skipw": "Technical docs and anything with real uncertainty. It bans all adverbs, em dashes and hedging, which can remove correct warnings. Use Humanizer or Sepia there.",
-   "note": "",
-   "t": "/stop-slop",
-   "cmd": "/stop-slop",
-   "p": "/stop-slop write the launch post",
-   "why": "Writes or rewrites text under its rules: no filler openers, no not-X-but-Y, no passive voice, no lists of three, varied sentence length.",
-   "dmode": "Changes code"
   },
   {
    "id": "UI092",
@@ -5108,27 +4484,27 @@
    "why": "From blank to a shipped page that does not look templated.",
    "steps": [
     [
-     "/impeccable init",
-     "once per project, so later passes know the brand"
+     "/keen init",
+     "once per project, so later jobs know who the product is for"
     ],
     [
-     "/hallmark <prompt>",
-     "build the page in a chosen genre"
+     "/keen create",
+     "an original direction for the page, built"
     ],
     [
-     "/break-ui",
-     "stress the hero and cards with ugly data"
+     "/keen harden",
+     "long names, empty states and slow loads"
     ],
     [
-     "/web-design-guidelines <path>",
-     "rule check before shipping"
+     "/keen audit",
+     "measured checks before shipping"
     ],
     [
-     "/impeccable polish",
-     "final spacing and detail pass"
+     "/keen polish",
+     "the finishing pass"
     ]
    ],
-   "p": "New landing page. From blank to a shipped page that does not look templated.\nRun these in order, and check in with me between steps:\n1. /impeccable init: once per project, so later passes know the brand\n2. /hallmark <prompt>: build the page in a chosen genre\n3. /break-ui: stress the hero and cards with ugly data\n4. /web-design-guidelines <path>: rule check before shipping\n5. /impeccable polish: final spacing and detail pass",
+   "p": "New landing page. From blank to a shipped page that does not look templated.\nRun these in order, and check in with me between steps:\n1. /keen init: once per project, so later jobs know who the product is for\n2. /keen create: an original direction for the page, built\n3. /keen harden: long names, empty states and slow loads\n4. /keen audit: measured checks before shipping\n5. /keen polish: the finishing pass",
    "dmode": "Changes code"
   },
   {
@@ -5136,30 +4512,26 @@
    "sec": "recipe",
    "group": "Design recipes",
    "t": "New dashboard or tool",
-   "why": "Product screens with a design system that stays consistent next session.",
+   "why": "A product screen planned first, built, then tested with ugly data.",
    "steps": [
     [
-     "/impeccable shape",
-     "agree the screen's job and layout first"
+     "/keen shape",
+     "agree the screen's job and pick a layout first"
     ],
     [
-     "/interface-design",
-     "build it and save system.md"
+     "/keen create",
+     "build it from the brief"
     ],
     [
-     "/break-ui",
-     "long names, zero rows, huge numbers"
+     "/keen harden",
+     "long names, zero rows, huge numbers, errors and loading"
     ],
     [
-     "/impeccable harden",
-     "error, loading and empty states"
-    ],
-    [
-     "/interface-design:design-review",
-     "strict approval pass"
+     "/keen critique",
+     "what is still wrong, most important first"
     ]
    ],
-   "p": "New dashboard or tool. Product UI with a system that stays consistent next session.\nRun these in order, and check in with me between steps:\n1. /impeccable shape: agree the screen's job and layout first\n2. /interface-design: build it and save system.md\n3. /break-ui: long names, zero rows, huge numbers\n4. /impeccable harden: error, loading and empty states\n5. /interface-design:design-review: strict approval pass",
+   "p": "New dashboard or tool. A product screen planned first, built, then tested with ugly data.\nRun these in order, and check in with me between steps:\n1. /keen shape: agree the screen's job and pick a layout first\n2. /keen create: build it from the brief\n3. /keen harden: long names, zero rows, huge numbers, errors and loading\n4. /keen critique: what is still wrong, most important first",
    "dmode": "Changes code"
   },
   {
@@ -5170,27 +4542,27 @@
    "why": "Find out why, then fix the worst of it. Stays inside your design system.",
    "steps": [
     [
-     "/impeccable critique <page>",
-     "scored review: what's wrong and what to fix first"
+     "/keen critique <page>",
+     "what's wrong and what to fix first"
     ],
     [
-     "/impeccable typeset",
-     "if the critique flagged hierarchy or type"
+     "/keen type",
+     "if the critique flagged text sizes or reading order"
     ],
     [
-     "/impeccable layout",
-     "if it flagged spacing or structure"
+     "/keen layout",
+     "if it flagged position or grouping"
     ],
     [
-     "/impeccable colorize",
-     "if it flagged flat or muddy color"
+     "/keen colour",
+     "if it flagged flat or clashing colour"
     ],
     [
-     "/impeccable polish",
-     "tidy up after the bigger passes"
+     "/keen polish",
+     "finish after the bigger passes"
     ]
    ],
-   "p": "This page kind of stinks. Find out why, then fix the worst of it. Stays inside your design system.\nRun these in order, and check in with me between steps:\n1. /impeccable critique <page>: scored review: what's wrong and what to fix first\n2. /impeccable typeset: if the critique flagged hierarchy or type\n3. /impeccable layout: if it flagged spacing or structure\n4. /impeccable colorize: if it flagged flat or muddy color\n5. /impeccable polish: tidy up after the bigger passes",
+   "p": "This page kind of stinks. Find out why, then fix the worst of it. Stays inside your design system.\nRun these in order, and check in with me between steps:\n1. /keen critique <page>: what's wrong and what to fix first\n2. /keen type: if the critique flagged text sizes or reading order\n3. /keen layout: if it flagged position or grouping\n4. /keen colour: if it flagged flat or clashing colour\n5. /keen polish: finish after the bigger passes",
    "dmode": "Changes code"
   },
   {
@@ -5201,23 +4573,23 @@
    "why": "Let it suggest new fonts, colors and hierarchy even if that breaks the design system.",
    "steps": [
     [
-     "/impeccable critique <page>, ignore DESIGN.md and suggest new fonts, colors and hierarchy",
+     "/keen critique <page>, ignore DESIGN.md and suggest new fonts, colours and hierarchy",
      "a critique that isn't held to the current system"
     ],
     [
-     "/prototype <page> x3",
-     "three different directions to look at side by side"
+     "/keen create <page>",
+     "a new direction for the page, built"
     ],
     [
-     "/impeccable bolder",
-     "push the winner further"
+     "/keen bolder",
+     "push it further"
     ],
     [
-     "/impeccable document",
+     "/keen document",
      "save the new look as the design system"
     ]
    ],
-   "p": "Rethink it, rules off. Let it suggest new fonts, colors and hierarchy even if that breaks the design system.\nRun these in order, and check in with me between steps:\n1. /impeccable critique <page>, ignore DESIGN.md and suggest new fonts, colors and hierarchy: a critique that isn't held to the current system\n2. /prototype <page> x3: three different directions to look at side by side\n3. /impeccable bolder: push the winner further\n4. /impeccable document: save the new look as the design system",
+   "p": "Rethink it, rules off. Let it suggest new fonts, colors and hierarchy even if that breaks the design system.\nRun these in order, and check in with me between steps:\n1. /keen critique <page>, ignore DESIGN.md and suggest new fonts, colours and hierarchy: a critique that isn't held to the current system\n2. /keen create <page>: a new direction for the page, built\n3. /keen bolder: push it further\n4. /keen document: save the new look as the design system",
    "dmode": "Changes code"
   },
   {
@@ -5228,23 +4600,23 @@
    "why": "Rescue a bland or generic screen without starting over.",
    "steps": [
     [
-     "/interface-design:design-deslop",
-     "strip the generic tells"
+     "/keen critique",
+     "name what makes it look generic"
     ],
     [
-     "/impeccable typeset",
-     "real type hierarchy"
+     "/keen type",
+     "a real order of text sizes"
     ],
     [
-     "/impeccable bolder",
+     "/keen bolder",
      "give it a point of view"
     ],
     [
-     "/impeccable polish",
-     "tidy what the bigger passes left"
+     "/keen polish",
+     "finish what the bigger passes left"
     ]
    ],
-   "p": "It looks AI-generated. Rescue a bland or generic screen without starting over.\nRun these in order, and check in with me between steps:\n1. /interface-design:design-deslop: strip the generic tells\n2. /impeccable typeset: real type hierarchy\n3. /impeccable bolder: give it a point of view\n4. /impeccable polish: tidy what the bigger passes left",
+   "p": "It looks AI-generated. Rescue a bland or generic screen without starting over.\nRun these in order, and check in with me between steps:\n1. /keen critique: name what makes it look generic\n2. /keen type: a real order of text sizes\n3. /keen bolder: give it a point of view\n4. /keen polish: finish what the bigger passes left",
    "dmode": "Changes code"
   },
   {
@@ -5255,23 +4627,23 @@
    "why": "Add animation where it helps and nowhere else.",
    "steps": [
     [
-     "/find-animation-opportunities",
-     "read-only list of where motion earns its place"
+     "/motion review",
+     "where motion earns its place and what to cut, with frames as evidence"
     ],
     [
-     "/animate",
-     "build the chosen ones"
+     "/motion build",
+     "build the chosen ones, one at a time"
     ],
     [
-     "/review-animations",
-     "check against the ten standards"
+     "/motion review",
+     "check the result"
     ],
     [
-     "/animation-performance",
-     "only if anything drops frames"
+     "/motion fix",
+     "only if anything stutters or drops frames"
     ]
    ],
-   "p": "Motion done properly. Add animation where it helps and nowhere else.\nRun these in order, and check in with me between steps:\n1. /find-animation-opportunities: read-only list of where motion earns its place\n2. /animate: build the chosen ones\n3. /review-animations: check against the ten standards\n4. /animation-performance: only if anything drops frames",
+   "p": "Motion done properly. Add animation where it helps and nowhere else.\nRun these in order, and check in with me between steps:\n1. /motion review: where motion earns its place and what to cut, with frames as evidence\n2. /motion build: build the chosen ones, one at a time\n3. /motion review: check the result\n4. /motion fix: only if anything stutters or drops frames",
    "dmode": "Changes code"
   },
   {
@@ -5279,26 +4651,26 @@
    "sec": "recipe",
    "group": "Design recipes",
    "t": "Pre-ship check",
-   "why": "Catch problems before users do. The first three only report.",
+   "why": "Catch problems before users do. The first two only report.",
    "steps": [
     [
-     "/impeccable audit",
-     "accessibility, performance, theming, scored"
+     "/keen audit",
+     "measured: can everyone read it, press it and use it"
     ],
     [
-     "/web-design-guidelines <path>",
-     "file:line rule findings"
+     "/viewport-proof",
+     "proof it works at every screen size"
     ],
     [
-     "example-skills:webapp-testing",
-     "click through the real flow in a browser"
+     "/keen harden",
+     "real data, errors and slow loads"
     ],
     [
-     "/impeccable polish",
-     "fix what the reports found"
+     "/keen polish",
+     "fix the small things the reports found"
     ]
    ],
-   "p": "Pre-ship check. Catch problems before users do. The first three only report.\nRun these in order, and check in with me between steps:\n1. /impeccable audit: accessibility, performance, theming, scored\n2. /web-design-guidelines <path>: file:line rule findings\n3. example-skills:webapp-testing: click through the real flow in a browser\n4. /impeccable polish: fix what the reports found",
+   "p": "Pre-ship check. Catch problems before users do. The first two only report.\nRun these in order, and check in with me between steps:\n1. /keen audit: measured: can everyone read it, press it and use it\n2. /viewport-proof: proof it works at every screen size\n3. /keen harden: real data, errors and slow loads\n4. /keen polish: fix the small things the reports found",
    "dmode": "Changes code"
   },
   {
@@ -5309,19 +4681,19 @@
    "why": "Make a web app feel like an installed app instead of a website.",
    "steps": [
     [
-     "/impeccable adapt",
-     "layout across screen sizes"
+     "/keen adapt",
+     "layout and touch at phone size"
     ],
     [
-     "/mobile-native",
-     "tap, notch, 100vh and input-zoom fixes"
-    ],
-    [
-     "/apple-design",
+     "/motion build",
      "gestures, sheets and springs where it matters"
+    ],
+    [
+     "/viewport-proof",
+     "screenshots at each size as proof"
     ]
    ],
-   "p": "Feels right on a phone. Make a web app feel installed rather than browsed.\nRun these in order, and check in with me between steps:\n1. /impeccable adapt: layout across screen sizes\n2. /mobile-native: tap, notch, 100vh and input-zoom fixes\n3. /apple-design: gestures, sheets and springs where it matters",
+   "p": "Feels right on a phone. Make a web app feel like an installed app instead of a website.\nRun these in order, and check in with me between steps:\n1. /keen adapt: layout and touch at phone size\n2. /motion build: gestures, sheets and springs where it matters\n3. /viewport-proof: screenshots at each size as proof",
    "dmode": "Changes code"
   },
   {
@@ -5332,73 +4704,19 @@
    "why": "See real options instead of arguing about one.",
    "steps": [
     [
-     "/impeccable shape",
-     "write the brief"
+     "/keen shape",
+     "write the brief and choose from three rough layouts"
     ],
     [
-     "/prototype <component> x3",
-     "three genuinely different versions"
+     "/keen variants <component>",
+     "two or three real versions beside the original"
     ],
     [
-     "/impeccable live",
-     "refine the winner in the running app"
+     "/keen polish",
+     "finish the one you picked"
     ]
    ],
-   "p": "Explore before committing. See real options instead of arguing about one.\nRun these in order, and check in with me between steps:\n1. /impeccable shape: write the brief\n2. /prototype <component> x3: three genuinely different versions\n3. /impeccable live: refine the winner in the running app",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "RC10",
-   "sec": "recipe",
-   "group": "Design recipes",
-   "t": "Clean up a repo's docs",
-   "why": "Get a noisy first run of Vale (the prose checker) down to problems worth fixing.",
-   "steps": [
-    [
-     "/vale:triage",
-     "decide per rule: fix, downgrade or switch off"
-    ],
-    [
-     "/vale:vocab",
-     "teach it your product names"
-    ],
-    [
-     "/vale:fix",
-     "fix the error-level alerts that remain"
-    ],
-    [
-     "/humanizer",
-     "rewrite the pages that still read as machine-made"
-    ]
-   ],
-   "p": "Clean up a repo's docs. Get a noisy first Vale run down to something worth fixing.\nRun these in order, and check in with me between steps:\n1. /vale:triage: decide per rule: fix, downgrade or switch off\n2. /vale:vocab: teach it your product names\n3. /vale:fix: fix the error-level alerts that remain\n4. /humanizer: rewrite the pages that still read as machine-made",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "RC11",
-   "sec": "recipe",
-   "group": "Design recipes",
-   "t": "Write prose that doesn't sound like AI",
-   "why": "Take one piece of writing from draft to ready to send.",
-   "steps": [
-    [
-     "/stop-slop",
-     "draft it with the anti-AI rules on"
-    ],
-    [
-     "/slop-guard",
-     "get a score and the list of AI phrases"
-    ],
-    [
-     "/humanizer",
-     "rewrite those phrases, facts unchanged"
-    ],
-    [
-     "/slop-guard",
-     "score again; it should go up"
-    ]
-   ],
-   "p": "Write prose that doesn't sound like AI. One piece of prose from draft to sendable.\nRun these in order, and check in with me between steps:\n1. /stop-slop: draft it with the anti-AI rules on\n2. /slop-guard: get a score and the list of AI phrases\n3. /humanizer: rewrite those phrases, facts unchanged\n4. /slop-guard: score again; it should go up",
+   "p": "Explore before committing. See real options instead of arguing about one.\nRun these in order, and check in with me between steps:\n1. /keen shape: write the brief and choose from three rough layouts\n2. /keen variants <component>: two or three real versions beside the original\n3. /keen polish: finish the one you picked",
    "dmode": "Changes code"
   },
   {
@@ -5406,61 +4724,30 @@
    "sec": "recipe",
    "group": "Design recipes",
    "t": "Type and color system from scratch",
-   "why": "Fonts, a palette scale and dark mode, saved so every later pass uses them.",
+   "why": "Typefaces and a palette, chosen on a live page and saved so every later pass uses them.",
    "steps": [
     [
-     "/web-typography",
-     "pick and pair the faces, set the type scale"
+     "/studio colours and type",
+     "choose the palette and typefaces on a live page, then send the proposal"
     ],
     [
-     "/oklch-skill",
-     "palette scale, dark mode, contrast, Tailwind tokens"
+     "/keen type",
+     "a small set of text sizes, each with one purpose"
     ],
     [
-     "/impeccable document",
+     "/keen colour",
+     "each colour gets a purpose, and everything can be read"
+    ],
+    [
+     "/keen document",
      "save both as DESIGN.md"
     ],
     [
-     "/impeccable audit",
-     "check contrast and theming held up"
+     "/keen audit",
+     "check contrast held up"
     ]
    ],
-   "p": "Type and color system from scratch. Fonts, a palette scale and dark mode, saved so every later pass uses them.\nRun these in order, and check in with me between steps:\n1. /web-typography: pick and pair the faces, set the type scale\n2. /oklch-skill: palette scale, dark mode, contrast, Tailwind tokens\n3. /impeccable document: save both as DESIGN.md\n4. /impeccable audit: check contrast and theming held up",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "RC13",
-   "sec": "recipe",
-   "group": "Design recipes",
-   "t": "Landing page that converts",
-   "why": "From how you pitch the product to a page that's checked for turning visitors into sign-ups.",
-   "steps": [
-    [
-     "/product-marketing",
-     "once per product: audience, claims, voice"
-    ],
-    [
-     "/copywriting",
-     "headline, value props, calls to action"
-    ],
-    [
-     "/hallmark <prompt>",
-     "build the page around that copy"
-    ],
-    [
-     "/image",
-     "a real hero image if the page needs one"
-    ],
-    [
-     "/cro",
-     "what will stop people converting, in order"
-    ],
-    [
-     "/harsh-review",
-     "the blunt pass before you share it"
-    ]
-   ],
-   "p": "Landing page that converts. From positioning to a page that is checked for conversion.\nRun these in order, and check in with me between steps:\n1. /product-marketing: once per product: audience, claims, voice\n2. /copywriting: headline, value props, calls to action\n3. /hallmark <prompt>: build the page around that copy\n4. /image: a real hero image if the page needs one\n5. /cro: what will stop people converting, in order\n6. /harsh-review: the blunt pass before you share it",
+   "p": "Type and color system from scratch. Typefaces and a palette, chosen on a live page and saved so every later pass uses them.\nRun these in order, and check in with me between steps:\n1. /studio colours and type: choose the palette and typefaces on a live page, then send the proposal\n2. /keen type: a small set of text sizes, each with one purpose\n3. /keen colour: each colour gets a purpose, and everything can be read\n4. /keen document: save both as DESIGN.md\n5. /keen audit: check contrast held up",
    "dmode": "Changes code"
   },
   {
@@ -5468,26 +4755,22 @@
    "sec": "recipe",
    "group": "Design recipes",
    "t": "Native iPhone screen",
-   "why": "SwiftUI screens that someone who knows iPhones well would trust.",
+   "why": "An iPhone screen that behaves the way the platform's own apps do.",
    "steps": [
     [
-     "/ios-hig-design",
-     "the platform patterns this screen should use"
-    ],
-    [
-     "/impeccable shape",
+     "/keen shape",
      "agree the screen's job first"
     ],
     [
-     "/swiftui-pro",
-     "review the SwiftUI against modern practice"
+     "/keen native",
+     "make it behave like the platform's own apps"
     ],
     [
-     "/impeccable audit",
-     "native accessibility and platform rules"
+     "/keen audit",
+     "accessibility, measured"
     ]
    ],
-   "p": "Native iPhone screen. SwiftUI that a fluent iPhone user would trust.\nRun these in order, and check in with me between steps:\n1. /ios-hig-design: the platform patterns this screen should use\n2. /impeccable shape: agree the screen's job first\n3. /swiftui-pro: review the SwiftUI against modern practice\n4. /impeccable audit: native accessibility and platform rules",
+   "p": "Native iPhone screen. An iPhone screen that behaves the way the platform's own apps do.\nRun these in order, and check in with me between steps:\n1. /keen shape: agree the screen's job first\n2. /keen native: make it behave like the platform's own apps\n3. /keen audit: accessibility, measured",
    "dmode": "Changes code"
   },
   {
@@ -5498,23 +4781,19 @@
    "why": "People get lost or make mistakes. Find out where, then fix it.",
    "steps": [
     [
-     "/ux-heuristics",
-     "usability audit by Nielsen's rules"
+     "/keen critique",
+     "what stops people, most important first"
     ],
     [
-     "/design-everyday-things",
-     "the why: affordances, feedback, mapping"
-    ],
-    [
-     "/impeccable distill",
+     "/keen distill",
      "cut what is in the way"
     ],
     [
-     "/ux-writing",
+     "/keen words",
      "labels and errors that explain themselves"
     ]
    ],
-   "p": "Usability rescue. People get lost or make mistakes. Find out where, then fix it.\nRun these in order, and check in with me between steps:\n1. /ux-heuristics: usability audit by Nielsen's rules\n2. /design-everyday-things: the why: affordances, feedback, mapping\n3. /impeccable distill: cut what is in the way\n4. /ux-writing: labels and errors that explain themselves",
+   "p": "Usability rescue. People get lost or make mistakes. Find out where, then fix it.\nRun these in order, and check in with me between steps:\n1. /keen critique: what stops people, most important first\n2. /keen distill: cut what is in the way\n3. /keen words: labels and errors that explain themselves",
    "dmode": "Changes code"
   },
   {
@@ -5529,7 +4808,7 @@
      "blunt, evidence-backed, ships the small fixes"
     ],
     [
-     "/steve-jobs-design-review",
+     "/keen distill",
      "what to cut for focus"
     ],
     [
@@ -5537,11 +4816,11 @@
      "proof it works at every screen size"
     ],
     [
-     "/impeccable polish",
+     "/keen polish",
      "the last detail pass"
     ]
    ],
-   "p": "Brutal pre-launch review. Every critical lens at once, then the fixes. Only when you ask for it.\nRun these in order, and check in with me between steps:\n1. /harsh-review: blunt, evidence-backed, ships the small fixes\n2. /steve-jobs-design-review: what to cut for focus\n3. /viewport-proof: proof it works at every screen size\n4. /impeccable polish: the last detail pass",
+   "p": "Brutal pre-launch review. Every tough review angle at once, then the fixes. Only when you ask for it.\nRun these in order, and check in with me between steps:\n1. /harsh-review: blunt, evidence-backed, ships the small fixes\n2. /keen distill: what to cut for focus\n3. /viewport-proof: proof it works at every screen size\n4. /keen polish: the last detail pass",
    "dmode": "Changes code"
   },
   {
@@ -5552,23 +4831,23 @@
    "why": "Colors that keep their contrast and character in both light and dark themes.",
    "steps": [
     [
-     "/oklch-skill",
-     "build the dark scale in OKLCH"
+     "/studio colours",
+     "choose the dark palette on a live page, matched to the light one"
     ],
     [
-     "/impeccable colorize",
+     "/keen colour",
      "apply it with intent, not inversion"
     ],
     [
-     "/impeccable audit",
-     "contrast and theming checks"
+     "/keen audit",
+     "contrast checks"
     ],
     [
      "/viewport-proof",
      "screenshots of both themes at each size"
     ]
    ],
-   "p": "Dark mode done right. Colors that hold contrast and character in both themes.\nRun these in order, and check in with me between steps:\n1. /oklch-skill: build the dark scale in OKLCH\n2. /impeccable colorize: apply it with intent, not inversion\n3. /impeccable audit: contrast and theming checks\n4. /viewport-proof: screenshots of both themes at each size",
+   "p": "Dark mode done right. Colors that keep their contrast and character in both light and dark themes.\nRun these in order, and check in with me between steps:\n1. /studio colours: choose the dark palette on a live page, matched to the light one\n2. /keen colour: apply it with intent, not inversion\n3. /keen audit: contrast checks\n4. /viewport-proof: screenshots of both themes at each size",
    "dmode": "Changes code"
   },
   {
@@ -5579,108 +4858,23 @@
    "why": "Feedback on every action, and motion only where it earns its place.",
    "steps": [
     [
-     "/microinteractions",
-     "design the trigger, rule and feedback"
+     "/motion storyboard",
+     "plan the trigger, the response and the timing before code"
     ],
     [
-     "/animate",
+     "/motion build",
      "build the motion properly"
     ],
     [
-     "/review-animations",
-     "check against the ten standards"
+     "/motion review",
+     "check the result, with frames as evidence"
     ],
     [
-     "/animation-performance",
+     "/motion fix",
      "only if anything drops frames"
     ]
    ],
-   "p": "Interactions that feel alive. Feedback on every action, motion that earns its place.\nRun these in order, and check in with me between steps:\n1. /microinteractions: design the trigger, rule and feedback\n2. /animate: build the motion properly\n3. /review-animations: check against the ten standards\n4. /animation-performance: only if anything drops frames",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "RC19",
-   "sec": "recipe",
-   "group": "Design recipes",
-   "t": "People sign up and drift away",
-   "why": "Design how people get started and come back, instead of hoping they will.",
-   "steps": [
-    [
-     "/improve-retention",
-     "where the drop happens and why"
-    ],
-    [
-     "/impeccable onboard",
-     "first run and empty states"
-    ],
-    [
-     "/ux-writing",
-     "the words on those screens"
-    ],
-    [
-     "/hooked-ux",
-     "a return habit, checked for manipulation"
-    ]
-   ],
-   "p": "People sign up and drift away. Activation and return visits, designed rather than hoped for.\nRun these in order, and check in with me between steps:\n1. /improve-retention: where the drop happens and why\n2. /impeccable onboard: first run and empty states\n3. /ux-writing: the words on those screens\n4. /hooked-ux: a return habit, checked for manipulation",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "RC20",
-   "sec": "recipe",
-   "group": "Design recipes",
-   "t": "Image-led hero",
-   "why": "A page built around a real image instead of a gradient.",
-   "steps": [
-    [
-     "/image",
-     "make the image, sized for where it goes"
-    ],
-    [
-     "/impeccable shape",
-     "plan the hero around it"
-    ],
-    [
-     "/hallmark redesign <path>",
-     "rebuild the page to match"
-    ],
-    [
-     "/impeccable optimize",
-     "keep the image from slowing the page"
-    ]
-   ],
-   "p": "Image-led hero. A page built around a real image instead of a gradient.\nRun these in order, and check in with me between steps:\n1. /image: make the image, sized for where it goes\n2. /impeccable shape: plan the hero around it\n3. /hallmark redesign <path>: rebuild the page to match\n4. /impeccable optimize: keep the image from slowing the page",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "RC21",
-   "sec": "recipe",
-   "group": "Design recipes",
-   "t": "Cinematic launch page",
-   "why": "A memorable launch moment that still loads fast.",
-   "steps": [
-    [
-     "/top-design",
-     "scroll story, dramatic type, motion plan"
-    ],
-    [
-     "/image",
-     "the key visuals"
-    ],
-    [
-     "/animate",
-     "each motion built in the right order"
-    ],
-    [
-     "/animation-performance",
-     "hold the frame rate"
-    ],
-    [
-     "/viewport-proof",
-     "check it on a phone"
-    ]
-   ],
-   "p": "Cinematic launch page. A memorable launch moment that still loads fast.\nRun these in order, and check in with me between steps:\n1. /top-design: scroll story, dramatic type, motion plan\n2. /image: the key visuals\n3. /animate: each motion built in the right order\n4. /animation-performance: hold the frame rate\n5. /viewport-proof: check it on a phone",
+   "p": "Interactions that feel alive. Feedback on every action, and motion only where it earns its place.\nRun these in order, and check in with me between steps:\n1. /motion storyboard: plan the trigger, the response and the timing before code\n2. /motion build: build the motion properly\n3. /motion review: check the result, with frames as evidence\n4. /motion fix: only if anything drops frames",
    "dmode": "Changes code"
   },
   {
@@ -5691,23 +4885,19 @@
    "why": "The page works but looks amateur.",
    "steps": [
     [
-     "/refactoring-ui",
-     "hierarchy, spacing, color and depth"
+     "/keen layout",
+     "what comes first and what groups with what"
     ],
     [
-     "/impeccable layout",
-     "rhythm and structure"
+     "/keen type",
+     "text sizes and weights"
     ],
     [
-     "/impeccable typeset",
-     "type sizes and weights"
-    ],
-    [
-     "/impeccable polish",
-     "tidy the details"
+     "/keen polish",
+     "finish the details"
     ]
    ],
-   "p": "Hierarchy fix in an hour. The page works but looks amateur.\nRun these in order, and check in with me between steps:\n1. /refactoring-ui: hierarchy, spacing, color and depth\n2. /impeccable layout: rhythm and structure\n3. /impeccable typeset: type sizes and weights\n4. /impeccable polish: tidy the details",
+   "p": "Hierarchy fix in an hour. The page works but looks amateur.\nRun these in order, and check in with me between steps:\n1. /keen layout: what comes first and what groups with what\n2. /keen type: text sizes and weights\n3. /keen polish: finish the details",
    "dmode": "Changes code"
   },
   {
@@ -5772,8 +4962,27 @@
     [
      "Also in Agent Kit",
      [
-      "UI108",
+      "UI109",
       "UI106"
+     ]
+    ],
+    [
+     "Recipes",
+     [
+      "RC01",
+      "RC02",
+      "RC03",
+      "RC04",
+      "RC05",
+      "RC07",
+      "RC08",
+      "RC09",
+      "RC12",
+      "RC14",
+      "RC15",
+      "RC16",
+      "RC17",
+      "RC22"
      ]
     ]
    ]
@@ -5805,6 +5014,13 @@
       "MO03",
       "MO05",
       "MO06"
+     ]
+    ],
+    [
+     "Recipes",
+     [
+      "RC06",
+      "RC18"
      ]
     ]
    ]
@@ -6059,15 +5275,13 @@
     [
      "Start here",
      [
-      "UI083",
-      "RC11"
+      "UI083"
      ]
     ],
     [
      "Check and fix",
      [
       "UI084",
-      "UI091",
       "UI098",
       "UI099",
       "UI093",
@@ -6080,20 +5294,12 @@
     [
      "Vale, for a whole repo of docs",
      [
-      "RC10",
       "UI085",
       "UI086",
       "UI087",
       "UI088",
       "UI089",
       "UI090"
-     ]
-    ],
-    [
-     "Page copy",
-     [
-      "UI048",
-      "UI047"
      ]
     ]
    ]
@@ -6333,58 +5539,13 @@
   "UI022": "/keen optimize",
   "UI023": "/keen variants",
   "UI024": "/keen variants",
-  "UI028": "/keen",
-  "UI033": "/keen type",
-  "UI034": "/keen layout",
-  "UI035": "/motion",
-  "UI037": "/keen native",
-  "UI038": "/keen critique",
-  "UI039": "/keen critique",
-  "UI040": "/keen critique",
-  "UI041": "/keen onboard",
-  "UI044": "/keen colour",
-  "UI045": "/keen colour",
-  "UI046": "/keen words",
-  "UI049": "/keen convert",
-  "UI050": "/keen native",
   "UI051": "/keen shape",
   "UI052": "/keen critique",
   "UI053": "/keen bolder",
   "UI054": "/keen document",
-  "UI055": "/keen shape",
-  "UI057": "/keen audit",
-  "UI059": "/keen polish",
-  "UI060": "/motion",
-  "UI061": "/keen harden",
-  "UI062": "/keen variants",
-  "UI063": "/motion build",
-  "UI064": "/motion build",
-  "UI066": "/motion review",
-  "UI067": "/motion review",
-  "UI068": "/motion review",
-  "UI069": "/motion fix",
-  "UI072": "/keen adapt",
   "UI074": "/keen audit",
   "UI075": "/keen shape",
-  "UI076": "/keen colour",
-  "RC01": "/keen shape",
-  "RC02": "/keen shape",
-  "RC03": "/keen critique",
-  "RC04": "/keen bolder",
-  "RC05": "/keen bolder",
-  "RC06": "/motion",
-  "RC07": "/keen audit",
-  "RC08": "/keen adapt",
-  "RC09": "/keen variants",
-  "RC12": "/keen colour",
-  "RC13": "/keen convert",
-  "RC14": "/keen native",
-  "RC15": "/keen critique",
-  "RC16": "/keen critique",
-  "RC17": "/keen colour",
-  "RC18": "/motion",
-  "RC19": "/keen onboard",
-  "RC22": "/keen layout"
+  "UI076": "/keen colour"
  },
  "notShown": {
   "UI029": "EC31",
@@ -6576,592 +5737,6 @@
    "After something breaks",
    "The real cause, a test that shows the problem, and a fix for the shared cause.",
    "Stop once it can't happen again. Don't set up anything permanent by default."
-  ]
- ],
- "stages": [
-  [
-   "start",
-   "Start a project",
-   "Do these once per project, before any design work. Everything later reads what they write.",
-   [
-    [
-     "Teach Claude who the users are and what the brand is",
-     "/impeccable init"
-    ],
-    [
-     "Write down the design system the code already has",
-     "/impeccable document"
-    ],
-    [
-     "Styles have drifted into copies of each other",
-     "/impeccable extract"
-    ],
-    [
-     "Repo docs need a prose linter",
-     "/vale:setup"
-    ],
-    [
-     "Get a design check after every UI edit",
-     "/impeccable hooks on|off|status"
-    ],
-    [
-     "Not sure where to start in this project",
-     "/impeccable"
-    ],
-    [
-     "Decide once how this product should move",
-     "/motion setup"
-    ]
-   ]
-  ],
-  [
-   "plan",
-   "Plan",
-   "Before any code. Agree what the screen is for and look at a few options.",
-   [
-    [
-     "Plan a new screen before writing code",
-     "/impeccable shape"
-    ],
-    [
-     "See a few real directions before committing",
-     "/prototype",
-     "/impeccable generate"
-    ],
-    [
-     "Choose a library for a task",
-     "/pick-ui-library"
-    ],
-    [
-     "Don't know the name for an effect",
-     "/animation-vocabulary"
-    ],
-    [
-     "Settle a design argument with a quick test",
-     "/lean-ux"
-    ],
-    [
-     "Understand why people stop coming back",
-     "/improve-retention",
-     "/hooked-ux"
-    ],
-    [
-     "Plan a hero or page entrance before coding it",
-     "/motion storyboard"
-    ]
-   ]
-  ],
-  [
-   "build",
-   "Build",
-   "Pick the builder that matches what you are making.",
-   [
-    [
-     "A marketing or landing page",
-     "/hallmark <prompt>",
-     "example-skills:frontend-design"
-    ],
-    [
-     "A dashboard, admin screen or tool",
-     "/interface-design"
-    ],
-    [
-     "First-run flow or empty states",
-     "/impeccable onboard"
-    ],
-    [
-     "One interaction that has to feel exactly right",
-     "/animate",
-     "/impeccable animate"
-    ],
-    [
-     "Touch, drag, sheets and springs",
-     "/apple-design"
-    ],
-    [
-     "A native iPhone screen",
-     "/ios-hig-design",
-     "/swiftui-pro"
-    ],
-    [
-     "A chart or dashboard tile",
-     "/dataviz"
-    ],
-    [
-     "A big multi-view artifact",
-     "example-skills:web-artifacts-builder"
-    ],
-    [
-     "A real image: hero, illustration, texture",
-     "/image"
-    ]
-   ]
-  ],
-  [
-   "review",
-   "Review",
-   "Get a second opinion before changing anything. Most of these only report back.",
-   [
-    [
-     "This page kind of stinks. Tell me why.",
-     "/impeccable critique <page>"
-    ],
-    [
-     "Rethink it, even if it breaks the design system",
-     "/impeccable critique <page>, ignore DESIGN.md",
-     "/prototype <page> x3"
-    ],
-    [
-     "Review a whole screen's UX",
-     "/impeccable critique",
-     "/interface-design:design-review"
-    ],
-    [
-     "Review one component's polish",
-     "/emil-design-eng"
-    ],
-    [
-     "Accessibility and best-practice rules",
-     "/web-design-guidelines <file-or-pattern>",
-     "/impeccable audit"
-    ],
-    [
-     "See what breaks with ugly data",
-     "/break-ui"
-    ],
-    [
-     "Click through the real flow in a browser",
-     "example-skills:webapp-testing"
-    ],
-    [
-     "Check existing motion",
-     "/review-animations",
-     "/motion review"
-    ],
-    [
-     "Be brutal about it, then fix the easy things",
-     "/harsh-review",
-     "/steve-jobs-design-review"
-    ],
-    [
-     "A usability audit by the book",
-     "/ux-heuristics"
-    ],
-    [
-     "Prove it works at every screen size",
-     "/viewport-proof"
-    ]
-   ]
-  ],
-  [
-   "refine",
-   "Refine the look",
-   "It works, but it doesn't look right yet.",
-   [
-    [
-     "It looks AI-generated",
-     "/interface-design:design-deslop",
-     "/impeccable bolder"
-    ],
-    [
-     "Too busy or cluttered",
-     "/impeccable distill",
-     "/impeccable quieter"
-    ],
-    [
-     "Type feels off",
-     "/impeccable typeset",
-     "/web-typography"
-    ],
-    [
-     "I want to choose a palette and see the options",
-     "/palette-builder",
-     "/oklch-skill"
-    ],
-    [
-     "Palette scale, dark mode or contrast",
-     "/oklch-skill",
-     "/color-expert"
-    ],
-    [
-     "Spacing and rhythm feel off",
-     "/impeccable layout"
-    ],
-    [
-     "Flat and gray",
-     "/impeccable colorize"
-    ],
-    [
-     "Tune one element live in the running app",
-     "/impeccable live"
-    ],
-    [
-     "Find where motion would help",
-     "/find-animation-opportunities",
-     "/motion review"
-    ],
-    [
-     "Add a little personality",
-     "/impeccable delight"
-    ],
-    [
-     "Buttons and toggles feel dead",
-     "/microinteractions",
-     "/impeccable animate"
-    ],
-    [
-     "Make it cinematic",
-     "/top-design",
-     "/impeccable overdrive"
-    ],
-    [
-     "Hierarchy looks amateur",
-     "/refactoring-ui",
-     "/impeccable layout"
-    ]
-   ]
-  ],
-  [
-   "ship",
-   "Harden and ship",
-   "Odd cases, speed, phones, and the final pass.",
-   [
-    [
-     "Edge cases, errors, loading and empty states",
-     "/impeccable harden"
-    ],
-    [
-     "Confusing labels and error messages",
-     "/impeccable clarify",
-     "/ux-writing"
-    ],
-    [
-     "Landing copy that has to convert",
-     "/copywriting",
-     "/cro"
-    ],
-    [
-     "Make a web app feel native on iPhone",
-     "/mobile-native",
-     "/impeccable adapt"
-    ],
-    [
-     "A native iOS or Android app follows the platform rules",
-     "/impeccable audit",
-     "/impeccable adapt"
-    ],
-    [
-     "Slow page or heavy bundle",
-     "/impeccable optimize"
-    ],
-    [
-     "Animation stutters",
-     "/animation-performance",
-     "/motion fix"
-    ],
-    [
-     "Final pass before shipping",
-     "/impeccable polish"
-    ]
-   ]
-  ],
-  [
-   "writing",
-   "Words",
-   "READMEs, pull request descriptions, docs and emails.",
-   [
-    [
-     "I hate how this text reads. Just fix it.",
-     "/fix-writing"
-    ],
-    [
-     "Write something new that can't sound like AI",
-     "/stop-slop",
-     "/sepia:sepia-write"
-    ],
-    [
-     "This text sounds like AI wrote it",
-     "/humanizer",
-     "/sepia:sepia-refactor"
-    ],
-    [
-     "Release notes, PR replies or a postmortem",
-     "/sepia:sepia"
-    ],
-    [
-     "How AI-sounding is this draft, by the numbers?",
-     "/slop-guard"
-    ],
-    [
-     "Find AI-sounding prose across a repo",
-     "vale <path>",
-     "/vale:triage"
-    ],
-    [
-     "Fix the error-level alerts",
-     "/vale:fix"
-    ],
-    [
-     "Vale flags a correct product name",
-     "/vale:vocab"
-    ],
-    [
-     "Lint docs on every pull request",
-     "/vale:ci"
-    ]
-   ]
-  ]
- ],
- "overlaps": [
-  [
-   "Review a built UI",
-   [
-    [
-     "/impeccable critique",
-     "Scores the whole screen's usability and layout, and tests it as different kinds of users"
-    ],
-    [
-     "/interface-design:design-review",
-     "A strict quality review with a pass-or-fail bar"
-    ],
-    [
-     "/emil-design-eng",
-     "Fine polish on one component"
-    ],
-    [
-     "/hallmark audit <path>",
-     "Checks marketing pages against Hallmark's minimum standard"
-    ]
-   ],
-   "Critique for a whole screen. Design-review for app screens you want held to a high bar. Emil for one component. Hallmark audit only for pages Hallmark would build."
-  ],
-  [
-   "Rule and accessibility checks",
-   [
-    [
-     "/web-design-guidelines <path>",
-     "Vercel's current rule list, with the file and line for each problem"
-    ],
-    [
-     "/impeccable audit",
-     "Accessibility, speed and light and dark themes, ranked from most to least urgent"
-    ]
-   ],
-   "Guidelines for a quick checklist with clear answers. Audit when you also want speed and themes checked and ranked."
-  ],
-  [
-   "Build a new page",
-   [
-    [
-     "/hallmark <prompt>",
-     "Marketing pages in many different styles"
-    ],
-    [
-     "/interface-design",
-     "App screens, saving the design rules for next time"
-    ],
-    [
-     "example-skills:frontend-design",
-     "Quick and light, nothing to set up first"
-    ],
-    [
-     "/impeccable shape",
-     "Knows your project once you have run init"
-    ]
-   ],
-   "Hallmark for anything the public will see. Interface Design for tools and dashboards. Frontend-design for quick throwaways."
-  ],
-  [
-   "Animation",
-   [
-    [
-     "/animate",
-     "Builds one animation carefully, following Emil Kowalski's order of decisions"
-    ],
-    [
-     "/impeccable animate",
-     "Motion as part of a broader design pass"
-    ],
-    [
-     "/apple-design",
-     "Motion that follows your finger: swipes, drags and springs"
-    ],
-    [
-     "/motion",
-     "Agent Kit's own motion command: checks its work with frame captures and keeps one set of values in MOTION.md"
-    ]
-   ],
-   "/animate for one interaction you want exactly right. Impeccable animate for a light pass over a screen. Apple-design when touch and drag are involved. /motion when you want the result checked frame by frame, or the whole product's motion made consistent."
-  ],
-  [
-   "Variants to choose from",
-   [
-    [
-     "/prototype",
-     "Three or more different versions of something new"
-    ],
-    [
-     "/impeccable generate",
-     "Several versions of something that already exists"
-    ],
-    [
-     "/impeccable live",
-     "Swaps versions in live while your app runs"
-    ]
-   ],
-   "Prototype when the idea is new. Generate or live when the thing exists and you are fine-tuning it."
-  ],
-  [
-   "Make it less generic",
-   [
-    [
-     "/interface-design:design-deslop",
-     "Removes the signs that AI made it"
-    ],
-    [
-     "/impeccable bolder",
-     "Gives it a clear point of view"
-    ],
-    [
-     "/impeccable delight",
-     "Adds small touches of personality"
-    ]
-   ],
-   "Deslop first to remove the defaults, then bolder. Delight last, and only a little."
-  ],
-  [
-   "Fix AI-sounding writing",
-   [
-    [
-     "/fix-writing",
-     "Picks the right one of these for you"
-    ],
-    [
-     "/humanizer",
-     "Rewrites one piece of text"
-    ],
-    [
-     "/stop-slop",
-     "Strict rules while you write something new"
-    ],
-    [
-     "/sepia:sepia",
-     "Knows formats like release notes, pull request replies and incident write-ups"
-    ],
-    [
-     "/slop-guard",
-     "Gives a score only and never edits"
-    ],
-    [
-     "/vale:fix",
-     "Rule-based fixes across a whole repo"
-    ],
-    [
-     "/impeccable clarify",
-     "Words in the app: labels, buttons and error messages"
-    ]
-   ],
-   "Not sure? /fix-writing chooses. Stop-slop to write clean from the start. Humanizer to fix a draft, especially one with facts in it. Sepia when the format matters. Slop-guard to measure. Vale across many files. Clarify for words inside the app."
-  ],
-  [
-   "Be critical about a design",
-   [
-    [
-     "/impeccable critique",
-     "A scored usability review that changes nothing"
-    ],
-    [
-     "/harsh-review",
-     "Blunt, backed by evidence, and makes the small fixes"
-    ],
-    [
-     "/steve-jobs-design-review",
-     "Only about simplicity and focus"
-    ],
-    [
-     "/ux-heuristics",
-     "Usability checked against Nielsen's ten rules"
-    ],
-    [
-     "/interface-design:design-review",
-     "A quality bar for app screens"
-    ]
-   ],
-   "Critique to understand what is wrong. Harsh review when you want it said bluntly and the easy fixes done. Steve Jobs review to decide what to cut. Heuristics for usability. Design-review for dashboards."
-  ],
-  [
-   "Color and type",
-   [
-    [
-     "/impeccable colorize",
-     "Adds color as part of a design pass"
-    ],
-    [
-     "/palette-builder",
-     "Compares whole palettes on your own screens, for you to choose"
-    ],
-    [
-     "/oklch-skill",
-     "Exact color steps, dark mode and readable contrast"
-    ],
-    [
-     "/impeccable typeset",
-     "Fonts and text sizes as part of a design pass"
-    ],
-    [
-     "/web-typography",
-     "Choosing and pairing fonts, size steps and how fonts load, in depth"
-    ]
-   ],
-   "Impeccable for a pass over a screen. The palette builder when the person wants to choose the colors. The specialists when you need exact values or a font decision."
-  ],
-  [
-   "Words in the interface vs on the page",
-   [
-    [
-     "/impeccable clarify",
-     "Fixes wording as part of a design pass"
-    ],
-    [
-     "/ux-writing",
-     "The full rules for small app text: errors, empty screens and tone"
-    ],
-    [
-     "/copywriting",
-     "Wording that sells on marketing pages"
-    ],
-    [
-     "/fix-writing",
-     "Any writing, and picks the right rules"
-    ]
-   ],
-   "Clarify for a quick pass. UX writing when the app's wording is the whole job. Copywriting when the page has to sell. Fix-writing for anything that isn't app text or marketing."
-  ],
-  [
-   "Phones and native apps",
-   [
-    [
-     "/impeccable adapt",
-     "Changes the layout to fit each screen size"
-    ],
-    [
-     "/mobile-native",
-     "Makes a web app feel like an app on a phone: taps, the notch, full-height screens"
-    ],
-    [
-     "/ios-hig-design",
-     "Apple's patterns for a real iPhone app"
-    ],
-    [
-     "/swiftui-pro",
-     "Reviews SwiftUI code"
-    ],
-    [
-     "/viewport-proof",
-     "Proves it works at each size and changes nothing"
-    ]
-   ],
-   "Adapt and mobile-native for websites on phones. HIG and SwiftUI Pro for a real iPhone app. Viewport proof only to prove the result before you ship."
   ]
  ],
  "reading": [
@@ -7764,7 +6339,7 @@
    "UI104": "You want an honest diagnosis of your app's animations before changing anything.",
    "UI105": "A specific animation stutters or broke, or `/motion review` flagged issues to repair.",
    "UI083": "Docs, landing copy, release notes, or interface text read like a machine wrote them.",
-   "UI108": "You want to explore new color palettes visually on your real product before committing.",
+   "UI109": "You want to see real options for colours, type, buttons or other parts before anything in the product changes.",
    "EC01": "Something in the codebase feels broken, slow, or risky and you aren't sure which check to run first.",
    "EC35": "Your Postgres database feels slow, costly, or untrustworthy and you want the right check picked for you.",
    "EC36": "Right after installing `engineering-kit` in Claude Code, or whenever you want to turn automatic routing on or off.",
@@ -7818,10 +6393,10 @@
     "title": "Design",
     "plugin": "design-kit",
     "head": "/keen",
-    "blurb": "Type `/keen` followed by what you want. It covers 21 focused design jobs, from read-only critiques to targeted visual edits. Typed alone, it inspects where you are and suggests the best starting job.",
+    "blurb": "Type `/keen` followed by what you want. It covers 22 focused design jobs, from read-only critiques to targeted visual edits. Typed alone, it inspects where you are and suggests the best starting job.",
     "keen": true,
     "ids": [
-     "UI108",
+     "UI109",
      "UI083",
      "EC32"
     ],
@@ -8527,5 +7102,237 @@
    "skills": "Commands you type in your agent. Each needs its Agent Kit plugin. Without Agent Kit, open any /keen job and copy its full instructions instead.",
    "recipes": "A bigger job as prompts and skills in order. Some copy as one prompt for a single chat. The ones with commands or several investigations run one step per message, each with its own Copy."
   }
- }
+ },
+ "removed": [
+  [
+   "UI028",
+   "design",
+   "/keen"
+  ],
+  [
+   "UI108",
+   "palette-builder",
+   "/studio"
+  ],
+  [
+   "UI033",
+   "web-typography",
+   "/keen type"
+  ],
+  [
+   "UI034",
+   "refactoring-ui",
+   "/keen layout"
+  ],
+  [
+   "UI035",
+   "microinteractions",
+   "/motion build"
+  ],
+  [
+   "UI036",
+   "top-design",
+   "/keen create"
+  ],
+  [
+   "UI037",
+   "ios-hig-design",
+   "/keen native"
+  ],
+  [
+   "UI038",
+   "ux-heuristics",
+   "/keen critique"
+  ],
+  [
+   "UI039",
+   "steve-jobs-design-review",
+   "/keen critique"
+  ],
+  [
+   "UI040",
+   "design-everyday-things",
+   "/keen critique"
+  ],
+  [
+   "UI041",
+   "improve-retention",
+   null
+  ],
+  [
+   "UI042",
+   "hooked-ux",
+   null
+  ],
+  [
+   "UI043",
+   "lean-ux",
+   null
+  ],
+  [
+   "UI044",
+   "oklch-skill",
+   "/keen colour"
+  ],
+  [
+   "UI045",
+   "color-expert",
+   "/keen colour"
+  ],
+  [
+   "UI046",
+   "ux-writing",
+   "/keen words"
+  ],
+  [
+   "UI047",
+   "product-marketing",
+   null
+  ],
+  [
+   "UI048",
+   "copywriting",
+   null
+  ],
+  [
+   "UI049",
+   "cro",
+   "/keen convert"
+  ],
+  [
+   "UI050",
+   "swiftui-pro",
+   null
+  ],
+  [
+   "UI055",
+   "hallmark",
+   "/keen create"
+  ],
+  [
+   "UI056",
+   "hallmark-redesign",
+   "/keen create"
+  ],
+  [
+   "UI057",
+   "hallmark-audit",
+   "/keen critique"
+  ],
+  [
+   "UI058",
+   "genre-families",
+   "/keen create"
+  ],
+  [
+   "UI059",
+   "emil-design-eng",
+   "/keen polish"
+  ],
+  [
+   "UI060",
+   "apple-design",
+   "/motion build"
+  ],
+  [
+   "UI061",
+   "break-ui",
+   "/keen harden"
+  ],
+  [
+   "UI062",
+   "prototype",
+   "/keen variants"
+  ],
+  [
+   "UI063",
+   "animate",
+   "/motion build"
+  ],
+  [
+   "UI064",
+   "animate-expo",
+   "/motion build"
+  ],
+  [
+   "UI065",
+   "animation-vocabulary",
+   "/motion"
+  ],
+  [
+   "UI066",
+   "review-animations",
+   "/motion review"
+  ],
+  [
+   "UI067",
+   "find-animation-opportunities",
+   "/motion review"
+  ],
+  [
+   "UI068",
+   "improve-animations",
+   "/motion review"
+  ],
+  [
+   "UI069",
+   "animation-performance",
+   "/motion fix"
+  ],
+  [
+   "UI070",
+   "pick-ui-library",
+   null
+  ],
+  [
+   "UI071",
+   "ask-sonner",
+   null
+  ],
+  [
+   "UI072",
+   "mobile-native",
+   "/keen adapt"
+  ],
+  [
+   "UI073",
+   "write-swift",
+   null
+  ],
+  [
+   "UI091",
+   "stop-slop",
+   null
+  ],
+  [
+   "RC10",
+   "clean-up-a-repos-docs",
+   null
+  ],
+  [
+   "RC11",
+   "write-prose-that-doesnt-sound-like-ai",
+   null
+  ],
+  [
+   "RC13",
+   "landing-page-that-converts",
+   "RX04"
+  ],
+  [
+   "RC19",
+   "people-sign-up-and-drift-away",
+   null
+  ],
+  [
+   "RC20",
+   "image-led-hero",
+   null
+  ],
+  [
+   "RC21",
+   "cinematic-launch-page",
+   null
+  ]
+ ]
 }

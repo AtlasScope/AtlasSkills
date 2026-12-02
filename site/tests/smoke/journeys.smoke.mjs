@@ -235,7 +235,7 @@ for (const size of SIZES) {
   });
 
   test(`${size.name}: a skill page gives working install commands`, async () => {
-    const s = data.skills.find((x) => x.name === "design");
+    const s = data.skills.find((x) => x.name === "keen");
     const path = `/skills/${s.name}`;
     const { page, ctx, errors } = await open(size, path);
     await noSideScroll(page, path);

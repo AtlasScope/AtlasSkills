@@ -64,16 +64,198 @@ Give a product an original look, or find out what is wrong with a screen and fix
 
 ### Also in Agent Kit
 
-**UI108 · /palette-builder** Inspects your current colors and generates an interactive palette workbook so you can preview full color schemes on your own screens before changing any tokens.
+**UI109 · /studio** Opens a live page where you choose colours, type, buttons and other parts of the interface by looking at real options, then sends the agent a proposal.
 
 ```text
-/palette-builder the marketing site in apps/web
+/studio our colours and type
 ```
 
-**UI106 · /design-setup** Explains the design kit's two choices in plain words (whether /design starts on its own, and whether it asks before a skill edits files), then saves your answers to your Claude Code settings after showing the change. Claude Code only; takes effect next session.
+**UI106 · /design-setup** Explains the design kit's two choices in plain words (whether /keen starts on its own, and whether it asks before it edits files), then saves your answers to your Claude Code settings after showing the change. Claude Code only; takes effect next session.
 
 ```text
 /design-setup
+```
+
+### Recipes
+
+**RC01 · New landing page** From blank to a shipped page that does not look templated.
+
+```text
+New landing page. From blank to a shipped page that does not look templated.
+Run these in order, and check in with me between steps:
+1. /keen init: once per project, so later jobs know who the product is for
+2. /keen create: an original direction for the page, built
+3. /keen harden: long names, empty states and slow loads
+4. /keen audit: measured checks before shipping
+5. /keen polish: the finishing pass
+
+If a command in these steps isn't installed, tell me which one and stop before that step.
+```
+
+**RC02 · New dashboard or tool** A product screen planned first, built, then tested with ugly data.
+
+```text
+New dashboard or tool. A product screen planned first, built, then tested with ugly data.
+Run these in order, and check in with me between steps:
+1. /keen shape: agree the screen's job and pick a layout first
+2. /keen create: build it from the brief
+3. /keen harden: long names, zero rows, huge numbers, errors and loading
+4. /keen critique: what is still wrong, most important first
+
+If a command in these steps isn't installed, tell me which one and stop before that step.
+```
+
+**RC03 · This page kind of stinks** Find out why, then fix the worst of it. Stays inside your design system.
+
+```text
+This page kind of stinks. Find out why, then fix the worst of it. Stays inside your design system.
+Run these in order, and check in with me between steps:
+1. /keen critique <page>: what's wrong and what to fix first
+2. /keen type: if the critique flagged text sizes or reading order
+3. /keen layout: if it flagged position or grouping
+4. /keen colour: if it flagged flat or clashing colour
+5. /keen polish: finish after the bigger passes
+
+If a command in these steps isn't installed, tell me which one and stop before that step.
+```
+
+**RC04 · Rethink it, rules off** Let it suggest new fonts, colors and hierarchy even if that breaks the design system.
+
+```text
+Rethink it, rules off. Let it suggest new fonts, colors and hierarchy even if that breaks the design system.
+Run these in order, and check in with me between steps:
+1. /keen critique <page>, ignore DESIGN.md and suggest new fonts, colours and hierarchy: a critique that isn't held to the current system
+2. /keen create <page>: a new direction for the page, built
+3. /keen bolder: push it further
+4. /keen document: save the new look as the design system
+
+If a command in these steps isn't installed, tell me which one and stop before that step.
+```
+
+**RC05 · It looks AI-generated** Rescue a bland or generic screen without starting over.
+
+```text
+It looks AI-generated. Rescue a bland or generic screen without starting over.
+Run these in order, and check in with me between steps:
+1. /keen critique: name what makes it look generic
+2. /keen type: a real order of text sizes
+3. /keen bolder: give it a point of view
+4. /keen polish: finish what the bigger passes left
+
+If a command in these steps isn't installed, tell me which one and stop before that step.
+```
+
+**RC07 · Pre-ship check** Catch problems before users do. The first two only report.
+
+```text
+Pre-ship check. Catch problems before users do. The first two only report.
+Run these in order, and check in with me between steps:
+1. /keen audit: measured: can everyone read it, press it and use it
+2. /viewport-proof: proof it works at every screen size
+3. /keen harden: real data, errors and slow loads
+4. /keen polish: fix the small things the reports found
+
+If a command in these steps isn't installed, tell me which one and stop before that step.
+```
+
+**RC08 · Feels right on a phone** Make a web app feel like an installed app instead of a website.
+
+```text
+Feels right on a phone. Make a web app feel like an installed app instead of a website.
+Run these in order, and check in with me between steps:
+1. /keen adapt: layout and touch at phone size
+2. /motion build: gestures, sheets and springs where it matters
+3. /viewport-proof: screenshots at each size as proof
+
+If a command in these steps isn't installed, tell me which one and stop before that step.
+```
+
+**RC09 · Explore before committing** See real options instead of arguing about one.
+
+```text
+Explore before committing. See real options instead of arguing about one.
+Run these in order, and check in with me between steps:
+1. /keen shape: write the brief and choose from three rough layouts
+2. /keen variants <component>: two or three real versions beside the original
+3. /keen polish: finish the one you picked
+
+If a command in these steps isn't installed, tell me which one and stop before that step.
+```
+
+**RC12 · Type and color system from scratch** Typefaces and a palette, chosen on a live page and saved so every later pass uses them.
+
+```text
+Type and color system from scratch. Typefaces and a palette, chosen on a live page and saved so every later pass uses them.
+Run these in order, and check in with me between steps:
+1. /studio colours and type: choose the palette and typefaces on a live page, then send the proposal
+2. /keen type: a small set of text sizes, each with one purpose
+3. /keen colour: each colour gets a purpose, and everything can be read
+4. /keen document: save both as DESIGN.md
+5. /keen audit: check contrast held up
+
+If a command in these steps isn't installed, tell me which one and stop before that step.
+```
+
+**RC14 · Native iPhone screen** An iPhone screen that behaves the way the platform's own apps do.
+
+```text
+Native iPhone screen. An iPhone screen that behaves the way the platform's own apps do.
+Run these in order, and check in with me between steps:
+1. /keen shape: agree the screen's job first
+2. /keen native: make it behave like the platform's own apps
+3. /keen audit: accessibility, measured
+
+If a command in these steps isn't installed, tell me which one and stop before that step.
+```
+
+**RC15 · Usability rescue** People get lost or make mistakes. Find out where, then fix it.
+
+```text
+Usability rescue. People get lost or make mistakes. Find out where, then fix it.
+Run these in order, and check in with me between steps:
+1. /keen critique: what stops people, most important first
+2. /keen distill: cut what is in the way
+3. /keen words: labels and errors that explain themselves
+
+If a command in these steps isn't installed, tell me which one and stop before that step.
+```
+
+**RC16 · Brutal pre-launch review** Every tough review angle at once, then the fixes. Only when you ask for it.
+
+```text
+Brutal pre-launch review. Every tough review angle at once, then the fixes. Only when you ask for it.
+Run these in order, and check in with me between steps:
+1. /harsh-review: blunt, evidence-backed, ships the small fixes
+2. /keen distill: what to cut for focus
+3. /viewport-proof: proof it works at every screen size
+4. /keen polish: the last detail pass
+
+If a command in these steps isn't installed, tell me which one and stop before that step.
+```
+
+**RC17 · Dark mode done right** Colors that keep their contrast and character in both light and dark themes.
+
+```text
+Dark mode done right. Colors that keep their contrast and character in both light and dark themes.
+Run these in order, and check in with me between steps:
+1. /studio colours: choose the dark palette on a live page, matched to the light one
+2. /keen colour: apply it with intent, not inversion
+3. /keen audit: contrast checks
+4. /viewport-proof: screenshots of both themes at each size
+
+If a command in these steps isn't installed, tell me which one and stop before that step.
+```
+
+**RC22 · Hierarchy fix in an hour** The page works but looks amateur.
+
+```text
+Hierarchy fix in an hour. The page works but looks amateur.
+Run these in order, and check in with me between steps:
+1. /keen layout: what comes first and what groups with what
+2. /keen type: text sizes and weights
+3. /keen polish: finish the details
+
+If a command in these steps isn't installed, tell me which one and stop before that step.
 ```
 
 ## Motion
@@ -202,6 +384,34 @@ Give me: Up to ten ranked moments with their user flow, component (file:line), w
 Watch for: Do not suggest animating every state change. Limit the list to ten moments at most where missing feedback creates real user doubt.
 If this describes the project, say so and stop instead: You just finished a motion pass, or the complaint is that the app already moves too much (check "Motion with no job" instead).
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
+```
+
+### Recipes
+
+**RC06 · Motion done properly** Add animation where it helps and nowhere else.
+
+```text
+Motion done properly. Add animation where it helps and nowhere else.
+Run these in order, and check in with me between steps:
+1. /motion review: where motion earns its place and what to cut, with frames as evidence
+2. /motion build: build the chosen ones, one at a time
+3. /motion review: check the result
+4. /motion fix: only if anything stutters or drops frames
+
+If a command in these steps isn't installed, tell me which one and stop before that step.
+```
+
+**RC18 · Interactions that feel alive** Feedback on every action, and motion only where it earns its place.
+
+```text
+Interactions that feel alive. Feedback on every action, and motion only where it earns its place.
+Run these in order, and check in with me between steps:
+1. /motion storyboard: plan the trigger, the response and the timing before code
+2. /motion build: build the motion properly
+3. /motion review: check the result, with frames as evidence
+4. /motion fix: only if anything drops frames
+
+If a command in these steps isn't installed, tell me which one and stop before that step.
 ```
 
 ## Bugs and speed
@@ -1429,31 +1639,12 @@ Make docs, pages and messages read like a person wrote them. /fix-writing picks 
 /fix-writing README.md:12-40
 ```
 
-**RC11 · Write prose that doesn't sound like AI** Take one piece of writing from draft to ready to send.
-
-```text
-Write prose that doesn't sound like AI. One piece of prose from draft to sendable.
-Run these in order, and check in with me between steps:
-1. /stop-slop: draft it with the anti-AI rules on
-2. /slop-guard: get a score and the list of AI phrases
-3. /humanizer: rewrite those phrases, facts unchanged
-4. /slop-guard: score again; it should go up
-
-If a command in these steps isn't installed, tell me which one and stop before that step.
-```
-
 ### Check and fix
 
 **UI084 · /humanizer** Removes signs of AI writing: not-X-but-Y contrasts, one-line closers, staged openers, forced lists of three, dashes everywhere, inflated claims, sales language, stock AI words, bold labels, filler.
 
 ```text
 /humanizer rewrite this PR description
-```
-
-**UI091 · /stop-slop** Writes or rewrites text under its rules: no filler openers, no not-X-but-Y, no passive voice, no lists of three, varied sentence length.
-
-```text
-/stop-slop write the launch post
 ```
 
 **UI098 · /slop-guard** Runs the slop-guard checker on a file, folder or pasted text and explains the top problems.
@@ -1500,19 +1691,6 @@ sg -v docs/*.md
 
 ### Vale, for a whole repo of docs
 
-**RC10 · Clean up a repo's docs** Get a noisy first run of Vale (the prose checker) down to problems worth fixing.
-
-```text
-Clean up a repo's docs. Get a noisy first Vale run down to something worth fixing.
-Run these in order, and check in with me between steps:
-1. /vale:triage: decide per rule: fix, downgrade or switch off
-2. /vale:vocab: teach it your product names
-3. /vale:fix: fix the error-level alerts that remain
-4. /humanizer: rewrite the pages that still read as machine-made
-
-If a command in these steps isn't installed, tell me which one and stop before that step.
-```
-
 **UI085 · /vale:setup** Installs Vale (a writing checker), writes .vale.ini, downloads its style rules and does a first run. Only for a repo with no Vale setup yet.
 
 ```text
@@ -1547,20 +1725,6 @@ If a command in these steps isn't installed, tell me which one and stop before t
 
 ```text
 vale docs/
-```
-
-### Page copy
-
-**UI048 · /copywriting** Writes or rewrites the words on a page. It bans phrases that sound written by AI and asks you to back up every claim.
-
-```text
-/copywriting the landing page hero
-```
-
-**UI047 · /product-marketing** Asks you questions once and writes the product-marketing file that /copywriting and /cro both read.
-
-```text
-/product-marketing for the app
 ```
 
 ## Add to any task
@@ -2241,141 +2405,11 @@ Agent Kit job: `/keen variants`
 /impeccable pin audit
 ```
 
-**UI028 · /design** One command for any design work. Say what you want and it picks the one right skill or recipe from this guide, tells you why, and starts it. /design next picks a recipe back up.
-
-```text
-/design the inbox feels cluttered on my phone
-```
-
-Agent Kit job: `/keen`
-
 **UI032 · /dataviz** Picks the right kind of chart, builds a color set that works for everyone and checks it with a tool, then sets the shapes, axes and hover labels.
 
 ```text
 /dataviz a weekly task-completion chart
 ```
-
-**UI033 · /web-typography** Picks fonts and pairs them, then sets text sizes, line spacing and how fonts load.
-
-```text
-/web-typography pair a serif with Instrument Sans for the notes page
-```
-
-Agent Kit job: `/keen type`
-
-**UI034 · /refactoring-ui** Fixes what stands out, spacing, color and depth using the method from the book Refactoring UI.
-
-```text
-/refactoring-ui the task list looks amateur
-```
-
-Agent Kit job: `/keen layout`
-
-**UI035 · /microinteractions** Designs the small moments, like how buttons, switches and loading indicators react, what sets them off, and how they repeat or change.
-
-```text
-/microinteractions the complete-task checkbox
-```
-
-Agent Kit job: `/motion`
-
-**UI036 · /top-design** Builds showpiece websites like the ones that win Awwwards: stories told as you scroll, layers that move at different speeds, and movie-like motion.
-
-```text
-/top-design a launch page that feels cinematic
-```
-
-**UI037 · /ios-hig-design** Designs iPhone and iPad screens that follow Apple's Human Interface Guidelines.
-
-```text
-/ios-hig-design the iPhone tab bar
-```
-
-Agent Kit job: `/keen native`
-
-**UI038 · /ux-heuristics** Checks how easy something is to use against Nielsen's well-known usability rules, and walks through it step by step as a new user would.
-
-```text
-/ux-heuristics the onboarding flow
-```
-
-Agent Kit job: `/keen critique`
-
-**UI039 · /steve-jobs-design-review** A harsh review of a design or feature that pushes for simplicity and focus.
-
-```text
-/steve-jobs-design-review the home screen
-```
-
-Agent Kit job: `/keen critique`
-
-**UI040 · /design-everyday-things** Explains why something is confusing: whether it shows how to use it, gives feedback, and helps people avoid mistakes.
-
-```text
-/design-everyday-things why do people miss the filter button?
-```
-
-Agent Kit job: `/keen critique`
-
-**UI041 · /improve-retention** Works out why people sign up and then stop coming back, using what is known about how habits and behavior work.
-
-```text
-/improve-retention people stop opening the weekly brief
-```
-
-Agent Kit job: `/keen onboard`
-
-**UI042 · /hooked-ux** Designs habits people repeat: a prompt, an action, a reward, and something they put in that brings them back.
-
-```text
-/hooked-ux a daily check-in habit
-```
-
-**UI043 · /lean-ux** Turns a design argument into a clear guess you can test with a quick experiment.
-
-```text
-/lean-ux should the inbox default to unread?
-```
-
-**UI044 · /oklch-skill** Converts colors to OKLCH, a color system, then builds color scales and dark mode, fixes text that is hard to read against its background, and writes Tailwind v4 color settings.
-
-```text
-/oklch-skill build a 10-step scale from the brand accent
-```
-
-Agent Kit job: `/keen colour`
-
-**UI045 · /color-expert** Answers color questions: contrast checks (APCA and WCAG), ways to build a palette, and color names and history.
-
-```text
-/color-expert why does this blue look purple in dark mode?
-```
-
-Agent Kit job: `/keen colour`
-
-**UI046 · /ux-writing** Writes or edits the words in an app so they are clear, short and in the right tone.
-
-```text
-/ux-writing the error messages on sign-in
-```
-
-Agent Kit job: `/keen words`
-
-**UI049 · /cro** Finds why a page or form doesn't get people to sign up or buy, and what to change first.
-
-```text
-/cro the signup page
-```
-
-Agent Kit job: `/keen convert`
-
-**UI050 · /swiftui-pro** Reviews SwiftUI code (Apple's app-building toolkit) against current methods and best practice.
-
-```text
-/swiftui-pro review the task list view
-```
-
-Agent Kit job: `/keen native`
 
 **UI051 · /interface-design** Builds or improves app screens. It suggests a direction, asks you to confirm, builds it, then offers to save the design system for reuse.
 
@@ -2408,146 +2442,6 @@ Use interface-design to check the dashboard for drift from system.md
 ```
 
 Agent Kit job: `/keen document`
-
-**UI055 · /hallmark <prompt>** Designs a new page. It asks once about material, audience, use and tone, then builds the big top section (the hero) first.
-
-```text
-/hallmark a landing page for a fund research tool
-```
-
-Agent Kit job: `/keen shape`
-
-**UI056 · /hallmark redesign <path>** Fully redesigns an existing page while keeping its content and how it is wired up.
-
-```text
-/hallmark redesign src/app/page.tsx
-```
-
-**UI057 · /hallmark audit <path>** Report only. Checks a page against Hallmark's minimum quality bar.
-
-```text
-/hallmark audit src/app/page.tsx
-```
-
-Agent Kit job: `/keen audit`
-
-**UI058 · Genre families** It picks from four looks: atmospheric, editorial, modern-minimal, playful. Name one to steer it.
-
-```text
-/hallmark an editorial landing page for a chess coaching app
-```
-
-**UI059 · /emil-design-eng** Emil's core approach to polish, component design and the small details users never notice. Reviews in a fixed format.
-
-```text
-/emil-design-eng review this button component
-```
-
-Agent Kit job: `/keen polish`
-
-**UI060 · /apple-design** Apple-style smooth, physical-feeling web interfaces: gestures, springy motion, slide-up sheets, see-through layers, typography.
-
-```text
-/apple-design make this bottom sheet draggable
-```
-
-Agent Kit job: `/motion`
-
-**UI061 · /break-ui** Fills a component with the worst realistic data (long names, emoji, zero items, huge numbers) behind an on/off switch and reports what broke.
-
-```text
-/break-ui the player card
-```
-
-Agent Kit job: `/keen harden`
-
-**UI062 · /prototype** Builds 3 truly different versions you can switch between. Add x5 for more. Then try variations or keep one.
-
-```text
-/prototype a team switcher x4
-```
-
-Agent Kit job: `/keen variants`
-
-**UI063 · /animate** Builds an animation in order: should it animate, why, which tool, what moves, how it speeds and slows, what happens if interrupted, and a version for people who turn motion off.
-
-```text
-/animate the dropdown menu
-```
-
-Agent Kit job: `/motion build`
-
-**UI064 · /animate-expo** The same idea for phone apps built with React Native and Expo: Reanimated, gestures, slide-up sheets, haptics (vibration feedback).
-
-```text
-/animate-expo a swipe-to-dismiss card
-```
-
-Agent Kit job: `/motion build`
-
-**UI065 · /animation-vocabulary** Turns a vague description of motion into the right term to use in a prompt.
-
-```text
-/animation-vocabulary what's it called when a list item bounces in?
-```
-
-**UI066 · /review-animations** Strict review of animation code against Emil's ten standards. It flags problems by default.
-
-```text
-/review-animations src/components/Modal.tsx
-```
-
-Agent Kit job: `/motion review`
-
-**UI067 · /find-animation-opportunities** Read-only sweep for places that should animate, with exact settings. It rules out the rest.
-
-```text
-/find-animation-opportunities the onboarding flow
-```
-
-Agent Kit job: `/motion review`
-
-**UI068 · /improve-animations** Checks all motion in a codebase and writes plans for other agents to carry out. Variants: quick, deep, a focus like performance, plan, execute, reconcile.
-
-```text
-/improve-animations deep performance
-```
-
-Agent Kit job: `/motion review`
-
-**UI069 · /animation-performance** Fixes animation that stutters or drops frames. Covers properties the browser can animate cheaply, CSS vs JavaScript, and the will-change hint.
-
-```text
-/animation-performance the scroll reveal stutters
-```
-
-Agent Kit job: `/motion fix`
-
-**UI070 · /pick-ui-library** Opinionated library picks for numbers, one-time login codes, charts, command menus, drag and drop, pop-up notices (toasts), app state and styling.
-
-```text
-/pick-ui-library drag and drop for a kanban
-```
-
-**UI071 · /ask-sonner** The Sonner pop-up notice (toast) library: setup, notices that track a running task, styling, and fixes for toasts that do not show.
-
-```text
-/ask-sonner toasts sit behind my modal
-```
-
-**UI072 · /mobile-native** Makes a web app feel like an installed app on a phone: tap flashes, the full-screen height bug, inputs that zoom the page, the notch, pull-to-refresh.
-
-```text
-/mobile-native the checkout page
-```
-
-Agent Kit job: `/keen adapt`
-
-**UI073 · /write-swift** Modern Swift for Apple apps: Swift 6 concurrency (code safely running at the same time), value types, Swift Testing, memory management (ARC) and performance.
-
-```text
-/write-swift fix this data race
-```
 
 **UI074 · /web-design-guidelines <file-or-pattern>** Reviews the files you name for accessibility, usability and interface best practices.
 
@@ -2614,303 +2508,3 @@ example-skills:web-artifacts-builder a multi-view artifact with routing
 ```text
 /sepia:sepia-hemingway revise this short story
 ```
-
-**RC01 · New landing page** From blank to a shipped page that does not look templated.
-
-```text
-New landing page. From blank to a shipped page that does not look templated.
-Run these in order, and check in with me between steps:
-1. /impeccable init: once per project, so later passes know the brand
-2. /hallmark <prompt>: build the page in a chosen genre
-3. /break-ui: stress the hero and cards with ugly data
-4. /web-design-guidelines <path>: rule check before shipping
-5. /impeccable polish: final spacing and detail pass
-
-If a command in these steps isn't installed, tell me which one and stop before that step.
-```
-
-Agent Kit job: `/keen shape`
-
-**RC02 · New dashboard or tool** Product screens with a design system that stays consistent next session.
-
-```text
-New dashboard or tool. Product UI with a system that stays consistent next session.
-Run these in order, and check in with me between steps:
-1. /impeccable shape: agree the screen's job and layout first
-2. /interface-design: build it and save system.md
-3. /break-ui: long names, zero rows, huge numbers
-4. /impeccable harden: error, loading and empty states
-5. /interface-design:design-review: strict approval pass
-
-If a command in these steps isn't installed, tell me which one and stop before that step.
-```
-
-Agent Kit job: `/keen shape`
-
-**RC03 · This page kind of stinks** Find out why, then fix the worst of it. Stays inside your design system.
-
-```text
-This page kind of stinks. Find out why, then fix the worst of it. Stays inside your design system.
-Run these in order, and check in with me between steps:
-1. /impeccable critique <page>: scored review: what's wrong and what to fix first
-2. /impeccable typeset: if the critique flagged hierarchy or type
-3. /impeccable layout: if it flagged spacing or structure
-4. /impeccable colorize: if it flagged flat or muddy color
-5. /impeccable polish: tidy up after the bigger passes
-
-If a command in these steps isn't installed, tell me which one and stop before that step.
-```
-
-Agent Kit job: `/keen critique`
-
-**RC04 · Rethink it, rules off** Let it suggest new fonts, colors and hierarchy even if that breaks the design system.
-
-```text
-Rethink it, rules off. Let it suggest new fonts, colors and hierarchy even if that breaks the design system.
-Run these in order, and check in with me between steps:
-1. /impeccable critique <page>, ignore DESIGN.md and suggest new fonts, colors and hierarchy: a critique that isn't held to the current system
-2. /prototype <page> x3: three different directions to look at side by side
-3. /impeccable bolder: push the winner further
-4. /impeccable document: save the new look as the design system
-
-If a command in these steps isn't installed, tell me which one and stop before that step.
-```
-
-Agent Kit job: `/keen bolder`
-
-**RC05 · It looks AI-generated** Rescue a bland or generic screen without starting over.
-
-```text
-It looks AI-generated. Rescue a bland or generic screen without starting over.
-Run these in order, and check in with me between steps:
-1. /interface-design:design-deslop: strip the generic tells
-2. /impeccable typeset: real type hierarchy
-3. /impeccable bolder: give it a point of view
-4. /impeccable polish: tidy what the bigger passes left
-
-If a command in these steps isn't installed, tell me which one and stop before that step.
-```
-
-Agent Kit job: `/keen bolder`
-
-**RC06 · Motion done properly** Add animation where it helps and nowhere else.
-
-```text
-Motion done properly. Add animation where it helps and nowhere else.
-Run these in order, and check in with me between steps:
-1. /find-animation-opportunities: read-only list of where motion earns its place
-2. /animate: build the chosen ones
-3. /review-animations: check against the ten standards
-4. /animation-performance: only if anything drops frames
-
-If a command in these steps isn't installed, tell me which one and stop before that step.
-```
-
-Agent Kit job: `/motion`
-
-**RC07 · Pre-ship check** Catch problems before users do. The first three only report.
-
-```text
-Pre-ship check. Catch problems before users do. The first three only report.
-Run these in order, and check in with me between steps:
-1. /impeccable audit: accessibility, performance, theming, scored
-2. /web-design-guidelines <path>: file:line rule findings
-3. example-skills:webapp-testing: click through the real flow in a browser
-4. /impeccable polish: fix what the reports found
-
-If a command in these steps isn't installed, tell me which one and stop before that step.
-```
-
-Agent Kit job: `/keen audit`
-
-**RC08 · Feels right on a phone** Make a web app feel like an installed app instead of a website.
-
-```text
-Feels right on a phone. Make a web app feel installed rather than browsed.
-Run these in order, and check in with me between steps:
-1. /impeccable adapt: layout across screen sizes
-2. /mobile-native: tap, notch, 100vh and input-zoom fixes
-3. /apple-design: gestures, sheets and springs where it matters
-
-If a command in these steps isn't installed, tell me which one and stop before that step.
-```
-
-Agent Kit job: `/keen adapt`
-
-**RC09 · Explore before committing** See real options instead of arguing about one.
-
-```text
-Explore before committing. See real options instead of arguing about one.
-Run these in order, and check in with me between steps:
-1. /impeccable shape: write the brief
-2. /prototype <component> x3: three genuinely different versions
-3. /impeccable live: refine the winner in the running app
-
-If a command in these steps isn't installed, tell me which one and stop before that step.
-```
-
-Agent Kit job: `/keen variants`
-
-**RC12 · Type and color system from scratch** Fonts, a palette scale and dark mode, saved so every later pass uses them.
-
-```text
-Type and color system from scratch. Fonts, a palette scale and dark mode, saved so every later pass uses them.
-Run these in order, and check in with me between steps:
-1. /web-typography: pick and pair the faces, set the type scale
-2. /oklch-skill: palette scale, dark mode, contrast, Tailwind tokens
-3. /impeccable document: save both as DESIGN.md
-4. /impeccable audit: check contrast and theming held up
-
-If a command in these steps isn't installed, tell me which one and stop before that step.
-```
-
-Agent Kit job: `/keen colour`
-
-**RC13 · Landing page that converts** From how you pitch the product to a page that's checked for turning visitors into sign-ups.
-
-```text
-Landing page that converts. From positioning to a page that is checked for conversion.
-Run these in order, and check in with me between steps:
-1. /product-marketing: once per product: audience, claims, voice
-2. /copywriting: headline, value props, calls to action
-3. /hallmark <prompt>: build the page around that copy
-4. /image: a real hero image if the page needs one
-5. /cro: what will stop people converting, in order
-6. /harsh-review: the blunt pass before you share it
-
-If a command in these steps isn't installed, tell me which one and stop before that step.
-```
-
-Agent Kit job: `/keen convert`
-
-**RC14 · Native iPhone screen** SwiftUI screens that someone who knows iPhones well would trust.
-
-```text
-Native iPhone screen. SwiftUI that a fluent iPhone user would trust.
-Run these in order, and check in with me between steps:
-1. /ios-hig-design: the platform patterns this screen should use
-2. /impeccable shape: agree the screen's job first
-3. /swiftui-pro: review the SwiftUI against modern practice
-4. /impeccable audit: native accessibility and platform rules
-
-If a command in these steps isn't installed, tell me which one and stop before that step.
-```
-
-Agent Kit job: `/keen native`
-
-**RC15 · Usability rescue** People get lost or make mistakes. Find out where, then fix it.
-
-```text
-Usability rescue. People get lost or make mistakes. Find out where, then fix it.
-Run these in order, and check in with me between steps:
-1. /ux-heuristics: usability audit by Nielsen's rules
-2. /design-everyday-things: the why: affordances, feedback, mapping
-3. /impeccable distill: cut what is in the way
-4. /ux-writing: labels and errors that explain themselves
-
-If a command in these steps isn't installed, tell me which one and stop before that step.
-```
-
-Agent Kit job: `/keen critique`
-
-**RC16 · Brutal pre-launch review** Every tough review angle at once, then the fixes. Only when you ask for it.
-
-```text
-Brutal pre-launch review. Every critical lens at once, then the fixes. Only when you ask for it.
-Run these in order, and check in with me between steps:
-1. /harsh-review: blunt, evidence-backed, ships the small fixes
-2. /steve-jobs-design-review: what to cut for focus
-3. /viewport-proof: proof it works at every screen size
-4. /impeccable polish: the last detail pass
-
-If a command in these steps isn't installed, tell me which one and stop before that step.
-```
-
-Agent Kit job: `/keen critique`
-
-**RC17 · Dark mode done right** Colors that keep their contrast and character in both light and dark themes.
-
-```text
-Dark mode done right. Colors that hold contrast and character in both themes.
-Run these in order, and check in with me between steps:
-1. /oklch-skill: build the dark scale in OKLCH
-2. /impeccable colorize: apply it with intent, not inversion
-3. /impeccable audit: contrast and theming checks
-4. /viewport-proof: screenshots of both themes at each size
-
-If a command in these steps isn't installed, tell me which one and stop before that step.
-```
-
-Agent Kit job: `/keen colour`
-
-**RC18 · Interactions that feel alive** Feedback on every action, and motion only where it earns its place.
-
-```text
-Interactions that feel alive. Feedback on every action, motion that earns its place.
-Run these in order, and check in with me between steps:
-1. /microinteractions: design the trigger, rule and feedback
-2. /animate: build the motion properly
-3. /review-animations: check against the ten standards
-4. /animation-performance: only if anything drops frames
-
-If a command in these steps isn't installed, tell me which one and stop before that step.
-```
-
-Agent Kit job: `/motion`
-
-**RC19 · People sign up and drift away** Design how people get started and come back, instead of hoping they will.
-
-```text
-People sign up and drift away. Activation and return visits, designed rather than hoped for.
-Run these in order, and check in with me between steps:
-1. /improve-retention: where the drop happens and why
-2. /impeccable onboard: first run and empty states
-3. /ux-writing: the words on those screens
-4. /hooked-ux: a return habit, checked for manipulation
-
-If a command in these steps isn't installed, tell me which one and stop before that step.
-```
-
-Agent Kit job: `/keen onboard`
-
-**RC20 · Image-led hero** A page built around a real image instead of a gradient.
-
-```text
-Image-led hero. A page built around a real image instead of a gradient.
-Run these in order, and check in with me between steps:
-1. /image: make the image, sized for where it goes
-2. /impeccable shape: plan the hero around it
-3. /hallmark redesign <path>: rebuild the page to match
-4. /impeccable optimize: keep the image from slowing the page
-
-If a command in these steps isn't installed, tell me which one and stop before that step.
-```
-
-**RC21 · Cinematic launch page** A memorable launch moment that still loads fast.
-
-```text
-Cinematic launch page. A memorable launch moment that still loads fast.
-Run these in order, and check in with me between steps:
-1. /top-design: scroll story, dramatic type, motion plan
-2. /image: the key visuals
-3. /animate: each motion built in the right order
-4. /animation-performance: hold the frame rate
-5. /viewport-proof: check it on a phone
-
-If a command in these steps isn't installed, tell me which one and stop before that step.
-```
-
-**RC22 · Hierarchy fix in an hour** The page works but looks amateur.
-
-```text
-Hierarchy fix in an hour. The page works but looks amateur.
-Run these in order, and check in with me between steps:
-1. /refactoring-ui: hierarchy, spacing, color and depth
-2. /impeccable layout: rhythm and structure
-3. /impeccable typeset: type sizes and weights
-4. /impeccable polish: tidy the details
-
-If a command in these steps isn't installed, tell me which one and stop before that step.
-```
-
-Agent Kit job: `/keen layout`

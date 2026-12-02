@@ -25,7 +25,7 @@ A skill written for Agent Kit from the job and from primary sources, with none o
 _Avoid_: Own skill, in-house skill, fork
 
 **Outside plugin**:
-A plugin Agent Kit does not ship that one of its routers sends work to.
+A plugin by another author that Agent Kit does not ship. The library lists its commands, and `/fix-writing` uses a few when they are installed.
 _Avoid_: External tool, dependency, add-on
 
 **Area**:

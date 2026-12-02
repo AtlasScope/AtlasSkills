@@ -393,7 +393,7 @@ const SAYS = {};
 (LIB.front || []).forEach(([txt, ids]) => ids.forEach(id => { (SAYS[id] = SAYS[id] || []).push(txt); }));
 const lc = (...xs) => xs.flat().filter(Boolean).join(" ").toLowerCase();
 const FIELDS = e => [[lc(e.id), 60], [lc(e.t, e.cmd), 40], [lc(SAYS[e.id], whenOf(e)), 30], [lc(e.aka, e.tags, CLOSEST[e.id]), 22], [lc(whatOf(e), e.why, e.group), 10], [lc(e.p, e.ev, e.skip, (e.steps || []).map(s => s.join(" "))), 3]];
-const SEARCHABLE = E.filter(e => HOME[e.id] && HOME[e.id][1] !== "other" && HOME[e.id][1] !== "older");
+const SEARCHABLE = E.filter(e => HOME[e.id] && HOME[e.id][1] !== "other");
 const IDX = Object.fromEntries(SEARCHABLE.map(e => [e.id, FIELDS(e)]));
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const stem = w => w.length > 4 ? w.replace(/(ing|ed|es|s)$/, "") : w;
@@ -413,7 +413,7 @@ function searchList() {
     // A problem picked from the home page puts its own picks first, best first.
     if (frontRow && frontRow[1].includes(e.id)) { s += 500 - frontRow[1].indexOf(e.id) * 20; hit = words.length; return { e, i, s, hit }; }
     for (const [w, start] of words) { let best = 0; for (const [txt, wt] of f) if (txt.includes(w)) best = Math.max(best, start.test(txt) ? wt * 1.5 : wt); if (best) { hit++; s += best; } }
-    if (hit && HOME[e.id][1] !== "other" && HOME[e.id][1] !== "older") s += 15;
+    if (hit && HOME[e.id][1] !== "other") s += 15;
     return { e, i, s, hit };
   }).filter(x => x.hit);
   const full = scored.filter(x => x.hit === words.length);
@@ -482,7 +482,7 @@ function whereName(e) {
   const [k, g] = HOME[e.id] || [];
   if (k === "prompt") return V.promptCats.find(c => c.key === g)?.title || "";
   if (k === "skill") return g === "other" ? "Other people's skills" : V.skillGroups.find(x => x.key === g)?.title || "";
-  return g === "older" ? "Older recipes" : V.recipeGroups.find(x => x.key === g)?.title || "";
+  return g === "older" ? "More design recipes" : V.recipeGroups.find(x => x.key === g)?.title || "";
 }
 const list = items => h("div", { class: "list" }, items.map(e => item(e)));
 
@@ -538,12 +538,12 @@ function renderSkills(app) {
   if (!S.group) {
     return overview(app, "skill", "Skills", V.ledes?.skills || "", null,
       [["Agent Kit", "Written for this kit, for people who direct the work and judge the result.", groups.map(g => [g.key, g.title, g.blurb, skillGroupItems(g).length])],
-       ["Other authors", "Borrowed skills that stay in the kits until Agent Kit has its own.", [["other", "Other people's skills", "Commands by other authors. Each names the Agent Kit skill that replaces it, where there is one.", OTHER_SKILLS.length, true]]]]);
+       ["Other authors", "Skills by other people: the ones the engineering kit ships, and separate plugins you install yourself.", [["other", "Other people's skills", "Commands by other authors. Each names the Agent Kit skill for the same job, where there is one.", OTHER_SKILLS.length, true]]]]);
   }
   if (S.group === "other") {
     const by = {}; OTHER_SKILLS.forEach(e => (by[e.group] = by[e.group] || []).push(e));
     const order = Object.entries(by).sort((a, b) => b[1].filter(e => CLOSEST[e.id]).length - a[1].filter(e => CLOSEST[e.id]).length);
-    return page(app, "skill", railSecs, h("div", { class: "cathead" }, kicker("skill", "Other authors"), h("h1", {}, "Other people's skills"), h("p", {}, "These come from other authors and still work if you have them installed. Where Agent Kit has its own skill for the same job, the item names it, and the borrowed one will leave the kit.")),
+    return page(app, "skill", railSecs, h("div", { class: "cathead" }, kicker("skill", "Other authors"), h("h1", {}, "Other people's skills"), h("p", {}, "These come from other authors. The engineering kit ships some of them; the rest are separate plugins and work if you have them installed. Where Agent Kit has its own skill for the same job, the item names it.")),
       h("div", {}, order.map(([g, items]) => [h("h2", { class: "sub" }, g + " · " + items.length), list(items)])));
   }
   const g = groups.find(x => x.key === S.group); if (!g) return go("skills", null, false);
@@ -555,13 +555,13 @@ function renderSkills(app) {
 
 function renderRecipes(app) {
   const groups = V.recipeGroups;
-  const railSecs = [["By area", groups.map(g => [g.key, g.title, g.ids.length])], ["Older", [["older", "Older recipes", OLD_RECIPES.length]]]];
+  const railSecs = [["By area", groups.map(g => [g.key, g.title, g.ids.length])], ["More", [["older", "More design recipes", OLD_RECIPES.length]]]];
   if (!S.group) {
     return overview(app, "recipe", "Recipes", V.ledes?.recipes || "", null,
       [["By area", null, groups.map(g => [g.key, g.title, g.blurb || listOf(g.ids).map(e => e.t).slice(0, 3).join(" · "), g.ids.length])],
-       ["Older", null, [["older", "Older recipes", "Built on borrowed design tools. Kept until the new recipes cover the same jobs.", OLD_RECIPES.length, true]]]]);
+       ["More", null, [["older", "More design recipes", "Shorter sequences of Agent Kit design and motion commands, one outcome each.", OLD_RECIPES.length, true]]]]);
   }
-  if (S.group === "older") return page(app, "recipe", railSecs, h("div", { class: "cathead" }, kicker("recipe", "Older"), h("h1", {}, "Older recipes"), h("p", {}, "These chain design tools by other authors. They still work if those tools are installed. Each goes once a recipe built on Agent Kit's own skills covers the same job.")), list(OLD_RECIPES));
+  if (S.group === "older") return page(app, "recipe", railSecs, h("div", { class: "cathead" }, kicker("recipe", "More"), h("h1", {}, "More design recipes"), h("p", {}, "Shorter sequences of Agent Kit design and motion commands, one outcome each. Each copies as one prompt that runs its steps in order and checks in between them.")), list(OLD_RECIPES));
   const g = groups.find(x => x.key === S.group); if (!g) return go("recipes", null, false);
   page(app, "recipe", railSecs, h("div", { class: "cathead" }, kicker("recipe", "Recipes"), h("h1", {}, g.title), g.blurb ? h("p", {}, g.blurb) : null), list(listOf(g.ids)));
 }

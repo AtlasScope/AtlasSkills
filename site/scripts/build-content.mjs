@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { marked } from "marked";
 import YAML from "yaml";
-import { DESIGN_JOBS } from "./design-jobs.mjs";
+import { DESIGN_JOBS, FORMER_JOBS } from "./design-jobs.mjs";
 import { makeCopy } from "../../library/copy.mjs";
 import { safeHref } from "./safe-href.mjs";
 
@@ -48,7 +48,7 @@ const SECTIONS = [
   ["plan", "Recipes", "A bigger job as prompts and commands in order. Some copy as one prompt for a single chat; the rest run one step per message."],
   ["ecmd", "Engineering commands", "Installed skills you start with a slash command. Each one runs part of an investigation for you."],
   ["dcmd", "Design commands", "Every design skill command, with a ready example prompt."],
-  ["recipe", "Older design recipes", "Sequences of design commands by other authors. Kept until the recipes above cover the same jobs."],
+  ["recipe", "More design recipes", "Shorter sequences of Agent Kit design and motion commands, one outcome each."],
 ];
 
 // ---- Kits and skills ----
@@ -222,9 +222,13 @@ for (const [list, scope] of [[lib.symptoms, "code"], [lib.dbSymptoms, "database"
 for (const s of skills) s.prompts = prompts.filter((p) => p.skills.includes(s.name)).map((p) => p.slug);
 
 // The old by-author design pages (/prompts/impeccable-commands and so on) now redirect to the design commands index.
-const retired = [...new Set(lib.entries.filter((e) => e.sec === "dcmd").map((e) => e.group))]
-  .flatMap((g) => [slugify(g), `${slugify(g)}-commands`])
-  .filter((s) => !used.has(s));
+// So do pages that no longer exist: the groups, jobs and entries removed with the borrowed design skills.
+const FORMER_GROUPS = ["Routers and working-style", "Wondelai UX design", "Palette builder", "Color skills", "UX writing", "Marketing copy", "SwiftUI Pro", "Hallmark", "Emil Kowalski skills", "Stop Slop"];
+const retired = [...new Set([
+  ...[...new Set(lib.entries.filter((e) => e.sec === "dcmd").map((e) => e.group)), ...FORMER_GROUPS].flatMap((g) => [slugify(g), `${slugify(g)}-commands`]),
+  ...FORMER_JOBS.flatMap((t) => [slugify(t), `${slugify(t)}-commands`]),
+  ...(lib.removed || []).flatMap(([id, slug]) => [id, slug]),
+])].filter((s) => !used.has(s));
 const listed = prompts.filter((p) => !p.replacedBy);
 
 const content = {

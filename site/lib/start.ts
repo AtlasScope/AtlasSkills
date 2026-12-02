@@ -26,7 +26,7 @@ export const REQUEST =
 export const INSTALL =
   "Add the Agent Kit plugin marketplace and install design-kit for my user account by running `claude plugin marketplace add AtlasScope/agent-kit` and then `claude plugin install design-kit@agent-kit`. If the claude command isn't available, stop and tell me.";
 
-export const IMPROVE = "/design the reading list feels cramped on my phone";
+export const IMPROVE = "/keen the reading list feels cramped on my phone";
 
 export const FEATURE =
   "Add a search box above the list that filters books by title or author as I type. Keep everything in index.html. Tell me how to check it works.";
@@ -90,22 +90,21 @@ export const STEPS: Step[] = [
   {
     slug: "improve",
     title: "Improve it with Agent Kit",
-    goal: "Install design-kit and use /design to fix one concrete problem.",
+    goal: "Install design-kit and use /keen to fix one concrete problem.",
     body: [
-      "A skill is a set of reusable instructions that teaches the agent how an expert would do one kind of job. A kit, also called a plugin, is a group of skills you install together. design-kit is the one to start with. It adds /design, which reads your request and picks the right design skill for it, so you don’t have to know their names.",
+      "A skill is a set of reusable instructions that teaches the agent how an expert would do one kind of job. A kit, also called a plugin, is a group of skills you install together. design-kit is the one to start with. It adds /keen, which reads your request and picks the right design job for it, so you don’t have to know their names.",
       "Typing /plugin in the app’s chat box doesn’t work; that command is for a terminal. Instead, paste the install request below. The agent asks before it runs the two install commands; allow them. Afterwards design-kit also appears under + next to the prompt box, then Add plugins (or Plugins), where you can turn it off later.",
       "Start a new session in the same folder, so the agent loads the new skills.",
-      "Make the browser window narrow, about as wide as a phone, and look at the list. Then type the /design request below.",
+      "Make the browser window narrow, about as wide as a phone, and look at the list. Then type the /keen request below.",
     ],
     actions: [
       { kind: "copy", label: "Copy the install request", text: INSTALL },
-      { kind: "copy", label: "Copy the /design request", text: IMPROVE },
+      { kind: "copy", label: "Copy the /keen request", text: IMPROVE },
     ],
-    expect: "The agent’s first line names the skill it picked and why. It changes index.html. Refresh the browser at the same narrow width, and the list has more room and larger tap targets.",
+    expect: "The agent’s first line names the job it picked and why. It changes index.html. Refresh the browser at the same narrow width, and the list has more room and larger tap targets.",
     wrong: [
       ["The agent says the claude command isn’t available.", "Install design-kit from the plugin browser instead: + next to the prompt box, then Add plugins. If Agent Kit isn’t listed there, run the Claude Code commands from the install page (atlasscope.dev/install) in a terminal once; the app picks it up."],
-      ["/design isn’t recognized.", "Start a new session in the reading-list folder. Skills load when a session starts."],
-      ["The agent says a skill it wanted isn’t installed.", "That’s fine. It uses the closest installed skill and tells you which one. You don’t need to install anything else."],
+      ["/keen isn’t recognized.", "Start a new session in the reading-list folder. Skills load when a session starts."],
       ["You don’t like the change.", "Reply: “Undo that change.” Nothing is saved to GitHub until you commit in step 5."],
     ],
   },

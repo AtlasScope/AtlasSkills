@@ -1,6 +1,6 @@
 ---
 name: fix-writing
-description: One command for text the user dislikes. Works out what kind of text it is, reads the project's voice and vocabulary, applies the right rules from Humanizer, Sepia, Stop Slop or Impeccable clarify, and scores it with slop-guard before and after. Use when the user says /fix-writing, or asks to fix, clean up or de-AI a section of text without naming a specific tool.
+description: One command for text the user dislikes. Works out what kind of text it is, reads the project's voice and vocabulary, applies the right rules from Humanizer or Sepia, hands interface wording to /keen words, and scores it with slop-guard before and after. Use when the user says /fix-writing, or asks to fix, clean up or de-AI a section of text without naming a specific tool.
 ---
 
 # Fix writing
@@ -19,10 +19,9 @@ Run `sg -s` on the text (stdin for pasted text, the file otherwise; for a line r
 
 | What it is | Use |
 |---|---|
-| Words inside an interface: labels, buttons, errors, empty states | `/impeccable clarify` rules |
+| Words inside an interface: labels, buttons, errors, empty states | `/keen words`. Say so and stop here; it looks at the screen the words sit on |
 | A format with known conventions: release notes, PR or issue reply, code-review comment, postmortem, ticket, technical article, fiction | Sepia (`sepia:sepia-refactor` for small fixes, `sepia:sepia-recreate` when the shape is wrong) |
-| A draft with facts, numbers or real caveats: README, docs, PR description, email | Humanizer (keeps meaning and caveats) |
-| Short persuasive or personal copy with no caveats to protect: posts, landing copy, bios | Stop Slop |
+| Anything else, with or without facts, numbers or caveats to protect: README, docs, PR description, email, posts, landing copy, bios | Humanizer (keeps meaning and caveats) |
 
 If two fit, prefer the one that protects facts. Never let a rule strip a correct caveat or change what the text claims.
 

@@ -1,35 +1,42 @@
 # Credits
 
-49 of the 65 skills in Agent Kit were written by other people. They ship here under their own licenses, copied from the versions named in each kit's `THIRD_PARTY.md`, and each skill folder keeps its author's LICENSE file. Agent Kit adds the routers that pick between them and 16 skills of its own.
+14 of the 30 skills in Agent Kit were written by another author. They ship here under their own license, copied from the versions named in engineering-kit's `THIRD_PARTY.md`, and each skill folder keeps its author's LICENSE file. Agent Kit wrote the other 16.
 
 ## Skills by other authors
 
 | Author | Skills | Kit | Source | License |
 |---|---|---|---|---|
-| Emil Kowalski | 15: `animate`, `animate-expo`, `animation-performance`, `animation-vocabulary`, `apple-design`, `ask-sonner`, `break-ui`, `emil-design-eng`, `find-animation-opportunities`, `improve-animations`, `mobile-native`, `pick-ui-library`, `prototype`, `review-animations`, `write-swift` | design-kit | [emilkowalski/skills](https://github.com/emilkowalski/skills) | MIT |
 | Matt Pocock | 14: `codebase-design`, `diagnosing-bugs`, `domain-modeling`, `grill-me`, `grill-with-docs`, `grilling`, `improve-codebase-architecture`, `research`, `retro`, `tdd`, `to-questionnaire`, `wait-what`, `wizard`, `writing-for-agents` | engineering-kit | [mattpocock/skills](https://github.com/mattpocock/skills) | MIT |
-| Wondel.ai | 11: `design-everyday-things`, `hooked-ux`, `improve-retention`, `ios-hig-design`, `lean-ux`, `microinteractions`, `refactoring-ui`, `steve-jobs-design-review`, `top-design`, `ux-heuristics`, `web-typography` | design-kit | [wondelai/skills](https://github.com/wondelai/skills) | MIT |
-| Corey Haines | 3: `copywriting`, `cro`, `product-marketing` | design-kit | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | MIT |
-| Hallmark contributors | `hallmark` | design-kit | [Nutlope/hallmark](https://github.com/Nutlope/hallmark) | MIT |
-| meodai | `color-expert` | design-kit | [meodai/skill.color-expert](https://github.com/meodai/skill.color-expert) | CC BY 4.0 |
-| Jakub Krehel | `oklch-skill` | design-kit | [jakubkrehel/oklch-skill](https://github.com/jakubkrehel/oklch-skill) | MIT |
-| Hardik Pandya | `stop-slop` | design-kit | [hardikpandya/stop-slop](https://github.com/hardikpandya/stop-slop) | MIT |
-| Paul Hudson | `swiftui-pro` | design-kit | [twostraws/SwiftUI-Agent-Skill](https://github.com/twostraws/SwiftUI-Agent-Skill) | MIT |
-| Christopher Greer | `ux-writing` | design-kit | [content-designer/ux-writing-skill](https://github.com/content-designer/ux-writing-skill) | MIT |
 
-Commit hashes and the few changes made to these skills are listed in [design-kit/THIRD_PARTY.md](kits/design-kit/THIRD_PARTY.md) and [engineering-kit/THIRD_PARTY.md](kits/engineering-kit/THIRD_PARTY.md).
+Commit hashes and the few changes made to these skills are listed in [engineering-kit/THIRD_PARTY.md](kits/engineering-kit/THIRD_PARTY.md).
 
 ## Skills written for Agent Kit
 
-`/design`, `/design-setup`, `fix-writing`, `/palette-builder`, `/motion`, `/engineer`, `/database`, `/engineering-setup`, the four experience-architecture skills (`diagnose`, `rethink`, `verify`, `walkthrough`), and the four working-style skills (`ceo`, `harsh-review`, `recommend`, `viewport-proof`). MIT, © AtlasScope.
+`/keen`, `/studio`, `/fix-writing`, `/design-setup`, `/motion`, `/engineer`, `/database`, `/engineering-setup`, the four experience-architecture skills (`diagnose`, `rethink`, `verify`, `walkthrough`), and the four working-style skills (`ceo`, `harsh-review`, `recommend`, `viewport-proof`). MIT, © AtlasScope.
+
+## Inspired by
+
+Until version 2.0.0 the design kit shipped 35 skills by the authors below. They no longer ship with Agent Kit, and none of their text is in it. They shaped what the kit set out to cover, and each is worth installing from its author.
+
+| Author | Skills the design kit used to ship | Source |
+|---|---|---|
+| Emil Kowalski | `animate`, `animate-expo`, `animation-performance`, `animation-vocabulary`, `apple-design`, `ask-sonner`, `break-ui`, `emil-design-eng`, `find-animation-opportunities`, `improve-animations`, `mobile-native`, `pick-ui-library`, `prototype`, `review-animations`, `write-swift` | [emilkowalski/skills](https://github.com/emilkowalski/skills) |
+| Wondel.ai | `design-everyday-things`, `hooked-ux`, `improve-retention`, `ios-hig-design`, `lean-ux`, `microinteractions`, `refactoring-ui`, `steve-jobs-design-review`, `top-design`, `ux-heuristics`, `web-typography` | [wondelai/skills](https://github.com/wondelai/skills) |
+| Corey Haines | `copywriting`, `cro`, `product-marketing` | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) |
+| Hallmark contributors | `hallmark` | [Nutlope/hallmark](https://github.com/Nutlope/hallmark) |
+| meodai | `color-expert` | [meodai/skill.color-expert](https://github.com/meodai/skill.color-expert) |
+| Jakub Krehel | `oklch-skill` | [jakubkrehel/oklch-skill](https://github.com/jakubkrehel/oklch-skill) |
+| Hardik Pandya | `stop-slop` | [hardikpandya/stop-slop](https://github.com/hardikpandya/stop-slop) |
+| Paul Hudson | `swiftui-pro` | [twostraws/SwiftUI-Agent-Skill](https://github.com/twostraws/SwiftUI-Agent-Skill) |
+| Christopher Greer | `ux-writing` | [content-designer/ux-writing-skill](https://github.com/content-designer/ux-writing-skill) |
 
 ## Homepage artwork
 
 The view from orbit behind the homepage is computed in the browser from NASA imagery. We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS): the cloud of 22 November 2026 seen by VIIRS on NOAA-20, and the cloud-top heights retrieved from the same pass. Land and sea colour is NASA Blue Marble Next Generation (December 2004) and city lights are NASA Black Marble (2016), both by NASA Earth Observatory. NASA does not endorse Agent Kit. What is observed and what is computed is set out on [About this view](https://www.atlasscope.dev/horizon/about).
 
-## Plugins the routers call but don't ship
+## Plugins by other authors
 
-`/design` and `fix-writing` can hand work to these when they're installed. They aren't included in Agent Kit; install them from their authors.
+Agent Kit does not ship these. `/keen` and `/studio` never call them. `/fix-writing` uses Humanizer, Sepia and slop-guard when they are installed, and the prompt library lists the others' commands for people who have them. Install them from their authors.
 
 | Plugin | Author | Source |
 |---|---|---|
