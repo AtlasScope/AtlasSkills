@@ -47,14 +47,20 @@ export const sessionModules = (dir) => { try { return JSON.parse(readOr(at(dir, 
 /** Every file a session is built from: the server watches these. */
 export const sources = (dir) => Object.values(FILES).map((f) => at(dir, f));
 
+// A session file is placed inside a <script> or <style> element. Text in it that would close the element, or
+// open an HTML comment, is written so the browser reads it as part of the file. Inside a JavaScript string or
+// regular expression "<\/" means the same as "</", so a working file keeps working.
+const inScript = (text) => text.replace(/<\/(script)/gi, "<\\/$1").replace(/<!--/g, "<\\!--");
+const inStyle = (text) => text.replace(/<\/(style)/gi, "<\\/$1");
+
 /** The page for a session folder, built from its files and the skill's current src/. */
 export function assemble(dir, modules = sessionModules(dir)) {
   return compile({
     modules,
     keep: {
-      project: "<script>\n" + readOr(at(dir, FILES.project), "const PROJECT={};\n"),
-      more: "<script>\n" + readOr(at(dir, FILES.more), MORE_TEMPLATE()),
-      moreCss: '<style id="more-css">\n' + readOr(at(dir, FILES.moreCss), ""),
+      project: "<script>\n" + inScript(readOr(at(dir, FILES.project), "const PROJECT={};\n")),
+      more: "<script>\n" + inScript(readOr(at(dir, FILES.more), MORE_TEMPLATE())),
+      moreCss: '<style id="more-css">\n' + inStyle(readOr(at(dir, FILES.moreCss), "")),
       icons: SVG_HEAD + readOr(at(dir, FILES.icons), ""),
     },
   });

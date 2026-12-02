@@ -97,7 +97,9 @@ async function wait(dir) {
     for (const it of items) {
       if (it.kind === "more") { const { kind, at, ...request } = it; console.log("MORE: " + JSON.stringify(request)); }
       else if (it.kind === "module") console.log("MODULE: " + it.module);
-      else if (it.kind === "spec") console.log("SPEC:\n" + it.text + "\nEND SPEC");
+      // What the person sent from the page. It is their request, written as data: control characters are
+      // removed and a line that imitates this program's own markers is indented so it cannot pass for one.
+      else if (it.kind === "spec") console.log("SPEC:\n" + String(it.text || "").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").replace(/^(END SPEC|SPEC:|MORE:|MODULE:|PAGE ERROR:|URL:)/gm, "  $1") + "\nEND SPEC");
       else if (it.kind === "error") console.log("PAGE ERROR: " + it.message);
     }
     return;

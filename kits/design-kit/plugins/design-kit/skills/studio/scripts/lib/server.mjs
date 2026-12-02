@@ -7,7 +7,9 @@ import http from "node:http";
 import path from "node:path";
 import crypto from "node:crypto";
 import { syntaxProblems, extensionProblems } from "./check.mjs";
-import { assemble, sources } from "./session.mjs";
+import { assemble, sources, FILES } from "./session.mjs";
+
+const SESSION_FILES = new Set(Object.values(FILES));
 
 export const metaDir = (dir) => path.join(dir, ".studio");
 const readText = (f) => { try { return fs.readFileSync(f, "utf8"); } catch { return ""; } };
@@ -142,6 +144,12 @@ export function serve(dir) {
     const port = server.address().port, host = String(req.headers.host || "");
     if (host !== `127.0.0.1:${port}` && host !== `localhost:${port}`) return json(res, 403, { error: "host" });
     const url = new URL(req.url, `http://${host}`);
+    // Another website must not be able to load anything from here, not even as a script or an image. Browsers
+    // say where a request comes from; one that comes from a different site is refused, and every answer is
+    // marked as for this origin only.
+    res.setHeader("cross-origin-resource-policy", "same-origin");
+    const from = String(req.headers["sec-fetch-site"] || "");
+    if (from === "cross-site" || from === "same-site") return json(res, 403, { error: "site" });
     if (url.pathname.startsWith("/api/")) {
       if (url.searchParams.get("k") !== key) return json(res, 403, { error: "key" });
       if (req.method === "POST" && req.headers.origin && req.headers.origin !== `http://${host}`) return json(res, 403, { error: "origin" });
@@ -167,7 +175,12 @@ export function serve(dir) {
     refresh();
     let rel;
     try { rel = decodeURIComponent(url.pathname).replace(/^\/+/, "") || "index.html"; } catch { return json(res, 400, { error: "path" }); }
-    if (rel === "index.html") { res.writeHead(200, { "content-type": TYPES[".html"], "cache-control": "no-store", "referrer-policy": "no-referrer", "x-content-type-options": "nosniff" }); return res.end(page()); }
+    if (rel === "index.html") {
+      if (url.searchParams.get("k") !== key) return json(res, 403, { error: "key" });
+      res.writeHead(200, { "content-type": TYPES[".html"], "cache-control": "no-store", "referrer-policy": "no-referrer", "x-content-type-options": "nosniff" }); return res.end(page());
+    }
+    // The session's own source files are already inside the page; they are never served by themselves.
+    if (SESSION_FILES.has(rel)) return json(res, 404, {});
     // Only ordinary files inside the studio folder: no dot files or folders, nothing reached through a link.
     if (rel.split(/[\/]/).some((seg) => seg.startsWith(".") || seg === "")) return json(res, 404, {});
     const abs = path.resolve(dir, rel);
