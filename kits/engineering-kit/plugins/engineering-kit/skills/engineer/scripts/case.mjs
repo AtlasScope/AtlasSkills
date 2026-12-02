@@ -61,11 +61,11 @@ export function expectationsFor(step, variant) {
   return Object.keys(e).some((k) => VARIANTS.includes(k)) ? e[variant] || {} : e;
 }
 
-const git = (cwd, args, input) => execFileSync("git", ["-c", "core.quotepath=false", ...args], { cwd, encoding: "utf8", input, maxBuffer: 256 * 1024 * 1024, stdio: ["pipe", "pipe", "pipe"], env: { ...process.env, GIT_OPTIONAL_LOCKS: "0" } });
+export const git = (cwd, args, input) => execFileSync("git", ["-c", "core.quotepath=false", ...args], { cwd, encoding: "utf8", input, maxBuffer: 256 * 1024 * 1024, stdio: ["pipe", "pipe", "pipe"], env: { ...process.env, GIT_OPTIONAL_LOCKS: "0" } });
 const sha256 = (buf) => crypto.createHash("sha256").update(buf).digest("hex");
 const posix = (p) => p.split(path.sep).join("/");
 
-function repoName(root) {
+export function repoName(root) {
   try {
     const m = /[/:]([\w.-]+\/[\w.-]+?)(\.git)?$/.exec(git(root, ["remote", "get-url", "origin"]).trim());
     if (m) return m[1];
@@ -74,7 +74,7 @@ function repoName(root) {
 }
 
 /** A path inside the copy, refusing absolute paths and anything that climbs out of it. */
-function inside(base, rel) {
+export function inside(base, rel) {
   if (typeof rel !== "string" || !rel || path.isAbsolute(rel) || /^[a-z]:/i.test(rel) || rel.split(/[\\/]/).includes("..")) throw new Error(`Not a path inside the repository: ${rel}`);
   return path.join(base, ...rel.split("/"));
 }
@@ -84,7 +84,7 @@ function inside(base, rel) {
  * or a link a step left behind, can point anywhere, so a change, copy or link made through one could land outside
  * the copy. Every part of the path that exists is checked, the last one included.
  */
-function refuseLinks(base, rel, what) {
+export function refuseLinks(base, rel, what) {
   let at = base;
   for (const part of rel.split(WINDOWS ? /[\\/]/ : "/")) {
     at = path.join(at, part);
@@ -142,7 +142,7 @@ export function validate(spec) {
 }
 
 /** A throwaway copy of the repository at a revision, or at the checkout's current working tree. */
-function makeCopy(root, ref, dir) {
+export function makeCopy(root, ref, dir) {
   const head = git(root, ["rev-parse", "HEAD"]).trim();
   const working = ref === "working-tree";
   const revision = working ? head : git(root, ["rev-parse", "--verify", "--end-of-options", `${ref}^{commit}`]).trim();
@@ -191,7 +191,7 @@ function snapshot(dir) {
   return out;
 }
 
-function environment(kind, home) {
+export function environment(kind, home) {
   const base = kind === "minimal"
     ? Object.fromEntries(["PATH", "Path", "SystemRoot", "SYSTEMROOT", "ComSpec", "PATHEXT", "TEMP", "TMP", "TMPDIR", "LANG"].filter((k) => process.env[k] !== undefined).map((k) => [k, process.env[k]]))
     : { ...process.env };
@@ -260,7 +260,7 @@ const groupAlive = (g) => { try { process.kill(-g, 0); return true; } catch { re
  * process group of its own, so it and everything it started can be stopped together; whatever is still running
  * when it ends is stopped before the result is returned.
  */
-function execute(run, { cwd, env, timeout, logFile }) {
+export function execute(run, { cwd, env, timeout, logFile }) {
   return new Promise((resolve) => {
     const opts = { cwd, env, detached: !WINDOWS, windowsHide: true };
     const child = typeof run === "string" ? spawn(run, { ...opts, shell: true }) : spawn(run[0], run.slice(1), opts);
@@ -289,6 +289,50 @@ function execute(run, { cwd, env, timeout, logFile }) {
       const text = (k) => Buffer.concat(chunks[k]).toString("utf8");
       resolve({ status: failed ? null : status, signal, error: reason ?? (failed ? String(failed.message) : null), stdout: text("stdout"), stderr: text("stderr"), leftRunning });
     });
+  });
+}
+
+/**
+ * Run one command in a folder with a timeout in seconds, without the write tracer: for the instruments that
+ * only need the exit code, the output and the time (repeat.mjs, bisect.mjs, redgreen.mjs).
+ */
+export async function runCommand(run, { cwd, env = environment("inherit"), timeout = 120 }) {
+  const started = process.hrtime.bigint();
+  const res = await execute(run, { cwd, env, timeout: timeout * 1000, logFile: os.devNull });
+  return { exit: res.status, signal: res.signal || null, error: res.error, ms: Number((process.hrtime.bigint() - started) / 1000000n), stdout: res.stdout, stderr: res.stderr, leftRunning: res.leftRunning };
+}
+
+/** Output with the copy's own folder written as <copy> and the home folder as ~, so reports do not carry temp paths. */
+export function scrubPaths(text, dirs) {
+  let t = String(text ?? "");
+  for (const [from, to] of [...dirs.map((d) => [d, "<copy>"]), [os.homedir(), "~"]]) if (from) t = t.split(from).join(to);
+  return t;
+}
+
+/** Keep the start and the end of long output: errors come first, summaries last. */
+export const clip = (t) => (t.length > OUTPUT_MAX ? `${t.slice(0, 1000)}\n... (${t.length - OUTPUT_MAX} characters left out) ...\n${t.slice(-(OUTPUT_MAX - 1000))}` : t);
+
+/** Put the folders named in "link" and "copy" (ignored ones such as node_modules) into a copy. */
+export function placeFolders(root, dir, spec) {
+  for (const how of ["link", "copy"]) for (const l of spec[how] || []) {
+    const rel = typeof l === "string" ? l : l.path;
+    const src = typeof l === "string" ? inside(root, l) : path.resolve(root, l.from);
+    if (!fs.existsSync(src)) throw new Error(`${how} ${rel}: ${typeof l === "string" ? "not in the checkout" : `${l.from} does not exist`}`);
+    const dst = inside(dir, rel);
+    refuseLinks(dir, rel, `${how} ${rel}`);
+    if (fs.existsSync(dst)) throw new Error(`${how} ${rel}: the copy already has it; ${how} only ignored folders such as node_modules`);
+    fs.mkdirSync(path.dirname(dst), { recursive: true });
+    if (how === "link") fs.symlinkSync(src, dst, process.platform === "win32" ? "junction" : "dir");
+    // Links inside the folder (node_modules/.bin) keep their own targets, so they stay inside the clone too.
+    else fs.cpSync(src, dst, { recursive: true, verbatimSymlinks: true, mode: fs.constants.COPYFILE_FICLONE });
+  }
+}
+
+/** The steps lead process groups of their own, out of reach of the terminal's Ctrl-C: stop them with the program. */
+export function stopOnSignal() {
+  if (!WINDOWS) for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"]) process.once(sig, () => {
+    for (const g of active) try { process.kill(-g, "SIGKILL"); } catch { /* gone */ }
+    process.kill(process.pid, sig);
   });
 }
 
@@ -344,13 +388,8 @@ async function runStep(dir, spec, step, variant, logFile, home) {
   const project = [...written.keys()].filter((f) => before.has(f) || after.has(f));
   const trackedWrites = project.filter((f) => before.has(f));
   const sameBytes = trackedWrites.filter((f) => after.has(f) && before.get(f) === after.get(f) && !after.get(f).startsWith(UNREADABLE));
-  const scrub = (s) => {
-    let t = String(s ?? "");
-    for (const [from, to] of [[realDir, "<copy>"], [dir, "<copy>"], [os.homedir(), "~"]]) if (from) t = t.split(from).join(to);
-    return t;
-  };
-  // keep the start and the end: errors come first, summaries last
-  const trim = (t) => (t.length > OUTPUT_MAX ? `${t.slice(0, 1000)}\n... (${t.length - OUTPUT_MAX} characters left out) ...\n${t.slice(-(OUTPUT_MAX - 1000))}` : t);
+  const scrub = (s) => scrubPaths(s, [realDir, dir]);
+  const trim = clip;
   const result = {
     exit: res.status,
     signal: res.signal || null,
@@ -390,18 +429,7 @@ export async function runCase(root, spec, { keep = false } = {}) {
     for (const [name, ref] of variants) {
       const dir = path.join(base, name);
       const copy = makeCopy(root, ref, dir);
-      for (const how of ["link", "copy"]) for (const l of spec[how] || []) {
-        const rel = typeof l === "string" ? l : l.path;
-        const src = typeof l === "string" ? inside(root, l) : path.resolve(root, l.from);
-        if (!fs.existsSync(src)) throw new Error(`${how} ${rel}: ${typeof l === "string" ? "not in the checkout" : `${l.from} does not exist`}`);
-        const dst = inside(dir, rel);
-        refuseLinks(dir, rel, `${how} ${rel}`);
-        if (fs.existsSync(dst)) throw new Error(`${how} ${rel}: the copy already has it; ${how} only ignored folders such as node_modules`);
-        fs.mkdirSync(path.dirname(dst), { recursive: true });
-        if (how === "link") fs.symlinkSync(src, dst, process.platform === "win32" ? "junction" : "dir");
-        // Links inside the folder (node_modules/.bin) keep their own targets, so they stay inside the clone too.
-        else fs.cpSync(src, dst, { recursive: true, verbatimSymlinks: true, mode: fs.constants.COPYFILE_FICLONE });
-      }
+      placeFolders(root, dir, spec);
       out.variants[name] = { ref, revision: copy.revision, workingTree: copy.working, uncommittedFiles: copy.changed, ...(keep ? { copy: dir } : {}) };
       const home = path.join(base, `${name}-home`);
       fs.mkdirSync(home);
@@ -497,11 +525,7 @@ async function main(argv) {
   if (files.length !== 1) throw new Error("Usage: node case.mjs <case.json> [--json] [--keep]");
   const spec = JSON.parse(fs.readFileSync(files[0], "utf8"));
   const root = fs.realpathSync(git(process.cwd(), ["rev-parse", "--show-toplevel"]).trim());
-  // the steps lead process groups of their own, out of reach of the terminal's Ctrl-C: stop them with the case
-  if (!WINDOWS) for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"]) process.once(sig, () => {
-    for (const g of active) try { process.kill(-g, "SIGKILL"); } catch { /* gone */ }
-    process.kill(process.pid, sig);
-  });
+  stopOnSignal();
   const out = await runCase(root, spec, { keep: argv.includes("--keep") });
   const r = report(root, spec, out);
   process.stdout.write((argv.includes("--json") ? JSON.stringify(r, null, 2) : toText(r)) + "\n");
