@@ -4,7 +4,7 @@
 // checkout, its branch and any `git bisect` in progress there are never touched.
 //
 //   node bisect.mjs --good <rev> --bad <rev> [--runs <n>] [--setup "<command>"] [--all-parents] [--timeout <s>]
-//                   [--link <path>]... [--copy <path>]... [--root <repo>] [--keep] [--json]
+//                   [--link <path>]... [--copy <path>]... [--root <repo>] [--keep] [--with-secrets] [--json]
 //                   (--run "<command>" | -- <program> [args...])
 //
 //   --good, --bad   a revision where the command passes, and a later one where it fails. Both are run first: if
@@ -37,10 +37,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { git, repoName, makeCopy, placeFolders, environment, runCommand, scrubPaths, clip, stopOnSignal } from "./case.mjs";
+import { git, repoName, makeCopy, placeFolders, environment, runCommand, scrubPaths, clip, stopOnSignal, envNote } from "./case.mjs";
 import { folderArg, ruleOfThree } from "./repeat.mjs";
 
-const USAGE = 'Usage: node bisect.mjs --good <rev> --bad <rev> [--runs <n>] [--setup "<command>"] [--all-parents] [--timeout <s>] [--link <path>]... [--copy <path>]... [--root <repo>] [--keep] [--json] (--run "<command>" | -- <program> [args...])';
+const USAGE = 'Usage: node bisect.mjs --good <rev> --bad <rev> [--runs <n>] [--setup "<command>"] [--all-parents] [--timeout <s>] [--link <path>]... [--copy <path>]... [--root <repo>] [--keep] [--with-secrets] [--json] (--run "<command>" | -- <program> [args...])';
 const SKIP = 125;
 export const CAUTION = "Read the diff before calling it the cause.";
 
@@ -109,7 +109,7 @@ export async function bisect(root, options) {
     placeFolders(root, dir, o);
     const dirs = [fs.realpathSync(dir), dir];
     const placed = [...o.link, ...o.copy].map((l) => (typeof l === "string" ? l : l.path));
-    const env = environment("inherit");
+    const env = environment(o.secrets ? "inherit" : "guarded");
     const tail = (r) => clip(scrubPaths(r.stderr.trim() || r.stdout.trim(), dirs)).split("\n").filter((l) => l.trim()).slice(-12).join("\n");
     const test = async (sha) => {
       if (tested.has(sha)) return tested.get(sha);
@@ -192,6 +192,7 @@ export function report(root, out) {
   const skipped = out.tested.filter((t) => t.verdict === "skip");
   const caveat = o.runs > 1 ? `Each commit was run up to ${o.runs} times: bad as soon as one run failed, good only when all ${o.runs} passed. A good verdict is a matter of odds: a commit that fails less often than about ${Math.round(ruleOfThree(o.runs) * 100)}% of the time (3/${o.runs}) can pass ${o.runs} runs in a row, and one wrong "good" moves the answer to a later commit.` : null;
   const limits = [
+    envNote(o.secrets ? "inherit" : "guarded"),
     `One command, run at ${out.tested.length} commit(s) in one temporary clone that was reset between commits (tracked files restored, untracked files removed, ignored files such as build output left in place).`,
     out.history === "first-parent" ? "Only the first-parent line from good to bad was searched: a merge or squashed pull request counts as one commit, and commits inside a merged branch were not tested (--all-parents searches them)." : "Every commit between good and bad was a candidate, through merged branches, picked the way git bisect picks them.",
     "It assumes one change from passing to failing between good and bad. If the command broke, was fixed and broke again, this finds one of the breaks.",
@@ -269,6 +270,7 @@ export function parseArgs(argv) {
     if (a === "--") { o.run = argv.slice(i + 1); break; }
     else if (a === "--json") o.json = true;
     else if (a === "--keep") o.keep = true;
+    else if (a === "--with-secrets") o.secrets = true;
     else if (a === "--all-parents") o.allParents = true;
     else if (a === "--good") o.good = v();
     else if (a === "--bad") o.bad = v();

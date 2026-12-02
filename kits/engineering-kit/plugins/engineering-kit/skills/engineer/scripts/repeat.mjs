@@ -3,7 +3,7 @@
 // reports how many runs passed and failed, the distinct ways it failed, and how long it took.
 //
 //   node repeat.mjs [--runs <n>] [--ref <rev|working-tree>] [--fresh] [--parallel <k>] [--until-fail]
-//                   [--timeout <s>] [--env KEY=VALUE]... [--link <path>]... [--copy <path>]... [--root <repo>] [--keep] [--json]
+//                   [--timeout <s>] [--env KEY=VALUE]... [--link <path>]... [--copy <path>]... [--root <repo>] [--keep] [--with-secrets] [--json]
 //                   (--run "<command>" | -- <program> [args...])
 //
 //   --runs        how many times to run it (default 20)
@@ -35,9 +35,9 @@ import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { git, repoName, makeCopy, placeFolders, environment, runCommand, scrubPaths, clip, stopOnSignal } from "./case.mjs";
+import { git, repoName, makeCopy, placeFolders, environment, runCommand, scrubPaths, clip, stopOnSignal, envNote } from "./case.mjs";
 
-const USAGE = 'Usage: node repeat.mjs [--runs <n>] [--ref <rev|working-tree>] [--fresh] [--parallel <k>] [--until-fail] [--timeout <s>] [--env KEY=VALUE]... [--link <path>]... [--copy <path>]... [--root <repo>] [--keep] [--json] (--run "<command>" | -- <program> [args...])';
+const USAGE = 'Usage: node repeat.mjs [--runs <n>] [--ref <rev|working-tree>] [--fresh] [--parallel <k>] [--until-fail] [--timeout <s>] [--env KEY=VALUE]... [--link <path>]... [--copy <path>]... [--root <repo>] [--keep] [--with-secrets] [--json] (--run "<command>" | -- <program> [args...])';
 const ERROR_LINE = /\b\w*(Error|Exception)\b|\berror\b|\bnot ok\b|✖|✗|\bfail(ed|ure|ures|s|ing)?\b|\bpanic|\bassert|\bfatal\b|\btraceback\b/i;
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const TEMP = [...new Set([os.tmpdir(), (() => { try { return fs.realpathSync(os.tmpdir()); } catch { return os.tmpdir(); } })()])].map(escape);
@@ -160,7 +160,7 @@ export async function repeat(root, options) {
       const run = ++next;
       if (o.fresh) dir = newCopy(`run-${run}`);
       const before = run === 1 && !o.fresh ? statusOf(dir) : null;
-      const res = await runCommand(o.run, { cwd: dir, env: { ...environment("inherit"), ...o.env, ENGINEER_REPEAT_RUN: String(run) }, timeout: o.timeout });
+      const res = await runCommand(o.run, { cwd: dir, env: { ...environment(o.secrets ? "inherit" : "guarded"), ...o.env, ENGINEER_REPEAT_RUN: String(run) }, timeout: o.timeout });
       const dirs = [fs.realpathSync(dir), dir];
       const failed = res.exit !== 0 || Boolean(res.error);
       const out = { stdout: scrubPaths(res.stdout, dirs), stderr: scrubPaths(res.stderr, dirs) };
@@ -200,6 +200,7 @@ export function report(root, out) {
   const v = verdict(out.results, o.runs), failures = groupFailures(out.results), t = timing(out.results.map((r) => r.ms));
   const how = o.fresh ? "a new copy for every run" : o.parallel > 1 ? `${Math.min(o.parallel, o.runs)} copies, each reused by the runs it took in turn` : "one copy, the runs one after another";
   const limits = [
+    envNote(o.secrets ? "inherit" : "guarded"),
     `${n} run(s) of one command in ${how}${o.parallel > 1 ? `, ${Math.min(o.parallel, o.runs)} at a time` : ""}, in temporary clones of the repository (a "working-tree" copy includes uncommitted and untracked, unignored files).`,
     "A sample of runs bounds a failure rate; it does not prove one. Runs on this machine, with this load, network and clock, say little about another machine.",
     "Failures are grouped by matching text after timestamps, durations, addresses, temp paths and line numbers are taken out: different faults that print the same error line share a group.",
@@ -270,6 +271,7 @@ export function parseArgs(argv) {
     if (a === "--") { o.run = argv.slice(i + 1); break; }
     else if (a === "--json") o.json = true;
     else if (a === "--keep") o.keep = true;
+    else if (a === "--with-secrets") o.secrets = true;
     else if (a === "--fresh") o.fresh = true;
     else if (a === "--until-fail") o.untilFail = true;
     else if (a === "--runs") o.runs = Number(v());

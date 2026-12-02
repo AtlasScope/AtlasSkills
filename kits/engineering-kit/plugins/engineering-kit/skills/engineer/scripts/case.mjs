@@ -15,7 +15,8 @@
 //     "copy": ["site/node_modules"],      optional: the same two forms, copied into each clone instead of linked. Use it
 //                                         when a tool refuses files outside its project: Next.js with Turbopack fails
 //                                         on a linked node_modules, because the link leads out of the clone
-//     "env": "inherit",                   or "minimal" (PATH, HOME, temp and locale only)
+//     "env": "guarded",                   the default: the environment without credential-like variables;
+//                                         "inherit" passes everything, "minimal" only PATH, HOME, temp and locale
 //     "timeout": 120,                     seconds per step
 //     "steps": [
 //       { "id": "fresh", "run": ["node", "library/check.mjs"], "expect": { "exit": 0, "unchanged": true, "writes": 0 } },
@@ -38,7 +39,8 @@
 //
 // The copies live in the system temp folder and are deleted afterwards (--keep leaves them). Nothing is written
 // to the checkout itself, except through folders named in "link". This is isolation of files, not a sandbox:
-// commands keep network access, credentials in the environment and anything else the user's account allows.
+// commands keep network access and anything else the user's account allows. Variables whose names look like
+// credentials are withheld unless "env" is "inherit", and credentials are taken out of reported output.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -136,7 +138,7 @@ export function validate(spec) {
     if (placed.has(rel)) fail(`${rel} is named twice in link and copy`);
     placed.add(rel);
   }
-  if (spec.env !== undefined && !["inherit", "minimal"].includes(spec.env)) fail('"env" is "inherit" or "minimal"');
+  if (spec.env !== undefined && !["guarded", "inherit", "minimal"].includes(spec.env)) fail('"env" is "guarded", "inherit" or "minimal"');
   if (spec.timeout !== undefined && !(Number.isFinite(spec.timeout) && spec.timeout > 0 && spec.timeout <= 3600)) fail('"timeout" is 1 to 3600 seconds');
   return spec;
 }
@@ -191,13 +193,46 @@ function snapshot(dir) {
   return out;
 }
 
-export function environment(kind, home) {
+/** Names that usually hold a credential or a live connection: tokens, keys, passwords, database and webhook addresses. */
+const SECRET_NAME = /(TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|PRIVATE|API_?KEY|_KEY$|^KEY$|AUTH|DATABASE_URL|_DSN$|CONNECTION_STRING|WEBHOOK|EDGE_CONFIG|COOKIE)/i;
+export const looksSecret = (name) => SECRET_NAME.test(name) && name !== "SSH_AUTH_SOCK";
+export const withheldNames = () => Object.keys(process.env).filter(looksSecret).sort();
+
+/**
+ * The environment a command gets. "guarded" (the default) is the caller's environment without the variables
+ * whose names look like credentials, so a test run cannot reach a live database or service by accident.
+ * "inherit" passes everything; "minimal" passes PATH, HOME, temp and locale only.
+ */
+export function environment(kind = "guarded", home) {
   const base = kind === "minimal"
     ? Object.fromEntries(["PATH", "Path", "SystemRoot", "SYSTEMROOT", "ComSpec", "PATHEXT", "TEMP", "TMP", "TMPDIR", "LANG"].filter((k) => process.env[k] !== undefined).map((k) => [k, process.env[k]]))
     : { ...process.env };
   if (kind === "minimal") { base.HOME = home; base.USERPROFILE = home; }
+  if (kind === "guarded") for (const k of Object.keys(base)) if (looksSecret(k)) delete base[k];
   delete base.NODE_OPTIONS;
   return base;
+}
+
+/** One sentence for a report's limits: what the command could and could not see. */
+export function envNote(kind = "guarded") {
+  if (kind === "inherit") return "The command ran with the full environment, credentials included.";
+  if (kind === "minimal") return "The command ran with a minimal environment (PATH, HOME, temp and locale).";
+  const n = withheldNames().length;
+  return n ? `${n} environment variable(s) with credential-like names were withheld from the command (--with-secrets, or "env": "inherit" in a case file, passes them).` : "No environment variable with a credential-like name was set, so none was withheld.";
+}
+
+const TOKEN_SHAPES = [
+  /\b(?:sk|pk|rk)[-_](?:live|test|proj|ant)?[-_]?[A-Za-z0-9_-]{16,}/g, /\bgh[pousr]_[A-Za-z0-9]{20,}/g, /\bgithub_pat_[A-Za-z0-9_]{20,}/g,
+  /\bAKIA[0-9A-Z]{16}\b/g, /\bxox[abprs]-[A-Za-z0-9-]{10,}/g, /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{6,}/g,
+  /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g,
+];
+/** Take credentials out of text before it is reported: values of credential-named variables, common token shapes, passwords in URLs. */
+export function redact(text) {
+  let t = String(text ?? "");
+  for (const k of withheldNames()) { const v = process.env[k]; if (v && v.length >= 8) t = t.split(v).join(`<${k} withheld>`); }
+  for (const re of TOKEN_SHAPES) t = t.replace(re, "<credential withheld>");
+  t = t.replace(/\b([a-z][a-z0-9+.-]*:\/\/[^\s:/@]+):[^\s@/]+@/gi, "$1:<withheld>@");
+  return t.replace(/\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{12,}/g, "$1 <withheld>");
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -296,15 +331,15 @@ export function execute(run, { cwd, env, timeout, logFile }) {
  * Run one command in a folder with a timeout in seconds, without the write tracer: for the instruments that
  * only need the exit code, the output and the time (repeat.mjs, bisect.mjs, redgreen.mjs).
  */
-export async function runCommand(run, { cwd, env = environment("inherit"), timeout = 120 }) {
+export async function runCommand(run, { cwd, env = environment("guarded"), timeout = 120 }) {
   const started = process.hrtime.bigint();
   const res = await execute(run, { cwd, env, timeout: timeout * 1000, logFile: os.devNull });
   return { exit: res.status, signal: res.signal || null, error: res.error, ms: Number((process.hrtime.bigint() - started) / 1000000n), stdout: res.stdout, stderr: res.stderr, leftRunning: res.leftRunning };
 }
 
-/** Output with the copy's own folder written as <copy> and the home folder as ~, so reports do not carry temp paths. */
+/** Output with the copy's own folder written as <copy>, the home folder as ~ and credentials withheld, so reports carry neither temp paths nor secrets. */
 export function scrubPaths(text, dirs) {
-  let t = String(text ?? "");
+  let t = redact(text);
   for (const [from, to] of [...dirs.map((d) => [d, "<copy>"]), [os.homedir(), "~"]]) if (from) t = t.split(from).join(to);
   return t;
 }
@@ -351,7 +386,7 @@ async function runStep(dir, spec, step, variant, logFile, home) {
   }
   const before = snapshot(dir);
   fs.writeFileSync(logFile, "");
-  const env = { ...environment(spec.env || "inherit", home), ENGINEER_CASE_LOG: logFile, NODE_OPTIONS: `--require=${JSON.stringify(TRACER)}` };
+  const env = { ...environment(spec.env || "guarded", home), ENGINEER_CASE_LOG: logFile, NODE_OPTIONS: `--require=${JSON.stringify(TRACER)}` };
   const cwd = step.cwd ? inside(dir, step.cwd) : dir;
   const timeout = (spec.timeout || 120) * 1000;
   const started = process.hrtime.bigint();
@@ -458,7 +493,7 @@ function summarize(step, name, r) {
 }
 
 export function report(root, spec, out) {
-  const limits = "Each variant ran in its own temporary clone of the repository (a candidate \"working-tree\" includes uncommitted and untracked, unignored files). File effects are measured two ways: before-and-after hashes of every project file, which see any program, and a write tracer loaded into Node processes, which also sees writes that left the bytes unchanged but misses non-Node programs. Commands kept network access and the environment" + (spec.env === "minimal" ? " minus all but PATH, temp and locale variables" : "") + "; folders named in link were shared with the checkout, and folders named in copy were copied from it. When a step's program ended or timed out, anything it had started that was still running was stopped before the files were compared" + (WINDOWS ? " (on Windows only at a timeout, through taskkill /T)" : "; a program that put itself in a new session after its parent exited, outside Node, could escape that") + ". One run per step: timing is not a benchmark, and a flaky command needs repeated runs.";
+  const limits = envNote(spec.env || "guarded") + " Each variant ran in its own temporary clone of the repository (a candidate \"working-tree\" includes uncommitted and untracked, unignored files). File effects are measured two ways: before-and-after hashes of every project file, which see any program, and a write tracer loaded into Node processes, which also sees writes that left the bytes unchanged but misses non-Node programs. Commands kept network access and the environment" + (spec.env === "minimal" ? " minus all but PATH, temp and locale variables" : "") + "; folders named in link were shared with the checkout, and folders named in copy were copied from it. When a step's program ended or timed out, anything it had started that was still running was stopped before the files were compared" + (WINDOWS ? " (on Windows only at a timeout, through taskkill /T)" : "; a program that put itself in a new session after its parent exited, outside Node, could escape that") + ". One run per step: timing is not a benchmark, and a flaky command needs repeated runs.";
   const subjects = new Map(), observations = [];
   const subj = (kind, key, label) => { if (!subjects.has(`${kind}:${key}`)) subjects.set(`${kind}:${key}`, { kind, key, label }); return key; };
   for (const step of out.steps) {

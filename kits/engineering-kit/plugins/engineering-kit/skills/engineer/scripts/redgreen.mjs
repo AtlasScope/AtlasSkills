@@ -5,7 +5,7 @@
 // A test that passes without the change does not test it, however green it is with it.
 //
 //   node redgreen.mjs [--tests <path>...] [--base <rev>] [--timeout <s>] [--link <path>]... [--copy <path>]...
-//                     [--root <repo>] [--keep] [--json] (--run "<command>" | -- <program> [args...])
+//                     [--root <repo>] [--keep] [--with-secrets] [--json] (--run "<command>" | -- <program> [args...])
 //
 //   --tests     the test files (or folders) that were added or changed. Without it: every file that differs from
 //               the base or is untracked, and looks like a test: *.test.*, *.spec.*, *_test.*, test_*.py, or
@@ -37,10 +37,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { git, repoName, inside, refuseLinks, makeCopy, placeFolders, environment, runCommand, scrubPaths, clip, stopOnSignal } from "./case.mjs";
+import { git, repoName, inside, refuseLinks, makeCopy, placeFolders, environment, runCommand, scrubPaths, clip, stopOnSignal, envNote } from "./case.mjs";
 import { folderArg } from "./repeat.mjs";
 
-const USAGE = 'Usage: node redgreen.mjs [--tests <path>...] [--base <rev>] [--timeout <s>] [--link <path>]... [--copy <path>]... [--root <repo>] [--keep] [--json] (--run "<command>" | -- <program> [args...])';
+const USAGE = 'Usage: node redgreen.mjs [--tests <path>...] [--base <rev>] [--timeout <s>] [--link <path>]... [--copy <path>]... [--root <repo>] [--keep] [--with-secrets] [--json] (--run "<command>" | -- <program> [args...])';
 
 /** Does a repository path look like a test file, by the common naming patterns? */
 export function isTestPath(p) {
@@ -131,7 +131,7 @@ export async function redgreen(root, options) {
       const dir = path.join(tmp, name);
       const copy = prepare(dir);
       placeFolders(root, dir, o);
-      const res = await runCommand(o.run, { cwd: dir, env: environment("inherit"), timeout: o.timeout });
+      const res = await runCommand(o.run, { cwd: dir, env: environment(o.secrets ? "inherit" : "guarded"), timeout: o.timeout });
       const dirs = [fs.realpathSync(dir), dir];
       return { exit: res.exit, signal: res.signal, error: res.error, ms: res.ms, stdout: clip(scrubPaths(res.stdout, dirs)), stderr: clip(scrubPaths(res.stderr, dirs)), revision: copy.revision, ...(o.keep ? { copy: dir } : {}) };
     };
@@ -162,6 +162,7 @@ const ended = (r) => `${r.error ?? (r.signal ? `stopped by ${r.signal}` : `exit 
 export function report(root, out) {
   const o = out.options;
   const limits = [
+    envNote(o.secrets ? "inherit" : "guarded"),
     `Two runs of one command in temporary clones: red is ${o.base} (${short(out.base)}) plus ${out.tests.length} test file(s) from the working tree, green is the whole working tree (uncommitted and untracked, unignored files included).`,
     "\"Proved\" means this command's result flips with the change. It does not show the test checks the right thing, covers every case, or fails for the reason the change was made: the red output shows what it failed on.",
     "Sorting a failed check from a run that could not load is pattern matching on the output (import, module-not-found, compile and syntax errors for Node, Python, Go, Rust, Java and Swift). It can miss one or flag a test that prints such a message.",
@@ -220,6 +221,7 @@ export function parseArgs(argv) {
     if (a === "--") { o.run = argv.slice(i + 1); break; }
     else if (a === "--json") o.json = true;
     else if (a === "--keep") o.keep = true;
+    else if (a === "--with-secrets") o.secrets = true;
     else if (a === "--tests") { o.tests ??= []; while (i + 1 < argv.length && !argv[i + 1].startsWith("--")) o.tests.push(argv[++i]); if (!o.tests.length) throw new Error("--tests needs at least one path"); }
     else if (a === "--base") o.base = v();
     else if (a === "--timeout") o.timeout = Number(v());

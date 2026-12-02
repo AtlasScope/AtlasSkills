@@ -70,6 +70,8 @@ Seven scripts, Node only: run `node <skill-dir>/scripts/<script>` from inside th
 - `redgreen.mjs --run "<test cmd>"`: runs the changed tests on the old code, where they must fail, and on the change, where they must pass. Says when a test passes without the change, and when the failure was not an assertion.
 - `survey.mjs [path...]`: the whole repository ranked by where change is expensive: files that change often and are intricate, files that change together with nothing connecting them, import cycles, shaky foundations, pass-through modules, duplicates. Ends with where to look first. Reads only.
 
+The scripts that run commands withhold environment variables with credential-like names (tokens, keys, passwords, database addresses) and take credentials out of reported output. Pass `--with-secrets` (or `"env": "inherit"` in a case file) only when the command needs them and the person has agreed.
+
 Their output is evidence with stated limits. Open the anchors before relying on a finding, and pass on the limits that matter.
 
 ## References
