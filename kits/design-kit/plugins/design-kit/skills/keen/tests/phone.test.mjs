@@ -30,6 +30,7 @@ const BAD = `<!doctype html><html><head><meta charset="utf-8">
   .hero { height: 100vh }
   .ok { min-height: 100dvh }
   .gone { height: 100vh }
+  @media (min-width: 5000px) { .tabbar { height: 100vh } }
   a:hover { color: red }
   @media (hover: hover) { button:hover { color: blue } }
   input { font-size: 14px }

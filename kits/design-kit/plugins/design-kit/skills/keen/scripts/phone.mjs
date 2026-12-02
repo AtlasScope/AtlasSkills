@@ -84,6 +84,9 @@ export function phonePage(helpers) {
   const visit = (rules, media) => {
     for (const rule of rules) {
       const condition = rule.media ? rule.media.mediaText : rule.conditionText || "";
+      // Rules inside a media query that does not apply at this width, or a feature test that fails, are not in force.
+      if (rule.media && rule.media.mediaText && !matchMedia(rule.media.mediaText).matches) continue;
+      if (!rule.media && rule.conditionText && typeof CSSSupportsRule !== "undefined" && rule instanceof CSSSupportsRule && !CSS.supports(rule.conditionText)) continue;
       const inside = condition ? media.concat(condition) : media;
       if (rule.selectorText && rule.style) {
         const text = rule.style.cssText;
@@ -100,6 +103,7 @@ export function phonePage(helpers) {
   for (const sheet of document.styleSheets) {
     let rules = null;
     try { rules = sheet.cssRules; } catch { unreadableSheets += 1; }
+    if (rules && sheet.media && sheet.media.mediaText && !matchMedia(sheet.media.mediaText).matches) rules = null;
     if (rules) visit(rules, sheet.media && sheet.media.mediaText ? [sheet.media.mediaText] : []);
   }
   for (const el of document.querySelectorAll("[style*='safe-area-inset']")) if (el) usesSafeArea = true;

@@ -144,7 +144,7 @@ const COMMANDS = {
     const dir = studioDir(target), { html, problems } = write(dir);
     if (problems.length) { printProblems(problems); die("Not written: fix the page first."); }
     let p = {};
-    try { const ctx = vm.createContext({}); vm.runInContext(scriptsOf(html)[0] + "\n;globalThis.__P=PROJECT;", ctx, { timeout: 500 }); p = ctx.__P || {}; } catch {}
+    try { const ctx = vm.createContext(Object.create(null)); vm.runInContext(scriptsOf(html)[0] + "\n;globalThis.__P=PROJECT;", ctx, { timeout: 500 }); p = ctx.__P || {}; } catch {}
     const title = `${p.name ? p.name + " " : ""}studio`;
     let out;
     try { out = cloudPage(html, title); } catch (e) { die(e.message); }

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { parse, toHex, cssOklch, contrast, fix, ramp, neutrals, inSrgb, inP3, maxChroma, simulate, merged, KINDS, difference, literals, scan } from "../scripts/colour.mjs";
+import { parse, toHex, cssOklch, contrast, fix, ramp, neutrals, inSrgb, inP3, maxChroma, simulate, merged, KINDS, difference, literals, scan, over } from "../scripts/colour.mjs";
 
 const lch = (text) => parse(text).lch;
 const near = (a, b, tolerance) => assert.ok(Math.abs(a - b) <= tolerance, `${a} is not within ${tolerance} of ${b}`);
@@ -137,4 +137,12 @@ test("scan groups values that look the same and counts named and raw uses", () =
   assert.deepEqual(ink.tokens, ["--ink"]);
   assert.ok(Object.keys(ink.values).includes("rgb(17, 24, 39)") && Object.keys(ink.values).includes("#121828"));
   fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test("see-through text is measured as it is drawn over its background", () => {
+  const white = parse("white").lch;
+  const faint = over(parse("rgb(0 0 0 / 20%)"), white);
+  assert.equal(toHex(faint), "#cccccc");
+  assert.ok(contrast(faint, white) < 1.7);
+  assert.equal(toHex(over(parse("#336699"), white)), "#336699");
 });

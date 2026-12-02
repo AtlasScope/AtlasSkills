@@ -202,7 +202,11 @@ export function install() {
 
 /** The script to run in the page for one case, or for `restore`. */
 export function pageScript(kind, selector) {
-  const call = kind === "restore" ? "window.__keenStress.restore()" : `window.__keenStress.run(${JSON.stringify(kind)}, ${JSON.stringify(selector || null)})`;
+  if (kind !== "restore" && !CASES.includes(kind)) throw new Error(`Unknown case "${kind}". Use one of: ${CASES.join(", ")}.`);
+  // The selector is the only free text that goes into the script. Written as a string that cannot end the
+  // script or a surrounding <script> tag early.
+  const quoted = (text) => JSON.stringify(text).replace(/[<>/\u2028\u2029]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
+  const call = kind === "restore" ? "window.__keenStress.restore()" : `window.__keenStress.run(${quoted(kind)}, ${selector ? quoted(String(selector)) : "null"})`;
   return `(() => { (${install.toString()})(); return ${call}; })()`;
 }
 

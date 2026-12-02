@@ -42,7 +42,8 @@ function withCtx(ctx, fn) {
   if (!ctx) return fn();
   const was = {};
   for (const id in ctx) if (STUDIO.has(id) && ctx[id]) { was[id] = ST[id]; ST[id] = ctx[id]; }
-  try { return fn(); } finally { for (const id in was) ST[id] = was[id]; }
+  KIT_MEMO = null; // the kit is read from the foundations, which have just changed
+  try { return fn(); } finally { for (const id in was) ST[id] = was[id]; KIT_MEMO = null; }
 }
 const sameCtx = (a, b) => Object.keys(a || {}).every((id) => !STUDIO.has(id) || !b[id] || sameLook(id, a[id], b[id]));
 /** The ways a studio's part of the proposal can reach. A component reaches one place, its family or the system; a
@@ -107,7 +108,11 @@ function snapshot() {
   const { ask, pending, fresh: f, known, expanded, fine, seen, devAt } = UI;
   const mods = {};
   for (const m of STUDIO.mods) {
-    mods[m.id] = Object.assign({}, KEPT.keys[m.id] || {}, ST[m.id]); // values kept for choices not offered right now ride along
+    const kept = KEPT.keys[m.id] || {};
+    mods[m.id] = Object.assign({}, kept, ST[m.id]); // values kept for choices not offered right now ride along
+    // A kept value stands in for a choice that could not be shown, so the starting value is on screen in its
+    // place. Saving writes the kept value back, unless the person has since picked something else.
+    for (const k in kept) if (k in ST[m.id] && JSON.stringify(ST[m.id][k]) === JSON.stringify(DEFS[m.id][k])) mods[m.id][k] = kept[k];
     m.transient.forEach((k) => { mods[m.id][k] = DEFS[m.id][k]; });
   }
   for (const id in KEPT.mods) if (!STUDIO.has(id)) mods[id] = KEPT.mods[id]; // a studio not open on this page keeps its picks

@@ -80,3 +80,11 @@ test("a single character holds everywhere, and a selector limits the swap", { sk
   assert.equal(await page.locator("#cut").innerText(), "Ada");
   assert.match((await page.evaluate(pageScript("long", "#nothing"))).error, /Nothing on the page matches/);
 });
+
+test("a selector cannot break out of the script, and an unknown case is refused", async () => {
+  const { pageScript } = await import("../scripts/stress.mjs");
+  const script = pageScript("long", '</script>"); alert(1); ("');
+  assert.ok(!script.includes("</script>"));
+  assert.ok(script.includes("\\u003c\\u002fscript\\u003e"));
+  assert.throws(() => pageScript("long\"); alert(1)", null));
+});

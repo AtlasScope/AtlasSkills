@@ -53,7 +53,7 @@ export function dimProblems(M, moreCss) {
 export function extensionProblems(html) {
   const scripts = scriptsOf(html);
   if (scripts.length < 2) return [];
-  const ctx = vm.createContext({});
+  const ctx = vm.createContext(Object.create(null));
   try { vm.runInContext(scripts[1] + "\n;globalThis.__M=MORE;", ctx, { timeout: 500 }); } catch { return []; }
   const moreCss = (html.match(/<style id="more-css">([\s\S]*?)<\/style>/) || [])[1] || "";
   return dimProblems(ctx.__M || {}, moreCss);
@@ -65,7 +65,7 @@ export function checkHtml(html) {
   problems.push(...syntaxProblems(html));
   if (problems.length) return problems;
 
-  const ctx = vm.createContext({});
+  const ctx = vm.createContext(Object.create(null));
   try { vm.runInContext(scripts[0] + "\n;globalThis.__P=PROJECT;", ctx, { timeout: 500 }); } catch (e) { problems.push(`project.js fails when run: ${e.message}`); }
   try { vm.runInContext(scripts[1] + "\n;globalThis.__M=MORE;globalThis.__J=typeof MORE_JS==='object'?MORE_JS:{};", ctx, { timeout: 500 }); } catch (e) { problems.push(`more.js fails when run: ${e.message}`); return problems; }
   const M = ctx.__M || {}, J = ctx.__J || {};

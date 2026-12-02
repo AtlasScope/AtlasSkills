@@ -204,15 +204,18 @@ const reachMissing = () => STUDIO.mods.filter((m) => changes(m).length && !reach
 /** What changed in one module, as [{ c, label, from, to }], one per key. */
 function changes(m) {
   const s = ST[m.id], d = DEFS[m.id];
-  if (m.changes) return m.changes(s, d); // a module that knows better what a change means (Palette: role by role)
-  return changedKeys(m.id).map((k) => {
+  const inNewCat = (k) => m.groups.some((g) => g.dim && g.ctl.some((x) => x.k === k));
+  // A module that knows better what a change means (Palette: role by role) lists its own; categories the agent
+  // added in this session are not something it knows about, so those are listed the ordinary way after it.
+  const own = m.changes ? m.changes(s, d) : null;
+  return (own || []).concat(changedKeys(m.id).filter((k) => !own || inNewCat(k)).map((k) => {
     const c = ctlsFor(m.id, k).find((x) => shown(x, s)) || ctlsFor(m.id, k)[0];
     if (!c || c.inSpec === false) return null;
     const say = (st) => { const r = ctlsFor(m.id, k).find((x) => x.t === 'range'); const n = nameIn(m.id, k, st); return n === String(st[k]) && r ? fmt(st[k], r) : n === '' ? 'none' : n; };
     const isNewCat = m.groups.some((g) => g.dim && g.ctl.some((x) => x.k === k));
     const known = isNewCat ? 'new' : m.measured && k in m.today ? (P.sources && (P.sources[m.id + '.' + k] || (m.id === 'button' && P.sources[k]))) || 'measured' : m.measured ? 'not measured' : '';
     return { c, label: c.label, from: say(d), to: say(s), known };
-  }).filter(Boolean);
+  }).filter(Boolean));
 }
 function checkedLine() {
   const d = UI.seen.dev.filter((k) => DEV[k]).map((k) => DEV[k].n.toLowerCase());

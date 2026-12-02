@@ -113,6 +113,21 @@ async function importFile(f) {
   took.forEach((m) => { commit(m.id); setState(m.id, cleanState(m.id, d.mods[m.id], true)); });
   const away = Object.keys(d.mods).filter((id) => !STUDIO.has(id) && d.mods[id] && typeof d.mods[id] === 'object');
   away.forEach((id) => { KEPT.mods[id] = d.mods[id]; }); // studios not open here are kept for when they are
+  // The file's shortlists and reach come with it. Shortlists are added to what is here, up to the limit;
+  // the reach of each studio the file covers becomes the file's.
+  for (const p of Array.isArray(d.pins) ? d.pins.slice(0, 60) : []) {
+    if (!p || typeof p !== 'object' || !p.s || typeof p.s !== 'object') continue;
+    if (!STUDIO.has(p.mod)) { if (KEPT.pins.length < 21 && !KEPT.pins.some((x) => x.id === p.id)) KEPT.pins.push(p); continue; }
+    if (PINS.some((x) => x.id === String(p.id)) || PINS.filter((x) => x.mod === p.mod).length >= PIN_MAX) continue;
+    PINS.push({ id: String(p.id), name: String(p.name || '').slice(0, 60), mod: p.mod, s: cleanState(p.mod, p.s), ctx: cleanCtx(p.ctx) });
+  }
+  if (d.scope && typeof d.scope === 'object') {
+    for (const [id, v] of Object.entries(d.scope)) {
+      const m = STUDIO.by[id];
+      if (m && reachOf(m).some((r) => r[0] === v)) SCOPE[id] = v; else if (!m && typeof v === 'string') (KEPT.scope = KEPT.scope || {})[id] = v;
+    }
+    took.forEach((m) => { if (!(m.id in d.scope)) delete SCOPE[m.id]; });
+  }
   redrawAll(); save();
   const awayNames = away.map((id) => (AVAILABLE.find((x) => x[0] === id) || [id, id])[1]);
   msg(`Opened ${esc(list(took.map((m) => m.name)))} from the file. Undo brings back what you had.`

@@ -142,6 +142,12 @@ export function contrast(a, b) {
   const x = luminance(a), y = luminance(b);
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
+/** A colour with alpha as it is drawn over a solid one: mixed channel by channel in sRGB, as browsers do. */
+export function over({ lch, alpha = 1 }, behind) {
+  if (alpha >= 1) return lch;
+  const top = toRgb(lch), under = toRgb(behind);
+  return labToLch(linearToOklab(top.map((v, i) => toLinear(v * alpha + under[i] * (1 - alpha)))));
+}
 // Rounded down, so 4.49 never reads as 4.5.
 const shown = (ratio) => (Math.floor(ratio * 100) / 100).toFixed(2);
 
@@ -306,6 +312,14 @@ function need(text) {
   if (!c) { console.error(`Not a colour this tool reads: ${text}`); process.exit(2); }
   return c.lch;
 }
+// A see-through text colour is measured as it is drawn: mixed into what is behind it. A see-through
+// background has no answer without knowing what is under it, so it is refused.
+function pair(textArg, behindArg) {
+  const text = parse(textArg), behind = parse(behindArg);
+  for (const [c, arg] of [[text, textArg], [behind, behindArg]]) if (!c) { console.error(`Not a colour this tool reads: ${arg}`); process.exit(2); }
+  if (behind.alpha < 1) { console.error(`${behindArg} is see-through, so what it looks like depends on what is under it. Give the solid colour the eye ends up seeing.`); process.exit(2); }
+  return { text: over(text, behind.lch), behind: behind.lch, mixed: text.alpha < 1 };
+}
 const flag = (args, name, fallback) => { const i = args.indexOf(name); return i === -1 ? fallback : args[i + 1]; };
 const positional = (args) => args.filter((a, i) => !a.startsWith("--") && !(args[i - 1] || "").match(/^--(steps|name|min|tint)$/));
 
@@ -334,13 +348,15 @@ function main(argv) {
     return 0;
   }
   if (cmd === "contrast" && pos.length >= 2) {
-    const ratio = contrast(need(pos[0]), need(pos[1]));
-    console.log(`${shown(ratio)} to 1`);
+    const { text, behind, mixed } = pair(pos[0], pos[1]);
+    const ratio = contrast(text, behind);
+    console.log(`${shown(ratio)} to 1${mixed ? `   (see-through text, drawn as ${toHex(text)} on this background)` : ""}`);
     console.log(ratio >= 4.5 ? "Enough for any text (WCAG 2.2, 1.4.3)." : ratio >= 3 ? "Enough for large text (24px, or 18.66px bold), borders of controls, icons and focus outlines (1.4.3, 1.4.11). Not enough for ordinary text, which needs 4.5." : "Not enough for text or for the edge of a control. Ordinary text needs 4.5, large text and control edges need 3.");
     return ratio >= 3 ? 0 : 1;
   }
   if (cmd === "fix" && pos.length >= 2) {
-    const text = need(pos[0]), behind = need(pos[1]);
+    const { text, behind, mixed } = pair(pos[0], pos[1]);
+    if (mixed) console.log(`See-through text, drawn as ${toHex(text)} on this background. The answer below is a solid colour to use instead.`);
     const min = Number(flag(args, "--min", "4.5"));
     const before = contrast(text, behind);
     if (before >= min) { console.log(`Already ${shown(before)} to 1. Nothing to change.`); return 0; }
@@ -354,6 +370,8 @@ function main(argv) {
   if (cmd === "ramp" && pos[0]) { printScale(ramp(need(pos[0]), Number(flag(args, "--steps", "11"))), flag(args, "--name", "brand"), args); return 0; }
   if (cmd === "neutrals" && pos[0]) { printScale(neutrals(need(pos[0]), Number(flag(args, "--steps", "11")), Number(flag(args, "--tint", "0.012"))), flag(args, "--name", "neutral"), args); return 0; }
   if (cmd === "matrix" && pos.length >= 2) {
+    const see = pos.find((p) => (parse(p) || { alpha: 1 }).alpha < 1);
+    if (see) { console.error(`${see} is see-through. The table compares solid colours; give each as the eye ends up seeing it.`); return 2; }
     const cols = pos.map(need);
     console.log("text \\ behind".padEnd(16) + pos.map((p) => p.slice(0, 9).padStart(10)).join(""));
     cols.forEach((c, i) => console.log(pos[i].slice(0, 15).padEnd(16) + cols.map((d, j) => (i === j ? "-" : shown(contrast(c, d)) + (contrast(c, d) >= 4.5 ? " " : contrast(c, d) >= 3 ? "~" : "x")).padStart(10)).join("")));
