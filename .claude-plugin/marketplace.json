@@ -11,7 +11,7 @@
     {
       "name": "design-kit",
       "description": "A design library for AI coding agents: a /design router that picks the right skill or recipe, plus vetted skills for typography, color, motion, UX writing, usability, landing copy, native iOS and more.",
-      "version": "1.14.3",
+      "version": "1.15.0",
       "source": "./kits/design-kit/plugins/design-kit",
       "category": "design",
       "homepage": "https://github.com/AtlasScope/agent-kit/tree/main/kits/design-kit",
@@ -28,7 +28,7 @@
     {
       "name": "motion-kit",
       "description": "One command, /motion, for interface motion on the web, in React, SwiftUI and React Native: set up a motion system, storyboard a sequence, build an animation, review or fix existing motion. It measures before it judges, with a code inventory and frame-by-frame captures from a real browser. Runs only when you call it.",
-      "version": "0.1.2",
+      "version": "0.2.0",
       "source": "./kits/motion-kit/plugins/motion-kit",
       "category": "design",
       "homepage": "https://github.com/AtlasScope/agent-kit/tree/main/kits/motion-kit",

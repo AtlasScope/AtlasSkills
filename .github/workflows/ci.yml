@@ -58,7 +58,7 @@ jobs:
           catalog=$(has '^(\.claude-plugin/|\.agents/|scripts/(check-catalog|sync-page)|tests/sync-page|kits/[^/]+/plugins/[^/]+/(\.(claude|codex)-plugin/plugin\.json$|README\.md$|skills/[^/]+/(SKILL\.md|scripts/(worksheet|evidence)\.mjs|references/evidence\.md)$))')
           [ "$skillshape" = true ] && catalog=true
           motion=$(has '^kits/motion-kit/plugins/motion-kit/skills/motion/(scripts|tests)/')
-          keen=$(has '^kits/design-kit/plugins/design-kit/skills/keen/(scripts|tests)/')
+          keen=$(has '^kits/design-kit/plugins/design-kit/skills/(keen/(scripts|tests)|studio/(scripts|src|tests))/')
           engineer=$(has '^kits/engineering-kit/plugins/engineering-kit/skills/engineer/(scripts|tests)/')
           database=$(has '^kits/engineering-kit/plugins/engineering-kit/skills/database/(scripts|tests)/')
           ea=$(has '^kits/experience-architecture/(plugins/experience-architecture/scripts/|tests/(data/|journeys/|proposals/|[^/]+\.test\.mjs$)|fixtures/(northwind|fernway|kestrel)/|package(-lock)?\.json$)')
@@ -130,7 +130,7 @@ jobs:
         if: steps.changes.outputs.keen == 'true'
         env:
           KEEN_REQUIRE_BROWSER: "1"
-        run: node --test "kits/design-kit/plugins/design-kit/skills/keen/tests/*.test.mjs"
+        run: node --test "kits/design-kit/plugins/design-kit/skills/keen/tests/*.test.mjs" "kits/design-kit/plugins/design-kit/skills/studio/tests/*.test.mjs"
 
       # The instruments read and clone Git repositories they make in temp folders; they need git, no browser.
       - name: Test the engineer instruments

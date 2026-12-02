@@ -14,7 +14,8 @@ This job does not add colour to a palette that is small on purpose. If DESIGN.md
 
 1. **Capture before**, at 390 and 1440 wide, in light and dark if the product has both.
 2. **Count and measure.** Run `node <skill-dir>/scripts/measure.mjs` and run what it prints inside the page. `variety.textColours` and `variety.backgroundColours` say how many colours are in use. `text.lowContrast` lists every piece of text that fails, with its measured ratio.
-3. **Find the project's palette**: DESIGN.md, then the theme or token file. If there is one, this job moves stray colours onto it, fixes the pairs that fail, and stops. If there is none, build the set in step 4 and say so. If the person wants to choose a new palette from scratch and `/palette-builder` is installed, offer it as the next step and do not invent a brand colour here.
+   Then read the source: `node <skill-dir>/scripts/colour.mjs scan <the project's source folder>` counts every colour value written in the code, groups the ones that look the same, and says how many sit in a named variable and how many are written straight into a rule. Several spellings in one group are one colour written several ways; a group used once is usually a stray.
+3. **Find the project's palette**: DESIGN.md, then the theme or token file. If there is one, this job moves stray colours onto it, fixes the pairs that fail, and stops. If there is none, build the set in step 4 and say so. If the person wants to choose a new palette from scratch by looking, offer `/studio` (its colours studio draws whole palettes on the product's own parts) as the next step when it is installed, and do not invent a brand colour here.
 4. **Give each colour one purpose.**
 
    | Purpose | How many | Used for |
@@ -24,10 +25,11 @@ This job does not add colour to a palette that is small on purpose. If DESIGN.md
    | Status | Up to four: success, warning, danger, information | Only to report state. Never as decoration |
 
    Anything on the screen that fits none of these loses its colour.
-5. **Build the steps evenly.** When you create or fill in a scale, step the lightness evenly in a colour space made to match what the eye sees, such as OKLCH, which CSS supports. Even steps in ordinary hex values look uneven. Tint the greys slightly toward the accent so they sit together, and keep pure black and pure white for the rare case that needs them.
-6. **Fix every pair that fails**, using the table below. Change the lightness of the weaker colour and keep its hue, so the palette still looks like itself.
-7. **Do the same for dark mode** if the product has one. Dark mode is its own set of pairs, not the light one reversed: surfaces get lighter as they come forward, and strong colours are toned down so they do not glare.
-8. **Capture after**, run the measuring script again, and report on the Keen page with the before and after shots.
+5. **Build the steps evenly, with the instrument, not by eye.** `node <skill-dir>/scripts/colour.mjs ramp <colour>` builds a scale from one colour: lightness stepped evenly in OKLCH (the colour space CSS provides to match what the eye sees), every step a colour a screen can show, the colour you gave kept exactly, and each step's contrast on white and on black beside it. `neutrals <accent>` builds the greys, leaning slightly toward the accent so they sit together. Add `--css` for variables to paste. Even steps in ordinary hex values look uneven, which is why this is computed. Keep pure black and pure white for the rare case that needs them.
+6. **Fix every pair that fails**, using the table below. `colour.mjs fix <text> <behind>` gives the nearest lightness of the text colour that passes and keeps its hue, so the palette still looks like itself; add `--min 3` for a control's edge or large text. `matrix` shows every pair in a set at once.
+7. **Check the colours that carry meaning against each other.** `colour.mjs blind <success> <warning> <danger> <information>` (and any chart colours) shows each as red-blind, green-blind and blue-blind people see it and lists the pairs that merge. A pair that merges needs a second cue wherever the two appear together: an icon, a word, a pattern or a clear step in lightness.
+8. **Do the same for dark mode** if the product has one. Dark mode is its own set of pairs, not the light one reversed: surfaces get lighter as they come forward, and strong colours are toned down so they do not glare.
+9. **Capture after**, run the measuring script again, and report on the Keen page with the before and after shots.
 
 ## What must be readable
 
@@ -48,6 +50,7 @@ Contrast is how much one colour stands out from the colour behind it, as a ratio
 - **Never colour alone.** About one man in twelve cannot tell red from green. An error has an icon and words as well as red. A required field has a mark. A line on a chart has a label or a pattern. A link inside text is underlined (WCAG 2.2, 1.4.1).
 - **One accent, used sparingly.** If everything pressable is the accent and nothing else is, people learn what can be pressed. One filled accent button per screen.
 - **Status colours mean status.** Red is for danger and failure only. If the brand colour is red, the danger colour needs to look different from it, or carry an icon every time.
+- **A colour only some screens can show needs a fallback.** `colour.mjs show <colour>` says whether an ordinary screen can show a colour or only a wide-colour one (recent phones and laptops), and gives the nearest colour every screen can show. Write that one first and the vivid one after it.
 - **Use the name, not the value.** Each colour is defined once, named for its purpose ("text", "border", "danger"), and used by that name. A raw colour value in a screen's own code is a stray.
 - **States come from the set.** Hover, pressed and selected are the next step along the same scale, not a new colour.
 
