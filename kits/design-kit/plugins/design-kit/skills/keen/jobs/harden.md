@@ -19,7 +19,7 @@ Aggressive. Edits files. Tests each case, fixes what breaks, and shows the resul
 | Case | Try | It holds when |
 |---|---|---|
 | Nothing yet | A new account, an empty list, zero results for a search | The screen says what belongs here and offers the first step. An empty search says so and keeps the search term |
-| Too much | A name of 80 characters, a paragraph where a word was expected, a number in the billions, 1,000 rows | Text wraps or shortens without covering anything, the full value is still reachable, long lists stay responsive |
+| Too much | A name of 80 characters, a paragraph where a word was expected, a number in the billions, 1,000 rows | Text wraps or shortens without covering anything, the full value is still reachable, long lists stay responsive. Wrap before you shorten: a name, an amount, a date or a reference number that someone has to read or check is shown whole, on as many lines as it takes. Shorten with "..." only what is a way in to the full thing (a row that opens the record) and never a number. A tooltip on hover is not "reachable": it does not exist on touch, by keyboard, or in a screenshot someone sends to a colleague |
 | Missing pieces | No photo, no optional field, a deleted related record | A sensible placeholder. Never the words "null" or "undefined", never a broken image |
 | Waiting | A three-second response, a slow image | Something shows at once, the layout does not jump when content arrives, and the person can tell it is working |
 | Failure | A failed request, a timeout, no connection | A message in plain words saying what happened and what to do, a way to try again, and nothing they typed is lost |

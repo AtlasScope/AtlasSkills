@@ -165,8 +165,10 @@ export function install() {
         reported.add(hidden.box);
         const entry = { box: name(hidden.box), where: where(hidden.box), was: original.get(node).trim().slice(0, 40) };
         if (hidden.meant) {
-          const reachable = !!(hidden.box.closest("[title]") || el.closest("[title]") || el.closest("a[href], button, summary, [role='button'], [role='link']"));
-          shortened.push({ ...entry, fullValueReachable: reachable });
+          // A way in to the full value counts. A title tooltip alone does not: it needs a mouse held still.
+          const reachable = !!el.closest("a[href], button, summary, [role='button'], [role='link']");
+          const hoverOnly = !reachable && !!(hidden.box.closest("[title]") || el.closest("[title]"));
+          shortened.push({ ...entry, fullValueReachable: reachable, ...(hoverOnly ? { onlyOnHover: true } : {}) });
         } else cutOff.push(entry);
         continue;
       }

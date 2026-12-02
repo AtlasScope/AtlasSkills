@@ -385,7 +385,7 @@ function main(argv) {
     if (!found.length) { console.log("\nEvery pair stays clearly different for all three kinds of colour-blindness."); return 0; }
     console.log("");
     for (const f of found) console.log(f.kind === "everyone" ? `${pos[f.a]} and ${pos[f.b]} are close for everyone (difference ${round(f.normal, 3)}).` : `${pos[f.a]} and ${pos[f.b]} merge for people who are ${f.kind}: difference ${round(f.normal, 3)} falls to ${round(f.seen, 3)}.`);
-    console.log("\nWhere two of these carry different meanings, add a second cue: an icon, a label, a pattern or a clear lightness step.");
+    console.log("\nWhere two of these carry different meanings, add a second cue people can see. A word beside the colour is best; a familiar icon next; shapes and patterns only where words will not fit, with a key.");
     return 1;
   }
   if (cmd === "scan" && pos[0]) {
