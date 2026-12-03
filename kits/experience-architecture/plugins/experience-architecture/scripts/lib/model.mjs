@@ -1,6 +1,6 @@
 // Builds the static experience model: routes, render trees, chrome, navigation graph, and signals.
 import path from 'node:path';
-import { walk, detectProject, importsOf, importBindings, rel, read as readSafe } from './files.mjs';
+import { walk, detectProject, importsOf, importBindings, rel, lineOf, read as readSafe } from './files.mjs';
 import { discoverRoutes, redirectsAndGuards, normalizeTarget, matchRoute, matchRedirect } from './routes.mjs';
 import { scanFile, scanCss } from './scan.mjs';
 
@@ -10,9 +10,17 @@ const OVERLAY_KEYS = /^(selected|modal|drawer|dialog|panel|preview|open|sheet|in
 export function buildModel(root, { maxFiles } = {}) {
   root = path.resolve(root);
   const project = detectProject(root);
-  const files = walk(root, { maxFiles });
+  let files = walk(root, { maxFiles });
   const cssFiles = walk(root, { exts: ['.css', '.scss'] });
-  const routes = discoverRoutes(root, files, project.frameworks);
+  let routes = discoverRoutes(root, files, project.frameworks);
+  // A folder of plain HTML files is a site too: one page per file, links read from <a href>. Used only when no
+  // router was found, so an app's own index.html never becomes a second "/".
+  const htmlSite = !routes.some((r) => r.kind === 'page');
+  if (htmlSite) {
+    const html = walk(root, { exts: ['.html', '.htm'], maxFiles });
+    routes = [...routes, ...html.map((f) => ({ path: htmlPath(rel(root, f)), file: rel(root, f), kind: 'page', source: 'html', params: [], layouts: [], templates: [] }))].sort((a, b) => a.path.localeCompare(b.path));
+    files = [...files, ...html].sort();
+  }
   const { redirects, guards } = redirectsAndGuards(root, walk(root, { exts: ['.js', '.mjs', '.ts', '.cjs', '.jsx', '.tsx'] }));
 
   // import graph + closures
@@ -30,6 +38,12 @@ export function buildModel(root, { maxFiles } = {}) {
 
   const scans = new Map();
   for (const f of files) scans.set(f, scanFile(f));
+  if (htmlSite) for (const [f, s] of scans) {
+    if (!/\.html?$/.test(f)) continue;
+    // Only anchors navigate; relative targets resolve against the file that holds them.
+    s.refs = s.refs.filter((r) => (r.tag === 'a' || r.tag === 'area') && r.target != null && !r.target.startsWith('#') && r.target.trim() !== '');
+    for (const r of s.refs) if (!/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(r.target)) r.target = htmlTarget(rel(root, f), r.target);
+  }
 
   // ---- React Router: element -> component file, nested <Routes> mounts, route-level redirects ----
   const elementFile = (r, name) => { if (!name) return null; const b = bindings.get(absOf(r.file))?.get(name.split('.')[0]); return b ? b.file : (r.source.endsWith('jsx') && [...scans.keys()].includes(absOf(r.file)) && new RegExp(`function\\s+${name}\\b|const\\s+${name}\\s*=`).test(readSafe(absOf(r.file))) ? absOf(r.file) : null); };
@@ -91,6 +105,36 @@ export function buildModel(root, { maxFiles } = {}) {
     }
   }
 
+  // A component that builds links under a prefix its caller passes (href={`${base}/${slug}`} with
+  // <GuideList base="/learn">): the link belongs to each caller, with the prefix that caller wrote.
+  const escRe = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  for (const [f, s] of scans) {
+    const src = readSafe(f);
+    for (const [local, b] of bindings.get(f) || []) {
+      const t = b.file !== f && scans.get(b.file);
+      if (!t) continue;
+      const built = t.refs.filter((r) => !r.fromCaller && r.comp && (b.imported === 'default' ? r.compDefault : r.comp === b.imported) && /^\$\{\s*\w+\s*\}/.test(r.target || ''));
+      if (!built.length) continue;
+      const uses = [...src.matchAll(new RegExp(`<${escRe(local)}(?=[\\s/>])((?:[^<>]|=>)*)`, 'g'))];
+      for (const ref of built) {
+        const prop = ref.target.match(/^\$\{\s*(\w+)\s*\}/)[1];
+        for (const u of uses) {
+          const m = u[1].match(new RegExp(`\\b${prop}\\s*=\\s*(?:"(\\/[^"]*)"|'(\\/[^']*)'|\\{\\s*["'\`](\\/[^"'\`$]*)["'\`]\\s*\\})`));
+          if (!m) { ref.callerUnread = true; continue; }
+          s.refs.push({ kind: ref.kind, tag: ref.tag, target: (m[1] ?? m[2] ?? m[3]).replace(/\/$/, '') + ref.target.replace(/^\$\{[^}]*\}/, ''), label: ref.label, line: lineOf(src, u.index), via: `${rel(root, b.file)}:${ref.line} (${prop})`, fromCaller: true });
+          ref.givenByCaller = true;
+        }
+      }
+    }
+  }
+  // href={name} where this file gives that name exactly one path, as a constant or a default (name = (id) => `/x/${id}`).
+  for (const [f, s] of scans) for (const ref of s.refs) {
+    if (ref.target != null || !/^[A-Za-z_$][\w$]*$/.test(ref.expr || '')) continue;
+    const found = [...readSafe(f).matchAll(new RegExp(`\\b${escRe(ref.expr)}\\s*(?::[^=,)]+)?=\\s*(?:\\([^)]*\\)\\s*=>\\s*)?([\`'"])(\\/[^\`'"]*)\\1`, 'g'))];
+    const paths = [...new Set(found.map((m) => m[2]))];
+    if (paths.length === 1) { ref.target = paths[0]; ref.via = `${rel(root, f)}:${lineOf(readSafe(f), found[0].index)} (${ref.expr})`; ref.expr = null; }
+  }
+
   // ---- edges ----
   const edges = [];
   for (const [f, s] of scans) {
@@ -99,9 +143,11 @@ export function buildModel(root, { maxFiles } = {}) {
     const owners = isChrome ? null : [...(ownerOf.get(f) || [])];
     const owner = isChrome ? `chrome:${relf}` : owners.length === 1 ? owners[0] : owners.length ? `shared:${relf}` : `file:${relf}`;
     for (const ref of s.refs) {
+      if (ref.givenByCaller && !ref.callerUnread) continue; // counted at each caller, with the prefix it passes
       const norm = ref.target != null ? normalizeTarget(ref.target) : null;
       let status; let targetRoute = null; let via = ref.via || null;
-      if (ref.target == null || (norm && /:param[^/]|[^/]:param|^\/?:param/.test(norm.path))) status = 'dynamic';
+      // a target that starts with a variable is built at runtime, not a link to another site
+      if (ref.target == null || /^\$\{/.test(ref.target) || (norm && /:param[^/]|[^/]:param|^\/?:param/.test(norm.path))) status = 'dynamic';
       else if (!norm) status = 'external';
       else {
         const red = matchRedirect(norm.path, redirects);
@@ -130,15 +176,53 @@ export function buildModel(root, { maxFiles } = {}) {
       return { file: rel(root, f), scope: scope.size, scopeSample: [...scope].slice(0, 6), activeStrategy: s.activeStrategy, ariaCurrent: s.ariaCurrent, derivedCrumbs: s.derivedCrumbs, targets: [...new Set(targets)], mobileNavHint: s.mobileNavHint };
     });
 
+  // Which pages render each chrome or shared file's links. The measuring commands (reach, task, names, diff)
+  // need this to turn "a link in Sidebar.jsx" into "a link on these pages".
+  const scopes = {};
+  for (const e of edges) {
+    if (scopes[e.from] || !/^(chrome|shared):/.test(e.from)) continue;
+    const abs = absOf(e.file);
+    scopes[e.from] = [...(e.from.startsWith('chrome:') ? chromeScope.get(abs) : ownerOf.get(abs)) || []].sort();
+  }
+  // What each page shows of its own: form fields and the name it gives itself. Files rendered by a layout are
+  // persistent chrome and are left out; a field component defined in the project is counted where it is used.
+  const screenOf = (r) => {
+    const pf = absOf(r.componentFile || r.file);
+    const own = imports.has(pf) ? [...closure(pf)].filter((f) => !(chromeScope.has(f) && !(ownerOf.get(f)?.size === 1 && chromeScope.get(f).size <= 1))) : [];
+    const wrappers = new Set();
+    for (const f of own) for (const [local, b] of bindings.get(f) || []) if (scans.get(f)?.fields.some((x) => !x.native && x.tag.split('.')[0] === local)) wrappers.add(b.file);
+    const fields = own.filter((f) => !wrappers.has(f)).flatMap((f) => (scans.get(f)?.fields || []).map((x) => ({ ...x, file: rel(root, f) })));
+    const mine = [pf, ...own.filter((f) => f !== pf && ownerOf.get(f)?.size === 1)];
+    const named = mine.map((f) => ({ f, s: scans.get(f) })).find((x) => x.s?.heading);
+    const title = mine.map((f) => scans.get(f)?.title).find(Boolean) || null;
+    return {
+      fields,
+      heading: named ? { text: named.s.heading.text, file: rel(root, named.f), line: named.s.heading.line } : null,
+      headingUnreadable: !named && mine.some((f) => scans.get(f)?.headingUnreadable),
+      title,
+    };
+  };
+
   const signals = deriveSignals({ root, routes, pages, redirects, guards, edges, inbound, chrome, scans, chromeScope, ownerOf, cssFiles, absOf, rel: (f) => rel(root, f) });
 
   return {
     generatedAt: new Date().toISOString(),
     root, project,
     counts: { files: files.length, routes: routes.length, pages: pages.length, edges: edges.length, signals: signals.length },
-    routes: routes.map((r) => ({ ...r, inbound: inbound.has(r.path) ? [...inbound.get(r.path)] : undefined })),
-    redirects, guards, chrome, edges, signals,
+    routes: routes.map((r) => ({ ...r, inbound: inbound.has(r.path) ? [...inbound.get(r.path)] : undefined, ...(r.kind === 'page' ? screenOf(r) : {}) })),
+    redirects, guards, chrome, edges, signals, scopes,
   };
+}
+
+// index.html -> /, docs/setup.html -> /docs/setup
+function htmlPath(relFile) {
+  return '/' + relFile.split(path.sep).join('/').replace(/\.html?$/i, '').replace(/(^|\/)index$/i, '').replace(/\/$/, '');
+}
+function htmlTarget(relFile, target) {
+  const [p, rest = ''] = target.split(/(?=[?#])/);
+  const abs = p.startsWith('/') ? path.posix.normalize(p) : path.posix.normalize(path.posix.join('/', path.posix.dirname(relFile.split(path.sep).join('/')), p));
+  if (/\.[a-z0-9]{1,5}$/i.test(abs) && !/\.html?$/i.test(abs)) return 'file:' + abs;
+  return (htmlPath(abs.replace(/^\//, '')) || '/') + rest;
 }
 
 function sig(list, s) { list.push({ id: `${s.area}-${list.filter((x) => x.area === s.area).length + 1}`, ...s }); }

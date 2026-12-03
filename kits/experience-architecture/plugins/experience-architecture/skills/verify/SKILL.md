@@ -69,7 +69,16 @@ If a defect is intended behaviour, list it under `accept` in the spec with a rea
 - **Anomalies**: for each `defect` or `likely`, rerun the step alone to rule out flakiness, compare the state before and after, and find the responsible code. `judgment` items, such as tab clicks that add history entries, are product decisions; present them as questions with a recommendation. `info` items (focus left on the page body, stale titles) are real accessibility and polish issues; group them.
 - `write-blocked` means a step tried to change data and was stopped; check that the journey still tested what it meant to.
 
-## 5. Record
+## 5. After a restructure, show what changed
+
+When the request is about a change to pages or navigation, compare the maps as well as running the journeys. The before map is the `model.json` an earlier Diagnose, Rethink or `ea map` saved (the static map above names today's folder); without one, say that only the current structure was measured.
+
+- `ea diff <before model.json> . --mapping <mapping.json>` lists pages added and removed, pages that became unreachable, moved further from the entry point or turned into dead ends, new links to nothing, and navigation labels that changed. `--ci` exits 1 on a regression.
+- `ea task . --path /a,/b,/c --before <before model.json>` gives the steps, choices and fields of a task before and after.
+
+Both read source only and end with what they could not see (`${CLAUDE_PLUGIN_ROOT}/references/measure.md`). A page the diff calls unreachable is confirmed with a journey or a crawl before it is reported as broken.
+
+## 6. Record
 
 One finding record per real problem (`${CLAUDE_PLUGIN_ROOT}/references/evidence.md`), class reproduced, with the journey id and step. Keep `journeys.json` as a regression suite: `ea journey journeys.json --base <url> --ci` exits 0 on PASS, 1 on FAIL and 2 when nothing was verified.
 

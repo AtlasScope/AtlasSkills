@@ -35,6 +35,16 @@ Static analysis (no browser needed)
   brief [root] [--area a,b] [--out dir]  Map, save artifacts, print a compact digest (used by the skills at load time)
   sitemap <model.json|proposal.json>     Mermaid site map (current model or a proposal)
 
+Measure (static, read-only, prints to the terminal; add --json for data; exit 2 on bad input)
+  reach [root|model.json] [--entry /path] [--crawl crawl.json]
+                                         Clicks from the entry point to every page, pages no link reaches, dead ends,
+                                         pages with a single way in, and what the scan could not read
+  task [root|model.json] --path /a,/b,/c | --to /c [--from /a] [--before root|model.json [--before-path ...]]
+                                         Steps, choices and form fields along a task path; with --before, the change
+  names [root|model.json]                Pages called different things, and names used for more than one page
+  diff <before> <after> [--mapping mapping.json] [--entry /path] [--ci]
+                                         What a restructure changed between two maps. --ci exits 1 on a regression
+
 Browser (needs Playwright; otherwise use 'probe' with your browser tools)
   crawl <url> [--max 60] [--viewport desktop|mobile|WxH] [--cookie name=value] [--storage-state f] [--out dir]
                                          Runtime link graph by page region, 404s, redirects, near-duplicate pages
@@ -191,6 +201,51 @@ async function main() {
       if (plan.nextRedirects) write(dir, 'next-redirects.js', plan.nextRedirects);
       console.log(`${plan.coverage.mapped}/${plan.coverage.total} current pages accounted for, ${plan.problems.length} problem(s), ${plan.codeUpdates.length} code reference(s) to update. Wrote ${dir}/`);
       if (plan.problems.length && opts.ci) process.exitCode = 1;
+      break;
+    }
+    case 'reach': case 'task': case 'names': case 'diff': {
+      const M = await import('./lib/measure.mjs');
+      const FLAGS = { reach: ['entry', 'crawl', 'json'], task: ['path', 'to', 'from', 'before', 'before-path', 'json'], names: ['json'], diff: ['mapping', 'entry', 'ci', 'json'] }[cmd];
+      try {
+        const bad = Object.keys(opts).filter((k) => k !== '_' && !FLAGS.includes(k));
+        if (bad.length) throw new M.InputError(`ea ${cmd} does not take --${bad[0]}. Options: ${FLAGS.map((f) => '--' + f).join(' ')}`);
+        const text = (k) => { if (opts[k] === true) throw new M.InputError(`--${k} needs a value`); return opts[k]; };
+        const json = (f, what) => { try { return JSON.parse(fs.readFileSync(path.resolve(f), 'utf8')); } catch (e) { throw new M.InputError(`Cannot read ${what} ${f}: ${e.code === 'ENOENT' ? 'no such file' : e.message}`); } };
+        // A folder is mapped in memory; a model.json from an earlier "ea map" is read as data. Neither writes anything.
+        const load = async (src, what) => {
+          const abs = path.resolve(src);
+          let st; try { st = fs.statSync(abs); } catch { throw new M.InputError(`${what} ${src} does not exist`); }
+          if (!st.isDirectory()) return M.checkModel(json(abs, what), src);
+          const { buildModel } = await import('./lib/model.mjs');
+          const model = buildModel(abs);
+          if (!model.routes.some((r) => r.kind === 'page')) throw new M.InputError(`No pages found under ${src}. Point at the app root (the folder with the router or the HTML files)`);
+          return model;
+        };
+        const max = cmd === 'diff' ? 2 : 1;
+        if (opts._.length > max || (cmd === 'diff' && opts._.length < 2)) throw new M.InputError(cmd === 'diff' ? 'usage: ea diff <before root|model.json> <after root|model.json>' : `ea ${cmd} takes one app root or model.json`);
+        const list = (v) => [].concat(v).flatMap((x) => String(x).split(',')).map((x) => x.trim()).filter(Boolean);
+        const emit = (data, render) => console.log(opts.json ? JSON.stringify(data, null, 2) : render);
+        const model = await load(opts._[0] || '.', cmd === 'diff' ? 'The before map' : 'The app root or map');
+        if (cmd === 'reach') {
+          const r = M.reach(model, { entries: opts.entry ? list(text('entry')) : ['/'], crawl: opts.crawl ? json(text('crawl'), 'the crawl file') : null });
+          emit(r, M.reachText(r));
+        } else if (cmd === 'task') {
+          const spec = { path: opts.path ? list(text('path')) : null, from: opts.from && text('from'), to: opts.to && text('to') };
+          const t = M.task(model, spec);
+          if (opts['before-path'] && !opts.before) throw new M.InputError('--before-path needs --before');
+          const b = opts.before ? M.task(await load(text('before'), 'The before map'), opts['before-path'] ? { path: list(text('before-path')) } : spec) : null;
+          emit(b ? { before: b, after: t, change: { steps: t.totals.steps - b.totals.steps, choices: t.totals.choices - b.totals.choices, fields: t.totals.fields - b.totals.fields } } : t, M.taskText(t, b));
+        } else if (cmd === 'names') {
+          const n = M.names(model); emit(n, M.namesText(n));
+        } else {
+          const d = M.diff(model, await load(opts._[1], 'The after map'), { entries: opts.entry ? list(text('entry')) : ['/'], mapping: opts.mapping ? json(text('mapping'), 'the mapping file') : null });
+          emit(d, M.diffText(d));
+          if (opts.ci && d.regressions) process.exitCode = 1;
+        }
+      } catch (e) {
+        if (!(e instanceof M.InputError)) throw e;
+        console.error(`ea ${cmd}: ${e.message}`); process.exitCode = 2;
+      }
       break;
     }
     default:

@@ -21,7 +21,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/evidence.md` first.
 
 5. **Responsive.** Run `ea crawl <url> --viewport mobile`, or journeys at `mobile` and any narrow width the product is used at (a 560px side panel, a split-screen tablet) checking `navVisible` and `activeNav`. Compare the mobile destinations with desktop (`mobile-nav-subset`). Check that the mobile menu closes on navigation and returns focus.
 
-6. **Does the chrome fit the workflow?** Name the user's two or three core loops (triage a queue, work a record, configure). Count clicks and context switches per loop with the current chrome. Chrome that makes users understand the app's implementation (route groups surfaced as nav, admin and settings split by code ownership) is a design judgment worth reporting.
+6. **Does the chrome fit the workflow?** Name the user's two or three core loops (triage a queue, work a record, configure). Count clicks and context switches per loop with the current chrome: `ea task <app-root> --path /a,/b,/c` gives the steps, the destinations offered at each one and the fields to fill (`${CLAUDE_PLUGIN_ROOT}/references/measure.md`). Chrome that makes users understand the app's implementation (route groups surfaced as nav, admin and settings split by code ownership) is a design judgment worth reporting.
 
 ## Output
 

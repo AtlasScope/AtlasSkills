@@ -33,7 +33,9 @@ function jsxLabel(text, idx) {
 export function scanFile(file) {
   const text = read(file);
   const refs = [];
-  const add = (r) => refs.push({ ...r, line: lineOf(text, r.at) });
+  // the component each reference sits in, so a caller's props can be matched to the links that component builds
+  const comps = [...text.matchAll(/^(?:export\s+(?:default\s+)?)?(?:async\s+)?function\s+([A-Z]\w*)|^(?:export\s+)?const\s+([A-Z]\w*)\s*[:=]/gm)].map((m) => ({ at: m.index, name: m[1] || m[2], isDefault: /^export\s+default/.test(m[0]) }));
+  const add = (r) => { const c = comps.filter((x) => x.at <= r.at).pop(); refs.push({ ...r, line: lineOf(text, r.at), comp: c?.name, compDefault: c?.isDefault || undefined }); };
 
   // JSX href= / to=
   for (const m of text.matchAll(/\b(href|to)\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*([`'"])([^`'"]*?)\4\s*\}|\{([^}]+)\})/g)) {
@@ -150,6 +152,44 @@ export function scanFile(file) {
     storeEntityFields: /\bcreate\s*(<[^>]*>)?\s*\(|createSlice|createStore|atom\(/.test(text) ? [...text.matchAll(/^\s*(\w*(?:draft|reply|note|comment|message|body|selected\w*|current\w*)\w*)\s*:\s*(?:['"`]|null|''|\[\]|\{\}|0\b)/gim)].map((m) => ({ name: m[1], line: lineOf(text, m.index) })) : [],
     unencodedQuery: Object.entries(urlHelpers).filter(([, h]) => h.unencoded).map(([n]) => n),
     scrollRestoration: /<ScrollRestoration|scrollRestoration|scrollTo\(\s*0|useScrollToTop|preventScrollReset/.test(text),
+    fields: formFields(text),
+    ...headings(text),
+  };
+}
+
+// Form controls written in this file. Native elements are certain; capitalised tags are counted only when the
+// name is a conventional form control, and are marked so a caller can tell the two apart.
+const FIELD_COMPONENT = /^(?:[A-Z]\w*\.)?(Input|TextInput|TextField|TextArea|Textarea|NumberInput|PasswordInput|EmailInput|SearchInput|Select|NativeSelect|Combobox|Autocomplete|Checkbox|Radio|RadioGroup|Switch|Toggle|Slider|DatePicker|DateInput|TimePicker|FileInput|FileUpload)$/;
+const NOT_A_FIELD = new Set(['hidden', 'submit', 'button', 'reset', 'image']);
+function formFields(text) {
+  const out = [];
+  const body = text.replace(/\/\*[\s\S]*?\*\/|\{\/\*[\s\S]*?\*\/\}|<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, ' '));
+  // Find each control where it opens, so one nested inside another element's attribute (a form passed as a prop) is still seen.
+  const ATTRS = /((?:[^<>{}"'`]|"[^"]*"|'[^']*'|\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})*)\/?>/y;
+  for (const m of body.matchAll(/<([A-Za-z][\w.]*)(?=[\s/>])/g)) {
+    const tag = m[1];
+    if (!(tag === 'input' || tag === 'select' || tag === 'textarea' || FIELD_COMPONENT.test(tag))) continue;
+    ATTRS.lastIndex = m.index + m[0].length;
+    const attrs = ATTRS.exec(body)?.[1] ?? '';
+    const native = tag === 'input' || tag === 'select' || tag === 'textarea';
+    if (!native && !FIELD_COMPONENT.test(tag)) continue;
+    const attr = (n) => { const a = attrs.match(new RegExp(`\\b${n}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|\\{\\s*['"\`]([^'"\`]*)['"\`]\\s*\\})`)); return a ? a[1] ?? a[2] ?? a[3] : null; };
+    const type = attr('type');
+    if (type && NOT_A_FIELD.has(type.toLowerCase())) continue;
+    out.push({ tag, native, type: type || undefined, name: attr('name') || attr('id') || attr('aria-label') || undefined, line: lineOf(text, m.index) });
+  }
+  return out;
+}
+
+// The page's own name for itself, when it is written as plain text: the first <h1>, and a metadata or <title> title.
+function headings(text) {
+  const h1s = [...text.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)];
+  const plain = h1s.map((m) => ({ m, t: m[1].replace(/\{\s*['"\`]([^'"\`]*)['"\`]\s*\}/g, '$1') })).find((x) => !/[<{]/.test(x.t) && x.t.trim());
+  const meta = text.match(/\bmetadata\b[^=;]*=\s*\{[\s\S]{0,600}?\btitle\s*:\s*(['"\`])([^'"\`$]+)\1/) || text.match(/<title>([^<{]+)<\/title>/i);
+  return {
+    heading: plain ? { text: plain.t.replace(/\s+/g, ' ').trim(), line: lineOf(text, plain.m.index) } : null,
+    headingUnreadable: !plain && h1s.length > 0,
+    title: meta ? (meta[2] ?? meta[1]).replace(/\s+/g, ' ').trim() : null,
   };
 }
 

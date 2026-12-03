@@ -8,12 +8,12 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/evidence.md` first. The goal is a structu
 
 1. **Map.** Use the static map from Diagnose (or run `ea map <app-root> --out <out>/map`). Read its `summary.md`: the route table, `ia` signals (`orphan`, `near-duplicate`, `related-views`, `fragmented-entity`, `tab-and-page`) and `sitemap-current.mmd`. With a running URL, also run `ea crawl <url>` (add `--cookie` or `--storage-state` for auth). Its `near-duplicate` findings compare rendered content, which catches duplicates that static analysis misses.
 
-2. **Reconstruct the concept model.** List the nouns the product is about: customer, order, ticket, report, setting. For each, record where it is listed, where it is viewed, where it is edited, which URLs show it, and which nav labels point at it. Read page components, not just file names. This table is the core artifact. Fragmentation shows as one noun spread across URL branches; duplication shows as two rows with the same content and different labels.
+2. **Reconstruct the concept model.** List the nouns the product is about: customer, order, ticket, report, setting. For each, record where it is listed, where it is viewed, where it is edited, which URLs show it, and which nav labels point at it (`ea names` lists every label and heading per page, and the names shared by several pages). Read page components, not just file names. This table is the core artifact. Fragmentation shows as one noun spread across URL branches; duplication shows as two rows with the same content and different labels.
 
 3. **Test each page against these questions:**
    - *Is it a place?* Users return to it, link to it, or need it in Back history. Places deserve a URL. A mode of a place (a filter, a tab, an archived view) may be its own page, a query value or local state; decide from how users treat it (`${CLAUDE_PLUGIN_ROOT}/references/state-ownership.md`), not from a blanket rule.
    - *Does it have one owner?* It sits under the noun it is about, and its breadcrumb and nav highlight agree.
-   - *Is it reachable?* At least one in-app path reaches it, and the path makes sense from the user's task, not just a link that happens to exist.
+   - *Is it reachable?* At least one in-app path reaches it, and the path makes sense from the user's task, not just a link that happens to exist. `ea reach` gives the depth of every page, the pages no link reaches and the pages with a single way in (`${CLAUDE_PLUGIN_ROOT}/references/measure.md`).
    - *Is it distinct?* No other page shows mostly the same thing under another name.
    - *Is it necessary?* Someone uses it. Look for "coming soon", empty states and stubs. If usage data is unavailable, say so.
 
