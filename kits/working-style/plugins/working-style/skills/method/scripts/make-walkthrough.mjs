@@ -89,6 +89,7 @@ STATE="$HERE/${name}.state"
 TOTAL=${total}
 MODE=run
 PENDING=0
+REDO=""
 
 say() { printf '%s\\n' "$*"; }
 is_done() { [ -f "$STATE" ] && grep -qxF "$1" "$STATE"; }
@@ -118,6 +119,7 @@ case "\${1:-}" in
   --redo)
     [ -n "\${2:-}" ] || { say "Give the step id to redo."; exit 2; }
     if [ -f "$STATE" ]; then grep -vxF "$2" "$STATE" > "$STATE.tmp.$$"; mv "$STATE.tmp.$$" "$STATE"; fi
+    REDO="$2"
     say "Step $2 will be asked again." ;;
   *) say "Usage: bash ${name}.sh [--status | --check | --redo <id> | --reset]"; exit 2 ;;
 esac
@@ -126,18 +128,19 @@ esac
 run_step() {
   local n="$1" id="$2" title="$3" verify="$4" hint="$5" url="$6" sname="$7" sprompt="$8" sfile="$9"
   shift 9
-  local reply value line
+  local reply value line saved=1
 
   if [ "$MODE" = status ]; then
     if is_done "$id"; then say "  done   $n. $title"; else say "  to do  $n. $title  ($id)"; PENDING=1; fi
     return 0
   fi
-  if [ -n "$sname" ]; then load_secret "$sname" "$sfile" || true; fi
+  # A secret counts as in place only when it is in its file: one that is merely exported in this shell is gone next time.
+  if [ -n "$sname" ]; then load_secret "$sname" "$sfile" || saved=0; fi
   if is_done "$id"; then
-    if [ -z "$verify" ] || passes "$verify"; then say "  done   $n. $title"; return 0; fi
+    if [ "$saved" = 1 ] && { [ -z "$verify" ] || passes "$verify"; }; then say "  done   $n. $title"; return 0; fi
     say "  $n. $title was marked done but its check no longer passes. Doing it again."
     grep -vxF "$id" "$STATE" > "$STATE.tmp.$$"; mv "$STATE.tmp.$$" "$STATE"
-  elif [ -n "$verify" ] && passes "$verify"; then
+  elif [ "$id" != "$REDO" ] && [ "$saved" = 1 ] && [ -n "$verify" ] && passes "$verify"; then
     mark_done "$id"; say "  done   $n. $title (already in place)"; return 0
   fi
   if [ "$MODE" = check ]; then say "  to do  $n. $title  ($id)"; PENDING=1; return 0; fi

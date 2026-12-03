@@ -99,7 +99,8 @@ for (const size of SIZES) {
       // An old shared link still opens: the text filter applies and the kit grouping stays.
       const n = await page.locator("main li h3 a[href^='/skills/']").count();
       assert.ok(n > 0 && n < data.skills.length, `"bug" still filters the list (${n} rows)`);
-      assert.ok(await page.locator("section#engineering-kit").count(), "skills stay grouped by kit");
+      assert.ok(await page.locator("main section.sg").count(), "matching skills are listed in groups");
+      assert.equal(await page.locator("main section.sg[id^='by-']").count(), 0, "skills stay grouped by kit");
     }
     await ctx.close();
   });

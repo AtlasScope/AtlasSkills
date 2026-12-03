@@ -143,3 +143,25 @@ test('CLI: exit codes and the keep-out-of-git reminder', () => {
   assert.equal(spawnSync('node', [script, path.join(dir, 'bad.json')]).status, 1);
   assert.equal(spawnSync('node', [script]).status, 2);
 });
+
+test('a secret that is only exported in the shell does not count as saved', () => {
+  const dir = folder();
+  makeWalkthrough(path.join(dir, 'shop.steps.json'));
+  const env = { ...process.env, SHOP_API_KEY: SECRET };
+  const r = spawnSync('bash', [path.join(dir, 'shop.sh'), '--check'], { input: '', encoding: 'utf8', env });
+  assert.equal(r.status, 3);
+  assert.match(r.stdout, /to do {2}1\. Create an API key/);
+  assert.ok(!fs.existsSync(path.join(dir, 'shop.state')) || !/api-key/.test(fs.readFileSync(path.join(dir, 'shop.state'), 'utf8')));
+});
+
+test('--redo asks for a step again even when its check still passes', () => {
+  const dir = folder();
+  makeWalkthrough(path.join(dir, 'shop.steps.json'));
+  fs.writeFileSync(path.join(dir, 'creds.json'), '{}');
+  run(dir, `${SECRET}\n\n`);
+  const next = 'replacement-' + 'value-000077';
+  const r = run(dir, `${next}\n`, ['--redo', 'api-key']);
+  assert.match(r.stdout, /Step 1 of 3/);
+  assert.equal(fs.readFileSync(path.join(dir, '.env.local'), 'utf8'), `SHOP_API_KEY=${next}\n`);
+  assert.ok(!(r.stdout + r.stderr).includes(next));
+});
