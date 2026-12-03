@@ -17,7 +17,7 @@ For development from `kits/experience-architecture/`, `claude --plugin-dir ./plu
 
 | Path | What |
 |---|---|
-| `plugins/experience-architecture/` | The plugin: manifest, 4 skills (diagnose, rethink, verify, and walkthrough in preview), playbooks and references, the `ea` toolkit (map, measure, browser journeys, prototype, migrate), eval suite |
+| `plugins/experience-architecture/` | The plugin: manifest, 5 skills (diagnose, rethink, verify, walkthrough in preview, and traction), playbooks and references, the `ea` toolkit (map, measure, browser journeys, prototype, migrate), eval suite |
 | `fixtures/northwind/` | Next.js App Router app with 20 planted defects (written alongside the toolkit) |
 | `fixtures/fernway/` | Vite + React Router app with 18 planted defects (written blind by a separate agent) |
 | `fixtures/lumen/` | Next.js App Router (`src/`, parallel and intercepting routes) with 18 planted defects (written blind, held out from tuning) |
@@ -26,6 +26,7 @@ For development from `kits/experience-architecture/`, `claude --plugin-dir ./plu
 | `fixtures/meridian/` | Large Next.js App Router app (workspaces in the path, three nav systems, parallel routes) with defects, structural problems and decoys (written blind for v0.2) |
 | `tests/ground-truth/` | Answer keys for each fixture. Never copy these into a workspace an evaluated agent can read |
 | `tests/*.test.mjs` | Toolkit tests (`npm test`). `measure.test.mjs` builds small apps in a temp folder for `ea reach`, `task`, `names` and `diff` |
+| `plugins/experience-architecture/skills/traction/` | `/traction`: six jobs, its own references, four scripts (`funnel`, `retention`, `experiment`, `page-check`) and their tests. Run the tests from the repo root with `node --test "kits/experience-architecture/plugins/experience-architecture/skills/traction/tests/*.test.mjs"` |
 | `tests/journeys/`, `tests/proposals/` | Journey, proposal and mapping examples used by the tests |
 | `tests/results/` | Recorded validation results |
 | `tests/compare/` | Historical comparison prompts and methodology; not an active runner |

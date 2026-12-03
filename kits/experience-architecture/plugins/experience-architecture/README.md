@@ -42,13 +42,13 @@ git clone https://github.com/AtlasScope/agent-kit.git
 node agent-kit/kits/experience-architecture/plugins/experience-architecture/scripts/install-skills.mjs
 ```
 
-It installs `/experience-architecture-diagnose`, `-rethink`, `-verify` and `-walkthrough`, and keeps the plugin's files in `~/.experience-architecture/plugin`. Rerun it after a `git pull` to update; add `--uninstall` to remove only what it installed. `--codex` writes the same folders to `~/.codex/skills` if you prefer that to the Codex plugin, and `--dir <path>` targets any other tool that reads skill folders.
+It installs `/experience-architecture-diagnose`, `-rethink`, `-verify`, `-walkthrough` and `-traction`, and keeps the plugin's files in `~/.experience-architecture/plugin`. Rerun it after a `git pull` to update; add `--uninstall` to remove only what it installed. `--codex` writes the same folders to `~/.codex/skills` if you prefer that to the Codex plugin, and `--dir <path>` targets any other tool that reads skill folders.
 
 To try it in Claude Code for one session without installing: `claude --plugin-dir <clone>/kits/experience-architecture/plugins/experience-architecture`.
 
 ## What it does
 
-Three skills, and a fourth in preview. You rarely need to name them: describing the problem is enough.
+Three skills and a fourth in preview that you rarely need to name, because describing the problem is enough. A fifth, `/traction`, runs only when you type it.
 
 | Skill | Ask it | What you get |
 |---|---|---|
@@ -56,10 +56,35 @@ Three skills, and a fourth in preview. You rarely need to name them: describing 
 | `/experience-architecture:rethink` | "Should we restructure this?" "Give me options." | Which pages should exist, merge or go; two or three genuinely different structures (one ambitious) as a clickable prototype, described as what using each would feel like; a recommendation; a migration plan that keeps old links working. It changes the app only after you pick an option and say go |
 | `/experience-architecture:verify` | "Prove this bug." "Did the redesign break anything?" | Browser journeys at desktop, phone and narrow widths, including shared links opened fresh (signed out, same user, another account) and links opened in new tabs; a regression suite you can run in CI |
 | `/experience-architecture:walkthrough` (preview) | "It all works but it feels unfinished." "I keep adding things and it never comes right." "Walk through it with me." "Help me turn this into a better app." | A short brief of what the product is for and what people come to do; what using it is like, from a pass through the running app before any code is read, or from following you through a real task; what a change must preserve; a statement of what the product should become; and for each job the most valuable change and the first step worth building. If you asked for the improvement and not only the examination, it carries on through direction, build and verification without making you restart |
+| `/traction` | "Where are we losing people?" "People sign up and do nothing." "Is this pricing page any good?" "What should I build next?" | A short plain-English answer about whether people start, reach the product's value, come back and pay: the point first, each number with what it counts and its range, one recommended next move, and what the evidence cannot tell you. It has six jobs and four scripts, listed below |
 
 Walkthrough is new and has not been through the comparison runs the other three have. It is the first part of a wider Product Experience direction: judging how a product looks, reads and flows as well as how its pages connect. [`references/levels.md`](references/levels.md) holds how it develops a direction and sizes a change, and [`references/assignment.md`](references/assignment.md) how one request is carried through the stages.
 
 Walkthrough, Diagnose and Verify are instructed to change no application code, and Rethink only after you choose an option. Those are instructions to the agent. What it can technically write is set by your agent's own permission settings.
+
+## Jobs inside /traction
+
+Type the job after the command, or describe the situation and `/traction` picks. It works on outcomes, and hands page structure and navigation back to Diagnose and Rethink.
+
+| Type | You get |
+|---|---|
+| `/traction diagnose` | Where people are lost between arriving, starting, reaching value, returning and paying, and which step to work on first. |
+| `/traction activation` | Onboarding, first run and empty states reworked so a new person reaches the point of the product, with steps and fields counted before and after. |
+| `/traction retention` | Why people do not come back, read from cohorts, and what to change, including which reminders and emails are fair to send. |
+| `/traction conversion` | A landing page, pricing page, sign-up or checkout checked and improved, and a view on what to charge. |
+| `/traction positioning` | Who the product is for, what they use today, what is different and how to say it, down to the headline. |
+| `/traction next` | The belief the plan depends on most, the cheapest test that could prove it wrong, and what each result would change. |
+
+Four Node scripts do the arithmetic. Each reads one input, prints plain text or `--json`, writes no files and works offline.
+
+| Script | Reads |
+|---|---|
+| `funnel.mjs` | Counts of people at each stage. It gives each step's rate with a range and says when two steps cannot be told apart. |
+| `retention.mjs` | An events export or a cohort table. It builds cohort curves, says whether they flatten, and never counts an unfinished period as zero. |
+| `experiment.mjs` | A planned A/B test (sample size and how long it will take) or a finished one (the result, after checking the groups are the sizes they should be). |
+| `page-check.mjs` | A landing or pricing page saved as HTML. It reports reading level, problems such as a missing call to action or a late price, and deceptive patterns. A URL needs `--allow-network`. |
+
+`/traction` invents no numbers and quotes no industry benchmark as a target. It removes deceptive patterns even when they convert, and it does not spend money, email customers or change live prices without your yes.
 
 Behind the skills are four playbooks (page structure, URLs, navigation chrome, continuity) that Diagnose loads only when the question needs them, so a narrow question stays cheap. Everything is read-only by default.
 

@@ -60,6 +60,7 @@ The experience-architecture plugin in AtlasScope/agent-kit (separate install, se
 | `/experience-architecture:rethink` | For questions like whether a page should exist, where a feature belongs, or whether to add a tab. Gives a recommendation, and for a real structural problem two or three options with a clickable prototype and a move-over plan that keeps old links working. It measures today's structure first, so each option is compared with real counts of clicks, steps and form fields. | `A08`, `A05` |
 | `/experience-architecture:verify` | Proves behaviour in a browser and saves the user journeys as a repeat check that ends PASS, FAIL or EXPLORATORY. After a restructure it also compares the map before and after: pages that lost their way in, moved further away or were renamed. Typed values and secrets stay out of the logs. | `R07`, `T01`, `G06` |
 | `/experience-architecture:walkthrough` | Uses the running app the way a newcomer would, then says what the product is for, what to keep and the most valuable change to make. Changes no code. |  |
+| `/traction` | Works on whether people start using a product, reach its value, come back and pay. Picks one of six jobs from what you say: find where people are lost, fix onboarding, work on retention, improve a landing or pricing page, sharpen who it is for, or decide what to build next with a cheap test. Every number comes from one of its scripts or from you, and deceptive patterns are cut even when they convert. | `X01` |
 
 ### Built in and nearby
 

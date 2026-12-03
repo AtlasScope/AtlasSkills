@@ -19,6 +19,13 @@ test('install-skills writes portable skill folders and uninstalls only its own',
     assert.ok(!md.includes('${CLAUDE_PLUGIN_ROOT}') && !md.includes('!`'), `${s} has no Claude-only syntax`);
     assert.ok(md.includes(path.join(home, '.experience-architecture', 'plugin').split(path.sep).join('/') + '/references/'));
   }
+  // Traction keeps its scripts and references in its own skill folder, so its copy names that folder.
+  const traction = fs.readFileSync(path.join(dir, 'experience-architecture-traction', 'SKILL.md'), 'utf8');
+  assert.match(traction, /^---\nname: experience-architecture-traction\ndescription: ".+"\n---\n/);
+  assert.ok(!traction.includes('${CLAUDE_PLUGIN_ROOT}') && !traction.includes('!`'), 'traction has no Claude-only syntax');
+  const tractionDir = path.join(home, '.experience-architecture', 'plugin', 'skills', 'traction');
+  assert.ok(traction.includes(tractionDir.split(path.sep).join('/')));
+  assert.ok(fs.existsSync(path.join(tractionDir, 'scripts', 'funnel.mjs')));
   assert.ok(fs.existsSync(path.join(home, '.experience-architecture', 'plugin', 'scripts', 'ea.mjs')));
   assert.ok(!fs.existsSync(path.join(home, '.experience-architecture', 'plugin', 'evals')));
   run('--uninstall');

@@ -62,14 +62,15 @@ jobs:
           engineer=$(has '^kits/engineering-kit/plugins/engineering-kit/skills/engineer/(scripts|tests)/')
           database=$(has '^kits/engineering-kit/plugins/engineering-kit/skills/database/(scripts|tests)/')
           method=$(has '^kits/working-style/plugins/working-style/skills/method/(scripts|tests)/')
+          traction=$(has '^kits/experience-architecture/plugins/experience-architecture/skills/traction/(scripts|tests)/')
           ea=$(has '^kits/experience-architecture/(plugins/experience-architecture/scripts/|tests/(data/|journeys/|proposals/|[^/]+\.test\.mjs$)|fixtures/(northwind|fernway|kestrel)/|package(-lock)?\.json$)')
-          [ "$all" = true ] && site=true build=true unit=true browser=true library=true routing=true checker=true public=true catalog=true motion=true keen=true engineer=true database=true method=true ea=true
+          [ "$all" = true ] && site=true build=true unit=true browser=true library=true routing=true checker=true public=true catalog=true motion=true keen=true engineer=true database=true method=true traction=true ea=true
           # A required check always reports, but irrelevant changes need no checkout or install.
           checkout=false
-          for flag in "$site" "$library" "$routing" "$checker" "$public" "$catalog" "$motion" "$keen" "$engineer" "$database" "$method" "$ea"; do
+          for flag in "$site" "$library" "$routing" "$checker" "$public" "$catalog" "$motion" "$keen" "$engineer" "$database" "$method" "$traction" "$ea"; do
             [ "$flag" = true ] && checkout=true
           done
-          for name in site build unit browser library routing checker public catalog motion keen engineer database method ea checkout; do
+          for name in site build unit browser library routing checker public catalog motion keen engineer database method traction ea checkout; do
             echo "$name=${!name}" >> "$GITHUB_OUTPUT"
           done
 
@@ -159,6 +160,11 @@ jobs:
       - name: Test the method scripts
         if: steps.changes.outputs.method == 'true'
         run: node --test "kits/working-style/plugins/working-style/skills/method/tests/*.test.mjs"
+
+      # The four readers take one file each and write nothing; Node only, no network.
+      - name: Test the traction scripts
+        if: steps.changes.outputs.traction == 'true'
+        run: node --test "kits/experience-architecture/plugins/experience-architecture/skills/traction/tests/*.test.mjs"
 
       - name: Test Experience Architecture's deterministic toolkit
         if: steps.changes.outputs.ea == 'true'
