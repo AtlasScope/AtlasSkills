@@ -36,7 +36,7 @@ Ask them in this order. Each has exactly the values listed; save nothing else.
 These are the kit's two front doors. `/engineer` takes a description of what is going on in a codebase (a bug, a worry, a plan) and works on it: it investigates without changing anything, and edits only when you ask for a fix. Asked what to do, it suggests one starting move. `/database` picks an investigation for a PostgreSQL problem and runs it read-only. One answer covers both.
 
 - **Typed** (the default): they run only when you type `/engineer` or `/database`. Talking about code or databases in a normal chat never starts them.
-- **Automatic**: they also start when you describe that kind of problem in your own words, such as "checkout got slow after yesterday's deploy". The first line then says it started on its own, so you can stop it. Only these two work this way; every other engineering command still waits to be typed.
+- **Automatic**: they also start when you describe that kind of problem in your own words, such as "checkout got slow after yesterday's deploy". The first line then says it started on its own, so you can stop it. Only these two work this way; `/engineering-setup` itself always waits to be typed.
 
 Pick typed if you like to stay in control of when a skill runs. Pick automatic if you would rather not remember the commands.
 
@@ -85,4 +85,4 @@ Say in two or three plain sentences what will happen and when: the change applie
 - Run this on your own, or suggest it in the middle of other work. It runs only when typed.
 - Write anything without showing the change and getting a yes, every time, even if they said yes on an earlier run.
 - Edit a project's `.claude/settings.json` or `.claude/settings.local.json`. Claude Code ignores these answers there.
-- Ask about anything else here. Other engineering commands always wait to be typed and have no choices.
+- Ask about anything else here. The kit has no other choices.

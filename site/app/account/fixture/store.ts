@@ -9,14 +9,14 @@ export const fixturesEnabled = () =>
 
 const seed = (): CollectionData[] => [
   { id: "00000000-0000-4000-8000-000000000001", name: "Starred", is_starred: true, is_public: false, items: [
-    { kind: "prompt", ref: "A01" }, { kind: "skill", ref: "diagnosing-bugs" }, { kind: "prompt", ref: "RC05" }, { kind: "prompt", ref: "S06" },
+    { kind: "prompt", ref: "A01" }, { kind: "skill", ref: "engineer" }, { kind: "prompt", ref: "RC05" }, { kind: "prompt", ref: "S06" },
   ] },
   { id: "00000000-0000-4000-8000-000000000002", name: "Design reviews", is_starred: false, is_public: true, items: [
     { kind: "skill", ref: "keen" }, { kind: "skill", ref: "studio" }, { kind: "prompt", ref: "UI109" },
     { kind: "prompt", ref: "MO06" }, { kind: "skill", ref: "motion" },
   ] },
   { id: "00000000-0000-4000-8000-000000000003", name: "Before a launch", is_starred: false, is_public: false, items: [
-    { kind: "prompt", ref: "X03" }, { kind: "prompt", ref: "RDBR01" }, { kind: "skill", ref: "grilling" },
+    { kind: "prompt", ref: "X03" }, { kind: "prompt", ref: "RDBR01" }, { kind: "skill", ref: "method" },
   ] },
   { id: "00000000-0000-4000-8000-000000000004", name: "Database week", is_starred: false, is_public: false, items: [] },
 ];

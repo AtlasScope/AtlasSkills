@@ -39,10 +39,17 @@ const keenSkill = read("kits/design-kit/plugins/design-kit/skills/keen/SKILL.md"
 const keenJobs = new Set([...keenSkill.matchAll(/^\| `([a-z]+)` \|/gm)].map((m) => m[1]));
 if (!keenJobs.size) fail("No jobs found in Keen's SKILL.md");
 const keenJob = (r) => { const m = /^\/keen ([a-z]+)$/.exec(r); return !!m && keenJobs.has(m[1]); };
+// Engineer and Method take a job after the command too: "/engineer hunt", "/method pressure".
+const engineerSkill = read("kits/engineering-kit/plugins/engineering-kit/skills/engineer/SKILL.md");
+const jobRoutes = new Set([...(/the job you started \(([^)]*)\)/.exec(engineerSkill)?.[1] || "").matchAll(/`([a-z-]+)`/g)].map((m) => "/engineer " + m[1]));
+if (!jobRoutes.size) fail("No jobs found in Engineer's SKILL.md");
+const methodJobs = [...read("kits/working-style/plugins/working-style/skills/method/SKILL.md").matchAll(/^\| `([a-z]+)` \|/gm)].map((m) => "/method " + m[1]);
+if (!methodJobs.length) fail("No jobs found in Method's SKILL.md");
+for (const j of methodJobs) jobRoutes.add(j);
 const SPECIAL = new Set(["ask", "none", "say-missing"]);
 
 const resolves = (r) =>
-  SPECIAL.has(r) || ids.has(r) || shipped.has(r) || keenJob(r) || commands.has(r) || (r.startsWith("recipe:") && recipes.has(r.slice(7)));
+  SPECIAL.has(r) || ids.has(r) || shipped.has(r) || keenJob(r) || jobRoutes.has(r) || commands.has(r) || (r.startsWith("recipe:") && recipes.has(r.slice(7)));
 // "/motion fix" is the shipped /motion skill; "/impeccable polish" is an outside plugin.
 const isShipped = (r) => SPECIAL.has(r) || ids.has(r) || shipped.has(r.split(" ")[0]) || r.startsWith("recipe:");
 

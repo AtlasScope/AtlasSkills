@@ -23,10 +23,10 @@ const ELSEWHERE = ["/harsh-review", "/viewport-proof", "/recommend"];
 const NOT_PICKED = ["/engineering-setup"];
 // Each command group as the router sees it.
 const PACK = {
-  "Engineering kit": ["Engineering kit", "This plugin's commands. All run only when typed."],
+  "Engineering kit": ["Engineering kit", "This plugin's other command. It runs only when typed, unless the person chose automatic start."],
   "Trail of Bits": ["Trail of Bits", "Security plugins from trailofbits/skills, installed one at a time (see the README). Some run multi-agent workflows, which cost more than a single pass."],
   "Experience architecture": ["Experience architecture", "The experience-architecture plugin in AtlasScope/agent-kit (separate install, see its README): how an app's pages, navigation, URLs and state serve its users. Diagnose and Rethink can start on their own when the topic comes up; all three are read-only until the owner picks a change."],
-  "Other commands that help": ["Built in", "Claude Code commands and the ci-optimizer plugin."],
+  "Other commands that help": ["Built in and nearby", "Claude Code commands, the ci-optimizer plugin, and `/ceo` and `/method` from the working-style plugin in AtlasScope/agent-kit (separate install)."],
 };
 const cell = (s) => String(s).replace(/\|/g, "/").replace(/\n/g, " ");
 const ids = (a) => a.map((x) => `\`${x}\``).join(", ");

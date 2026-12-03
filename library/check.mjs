@@ -42,7 +42,16 @@ for (const [txt, ids] of lib.front || []) {
   if (ids.length > 3) fail(`Front door "${txt}" lists ${ids.length} entries; three at most`);
   for (const id of ids) if (!known(id)) fail(`Front door "${txt}" names missing ${id}`);
 }
-const knownCmds = new Set([...E.map((e) => e.cmd).filter(Boolean), ...[...keenJobs].map((k) => "/keen " + k.slice(2)), "/keen"]);
+// Engineer and Method take a job after the command too. Engineer names its jobs in its Settings paragraph;
+// Method lists them in its job table, and its pressure job takes "record".
+const engineerSkill = fs.readFileSync(path.join(here, "../kits/engineering-kit/plugins/engineering-kit/skills/engineer/SKILL.md"), "utf8");
+const engineerJobs = [...(/the job you started \(([^)]*)\)/.exec(engineerSkill)?.[1] || "").matchAll(/`([a-z-]+)`/g)].map((m) => "/engineer " + m[1]);
+if (!engineerJobs.length) fail("No jobs found in Engineer's SKILL.md");
+const methodSkill = fs.readFileSync(path.join(here, "../kits/working-style/plugins/working-style/skills/method/SKILL.md"), "utf8");
+const methodJobs = [...methodSkill.matchAll(/^\| `([a-z]+)` \|/gm)].map((m) => "/method " + m[1]);
+if (!methodJobs.length) fail("No jobs found in Method's SKILL.md");
+if (methodJobs.includes("/method pressure") && methodSkill.includes("`/method pressure record`")) methodJobs.push("/method pressure record");
+const knownCmds = new Set([...E.map((e) => e.cmd).filter(Boolean), ...[...keenJobs].map((k) => "/keen " + k.slice(2)), "/keen", ...engineerJobs, ...methodJobs]);
 for (const [id, cmd] of Object.entries(lib.closest || {})) {
   if (!BY.has(id)) fail(`closest names missing ${id}`);
   if (inArea.has(id)) fail(`${id} is in an area and also names a closest Agent Kit job; only Other tools entries do`);

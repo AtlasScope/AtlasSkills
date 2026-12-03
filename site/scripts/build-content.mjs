@@ -227,12 +227,15 @@ const FORMER_GROUPS = ["Routers and working-style", "Wondelai UX design", "Palet
 const retired = [...new Set([
   ...[...new Set(lib.entries.filter((e) => e.sec === "dcmd").map((e) => e.group)), ...FORMER_GROUPS].flatMap((g) => [slugify(g), `${slugify(g)}-commands`]),
   ...FORMER_JOBS.flatMap((t) => [slugify(t), `${slugify(t)}-commands`]),
-  ...(lib.removed || []).flatMap(([id, slug]) => [id, slug]),
+  ...(lib.removed || []).filter(([id]) => !id.startsWith("EC")).flatMap(([id, slug]) => [id, slug]),
 ])].filter((s) => !used.has(s));
+// Engineering commands removed with the borrowed engineering skills point at the engineering commands index.
+const retiredEngineering = (lib.removed || []).filter(([id]) => id.startsWith("EC")).flatMap(([id, slug]) => [id, slug]).filter((s) => !used.has(s));
 const listed = prompts.filter((p) => !p.replacedBy);
 
 const content = {
   retired,
+  retiredEngineering,
   oldAreas: oldAreaRedirects,
   sections: SECTIONS.map(([id, title, blurb]) => ({ id, title, blurb })),
   areas,

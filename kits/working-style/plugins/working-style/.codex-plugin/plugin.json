@@ -1,7 +1,7 @@
 {
   "name": "working-style",
-  "description": "Four commands for working with an agent: /ceo explains in plain English, /recommend makes the call, /harsh-review gives direct critique with bounded fixes, /viewport-proof judges a screen across viewports with a proof sheet. Each runs only when you call it.",
-  "version": "1.0.1",
+  "description": "Five commands for working with an agent: /ceo explains in plain English, /recommend makes the call, /harsh-review gives direct critique with bounded fixes, /viewport-proof judges a screen across viewports with a proof sheet, and /method runs one of seven working methods (pressure-test a plan, write a questionnaire, research a question, run a retro, say it again plainly, walk through steps only you can do, write a document agents read). Each runs only when you call it.",
+  "version": "1.1.0",
   "author": {
     "name": "AtlasScope"
   },

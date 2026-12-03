@@ -1,18 +1,10 @@
 # Credits
 
-14 of the 30 skills in Agent Kit were written by another author. They ship here under their own license, copied from the versions named in engineering-kit's `THIRD_PARTY.md`, and each skill folder keeps its author's LICENSE file. Agent Kit wrote the other 16.
-
-## Skills by other authors
-
-| Author | Skills | Kit | Source | License |
-|---|---|---|---|---|
-| Matt Pocock | 14: `codebase-design`, `diagnosing-bugs`, `domain-modeling`, `grill-me`, `grill-with-docs`, `grilling`, `improve-codebase-architecture`, `research`, `retro`, `tdd`, `to-questionnaire`, `wait-what`, `wizard`, `writing-for-agents` | engineering-kit | [mattpocock/skills](https://github.com/mattpocock/skills) | MIT |
-
-Commit hashes and the few changes made to these skills are listed in [engineering-kit/THIRD_PARTY.md](kits/engineering-kit/THIRD_PARTY.md).
+Agent Kit wrote all 17 of the skills it ships. It no longer ships skills by other authors; the people whose skills it used to carry are credited under "Inspired by" below.
 
 ## Skills written for Agent Kit
 
-`/keen`, `/studio`, `/fix-writing`, `/design-setup`, `/motion`, `/engineer`, `/database`, `/engineering-setup`, the four experience-architecture skills (`diagnose`, `rethink`, `verify`, `walkthrough`), and the four working-style skills (`ceo`, `harsh-review`, `recommend`, `viewport-proof`). MIT, © AtlasScope.
+`/keen`, `/studio`, `/fix-writing`, `/design-setup`, `/motion`, `/engineer`, `/database`, `/engineering-setup`, the four experience-architecture skills (`diagnose`, `rethink`, `verify`, `walkthrough`), and the five working-style skills (`ceo`, `harsh-review`, `method`, `recommend`, `viewport-proof`). MIT, © AtlasScope.
 
 ## Inspired by
 
@@ -29,6 +21,12 @@ Until version 2.0.0 the design kit shipped 35 skills by the authors below. They 
 | Hardik Pandya | `stop-slop` | [hardikpandya/stop-slop](https://github.com/hardikpandya/stop-slop) |
 | Paul Hudson | `swiftui-pro` | [twostraws/SwiftUI-Agent-Skill](https://github.com/twostraws/SwiftUI-Agent-Skill) |
 | Christopher Greer | `ux-writing` | [content-designer/ux-writing-skill](https://github.com/content-designer/ux-writing-skill) |
+
+Until version 2.0.0 the engineering kit shipped 14 skills by Matt Pocock, copied from his repository under the MIT license. They no longer ship with Agent Kit, and none of their text is in it. They showed what an engineering kit should cover, and they are worth installing from him. [What replaced what](kits/engineering-kit/README.md#what-replaced-what) lists the Agent Kit command for each.
+
+| Author | Skills the engineering kit used to ship | Source |
+|---|---|---|
+| Matt Pocock | `codebase-design`, `diagnosing-bugs`, `domain-modeling`, `grill-me`, `grill-with-docs`, `grilling`, `improve-codebase-architecture`, `research`, `retro`, `tdd`, `to-questionnaire`, `wait-what`, `wizard`, `writing-for-agents` | [mattpocock/skills](https://github.com/mattpocock/skills) |
 
 ## Homepage artwork
 

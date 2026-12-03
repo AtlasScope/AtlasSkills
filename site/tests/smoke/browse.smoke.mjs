@@ -11,6 +11,8 @@ import { KITS, KIT_GUIDE } from "../../lib/site.ts";
 const require = createRequire(import.meta.url);
 const data = require("../../content/generated.json");
 let target, base, browser;
+// The who-wrote-it switch and author grouping are shown only while the catalog has a skill by another author.
+const MIXED = data.skills.some((s) => s.credit);
 
 const SIZES = [
   { name: "desktop", viewport: { width: 1440, height: 900 } },
@@ -66,16 +68,20 @@ for (const size of SIZES) {
     await page.getByRole("button", { name: "clear the filter" }).click();
     assert.equal(await rows.count(), data.skills.length, "the empty state clears back to every skill");
 
-    // On a phone the switches sit behind Filters, collapsed so the list starts on the first screen.
-    if (size.isMobile) {
-      assert.equal(await page.getByRole("button", { name: /^Borrowed/ }).count(), 0, "switches start folded on a phone");
-      await page.getByRole("button", { name: /^Filters/ }).click();
+    if (MIXED) {
+      // On a phone the switches sit behind Filters, collapsed so the list starts on the first screen.
+      if (size.isMobile) {
+        assert.equal(await page.getByRole("button", { name: /^Borrowed/ }).count(), 0, "switches start folded on a phone");
+        await page.getByRole("button", { name: /^Filters/ }).click();
+      }
+      await page.getByRole("button", { name: /^Borrowed/ }).click();
+      assert.equal(await rows.count(), data.skills.filter((s) => s.credit).length, "Borrowed shows only credited skills");
+      await page.getByRole("button", { name: "By author" }).click();
+      const author = data.skills.find((s) => s.credit).credit.author;
+      assert.ok(await page.getByRole("heading", { level: 2, name: author }).isVisible(), `grouping by author shows ${author}`);
+    } else {
+      for (const name of [/^Borrowed/, /^Filters/, "By author"]) assert.equal(await page.getByRole("button", { name }).count(), 0, `no ${name} switch when every skill is Agent Kit's`);
     }
-    await page.getByRole("button", { name: /^Borrowed/ }).click();
-    assert.equal(await rows.count(), data.skills.filter((s) => s.credit).length, "Borrowed shows only credited skills");
-    await page.getByRole("button", { name: "By author" }).click();
-    const author = data.skills.find((s) => s.credit).credit.author;
-    assert.ok(await page.getByRole("heading", { level: 2, name: author }).isVisible(), `grouping by author shows ${author}`);
 
     assert.ok((await sideScroll(page)) <= 1, "/skills scrolls sideways");
     assert.deepEqual(errors, []);
@@ -85,9 +91,16 @@ for (const size of SIZES) {
   test(`${size.name}: a shared skills view opens as it was shared`, async () => {
     const { page, ctx } = await open(size, "/skills?q=bug&from=borrowed&by=author");
     await page.waitForFunction(() => document.querySelector("input[type=search][aria-label^='Filter']")?.value === "bug");
-    if (size.isMobile) await page.getByRole("button", { name: /^Filters/ }).click();
-    assert.equal(await page.getByRole("button", { name: /^Borrowed/ }).getAttribute("aria-pressed"), "true");
-    assert.equal(await page.getByRole("button", { name: "By author" }).getAttribute("aria-pressed"), "true");
+    if (MIXED) {
+      if (size.isMobile) await page.getByRole("button", { name: /^Filters/ }).click();
+      assert.equal(await page.getByRole("button", { name: /^Borrowed/ }).getAttribute("aria-pressed"), "true");
+      assert.equal(await page.getByRole("button", { name: "By author" }).getAttribute("aria-pressed"), "true");
+    } else {
+      // An old shared link still opens: the text filter applies and the kit grouping stays.
+      const n = await page.locator("main li h3 a[href^='/skills/']").count();
+      assert.ok(n > 0 && n < data.skills.length, `"bug" still filters the list (${n} rows)`);
+      assert.ok(await page.locator("section#engineering-kit").count(), "skills stay grouped by kit");
+    }
     await ctx.close();
   });
 
@@ -99,14 +112,16 @@ for (const size of SIZES) {
     await page.waitForFunction(() => location.search === "");
     await page.waitForFunction(() => document.querySelector("input[type=search][aria-label^='Filter']")?.value === "");
     assert.equal(await page.locator("main li h3 a[href^='/skills/']").count(), data.skills.length, "every skill shows again");
-    if (size.isMobile) await page.getByRole("button", { name: /^Filters/ }).click();
-    assert.equal(await page.getByRole("button", { name: /^All/ }).getAttribute("aria-pressed"), "true", "who-wrote-it is back to All");
-    assert.equal(await page.getByRole("button", { name: "By kit" }).getAttribute("aria-pressed"), "true", "grouping is back to By kit");
+    if (MIXED) {
+      if (size.isMobile) await page.getByRole("button", { name: /^Filters/ }).click();
+      assert.equal(await page.getByRole("button", { name: /^All/ }).getAttribute("aria-pressed"), "true", "who-wrote-it is back to All");
+      assert.equal(await page.getByRole("button", { name: "By kit" }).getAttribute("aria-pressed"), "true", "grouping is back to By kit");
+    }
     assert.equal(new URL(page.url()).search, "", "the address stays clean");
 
     await page.goBack();
     await page.waitForFunction(() => document.querySelector("input[type=search][aria-label^='Filter']")?.value === "bug");
-    assert.equal(await page.getByRole("button", { name: /^Borrowed/ }).getAttribute("aria-pressed"), "true", "Back restores the shared view");
+    if (MIXED) assert.equal(await page.getByRole("button", { name: /^Borrowed/ }).getAttribute("aria-pressed"), "true", "Back restores the shared view");
     await page.goForward();
     await page.waitForFunction(() => document.querySelector("input[type=search][aria-label^='Filter']")?.value === "");
 

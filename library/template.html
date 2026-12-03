@@ -538,12 +538,12 @@ function renderSkills(app) {
   if (!S.group) {
     return overview(app, "skill", "Skills", V.ledes?.skills || "", null,
       [["Agent Kit", "Written for this kit, for people who direct the work and judge the result.", groups.map(g => [g.key, g.title, g.blurb, skillGroupItems(g).length])],
-       ["Other authors", "Skills by other people: the ones the engineering kit ships, and separate plugins you install yourself.", [["other", "Other people's skills", "Commands by other authors. Each names the Agent Kit skill for the same job, where there is one.", OTHER_SKILLS.length, true]]]]);
+       ["Other authors", "Skills by other people, in separate plugins you install yourself.", [["other", "Other people's skills", "Commands by other authors. Each names the Agent Kit skill for the same job, where there is one.", OTHER_SKILLS.length, true]]]]);
   }
   if (S.group === "other") {
     const by = {}; OTHER_SKILLS.forEach(e => (by[e.group] = by[e.group] || []).push(e));
     const order = Object.entries(by).sort((a, b) => b[1].filter(e => CLOSEST[e.id]).length - a[1].filter(e => CLOSEST[e.id]).length);
-    return page(app, "skill", railSecs, h("div", { class: "cathead" }, kicker("skill", "Other authors"), h("h1", {}, "Other people's skills"), h("p", {}, "These come from other authors. The engineering kit ships some of them; the rest are separate plugins and work if you have them installed. Where Agent Kit has its own skill for the same job, the item names it.")),
+    return page(app, "skill", railSecs, h("div", { class: "cathead" }, kicker("skill", "Other authors"), h("h1", {}, "Other people's skills"), h("p", {}, "These come from other authors. Agent Kit does not ship them; they are separate plugins and work if you have them installed. Where Agent Kit has its own skill for the same job, the item names it.")),
       h("div", {}, order.map(([g, items]) => [h("h2", { class: "sub" }, g + " · " + items.length), list(items)])));
   }
   const g = groups.find(x => x.key === S.group); if (!g) return go("skills", null, false);

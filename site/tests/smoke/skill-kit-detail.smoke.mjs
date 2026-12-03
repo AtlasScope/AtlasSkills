@@ -44,7 +44,7 @@ const clipboard = (page) => page.evaluate(() => navigator.clipboard.readText());
 
 for (const size of SIZES) for (const scheme of ["light", "dark"]) {
   test(`${size.name} ${scheme}: skill pages copy exact install commands`, async () => {
-    for (const name of ["keen", "studio", "grill-me"]) {
+    for (const name of ["keen", "studio", "engineer"]) {
       const s = data.skills.find((x) => x.name === name);
       const { page, ctx, errors } = await open(size, scheme, `/skills/${name}`);
       // Install is reachable without scrolling past the skill's text.

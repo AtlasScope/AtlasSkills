@@ -42,15 +42,15 @@
     },
     {
       "name": "engineering-kit",
-      "description": "Engineering skills for AI coding agents. /engineer understands, diagnoses and fixes difficult codebases with evidence: what a change would reach, what the Git history shows, and before-and-after runs in throwaway copies. /database investigates PostgreSQL read-only with bounded queries and reconciles disputed figures to an exact bridge. Also vetted, pinned skills for bug diagnosis, test-first work, architecture scans, plan interviews, retros, primary-source research and setup wizards. Every command runs only when you call it, unless you choose at install to let /engineer and /database start on their own.",
-      "version": "1.10.1",
+      "description": "Original engineering skills for AI coding agents. /engineer understands, diagnoses and fixes difficult codebases with evidence: what a change would reach, what the Git history shows, and before-and-after runs in throwaway copies. It also hunts a stubborn bug, works test-first, finds where restructuring pays and records decisions. /database investigates PostgreSQL read-only with bounded queries and reconciles disputed figures to an exact bridge. Both run only when you call them, unless you choose at install to let them start on their own.",
+      "version": "2.0.0",
       "source": "./kits/engineering-kit/plugins/engineering-kit",
       "category": "engineering",
       "homepage": "https://github.com/AtlasScope/agent-kit/tree/main/kits/engineering-kit",
       "tags": [
         "engineering",
         "debugging",
-        "tdd",
+        "testing",
         "architecture",
         "skills"
       ]
@@ -71,8 +71,8 @@
     },
     {
       "name": "working-style",
-      "description": "Four commands for working with an agent: /ceo explains in plain English, /recommend makes the call, /harsh-review gives direct critique with bounded fixes, /viewport-proof judges a screen across viewports with a proof sheet. Each runs only when you call it.",
-      "version": "1.0.1",
+      "description": "Five commands for working with an agent: /ceo explains in plain English, /recommend makes the call, /harsh-review gives direct critique with bounded fixes, /viewport-proof judges a screen across viewports with a proof sheet, and /method runs one of seven working methods (pressure-test a plan, write a questionnaire, research a question, run a retro, say it again plainly, walk through steps only you can do, write a document agents read). Each runs only when you call it.",
+      "version": "1.1.0",
       "source": "./kits/working-style/plugins/working-style",
       "category": "productivity",
       "homepage": "https://github.com/AtlasScope/agent-kit/tree/main/kits/working-style",

@@ -20,11 +20,11 @@ Free, open, agent-agnostic and useful immediately. Keen is the flagship creative
 
 ## What It Is Today
 
-Five distributed kits (design, motion, engineering, experience architecture and working style), original and credited borrowed skills, a standalone prompt/recipe library, a public Next.js site, optional accounts and collections, and read-only MCP retrieval. Keen includes its creative kernel and local compare/revise/apply workspace. Actual capabilities, names, counts and versions come from manifests, skill files and library source, not this document.
+Five distributed kits (design, motion, engineering, experience architecture and working style) of original skills, a standalone prompt/recipe library, a public Next.js site, optional accounts and collections, and read-only MCP retrieval. Keen includes its creative kernel and local compare/revise/apply workspace. Actual capabilities, names, counts and versions come from manifests, skill files and library source, not this document.
 
 ## What's Next
 
-Grow original capabilities around the existing Keen workspace, with shared evidence and safe acceptance. Develop Engineer and Database into substantive, source-backed instruments; validate them on real work. Expand prompts and recipes where they provide distinct value. The intended distribution direction is one simple install of original skills; retire a borrowed capability only after an approved, validated replacement, preserving attribution and compatibility until then. Research prototypes are not shipped functionality. Current priorities and research live in the existing Keen/product and website Spaces, separately.
+Grow original capabilities around the existing Keen workspace, with shared evidence and safe acceptance. Develop Engineer and Database into substantive, source-backed instruments; validate them on real work. Expand prompts and recipes where they provide distinct value. Every shipped skill is now original, with the authors of the retired borrowed skills credited. The intended distribution direction is one simple install. Research prototypes are not shipped functionality. Current priorities and research live in the existing Keen/product and website Spaces, separately.
 
 ## Key Decisions
 

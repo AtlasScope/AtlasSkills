@@ -1,14 +1,14 @@
 // Search benchmark cases, shared by search.test.mjs (the site and MCP search) and palette.test.mjs. Each query
 // lists the results that genuinely answer it; "s:" marks a skill, anything else is a listed prompt's slug.
 export const PLAIN = [
-  ["my app is slow", ["slowest-journeys-end-to-end", "diagnosing-bugs", "s:diagnosing-bugs"]],
+  ["my app is slow", ["slowest-journeys-end-to-end", "it-got-slow"]],
   ["the page looks cramped on a phone", ["feels-right-on-a-phone", "s:keen", "impeccable-adapt"]],
   ["numbers in the database are wrong", ["is-the-data-actually-right-rdbr01", "where-did-this-number-come-from", "s:database"]],
   ["check accessibility", ["web-design-guidelines", "impeccable-audit", "pre-ship-check"]],
   ["write better error messages", ["s:keen", "impeccable-clarify"]],
   ["review my pull request", ["code-review", "differential-review-diff-review"]],
-  ["plan a new feature", ["spec-without-the-interview", "grill-me", "s:grill-me", "s:to-questionnaire"]],
-  ["code is too complicated", ["s:improve-codebase-architecture", "improve-codebase-architecture", "layers-that-dont-earn-their-keep", "simplify", "s:codebase-design"]],
+  ["plan a new feature", ["spec-without-the-interview", "method", "s:method"]],
+  ["code is too complicated", ["layers-that-dont-earn-their-keep", "simplify", "s:engineer", "deepen-modules-simplify-interfaces"]],
   ["security holes", ["security-review", "outside-input-reaching-sensitive-actions", "security-checks-that-fail-open"]],
   ["tests pass but bugs still ship", ["what-the-tests-really-prove"]],
   ["deploy broke production", ["ship-or-recover-safely-rdbr05", "why-production-might-not-match-main"]],
@@ -37,13 +37,13 @@ export const PLAIN = [
 
 // Vague or misleading: the answer should be a router or the broad starting point, not a random match.
 export const VAGUE = [
-  ["it doesn't work", ["engineer", "s:engineer", "diagnosing-bugs", "s:diagnosing-bugs"]],
+  ["it doesn't work", ["engineer", "s:engineer", "a-bug-you-cant-explain"]],
   ["make it better", ["s:keen", "engineer", "s:engineer", "this-page-kind-of-stinks"]],
   ["help", ["engineer", "s:engineer", "s:keen", "s:recommend", "recommend"]],
   ["something is off with the data", ["is-the-data-actually-right-rdbr01", "s:database", "database", "make-this-database-easier-to-trust-and-operate", "find-data-that-is-internally-consistent-but-wrong"]],
   ["fast", ["slowest-journeys-end-to-end", "impeccable-optimize"]],
   ["bad design", ["s:keen", "this-page-kind-of-stinks", "impeccable-critique"]],
   ["ai", ["it-looks-ai-generated", "s:fix-writing"]],
-  ["fix", ["engineer", "s:engineer", "s:keen", "diagnosing-bugs", "s:diagnosing-bugs", "s:fix-writing", "fix-writing"]],
+  ["fix", ["engineer", "s:engineer", "s:keen", "a-bug-you-cant-explain", "s:fix-writing", "fix-writing"]],
   ["page looks bad", ["this-page-kind-of-stinks", "s:keen", "impeccable-critique"]],
 ];

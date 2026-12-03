@@ -86,9 +86,9 @@ const wordRe = (w: string) => new RegExp("(^|[^a-z0-9])" + escRe(w) + END + "(?=
 // Checked by tests/search.test.mjs; add a benchmark query to tests/search-cases.mjs before adding a row.
 export const INTENTS: [RegExp, string[]][] = [
   [/\b(cramped|phone|mobile|small screen)\b/, ["feels-right-on-a-phone", "impeccable-adapt"]],
-  [/\b(plan|spec)\b|\bnew feature\b/, ["spec-without-the-interview", "grill-me"]],
+  [/\b(plan|spec)\b|\bnew feature\b/, ["spec-without-the-interview", "method"]],
   [/\b(ai|slop|generic|ai-generated)\b/, ["it-looks-ai-generated", "s:fix-writing"]],
-  [/\b(doesn.?t|does not|isn.?t|won.?t) work\b|\bbroken\b|\bbug(s|gy)?\b|^fix$/, ["engineer", "diagnosing-bugs"]],
+  [/\b(doesn.?t|does not|isn.?t|won.?t) work\b|\bbroken\b|\bbug(s|gy)?\b|^fix$/, ["engineer", "a-bug-you-cant-explain"]],
   [/^(make it|improve it) better$|^improve$/, ["s:keen", "engineer", "this-page-kind-of-stinks"]],
   [/^help$|where (do|should) i start|not sure (what|where)/, ["engineer", "s:keen", "recommend"]],
   [/\bdata\b.*\b(off|wrong|weird|bad)\b|\b(off|wrong|weird|bad)\b.*\bdata\b/, ["is-the-data-actually-right-rdbr01", "find-data-that-is-internally-consistent-but-wrong"]],
@@ -101,7 +101,7 @@ export const INTENTS: [RegExp, string[]][] = [
   [/\b(pull request|pr|diff)\b|\breview (my|the|this) (code|change|changes)\b/, ["code-review", "differential-review-diff-review"]],
   [/\b(change|changes|pr|diff)\b.*\b(break|breaks|affect|affects)\b|\bblast radius\b/, ["s:engineer", "who-notices-this-change", "differential-review-diff-review"]],
   [/\b(deploy|release|production|prod)\b.*\b(broke|broken|down|failed|failing)\b|\b(broke|broken)\b.*\b(production|prod)\b/, ["ship-or-recover-safely-rdbr05", "why-production-might-not-match-main"]],
-  [/\b(complicated|complex|messy|tangled|spaghetti|hard to change)\b/, ["improve-codebase-architecture", "s:improve-codebase-architecture", "layers-that-dont-earn-their-keep"]],
+  [/\b(complicated|complex|messy|tangled|spaghetti|hard to change)\b/, ["layers-that-dont-earn-their-keep", "s:engineer", "deepen-modules-simplify-interfaces"]],
   [/\b(database|db|postgres\w*)\b.*\b(expensive|costs?|bill)\b|\b(expensive|costs?|bill)\b.*\b(database|db|postgres\w*)\b/, ["find-the-true-sources-of-database-waste", "reduce-postgresql-resource-cost-rdbr04"]],
   [/\b(duplicated?|duplicates|duplication)\b.*\b(data|records?|rows?)\b|\bsame (truth|data|record)\b/, ["find-where-records-silently-change-identity", "two-systems-that-disagree"]],
   [/\btests?\b.*\b(pass|passing|green)\b|\bfalse (comfort|confidence)\b/, ["what-the-tests-really-prove"]],

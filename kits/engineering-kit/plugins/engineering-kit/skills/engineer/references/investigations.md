@@ -19,7 +19,7 @@ Find implicit state machines where a feature's lifecycle is scattered across sep
 - Skip when: Features already use a single explicit status enum checked in one place.
 - Watch for: Do not flag every boolean field as a state machine. Report only flag combinations that are actually reachable and cause bugs.
 - Mode: read, split, wide scope. Needs: Repository access only.
-- Skills: `/improve-codebase-architecture`, `/grill-me`
+- Skills: `/engineer restructure`, `/method pressure`
 - Related: `A06`, `G06`, `R03`
 
 ### A02 Meaning drift across the stack
@@ -33,7 +33,7 @@ Trace one core business concept end to end across the UI, API, database schema, 
 - Skip when: A simple concept that exists in only one layer of the app.
 - Watch for: Tracing five concepts at once produces a vague essay. Keep the trace tightly focused on one concept.
 - Mode: read, split, wide scope. Needs: Repository access and read-only access to the database layout.
-- Skills: `/grill-with-docs`, `/spec-to-code-compliance`
+- Skills: `/method pressure record`, `/spec-to-code-compliance`
 - Related: `D01`, `D03`, `G03`
 
 ### A03 Layers that don't earn their keep
@@ -47,7 +47,7 @@ Find code abstractions that add indirection without real benefit: single-use wra
 - Skip when: A small, direct codebase or one that just went through a cleanup pass.
 - Watch for: Do not flag thin boundary wrappers around external payment, email, or AI SDKs as useless — those protect against vendor changes.
 - Mode: read, single pass, wide scope. Needs: Repository access only.
-- Skills: `/improve-codebase-architecture`, `/simplify`
+- Skills: `/engineer restructure`, `/simplify`
 - Related: `A05`, `M04`, `PG10`
 
 ### A04 Two systems that disagree
@@ -73,7 +73,7 @@ Examine the codebase and git history for early architectural choices that were r
 - Evidence to ask for: Each architectural liability with its original rationale, concrete evidence of today's cost (repeated bug fixes, workarounds, slow paths, or commits), and the smallest practical path forward.
 - Skip when: A brand-new codebase under a couple of months old with little change history.
 - Mode: read, single pass, wide scope. Needs: Repository and its git history.
-- Skills: `/improve-codebase-architecture`
+- Skills: `/engineer restructure`
 - Related: `A03`, `P05`
 
 ### A06 Code that relies on lucky timing
@@ -86,7 +86,7 @@ Find asynchronous operations whose correctness relies on events arriving in a lu
 - Evidence to ask for: Each assumed ordering, what real-world event can break it (retry, slow network, double click, webhook burst), and a reproducible case for the highest-risk bug.
 - Skip when: Strictly sequential scripts with no concurrent requests, timers, webhooks, or background tasks.
 - Mode: repro, split, wide scope. Needs: Repository; a way to run the code locally to reproduce the problem.
-- Skills: `/diagnosing-bugs`
+- Skills: `/engineer hunt`
 - Related: `R05`, `A01`, `G04`
 
 ### A07 Timers and connections nobody closes
@@ -151,7 +151,7 @@ Trace and measure the five slowest or heaviest user journeys from browser intera
 - Skip when: Every main flow already feels fast and server/database bills are flat.
 - Watch for: Reading code statically guesses at latency and flags tiny loops that never matter. Require actual measurements at realistic data sizes before ranking anything.
 - Mode: read, split, wide scope. Needs: Browser developer tools or Playwright recordings, server logs or timing data, and the database's query plan (EXPLAIN).
-- Skills: `/diagnosing-bugs`
+- Skills: `/engineer hunt`
 - Related: `P02`, `P03`, `M08`
 
 ### P02 Steps that wait for no reason
@@ -165,7 +165,7 @@ Audit asynchronous hot paths for two opposite problems: (1) independent operatio
 - Skip when: Fast paths finishing in a few milliseconds, or fixed tiny lists with no external or database pressure.
 - Watch for: Wrapping awaits in Promise.all breaks when calls share a single database transaction or hit a rate-limited API. Check transaction scopes, pool sizes, and vendor rate limits before recommending parallelism.
 - Mode: read, single pass, narrow scope. Needs: Repository; a timing script to measure the result afterward.
-- Skills: `/diagnosing-bugs`
+- Skills: `/engineer hunt`
 - Related: `P09`, `A06`, `M08`
 
 ### P03 Queries that grow badly
@@ -228,7 +228,7 @@ Investigate sustained memory growth and leaked resources across the browser and 
 - Evidence to ask for: Each leak or unclosed resource with where it is created (file:line), who should clean it up, the path where cleanup is skipped, and heap-snapshot or growth evidence for the top suspects.
 - Skip when: Short-lived scripts or stateless functions with flat memory usage over time.
 - Mode: read, single pass, narrow scope. Needs: Chrome DevTools memory snapshots or Node --inspect.
-- Skills: `/diagnosing-bugs`
+- Skills: `/engineer hunt`
 - Related: `A07`
 
 ### P08 One slow step that blocks the rest
@@ -269,7 +269,7 @@ Find write operations, webhooks, imports, and user actions that cannot safely ru
 - Evidence to ask for: Each unsafe operation (file:line), what triggers a retry or duplicate, what happens on a second run, and whether a key, constraint, or lock currently prevents damage.
 - Skip when: Read-only apps that never write records, send messages, or charge cards.
 - Mode: read, split, wide scope. Needs: Repository and read-only access to the database layout.
-- Skills: `/diagnosing-bugs`
+- Skills: `/engineer hunt`
 - Related: `R05`, `R06`, `D04`, `PG08`
 
 ### R02 Fallbacks that look like real data
@@ -295,7 +295,7 @@ Identify critical business invariants this product assumes (such as non-negative
 - Evidence to ask for: Each unenforced rule, where the app assumes it (file:line), where it should be enforced, and a failing test proving it can be violated today.
 - Skip when: Core rules are already enforced by database constraints and server-side checks.
 - Mode: repro, single pass, wide scope. Needs: Repository; a test database or branch copy.
-- Skills: `/property-based-testing`, `/tdd`
+- Skills: `/property-based-testing`, `/engineer test-first`
 - Related: `A01`, `T02`
 
 ### R04 Dates, times and time zones
@@ -322,7 +322,7 @@ Find race conditions and lost-update paths across concurrent UI edits, API calls
 - Skip when: Single-user records written by only one synchronous code path.
 - Watch for: Agents list theoretical race conditions freely. Count only races backed by a concrete reproduction or an exact reachable sequence.
 - Mode: repro, split, wide scope. Needs: Repository; a local or branch-copy database to reproduce the problem.
-- Skills: `/diagnosing-bugs`
+- Skills: `/engineer hunt`
 - Related: `A06`, `A04`, `R01`, `PG05`
 
 ### R06 Half-finished failures
@@ -335,7 +335,7 @@ Trace error, timeout, and cancellation paths for database transactions, locks, f
 - Evidence to ask for: Each failure path, what gets left half-committed or held open, and a reproduction for the highest-risk case.
 - Skip when: Simple stateless endpoints or scripts that perform a single atomic read or write with no multi-step state.
 - Mode: repro, single pass, wide scope. Needs: Repository; a way to force errors in tests.
-- Skills: `/diagnosing-bugs`
+- Skills: `/engineer hunt`
 - Related: `A07`, `R01`, `I04`
 
 ### R07 Lost place: Back, refresh and shared links
@@ -366,7 +366,7 @@ Find critical user journeys that have extensive unit-test coverage but insuffici
 - Evidence to ask for: Each journey with what the tests cover, what they skip (real auth, real DB, real browser), and the one added check.
 - Skip when: User paths already covered by a browser test.
 - Mode: repro, single pass, wide scope. Needs: Playwright or the in-app browser for the full start-to-finish check.
-- Skills: `/tdd`
+- Skills: `/engineer test-first`
 - Related: `T02`, `T06`, `I02`
 
 ### T02 Tests that can't fail
@@ -379,7 +379,7 @@ Find tests that would continue passing if the underlying feature stopped working
 - Evidence to ask for: For each suspect test, break the feature on purpose and show the test still passes.
 - Skip when: Brand-new test suites written before the code.
 - Mode: repro, single pass, wide scope. Needs: Repository and the test runner.
-- Skills: `/property-based-testing`, `/tdd`
+- Skills: `/property-based-testing`, `/engineer test-first`
 - Related: `T06`, `T01`
 
 ### T03 Outside input reaching sensitive actions
@@ -432,7 +432,7 @@ Audit the test suite covering this product's critical user journeys. Look for th
 - Skip when: Every critical user flow is already covered by end-to-end checks that run against real storage and have caught real regressions.
 - Watch for: Do not modify application code to "test the tests." Prove toothless assertions by tracing the mocked boundary or writing an independent test against the real requirement.
 - Mode: repro, single pass, narrow scope. Needs: Repository and test runner.
-- Skills: `/tdd`, `/property-based-testing`
+- Skills: `/engineer test-first`, `/property-based-testing`
 - Related: `T02`, `T01`, `M06`
 
 ### S06 Settings that differ in production
@@ -634,7 +634,7 @@ Identify where data relationships have greater analytical value than isolated fi
 - Evidence to ask for: Each relationship with its source evidence, current coverage, and gaps.
 - Skip when: When the data layout is still changing weekly.
 - Mode: read, single pass, wide scope. Needs: Read-only database access, source documents.
-- Skills: `/grill-with-docs`
+- Skills: `/method pressure record`
 - Related: `D04`, `D03`, `PG03`
 
 ### D06 Code health, with proof
@@ -664,7 +664,7 @@ Compare every agent instruction and project doc file (`AGENTS.md`, `CLAUDE.md`, 
 - Evidence to ask for: Each stale instruction with its file:line and the current repository fact it contradicts, plus the exact replacement or deletion proposed.
 - Skip when: You have no agent instruction files yet, or you just audited and updated them.
 - Mode: read, single pass, narrow scope. Needs: Repository access.
-- Skills: `/retro`
+- Skills: `/method retro`
 - Related: `M10`
 
 ### G02 Database changes during a deploy
@@ -735,7 +735,7 @@ Assume each external API, AI provider, or webhook source this product depends on
 - Evidence to ask for: Each external dependency with its timeout, retry behavior, resources held open while waiting, and what the user sees during an outage.
 - Skip when: A self-contained app that makes no outbound API calls and receives no webhooks.
 - Mode: read, single pass, wide scope. Needs: Repository; a local run with outside services made to fail on purpose.
-- Skills: `/diagnosing-bugs`
+- Skills: `/engineer hunt`
 - Related: `P09`, `A06`, `R02`
 
 ### G05 Rounding and unit mix-ups
@@ -761,7 +761,7 @@ Trace every flow where the interface updates local state or cache optimistically
 - Evidence to ask for: Each optimistic UI flow, what happens when the server rejects or drops the request, and a failing test or screenshot showing any unrolled-back state.
 - Skip when: Every write waits for server confirmation before updating the screen.
 - Mode: repro, single pass, narrow scope. Needs: In-app browser or Playwright set to block or alter requests.
-- Skills: `/diagnosing-bugs`
+- Skills: `/engineer hunt`
 - Related: `A04`, `A01`
 
 ## Motion

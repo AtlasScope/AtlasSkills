@@ -28,7 +28,7 @@ export default function About() {
           id: "who", title: "Who makes it",
           body: <>
             <p>AtlasScope makes tools for working with AI coding agents. It writes Agent Kit’s own skills, the routers that pick a skill from a plain request, the prompt library and this site.</p>
-            <p>{counts.borrowed} of the {counts.skills} skills come from other authors. They are copied at a pinned commit, read in full before they are added, and keep their authors’ licenses. Each skill page names its author, and <a href={`${SITE.repo}/blob/main/CREDITS.md`}>the credits</a> list every one.</p>
+            <p>All {counts.skills} skills were written for Agent Kit and are MIT licensed. It used to ship skills by other authors as well; <a href={`${SITE.repo}/blob/main/CREDITS.md`}>the credits</a> name them and link to their work.</p>
           </>,
         },
         {

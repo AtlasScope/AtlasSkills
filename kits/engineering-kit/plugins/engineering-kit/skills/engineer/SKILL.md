@@ -55,7 +55,7 @@ When they ask what to do, pick one from the field guide in `references/`:
 
 Plugin skills may be namespaced (`variant-analysis:variants`); if the pick is not installed, name the plugin and give the closest investigation. When a prompt covers it, say no skill is needed. Name one move; a second only if they ask what comes after. The first line is **Start with:** the pick and why, in a sentence a non-engineer would follow, and whether it only reads or can change code. For a prompt, give the copy-ready block in a fenced `text` block: the prompt, the mode line for its `mode`, a scope line if they named a branch or slice, the footer from `start-here.md`, and its "Watch for" line when it names a trap. If they asked for the work rather than a suggestion, the investigation is your method: name it and do it now, within the authority above.
 
-Some work has its own skill. When installed, send PostgreSQL problems to `/database`, how an interface looks or reads to `/keen`, navigation, Back, shared links and URLs to `/experience-architecture:diagnose`, and motion to `/motion`, in one line. When it is missing, do the work with the closest investigation.
+Some work has its own skill. When installed, send PostgreSQL problems to `/database`, how an interface looks or reads to `/keen`, navigation, Back, shared links and URLs to `/experience-architecture:diagnose`, and motion to `/motion`, in one line. A plan the user wants challenged by interview, a question to check against primary sources, or a session that went badly goes to `/method` (`pressure`, `research`, `retro`) in the working-style plugin. When it is missing, do the work with the closest investigation.
 
 ## Instruments
 

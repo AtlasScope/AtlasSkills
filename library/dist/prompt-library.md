@@ -434,12 +434,6 @@ Find out why something broke or got slow, prove it, and fix the cause. Type /eng
 
 ### Something broke
 
-**EC02 · /diagnosing-bugs** For hard bugs and slowdowns. Builds a check that fails on the bug, shrinks it, ranks likely causes, adds logging, fixes it with a test that keeps it from coming back, then cleans up.
-
-```text
-/diagnosing-bugs
-```
-
 **A06 · Code that relies on lucky timing** Finds background steps, requests, or UI events that silently assume one thing finishes before another without enforcing it.
 
 ```text
@@ -662,12 +656,6 @@ You may add a failing test or a small reproduction script for the highest-risk f
 Give me: For each suspect test, break the feature on purpose and show the test still passes.
 If this describes the project, say so and stop instead: Brand-new test suites written before the code.
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
-```
-
-**EC03 · /tdd** Writes the tests first, one small working slice at a time. Agrees with you where the tests will hook into the code before writing any.
-
-```text
-/tdd
 ```
 
 **EC18 · /property-based-testing** Writes and reviews property tests (tests that throw many generated inputs at a rule) with fast-check or Hypothesis.
@@ -1294,12 +1282,6 @@ Agents break nearby things on small edits, or every change takes longer than it 
 
 ### Find it
 
-**EC04 · /improve-codebase-architecture** Finds parts of the code that add complexity without doing much, writes a before-and-after report, then talks the changes through with you.
-
-```text
-/improve-codebase-architecture
-```
-
 **A01 · Status hidden in a pile of flags** Finds features tracking status through scattered yes/no flags (`isPaid`, `isCancelled`, `isPending`) that allow impossible combinations to happen.
 
 ```text
@@ -1526,12 +1508,6 @@ If this describes the project, say so and stop instead: Every hosting and databa
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**EC09 · /wizard** Writes a short script that walks you through the steps only you can do, such as dashboard settings, secrets and switching services over.
-
-```text
-/wizard
-```
-
 ## Routine checks
 
 Checks worth running now and then. Run one when something changed, not on a timer.
@@ -1593,12 +1569,6 @@ Start your report in plain English: what you found, what it means, and whether I
 
 ```text
 /ci-optimizer:ci-timings
-```
-
-**EC08 · /retro** Reviews a session and suggests changes to the agent's setup: how it finds its way around, its checks, its instruction files and what its tools cost.
-
-```text
-/retro
 ```
 
 ### Your computer
@@ -1751,22 +1721,10 @@ Give me the thorough, senior-level version of this task without expanding its sc
 Do not implement the first workable idea you think of. Lay out three meaningfully different ways to solve this: (1) the smallest conservative patch to the existing code, (2) the cleanest long-term design, and (3) a subtractive option that removes an existing layer, constraint, or special case. For each option, compare what else it could break, how easy it is to test, and how it fails. Recommend one in plain English and wait for my decision before editing anything.
 ```
 
-**EC05 · /grill-me** Asks rounds of numbered questions, each with a suggested answer, until every open question in a plan is settled. For product direction, not routine fixes.
+**EC39 · /method** Seven working methods behind one command: `/method pressure` interviews you about a plan, `ask` writes a questionnaire for someone else, `research` checks a question against primary sources, `retro` reviews a session, `again` re-explains the last message, `walk` guides steps only you can do, and `docs` writes a document agents read.
 
 ```text
-/grill-me
-```
-
-**EC06 · /grill-with-docs** The same question-and-answer session as /grill-me, but it also writes down the terms you agree on and each decision you settle, so later sessions keep them.
-
-```text
-/grill-with-docs
-```
-
-**EC10 · /to-questionnaire** Turns a decision you can't make alone into a questionnaire for the person who can.
-
-```text
-/to-questionnaire
+/method
 ```
 
 **EC22 · /goal-prompt** Drafts /goal commands with a checkable finish line and limits on when to stop.
@@ -1815,22 +1773,10 @@ Go past the first answer. For each claim you make, check the original evidence (
 
 ### Understand and hand off
 
-**EC11 · /wait-what** Asks the agent to explain its last message again in plain words.
-
-```text
-/wait-what
-```
-
 **EC34 · /recommend** Lays out the real options and tradeoffs for a decision, then makes one firm recommendation.
 
 ```text
 /recommend
-```
-
-**EC07 · /research** A background agent answers a question from original sources and saves a Markdown note with citations in the repo.
-
-```text
-/research
 ```
 
 **M10 · Handoff note before you stop** Produces a compact, factual status note so a fresh agent session can resume right where this one stopped.
