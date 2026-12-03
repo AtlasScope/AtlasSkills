@@ -130,3 +130,21 @@ test('CLI reads a file, prints counts first, supports --json, and writes nothing
   assert.deepEqual(f.listing(), ['page.html']);
   assert.equal(run('page-check.mjs', [f.path, '--kind', 'blog']).code, 2);
 });
+
+test('fine print that repeats a plainly stated term is not a hidden cost; a term only in fine print still is', () => {
+  const ids = (html) => checkPage(html).findings.map((f) => f.id);
+  const plain = '<h1>Books</h1><a class="button" href="#s">Start</a><p>$19 per month, billed annually ($228), plus a one-time $49 setup fee.</p>';
+  assert.ok(!ids(`${plain}<small>Billed annually ($228), plus a one-time $49 setup fee.</small>`).includes('hidden-costs'));
+  assert.ok(ids('<h1>Books</h1><a class="button" href="#s">Start</a><p>$19 per month, billed annually.</p><small>Billed annually, plus a one-time $49 setup fee.</small>').includes('hidden-costs'));
+});
+
+test('a price split across inline elements is still found', () => {
+  const r = checkPage('<h1>Plans</h1><p><span>$</span><span>19</span><span>/month</span></p><a class="button" href="#s">Start</a>', { kind: 'pricing' });
+  assert.ok(!r.findings.some((f) => f.id === 'no-price'));
+});
+
+test('line numbers stay right on a long page', () => {
+  const html = `${'<div>Some text on this product page.</div>\n'.repeat(4000)}<a class="button" href="#s">Start</a>`;
+  const page = readPage(html);
+  assert.equal(page.clickables.at(-1).line, 4001);
+});

@@ -80,7 +80,7 @@ export function cohortsFromEvents(records, { userColumn, timeColumn, eventColumn
   for (const c of [...cohorts.values()].sort((a, b) => a.start - b.start)) {
     // Period k is finished for the whole cohort once its last possible joiner has had k + 1 full periods.
     const lastJoin = cohortEnd(c.start, period);
-    const complete = Math.max(0, Math.floor((end - lastJoin) / len));
+    const complete = Math.max(0, Math.floor((end - lastJoin) / len) - 1);
     const active = [c.users.size];
     for (let k = 1; k <= complete; k++) active.push(c.seen.get(k)?.size ?? 0);
     result.push({ cohort: iso(c.start), size: c.users.size, active });

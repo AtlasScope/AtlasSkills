@@ -30,8 +30,9 @@ test('periods that have not finished for the whole cohort are left out, not coun
     ev('end', '2026-03-29'),
   ], { ...cols, period: 'week' });
   const byName = Object.fromEntries(cohorts.map((c) => [c.cohort, c]));
-  // Cohort 03-02 closes 03-09; by 03-29 it has 2 full weeks after that (to 03-23), not 3.
-  assert.equal(byName['2026-03-02'].active.length - 1, 2);
+  // Cohort 03-02 closes 03-09. Someone joining then has week 1 from 03-16 to 03-23 and week 2 from 03-23 to 03-30,
+  // so by 03-29 only week 1 is finished for everyone.
+  assert.equal(byName['2026-03-02'].active.length - 1, 1);
   // Cohort 03-16 closes 03-23; a late joiner has had no full later week yet.
   assert.equal(byName['2026-03-16'].active.length - 1, 0);
   assert.equal(byName['2026-03-23'].active.length - 1, 0);
@@ -126,4 +127,10 @@ test('bad dates and impossible cohort rows are refused', () => {
   assert.match(r.err, /cannot read "yesterday"/);
   const t = tempFile('c.csv', 'cohort,period,users\nJan,0,10\nJan,1,12\n');
   assert.match(run('retention.mjs', [t.path]).err, /more than its size/);
+});
+
+test('a day that is still running for a late joiner is not reported', () => {
+  // Joined at noon on 03-02: day 1 runs to noon on 03-04, so at midnight on 03-04 it is not finished.
+  const { cohorts } = cohortsFromEvents([ev('a', '2026-03-02T12:00:00Z')], { ...cols, period: 'day', asOf: Date.parse('2026-03-04T00:00:00Z') });
+  assert.equal(cohorts[0].active.length - 1, 0);
 });

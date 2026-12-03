@@ -86,7 +86,10 @@ export function parseArgs(argv, spec) {
 }
 
 export function wholeNumber(value, what) {
-  const n = Number(String(value).replace(/,/g, ''));
+  const text = String(value ?? '').replace(/,/g, '').trim();
+  // A blank cell is a missing measurement. Number('') is 0, which would turn it into a real-looking zero.
+  if (text === '') throw new UsageError(`${what} is blank. A missing count cannot be read as zero.`);
+  const n = Number(text);
   if (!Number.isInteger(n) || n < 0) throw new UsageError(`${what} must be a whole number of zero or more, got "${value}".`);
   return n;
 }

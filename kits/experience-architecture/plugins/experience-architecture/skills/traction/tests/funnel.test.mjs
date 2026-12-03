@@ -74,3 +74,10 @@ test('bad input exits with code 2 and a plain message', () => {
   assert.match(r.err, /whole number/);
   assert.match(run('funnel.mjs', ['/no/such/file.csv']).err, /Cannot read/);
 });
+
+test('a blank count is refused, not read as zero', async () => {
+  const { wholeNumber } = await import('../scripts/lib/io.mjs');
+  assert.throws(() => wholeNumber('', 'Count'), /blank/);
+  assert.throws(() => wholeNumber('  ', 'Count'), /blank/);
+  assert.equal(wholeNumber('1,200', 'Count'), 1200);
+});

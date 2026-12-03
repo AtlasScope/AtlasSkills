@@ -135,10 +135,20 @@ export function readPage(html) {
   return { words, chunks, sentences, clickables: clickables.filter((c) => !c.hidden), checkboxes: checkboxes.filter((c) => !c.hidden), timers, scripts };
 }
 
+// Newline offsets are found once per document, then each lookup is a binary search.
+const lineStarts = new Map();
 function lineAt(text, index) {
-  let line = 1;
-  for (let i = 0; i < index && i < text.length; i++) if (text.charCodeAt(i) === 10) line++;
-  return line;
+  let starts = lineStarts.get(text);
+  if (!starts) {
+    starts = [];
+    for (let i = text.indexOf('\n'); i !== -1; i = text.indexOf('\n', i + 1)) starts.push(i);
+    lineStarts.clear();
+    lineStarts.set(text, starts);
+  }
+  let lo = 0;
+  let hi = starts.length;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (starts[mid] < index) lo = mid + 1; else hi = mid; }
+  return lo + 1;
 }
 
 export function countSyllables(word) {
@@ -213,7 +223,18 @@ export function checkPage(html, { kind = 'landing', maxGrade = 9 } = {}) {
   }
 
   // Price
-  const priceChunk = page.chunks.find((c) => PRICE.test(c.text));
+  let priceChunk = page.chunks.find((c) => PRICE.test(c.text));
+  if (!priceChunk) {
+    // A price whose symbol, amount and interval sit in separate inline elements ("$" "19" "/month") is one price to the visitor.
+    for (let i = 0; i < page.chunks.length && !priceChunk; i++) {
+      for (const n of [2, 3]) {
+        const run = page.chunks.slice(i, i + n);
+        if (run.length < n || run.some((c) => c.text.length > 12)) continue;
+        const text = run.map((c) => c.text).join('');
+        if (PRICE.test(text)) { priceChunk = { text, fine: run.every((c) => c.fine), line: run[0].line, startWord: run[0].startWord }; break; }
+      }
+    }
+  }
   const freeChunk = page.chunks.find((c) => FREE.test(c.text));
   if (priceChunk) {
     const amount = PRICE.exec(priceChunk.text)[0];
@@ -231,7 +252,11 @@ export function checkPage(html, { kind = 'landing', maxGrade = 9 } = {}) {
   // Hidden costs
   const priceWord = priceChunk ? priceChunk.startWord : -1;
   const fees = page.chunks.filter((c) => FEE.test(c.text));
-  const hiddenFees = fees.filter((c) => c.fine);
+  // Fine print that repeats a term already stated in plain sight is a repeat, not a hidden cost.
+  const FEE_ALL = new RegExp(FEE.source, 'gi');
+  const terms = (c) => (c.text.match(FEE_ALL) || []).map((t) => t.toLowerCase().replace(/\s+/g, ' '));
+  const plain = new Set(fees.filter((c) => !c.fine).flatMap(terms));
+  const hiddenFees = fees.filter((c) => c.fine && terms(c).some((t) => !plain.has(t)));
   const lateFees = fees.filter((c) => !c.fine && priceWord >= 0 && c.startWord - priceWord > 120);
   if (hiddenFees.length) add('deceptive', 'hidden-costs', 'A cost is disclosed only in small print', 'A charge or billing term sits in fine print or a footnote, away from the headline price. The visitor sees one price and pays another. State the full cost next to the price, at the same size.', hiddenFees.map((c) => `line ${c.line}: "${quote(c.text)}"`));
   if (lateFees.length) add('check', 'late-costs', 'A cost is mentioned far from the price', 'A fee or billing term appears well after the headline price. Check that a visitor who reads only the price block still knows the full cost.', lateFees.map((c) => `line ${c.line}: "${quote(c.text)}"`));
