@@ -1,7 +1,7 @@
 {
   "name": "engineering-kit",
   "description": "Original engineering skills for AI coding agents. /engineer understands, diagnoses and fixes difficult codebases with evidence: what a change would reach, what the Git history shows, and before-and-after runs in throwaway copies. It also hunts a stubborn bug, works test-first, finds where restructuring pays and records decisions. /database investigates PostgreSQL read-only with bounded queries and reconciles disputed figures to an exact bridge. Both run only when you call them, unless you choose at install to let them start on their own.",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "author": {
     "name": "AtlasScope"
   },

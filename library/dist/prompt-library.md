@@ -2139,6 +2139,12 @@ Do not edit any files yet. Inspect the codebase and tell me your plan in plain E
 /experience-architecture:walkthrough
 ```
 
+**EC40 · /traction** Six jobs behind one command: `/traction diagnose` finds where people are lost, `activation` works on onboarding and first use, `retention` on people coming back, `conversion` on landing pages, pricing and checkout, `positioning` on who it is for and how to say it, and `next` on what to build and how to test it cheaply. Four scripts read funnels, retention, A/B tests and landing pages.
+
+```text
+/traction
+```
+
 **EC38 · /ceo** Explains project status, a technical system, or a bug in plain English for a non-coding owner, without pushing you to decide immediately.
 
 ```text

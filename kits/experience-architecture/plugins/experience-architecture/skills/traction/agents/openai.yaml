@@ -1,0 +1,7 @@
+interface:
+  display_name: "Traction"
+  short_description: "Find where a product loses people and what to do next"
+  default_prompt: "Use $traction to find where this product loses people and what to work on first."
+
+policy:
+  allow_implicit_invocation: false

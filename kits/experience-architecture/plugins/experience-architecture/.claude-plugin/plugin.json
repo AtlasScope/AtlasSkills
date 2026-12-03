@@ -2,8 +2,8 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "experience-architecture",
   "displayName": "Experience Architecture",
-  "version": "0.5.0",
-  "description": "Find out why a web app's navigation, pages, links or Back button feel wrong, decide whether its structure should change, and prove it in a real browser. Diagnose, Rethink and Verify over a zero-dependency toolkit for route maps, measurements (clicks to every page, unreachable pages, task steps and fields, naming conflicts, before and after a restructure), browser journeys, prototypes and URL migrations, plus Walkthrough (preview), which learns the product by using it, says what it should become and can carry the improvement through. Strongest on React and Next.js.",
+  "version": "0.6.0",
+  "description": "Find out why a web app's navigation, pages, links or Back button feel wrong, decide whether its structure should change, and prove it in a real browser. Diagnose, Rethink and Verify over a zero-dependency toolkit for route maps, measurements (clicks to every page, unreachable pages, task steps and fields, naming conflicts, before and after a restructure), browser journeys, prototypes and URL migrations, plus Walkthrough (preview), which learns the product by using it, says what it should become and can carry the improvement through. Strongest on React and Next.js. /traction, which runs only when you type it, works on whether people start, reach the product's value, come back and pay, with four scripts that read funnels, retention, A/B tests and landing pages.",
   "author": {
     "name": "AtlasScope"
   },
