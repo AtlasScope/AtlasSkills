@@ -240,7 +240,7 @@ export function taskText(t, before = null) {
 }
 
 // ---------- names ----------
-const norm = (s) => String(s).replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/[\s ]+/g, ' ').replace(/^[\s←→‹›«»<>↗·|:-]+|[\s←→‹›«»<>↗·|:.…-]+$/g, '').trim().toLowerCase();
+const norm = (s) => String(s).replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/[\s ]+/g, ' ').replace(/^[\s←→‹›«»<>↗·|:-]+|[\s←→‹›«»<>↗·|:.…-]+$/g, '').trim().toLowerCase();
 export function names(model) {
   checkModel(model);
   const pages = model.routes.filter((r) => r.kind === 'page');
