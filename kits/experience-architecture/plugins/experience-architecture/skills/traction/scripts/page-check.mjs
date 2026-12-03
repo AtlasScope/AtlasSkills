@@ -41,7 +41,7 @@ function attrs(tag) {
 export function readPage(html) {
   const scripts = [];
   let src = html.replace(/<!--[\s\S]*?-->/g, blank).replace(/<![^>]*>/g, blank);
-  src = src.replace(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi, (m, body, at) => { scripts.push({ code: body, line: lineAt(html, at) }); return blank(m); });
+  src = src.replace(/<script\b[^>]*>([\s\S]*?)<\/script\b[^>]*>/gi, (m, body, at) => { scripts.push({ code: body, line: lineAt(html, at) }); return blank(m); });
   src = src.replace(/<(style|noscript|template|svg|head)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, blank);
 
   const words = [];        // every visible word, in order
