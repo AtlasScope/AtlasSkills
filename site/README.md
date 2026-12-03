@@ -17,7 +17,7 @@ npm run lab        # local graphics lab (development only)
 
 For a targeted smoke suite, run `node --test tests/smoke/install.smoke.mjs` against a built app. `SMOKE_URL` and `SMOKE_ACCOUNT_URL` can point to existing servers; the latter must be a long-lived sample-data server, not production or a serverless preview.
 
-Everything is read from the repo at build time by `scripts/build-content.mjs`: `library/library.json`, every `kits/*/plugins/*/skills/*/SKILL.md`, each kit's `THIRD_PARTY.md`, and the root `CREDITS.md`. Edit those, not `site/content/generated.json`, to change what a page says. The build stops if two pages would get the same URL.
+Everything is read from the repo at build time by `scripts/build-content.mjs`: `library/library.json`, every `kits/*/plugins/*/skills/*/SKILL.md`, a kit's `THIRD_PARTY.md` when it has one, and the root `CREDITS.md`. Edit those, not `site/content/generated.json`, to change what a page says. The build stops if two pages would get the same URL.
 
 The homepage headline and install payloads live in `lib/site.ts`; preserve the shared Home/Install handoff in `components/install-choice.ts`. See the root [site contract](../DESIGN-CONTRACT.md).
 

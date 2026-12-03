@@ -31,7 +31,7 @@ test("the benchmark still finds a right answer among the first five palette resu
 });
 
 test("names of pages and kits land on them", () => {
-  for (const [q, want] of [["install", "page:install"], ["kits", "page:kits"], ["design kit", "kit:design-kit"], ["motion-kit", "kit:motion-kit"], ["/studio", "studio"], ["tdd", "s:tdd"]]) {
+  for (const [q, want] of [["install", "page:install"], ["kits", "page:kits"], ["design kit", "kit:design-kit"], ["motion-kit", "kit:motion-kit"], ["/studio", "studio"], ["method", "s:method"]]) {
     assert.equal(key(find(entries, q, "all", 1)[0]), want, q);
   }
 });

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Method"
+  short_description: "Seven working methods, one command"
+  default_prompt: "Use $method to pick and run the right working method for this."
+
+policy:
+  allow_implicit_invocation: false

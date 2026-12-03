@@ -78,7 +78,7 @@ test("desktop: a prompt copies the same payload as its page, the install command
   await row.getByRole("button", { name: /Copy/ }).click();
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), p.payload, "prompt payload is byte-identical");
   await openPanel(page).locator(".cpanel__install button").click();
-  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "npx skills add AtlasScope/agent-kit --skill diagnosing-bugs");
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "npx skills add AtlasScope/agent-kit --skill engineer");
 
   await page.locator(`[data-for="${EMPTY}"]`).click();
   await page.locator(`html[data-ws-sel="${EMPTY}"]`).waitFor({ state: "attached" });
@@ -135,16 +135,16 @@ test("desktop: a star or unstar saved elsewhere updates the open rows, the count
     // What the Star button fires once its save has landed.
     window.dispatchEvent(new Event("agentkit:me-saved"));
   }, [on, kind, ref]);
-  assert.equal(await install.innerText(), "npx skills add AtlasScope/agent-kit --skill diagnosing-bugs");
+  assert.equal(await install.innerText(), "npx skills add AtlasScope/agent-kit --skill engineer");
   const rows = await panel.locator(".prow, .srow").count();
 
-  await star(true, "skill", "grilling");
-  await page.waitForFunction(() => document.querySelector('.ws__panel[data-col$="0001"] .cpanel__install code')?.textContent?.includes("--skill grilling"), null, { timeout: 10000 });
+  await star(true, "skill", "method");
+  await page.waitForFunction(() => document.querySelector('.ws__panel[data-col$="0001"] .cpanel__install code')?.textContent?.includes("--skill method"), null, { timeout: 10000 });
   assert.equal(await panel.locator(".prow, .srow").count(), rows + 1, "the starred skill appears as a row");
   assert.match(await page.locator(`[data-for="${STARRED}"]`).innerText(), /5/, "the rail count goes up");
 
-  await star(false, "skill", "diagnosing-bugs");
-  await star(false, "skill", "grilling");
+  await star(false, "skill", "engineer");
+  await star(false, "skill", "method");
   await page.waitForFunction(() => !document.querySelector('.ws__panel[data-col$="0001"] .cpanel__install'), null, { timeout: 10000 });
   assert.equal(await panel.locator(".srow").count(), 0, "no skill rows remain");
   assert.equal(await panel.locator(".prow").count(), 3, "the prompts stay");

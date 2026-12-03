@@ -15,8 +15,8 @@
    "scope": "wide",
    "tools": "Repository access only.",
    "kit": [
-    "/improve-codebase-architecture",
-    "/grill-me"
+    "/engineer restructure",
+    "/method pressure"
    ],
    "rel": [
     "A06",
@@ -43,7 +43,7 @@
    "scope": "wide",
    "tools": "Repository access and read-only access to the database layout.",
    "kit": [
-    "/grill-with-docs",
+    "/method pressure record",
     "/spec-to-code-compliance"
    ],
    "rel": [
@@ -71,7 +71,7 @@
    "scope": "wide",
    "tools": "Repository access only.",
    "kit": [
-    "/improve-codebase-architecture",
+    "/engineer restructure",
     "/simplify"
    ],
    "rel": [
@@ -127,7 +127,7 @@
    "scope": "wide",
    "tools": "Repository and its git history.",
    "kit": [
-    "/improve-codebase-architecture",
+    "/engineer restructure",
     "/recommend"
    ],
    "rel": [
@@ -153,7 +153,7 @@
    "scope": "wide",
    "tools": "Repository; a way to run the code locally to reproduce the problem.",
    "kit": [
-    "/diagnosing-bugs"
+    "/engineer hunt"
    ],
    "rel": [
     "R05",
@@ -247,7 +247,7 @@
    "scope": "wide",
    "tools": "Browser developer tools or Playwright recordings, server logs or timing data, and the database's query plan (EXPLAIN).",
    "kit": [
-    "/diagnosing-bugs"
+    "/engineer hunt"
    ],
    "rel": [
     "P02",
@@ -274,7 +274,7 @@
    "scope": "narrow",
    "tools": "Repository; a timing script to measure the result afterward.",
    "kit": [
-    "/diagnosing-bugs"
+    "/engineer hunt"
    ],
    "rel": [
     "P09",
@@ -397,7 +397,7 @@
    "scope": "narrow",
    "tools": "Chrome DevTools memory snapshots or Node --inspect.",
    "kit": [
-    "/diagnosing-bugs"
+    "/engineer hunt"
    ],
    "rel": [
     "A07"
@@ -465,7 +465,7 @@
    "scope": "wide",
    "tools": "Repository and read-only access to the database layout.",
    "kit": [
-    "/diagnosing-bugs"
+    "/engineer hunt"
    ],
    "rel": [
     "R05",
@@ -519,7 +519,7 @@
    "tools": "Repository; a test database or branch copy.",
    "kit": [
     "/property-based-testing",
-    "/tdd"
+    "/engineer test-first"
    ],
    "rel": [
     "A01",
@@ -568,7 +568,7 @@
    "scope": "wide",
    "tools": "Repository; a local or branch-copy database to reproduce the problem.",
    "kit": [
-    "/diagnosing-bugs"
+    "/engineer hunt"
    ],
    "rel": [
     "A06",
@@ -596,7 +596,7 @@
    "scope": "wide",
    "tools": "Repository; a way to force errors in tests.",
    "kit": [
-    "/diagnosing-bugs"
+    "/engineer hunt"
    ],
    "rel": [
     "A07",
@@ -649,7 +649,7 @@
    "scope": "wide",
    "tools": "Playwright or the in-app browser for the full start-to-finish check.",
    "kit": [
-    "/tdd",
+    "/engineer test-first",
     "/viewport-proof"
    ],
    "rel": [
@@ -676,7 +676,7 @@
    "tools": "Repository and the test runner.",
    "kit": [
     "/property-based-testing",
-    "/tdd"
+    "/engineer test-first"
    ],
    "rel": [
     "T06",
@@ -782,7 +782,7 @@
    "scope": "narrow",
    "tools": "Repository and test runner.",
    "kit": [
-    "/tdd",
+    "/engineer test-first",
     "/property-based-testing"
    ],
    "rel": [
@@ -1135,7 +1135,7 @@
    "scope": "wide",
    "tools": "Read-only database access, source documents.",
    "kit": [
-    "/grill-with-docs"
+    "/method pressure record"
    ],
    "rel": [
     "D04",
@@ -1186,7 +1186,7 @@
    "scope": "narrow",
    "tools": "Repository access.",
    "kit": [
-    "/retro"
+    "/method retro"
    ],
    "rel": [
     "M10"
@@ -1295,7 +1295,7 @@
    "scope": "wide",
    "tools": "Repository; a local run with outside services made to fail on purpose.",
    "kit": [
-    "/diagnosing-bugs"
+    "/engineer hunt"
    ],
    "rel": [
     "P09",
@@ -1346,7 +1346,7 @@
    "scope": "narrow",
    "tools": "In-app browser or Playwright set to block or alter requests.",
    "kit": [
-    "/diagnosing-bugs"
+    "/engineer hunt"
    ],
    "rel": [
     "A04",
@@ -2319,7 +2319,7 @@
    "group": "Thinking prompts",
    "t": "Spec without the interview",
    "p": "Turn my request into a short working specification: desired outcome, what is in scope, what is explicitly out of scope, observable acceptance criteria, and where to stop. Resolve technical questions yourself by reading the repository and primary documentation. Ask me only about product behavior, permissions, or tradeoffs you cannot decide from the codebase. Show me the short spec first and wait for my yes before editing files unless I already told you to proceed immediately.",
-   "use": "The default way to start a real task. The opposite of /grill-me.",
+   "use": "The default way to start a real task. The opposite of /method pressure, which interviews you.",
    "aka": "Outcome-bound spec without needless interview",
    "rel": [
     "PG16"
@@ -2380,11 +2380,11 @@
    "group": "Thinking prompts",
    "t": "Deepen modules, simplify interfaces",
    "p": "Run a cleanup pass on the code touched by this branch or recent change. Look for logic duplicated in multiple places, functions whose callers need to know internal details, and thin pass-through wrappers that add indirection without value. Merge duplicates, put the core logic behind one clear entry point, and keep each interface simpler than the work inside it. Keep external behavior identical: run the existing tests before and after, and skip anything you cannot verify is safe. Summarize what you merged, moved, or deleted in plain English first, with file paths underneath.",
-   "use": "Use it as a cleanup pass on each pull request, or on a schedule for overdue maintenance. It pushes the agent to merge duplicated code, put core logic in one place and cut lines. Shared by Chris (@_khrus) on X on 7 Nov 2026; the idea is John Ousterhout's, from A Philosophy of Software Design, and Matt Pocock pointed him to it. /improve-codebase-architecture is the longer version: a scan, a report and an interview.",
+   "use": "Use it as a cleanup pass on each pull request, or on a schedule for overdue maintenance. It pushes the agent to merge duplicated code, put core logic in one place and cut lines. Shared by Chris (@_khrus) on X on 7 Nov 2026; the idea is John Ousterhout's, from A Philosophy of Software Design, and Matt Pocock pointed him to it. /engineer restructure is the longer version: a survey of where change is costly, the problems grouped under the few fixes that remove them, and the ones you choose carried out.",
    "aka": "Deep modules (Ousterhout)",
    "src": "https://x.com/_khrus/status/2118971805885239777",
    "rel": [
-    "EC04",
+    "EC01",
     "A03",
     "M04"
    ],
@@ -2784,8 +2784,8 @@
    "id": "EC01",
    "sec": "ecmd",
    "group": "Engineering kit",
-   "gnote": "The engineering-kit plugin in AtlasScope/agent-kit: the /engineer and /database routers plus 14 of Matt Pocock's skills, each read in full, pinned to a reviewed commit, and set to run only when you type them. Install it in Claude Code or Codex, or enable it for cloud sessions in a repo's .claude/settings.json.",
-   "badge": "plugin · v1.9.1",
+   "gnote": "The engineering-kit plugin in AtlasScope/agent-kit: /engineer, /database and /engineering-setup, all written for Agent Kit. Each runs only when you type it, unless you choose automatic start for /engineer and /database. Install it in Claude Code or Codex, or enable it for cloud sessions in a repo's .claude/settings.json.",
+   "badge": "plugin · v2.0.0",
    "t": "/engineer",
    "cmd": "/engineer",
    "p": "/engineer",
@@ -2799,8 +2799,8 @@
    "id": "EC35",
    "sec": "ecmd",
    "group": "Engineering kit",
-   "gnote": "The engineering-kit plugin in AtlasScope/agent-kit: the /engineer and /database routers plus 14 of Matt Pocock's skills, each read in full, pinned to a reviewed commit, and set to run only when you type them. Install it in Claude Code or Codex, or enable it for cloud sessions in a repo's .claude/settings.json.",
-   "badge": "plugin · v1.9.1",
+   "gnote": "The engineering-kit plugin in AtlasScope/agent-kit: /engineer, /database and /engineering-setup, all written for Agent Kit. Each runs only when you type it, unless you choose automatic start for /engineer and /database. Install it in Claude Code or Codex, or enable it for cloud sessions in a repo's .claude/settings.json.",
+   "badge": "plugin · v2.0.0",
    "t": "/database",
    "cmd": "/database",
    "p": "/database",
@@ -2833,8 +2833,8 @@
    "id": "EC36",
    "sec": "ecmd",
    "group": "Engineering kit",
-   "gnote": "The engineering-kit plugin in AtlasScope/agent-kit: the /engineer and /database routers plus 14 of Matt Pocock's skills, each read in full, pinned to a reviewed commit, and set to run only when you type them. Install it in Claude Code or Codex, or enable it for cloud sessions in a repo's .claude/settings.json.",
-   "badge": "plugin · v1.9.1",
+   "gnote": "The engineering-kit plugin in AtlasScope/agent-kit: /engineer, /database and /engineering-setup, all written for Agent Kit. Each runs only when you type it, unless you choose automatic start for /engineer and /database. Install it in Claude Code or Codex, or enable it for cloud sessions in a repo's .claude/settings.json.",
+   "badge": "plugin · v2.0.0",
    "t": "/engineering-setup",
    "cmd": "/engineering-setup",
    "p": "/engineering-setup",
@@ -2842,160 +2842,6 @@
    "rel": [],
    "dmode": "Asks before changing",
    "line": "Walks you through two settings for Claude Code — whether `/engineer` and `/database` can activate automatically from plain chat, and whether they keep a local pick log — and saves your choice after confirmation."
-  },
-  {
-   "id": "EC02",
-   "sec": "ecmd",
-   "group": "Engineering kit",
-   "gnote": "The engineering-kit plugin in AtlasScope/agent-kit: the /engineer router plus 14 of Matt Pocock's skills, each read in full, pinned to a reviewed commit, and set to run only when you type them. Install it in Claude Code or Codex, or enable it for cloud sessions in a repo's .claude/settings.json.",
-   "badge": "plugin · v1.9.1",
-   "t": "/diagnosing-bugs",
-   "cmd": "/diagnosing-bugs",
-   "p": "/diagnosing-bugs",
-   "why": "For hard bugs and slowdowns. Builds a check that fails on the bug, shrinks it, ranks likely causes, adds logging, fixes it with a test that keeps it from coming back, then cleans up.",
-   "rel": [
-    "P01",
-    "R05",
-    "A06",
-    "G06"
-   ],
-   "dmode": "Changes code"
-  },
-  {
-   "id": "EC03",
-   "sec": "ecmd",
-   "group": "Engineering kit",
-   "gnote": "The engineering-kit plugin in AtlasScope/agent-kit: the /engineer router plus 14 of Matt Pocock's skills, each read in full, pinned to a reviewed commit, and set to run only when you type them. Install it in Claude Code or Codex, or enable it for cloud sessions in a repo's .claude/settings.json.",
-   "badge": "plugin · v1.9.1",
-   "t": "/tdd",
-   "cmd": "/tdd",
-   "p": "/tdd",
-   "why": "Writes the tests first, one small working slice at a time. Agrees with you where the tests will hook into the code before writing any.",
-   "rel": [
-    "R03",
-    "T02",
-    "T06"
-   ],
-   "dmode": "Changes code"
-  },
-  {
-   "id": "EC04",
-   "sec": "ecmd",
-   "group": "Engineering kit",
-   "gnote": "The engineering-kit plugin in AtlasScope/agent-kit: the /engineer router plus 14 of Matt Pocock's skills, each read in full, pinned to a reviewed commit, and set to run only when you type them. Install it in Claude Code or Codex, or enable it for cloud sessions in a repo's .claude/settings.json.",
-   "badge": "plugin · v1.9.1",
-   "t": "/improve-codebase-architecture",
-   "cmd": "/improve-codebase-architecture",
-   "p": "/improve-codebase-architecture",
-   "why": "Looks at recently busy parts of the code for modules that add little behind their interface, writes a before/after HTML report to the temp folder, then interviews you about one.",
-   "rel": [
-    "A01",
-    "A03",
-    "A05",
-    "M12"
-   ],
-   "dmode": "Writes notes only",
-   "line": "Finds parts of the code that add complexity without doing much, writes a before-and-after report, then talks the changes through with you."
-  },
-  {
-   "id": "EC05",
-   "sec": "ecmd",
-   "group": "Engineering kit",
-   "gnote": "The engineering-kit plugin in AtlasScope/agent-kit: the /engineer router plus 14 of Matt Pocock's skills, each read in full, pinned to a reviewed commit, and set to run only when you type them. Install it in Claude Code or Codex, or enable it for cloud sessions in a repo's .claude/settings.json.",
-   "badge": "plugin · v1.9.1",
-   "t": "/grill-me",
-   "cmd": "/grill-me",
-   "p": "/grill-me",
-   "why": "Asks rounds of numbered questions, each with a suggested answer, until every open question in a plan is settled. For product direction, not routine fixes.",
-   "rel": [
-    "A01"
-   ],
-   "dmode": "Advice"
-  },
-  {
-   "id": "EC06",
-   "sec": "ecmd",
-   "group": "Engineering kit",
-   "gnote": "The engineering-kit plugin in AtlasScope/agent-kit: the /engineer router plus 14 of Matt Pocock's skills, each read in full, pinned to a reviewed commit, and set to run only when you type them. Install it in Claude Code or Codex, or enable it for cloud sessions in a repo's .claude/settings.json.",
-   "badge": "plugin · v1.9.1",
-   "t": "/grill-with-docs",
-   "cmd": "/grill-with-docs",
-   "p": "/grill-with-docs",
-   "why": "The same interview, but it writes terms into GLOSSARY.md and records each settled decision as an ADR (a short decision record).",
-   "rel": [
-    "A02",
-    "D05"
-   ],
-   "dmode": "Writes notes only",
-   "line": "The same question-and-answer session as /grill-me, but it also writes down the terms you agree on and each decision you settle, so later sessions keep them."
-  },
-  {
-   "id": "EC07",
-   "sec": "ecmd",
-   "group": "Engineering kit",
-   "gnote": "The engineering-kit plugin in AtlasScope/agent-kit: the /engineer router plus 14 of Matt Pocock's skills, each read in full, pinned to a reviewed commit, and set to run only when you type them. Install it in Claude Code or Codex, or enable it for cloud sessions in a repo's .claude/settings.json.",
-   "badge": "plugin · v1.9.1",
-   "t": "/research",
-   "cmd": "/research",
-   "p": "/research",
-   "why": "A background agent answers a question from original sources and saves a Markdown note with citations in the repo.",
-   "rel": [],
-   "dmode": "Writes notes only"
-  },
-  {
-   "id": "EC08",
-   "sec": "ecmd",
-   "group": "Engineering kit",
-   "gnote": "The engineering-kit plugin in AtlasScope/agent-kit: the /engineer router plus 14 of Matt Pocock's skills, each read in full, pinned to a reviewed commit, and set to run only when you type them. Install it in Claude Code or Codex, or enable it for cloud sessions in a repo's .claude/settings.json.",
-   "badge": "plugin · v1.9.1",
-   "t": "/retro",
-   "cmd": "/retro",
-   "p": "/retro",
-   "why": "Reviews a session and suggests changes to the agent's setup: how it finds its way around, its checks, its instruction files and what its tools cost.",
-   "rel": [
-    "G01"
-   ],
-   "dmode": "Advice"
-  },
-  {
-   "id": "EC09",
-   "sec": "ecmd",
-   "group": "Engineering kit",
-   "gnote": "The engineering-kit plugin in AtlasScope/agent-kit: the /engineer router plus 14 of Matt Pocock's skills, each read in full, pinned to a reviewed commit, and set to run only when you type them. Install it in Claude Code or Codex, or enable it for cloud sessions in a repo's .claude/settings.json.",
-   "badge": "plugin · v1.9.1",
-   "t": "/wizard",
-   "cmd": "/wizard",
-   "p": "/wizard",
-   "why": "Writes a bash script that walks you through the steps only you can do, like dashboards, secrets and switchovers.",
-   "rel": [],
-   "dmode": "Changes code",
-   "line": "Writes a short script that walks you through the steps only you can do, such as dashboard settings, secrets and switching services over."
-  },
-  {
-   "id": "EC10",
-   "sec": "ecmd",
-   "group": "Engineering kit",
-   "gnote": "The engineering-kit plugin in AtlasScope/agent-kit: the /engineer router plus 14 of Matt Pocock's skills, each read in full, pinned to a reviewed commit, and set to run only when you type them. Install it in Claude Code or Codex, or enable it for cloud sessions in a repo's .claude/settings.json.",
-   "badge": "plugin · v1.9.1",
-   "t": "/to-questionnaire",
-   "cmd": "/to-questionnaire",
-   "p": "/to-questionnaire",
-   "why": "Turns a decision you can't make alone into a questionnaire for the person who can.",
-   "rel": [],
-   "dmode": "Writes notes only"
-  },
-  {
-   "id": "EC11",
-   "sec": "ecmd",
-   "group": "Engineering kit",
-   "gnote": "The engineering-kit plugin in AtlasScope/agent-kit: the /engineer router plus 14 of Matt Pocock's skills, each read in full, pinned to a reviewed commit, and set to run only when you type them. Install it in Claude Code or Codex, or enable it for cloud sessions in a repo's .claude/settings.json.",
-   "badge": "plugin · v1.9.1",
-   "t": "/wait-what",
-   "cmd": "/wait-what",
-   "p": "/wait-what",
-   "why": "Asks the agent to explain its last message again in plain words.",
-   "rel": [],
-   "dmode": "Advice"
   },
   {
    "id": "EC12",
@@ -3391,6 +3237,27 @@
    "dmode": "Advice",
    "line": "Lays out the real options and tradeoffs for a decision, then makes one firm recommendation.",
    "gets": "Advice in chat. Nothing changes."
+  },
+  {
+   "id": "EC39",
+   "sec": "ecmd",
+   "group": "Other commands that help",
+   "gnote": "Built-in Claude Code commands and other plugins that cover parts of this guide. The review commands run only when you type them.",
+   "badge": "working-style plugin",
+   "t": "/method",
+   "cmd": "/method",
+   "p": "/method",
+   "why": "Runs one of seven working methods, picked from what you say: pressure-test a plan by interview, write a questionnaire for someone else, research a question against primary sources, run a retro on a session that went badly, say the last message again more plainly, walk you through steps only you can do, or write a document agents read.",
+   "rel": [
+    "A01",
+    "A02",
+    "D05",
+    "G01"
+   ],
+   "dmode": "Depends on the task",
+   "fresh": true,
+   "line": "Seven working methods behind one command: `/method pressure` interviews you about a plan, `ask` writes a questionnaire for someone else, `research` checks a question against primary sources, `retro` reviews a session, `again` re-explains the last message, `walk` guides steps only you can do, and `docs` writes a document agents read.",
+   "gets": "The method's result in plain English, point first. Research, questionnaires, walkthrough scripts and agent documents are saved as files; changes to standing instructions wait for your yes."
   },
   {
    "id": "UI001",
@@ -5041,7 +4908,6 @@
     [
      "Something broke",
      [
-      "EC02",
       "A06",
       "R06",
       "R04",
@@ -5072,7 +4938,6 @@
       "T01",
       "T06",
       "T02",
-      "EC03",
       "EC18",
       "EC20"
      ]
@@ -5180,7 +5045,6 @@
     [
      "Find it",
      [
-      "EC04",
       "A01",
       "A02",
       "A03",
@@ -5233,8 +5097,7 @@
      [
       "I02",
       "S06",
-      "I05",
-      "EC09"
+      "I05"
      ]
     ]
    ]
@@ -5253,8 +5116,7 @@
       "I06",
       "I03",
       "EC29",
-      "EC30",
-      "EC08"
+      "EC30"
      ]
     ],
     [
@@ -5316,9 +5178,7 @@
       "M07",
       "M01",
       "M09",
-      "EC05",
-      "EC06",
-      "EC10",
+      "EC39",
       "EC22"
      ]
     ],
@@ -5336,9 +5196,7 @@
     [
      "Understand and hand off",
      [
-      "EC11",
       "EC34",
-      "EC07",
       "M10"
      ]
     ]
@@ -6446,11 +6304,12 @@
     "key": "work",
     "title": "Working with your agent",
     "plugin": "working-style",
-    "blurb": "Commands that control how the agent explains work, makes recommendations, and critiques your product.",
+    "blurb": "Commands that control how the agent explains work, makes recommendations and critiques your product, plus /method for a plan interview, research, a retro and other working methods.",
     "ids": [
      "EC38",
      "EC34",
-     "EC31"
+     "EC31",
+     "EC39"
     ]
    },
    {
@@ -7333,6 +7192,56 @@
    "RC21",
    "cinematic-launch-page",
    null
+  ],
+  [
+   "EC02",
+   "diagnosing-bugs",
+   "/engineer hunt"
+  ],
+  [
+   "EC03",
+   "tdd",
+   "/engineer test-first"
+  ],
+  [
+   "EC04",
+   "improve-codebase-architecture",
+   "/engineer restructure"
+  ],
+  [
+   "EC05",
+   "grill-me",
+   "/method pressure"
+  ],
+  [
+   "EC06",
+   "grill-with-docs",
+   "/method pressure record"
+  ],
+  [
+   "EC07",
+   "research",
+   "/method research"
+  ],
+  [
+   "EC08",
+   "retro",
+   "/method retro"
+  ],
+  [
+   "EC09",
+   "wizard",
+   "/method walk"
+  ],
+  [
+   "EC10",
+   "to-questionnaire",
+   "/method ask"
+  ],
+  [
+   "EC11",
+   "wait-what",
+   "/method again"
   ]
  ]
 }

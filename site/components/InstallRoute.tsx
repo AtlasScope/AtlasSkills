@@ -22,8 +22,10 @@ export function InstallRoute({ account }: { account: boolean }) {
   ];
   return (
     <InstallPage places={places} kitLines={kitLines} account={account}>
-      {counts.borrowed} of the {counts.skills} skills come from other authors:{" "}
-      {a.map((x, n) => <span key={x.author}><a href={x.url}>{x.author}</a>{n < a.length - 1 ? ", " : ". "}</span>)}
+      {a.length > 0
+        ? <>{counts.borrowed} of the {counts.skills} skills come from other authors:{" "}
+          {a.map((x, n) => <span key={x.author}><a href={x.url}>{x.author}</a>{n < a.length - 1 ? ", " : ". "}</span>)}</>
+        : <>All {counts.skills} skills were written for Agent Kit.{" "}</>}
       <a href={`${SITE.repo}/blob/main/CREDITS.md`}>Credits and licenses</a>
     </InstallPage>
   );

@@ -9,7 +9,7 @@ import "@/components/skills/browse/browse.css";
 
 export const metadata: Metadata = {
   title: "Agent skills for Claude Code, Codex and Cursor",
-  description: `${counts.skills} agent skills for design and engineering, each with its full SKILL.md, install command and author credit.`,
+  description: `${counts.skills} agent skills for design and engineering, each with its full SKILL.md and install command.`,
   alternates: { canonical: "/skills", types: { "text/markdown": "/skills.md" } },
 };
 
@@ -30,8 +30,10 @@ export default function Skills() {
           <Crumbs items={[["Skills", "/skills"]]} />
           <h1>Agent skills</h1>
           <p className="lead ink2">
-            {counts.skills} skills. {authorLine(a.map((x) => x.author))} wrote {counts.borrowed} of them, and each keeps its
-            author’s license. <a className="lic" href={`${SITE.repo}/blob/main/CREDITS.md`}>Credits</a>.
+            {a.length > 0
+              ? <>{counts.skills} skills. {authorLine(a.map((x) => x.author))} wrote {counts.borrowed} of them, and each keeps its author’s license.</>
+              : <>{counts.skills} skills, all written for Agent Kit and MIT licensed.</>}{" "}
+            <a className="lic" href={`${SITE.repo}/blob/main/CREDITS.md`}>Credits</a>.
           </p>
         </div>
         <AgentSupport />

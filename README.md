@@ -4,7 +4,7 @@ Agent Kit by AtlasScope is a free, open set of skills and prompts for AI coding 
 
 It's for people who use Claude Code, Codex, Cursor, or another coding agent and want it to follow a clear method for design, motion, engineering, database, and product structure work. If you've never used a coding agent before, the site also has an eight-step [first-app guide](https://www.atlasscope.dev/start).
 
-Agent Kit wrote 16 of its 30 skills, including everything in the design kit. The other 14 are Matt Pocock's engineering skills, shipped with credit under his license. See [CREDITS.md](CREDITS.md).
+Agent Kit wrote all 17 of its skills. It used to ship skills by other authors too; they are credited under "Inspired by" in [CREDITS.md](CREDITS.md).
 
 ## Get one result
 
@@ -14,23 +14,23 @@ In Claude Code:
 2. `claude plugin install design-kit@agent-kit` installs one kit. Start a new session so it loads.
 3. Type `/keen` followed by what you need, like `/keen the settings page looks generic, fix the hierarchy`. It names the job it picked and why in one line, then starts.
 
-Used the design kit before version 2.0.0? [What replaced what](kits/design-kit/README.md#what-replaced-what) lists each old command and what to type now.
+Used the design or engineering kit before version 2.0.0? Each kit's README lists every old command and what to type now: [design](kits/design-kit/README.md#what-replaced-what), [engineering](kits/engineering-kit/README.md#what-replaced-what).
 
 ## What's inside
 
-Agent Kit has 5 kits (30 skills total) and 243 library entries.
+Agent Kit has 5 kits (17 skills total) and 234 library entries.
 
 | Kit | Skills | What it does |
 |---|---|---|
 | [design-kit](kits/design-kit) | 4 | `/keen` gives a product an original look, or finds what is wrong with a screen and fixes it, across 22 jobs from critique and audit to layout, type, colour, words and polish. `/studio` opens a live page for choosing colours, type, buttons and other parts by looking at real options. Includes `/fix-writing` and `/design-setup`. All four are original to Agent Kit. |
 | [motion-kit](kits/motion-kit) | 1 | `/motion` sets up a motion system, storyboards a sequence, builds an animation, and reviews or fixes existing motion using code scans and browser frame captures. |
-| [engineering-kit](kits/engineering-kit) | 17 | `/engineer` understands, diagnoses and fixes difficult codebases with evidence, or points to the right skill: bug diagnosis, test-first work, architecture scans, plan interviews, retros, and research. `/database` picks and runs a read-only PostgreSQL investigation. Includes `/engineering-setup`. |
+| [engineering-kit](kits/engineering-kit) | 3 | `/engineer` understands, diagnoses and fixes difficult codebases with evidence. It also hunts a stubborn bug, works test-first, finds where restructuring pays and records decisions. `/database` picks and runs a read-only PostgreSQL investigation. Includes `/engineering-setup`. All three are original to Agent Kit. |
 | [experience-architecture](kits/experience-architecture) | 4 | `diagnose`, `rethink`, `verify`, and `walkthrough` (preview) inspect and test how a web app's pages, navigation, URLs, and Back button hang together. |
-| [working-style](kits/working-style) | 4 | `/ceo` explains in plain English, `/recommend` makes the call, `/harsh-review` gives direct critique, and `/viewport-proof` checks a screen across sizes. |
+| [working-style](kits/working-style) | 5 | `/ceo` explains in plain English, `/recommend` makes the call, `/harsh-review` gives direct critique, and `/viewport-proof` checks a screen across sizes. `/method` runs one of seven working methods: a plan interview, a questionnaire for someone else, sourced research, a retro, a plainer second explanation, a guided walkthrough, or a document agents read. |
 
 ## Install
 
-Commands in `design-kit`, `motion-kit`, `engineering-kit`, and `working-style` wait to be typed unless you turn on automatic start for `/keen`, `/engineer`, or `/database`. The four `experience-architecture` skills, `fix-writing`, and four engineering helper skills can also be picked by the agent when your request calls for them.
+Commands in `design-kit`, `motion-kit`, `engineering-kit`, and `working-style` wait to be typed unless you turn on automatic start for `/keen`, `/engineer`, or `/database`. The four `experience-architecture` skills and `fix-writing` can also be picked by the agent when your request calls for them.
 
 ### Claude Code
 
@@ -117,7 +117,7 @@ node library/build.mjs
 
 ## Layout
 
-- `kits/<name>/`: each kit's README, license, scripts, tests, and `THIRD_PARTY.md` (when it carries borrowed skills), with the installable plugin under `kits/<name>/plugins/<name>/`. `design-kit`, `engineering-kit`, and `experience-architecture` were separate repos until November 2026 and keep their git history here.
+- `kits/<name>/`: each kit's README, license, scripts and tests, with the installable plugin under `kits/<name>/plugins/<name>/`. `design-kit`, `engineering-kit`, and `experience-architecture` were separate repos until November 2026 and keep their git history here.
 - `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json`: catalogs listing all five plugins.
 - `library/`: prompt library source (`library.json`, `template.html`, `copy.mjs`), editorial standard, shared build and check scripts, and public generated `dist/` exports.
 - `site/`: the Next.js website and MCP server.
@@ -131,4 +131,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) to add or improve a prompt or skill, [GLO
 
 ## License
 
-[MIT](LICENSE) covers everything written for Agent Kit: the routers, the original skills, the prompt library, and the website. Borrowed skills keep their own license (MIT), shipped in each skill's folder and listed in [CREDITS.md](CREDITS.md) and engineering-kit's `THIRD_PARTY.md`. The MIT license here does not replace them.
+[MIT](LICENSE) covers everything written for Agent Kit: the skills, the prompt library, and the website. Agent Kit ships no skills by other authors. The people whose skills it used to carry are named in [CREDITS.md](CREDITS.md).

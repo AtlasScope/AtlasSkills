@@ -83,14 +83,14 @@ export function promptsIndexMd() {
   }
   return out.join("\n");
 }
-export const skillsIndexMd = () => ["# Skills", "", `${counts.skills} skills; ${counts.borrowed} were written by other authors and keep their licenses.`, "", ...skills.map((s) => skillLink(s.name))].join("\n");
+export const skillsIndexMd = () => ["# Skills", "", counts.borrowed ? `${counts.skills} skills; ${counts.borrowed} were written by other authors and keep their licenses.` : `${counts.skills} skills, all written for Agent Kit.`, "", ...skills.map((s) => skillLink(s.name))].join("\n");
 export const kitsIndexMd = () => ["# Kits", "", ...kits.map((k) => `- [${k.title}](${u(`/kits/${k.name}`)}): ${k.description}`)].join("\n");
 export const fixIndexMd = () => ["# Fix a problem", "", "Pick the symptom that matches; each page lists the prompts to try first.", "", ...fixes.map((f) => `- [${f.title}](${u(`/fix/${f.slug}`)})`)].join("\n");
 
 export function homeMd() {
   return [
     `# ${SITE.name} ${SITE.byline}`, "",
-    `${counts.skills} skills and ${counts.prompts} prompts for AI coding agents. ${counts.borrowed} of the skills were written by other authors and keep their licenses.`, "",
+    `${counts.skills} skills and ${counts.prompts} prompts for AI coding agents.${counts.borrowed ? ` ${counts.borrowed} of the skills were written by other authors and keep their licenses.` : " Every skill was written for Agent Kit."}`, "",
     "## Install", "", ...AGENTS.map((a) => `- ${a.label}: ${a.steps.map((c) => `\`${c}\``).join(", then ")}. ${a.check}${a.tested ? ` ${a.testedScope ?? "Tested"} with ${a.tested}.` : " Not tested yet."}`), "",
     "## Sections", "", `- [Prompts](${u("/prompts")})`, `- [Skills](${u("/skills")})`, `- [Kits](${u("/kits")})`, `- [Fix a problem](${u("/fix")})`, "",
     `MCP server: ${u("/mcp")}`,

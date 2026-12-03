@@ -28,7 +28,7 @@ Also list every **special case**: an `if` for one value, a parameter for one cal
 ## Words for what you find
 
 - **Module:** anything with an inside and an outside: a function, a class, a file, a package, a service.
-- **Interface:** everything a caller must know to use it correctly: names and types, but also order, errors, performance and what it does to shared state.
+- **Interface:** what the rest of the code has to get right to use a module: its names and types, and also the order of calls, how it fails, what it costs and what shared state it touches.
 - **Depth:** how much a module does for how little its interface asks. A deep module hides a hard decision behind a small interface. A shallow one makes the caller learn almost as much as it saves.
 - **Secret:** the design decision a module hides (a file format, a vendor, an algorithm). One secret, one module. A decision known in two places is a hidden link.
 - **Seam:** a place where behavior can be swapped or observed without editing the code around it. Tests need them; put one where something outside your control is called.

@@ -10,7 +10,7 @@ export const SITE = {
 // Chosen 2026-11-09 with the orbit hero. The sentence under it is built in app/page.tsx, because it carries the live counts.
 export const HERO = {
   headline: "Give your coding agent better instructions.",
-  by: "Free, by AtlasScope. Each skill keeps its author’s license.",
+  by: "Free, by AtlasScope. MIT licensed.",
   // One real request and the skill its router picks, shown under the sentence. tests/hero.test.mjs checks it is a
   // routing case in tests/routing/cases.json whose first pick is this skill, and that the router's own row says so.
   example: { router: "/keen", request: "why does my dashboard look like a school project", pick: "keen layout", case: "DS31" },
@@ -18,7 +18,7 @@ export const HERO = {
   // `pick` is what the routing case expects first: a skill, or a library prompt id shown by its title (`label`).
   // tests/hero.test.mjs holds each one to its routing case, the same as the example above.
   more: [
-    { router: "/engineer", request: "I want to build the export feature test-first", pick: "/tdd", label: "tdd", case: "EN06" },
+    { router: "/engineer", request: "I want to build the export feature test-first", pick: "/engineer test-first", label: "engineer test-first", case: "EN06" },
     { router: "/database", request: "the database bill doubled and CPU is high", pick: "PG13", label: "Find the true sources of database waste", case: "DB04" },
   ],
 };
@@ -46,9 +46,9 @@ export const KITS = ["design-kit", "motion-kit", "engineering-kit", "experience-
 export const KIT_GUIDE: Record<string, { line: string; type: string[] }> = {
   "design-kit": { line: "Layout, type, colour, interface wording, motion checks and phone layouts. Describe the problem and /keen picks the job, then checks the result in a browser.", type: ["/keen"] },
   "motion-kit": { line: "Sets up, builds, reviews and fixes interface motion on the web, in React, SwiftUI and React Native.", type: ["/motion"] },
-  "engineering-kit": { line: "Bug diagnosis, test-first work, architecture scans, plan interviews and read-only PostgreSQL investigations.", type: ["/engineer", "/database"] },
+  "engineering-kit": { line: "Finds the cause of a bug or slowdown with evidence, hunts the stubborn ones, works test-first, shows where restructuring pays, and investigates PostgreSQL read-only.", type: ["/engineer", "/database"] },
   "experience-architecture": { line: "Finds out why an app’s pages, navigation or Back button feel wrong, and whether its structure should change.", type: ["/experience-architecture:diagnose", "/experience-architecture:rethink"] },
-  "working-style": { line: "Plain-English explanations, a straight recommendation, direct critique and a screen checked across sizes.", type: ["/ceo", "/recommend", "/harsh-review", "/viewport-proof"] },
+  "working-style": { line: "Plain-English explanations, a straight recommendation, direct critique, a screen checked across sizes, and seven working methods from a plan interview to sourced research.", type: ["/ceo", "/recommend", "/harsh-review", "/viewport-proof", "/method"] },
 };
 export const AGENTS: Agent[] = [
   agent({ id: "any", label: "Any agent", steps: [`npx skills add ${SITE.repoSlug}`],

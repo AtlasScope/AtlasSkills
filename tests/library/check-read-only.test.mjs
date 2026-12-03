@@ -11,6 +11,7 @@ import { generatedOutputs } from "../../library/build.mjs";
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const design = "kits/design-kit/plugins/design-kit/skills";
 const engineering = "kits/engineering-kit/plugins/engineering-kit/skills";
+const working = "kits/working-style/plugins/working-style/skills";
 const refs = [
   `${engineering}/engineer/references/start-here.md`,
   `${engineering}/engineer/references/investigations.md`,
@@ -28,7 +29,8 @@ test("library verifier is read-only on stale outputs, missing files and generato
     // Copy the generator inputs and generated outputs, not the entire plugin/fixture collection.
     for (const p of ["library", "kits/engineering-kit/scripts",
       `${design}/keen/SKILL.md`, `${design}/keen/jobs`,
-      `${engineering}/engineer/references`, `${engineering}/database/references`]) {
+      `${engineering}/engineer/SKILL.md`, `${engineering}/engineer/references`, `${engineering}/database/references`,
+      `${working}/method/SKILL.md`]) {
       const target = path.join(dir, p);
       fs.mkdirSync(path.dirname(target), { recursive: true });
       fs.cpSync(path.join(repo, p), target, { recursive: true });

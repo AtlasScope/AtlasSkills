@@ -25,7 +25,7 @@ export default function Terms() {
           id: "licenses", title: "Licenses",
           body: <>
             <p>Agent Kit’s own skills, prompts and site code are MIT licensed, © AtlasScope. You can use, copy and change them, including in commercial work, as long as the license notice stays with them.</p>
-            <p>Borrowed skills keep their authors’ licenses. Each skill page shows its author and license, and <a href={`${SITE.repo}/blob/main/CREDITS.md`}>the credits</a> list every one.</p>
+            <p>Every skill Agent Kit ships was written for it. <a href={`${SITE.repo}/blob/main/CREDITS.md`}>The credits</a> name the people whose work informed them. A plugin you install separately keeps its own author’s license.</p>
           </>,
         },
         {

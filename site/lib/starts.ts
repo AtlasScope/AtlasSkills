@@ -25,14 +25,14 @@ export const STARTS: Start[] = [
   {
     slug: "fix-a-bug",
     job: "Fix a bug",
-    pick: "EC02",
+    pick: "EC01",
     useWhen: "Something is broken or slow, and you can describe what you see.",
-    youGet: "A check that fails on the bug, the likely causes ranked, a fix, and a test that stops it coming back.",
+    youGet: "The cause, with the file and line that show it. Ask for a fix and it starts with a test that fails on the bug, then fixes and checks it. For a bug that keeps coming back, type /engineer hunt.",
     requires: "engineering-kit installed.",
-    changes: "yes",
+    changes: "asks",
     alts: [
       { id: "M03", when: "The same kind of bug keeps coming back. Plain prompt, nothing to install." },
-      { id: "EC01", when: "You're not sure what's wrong and want the agent to pick the first move." },
+      { id: "RX06", when: "Quick fixes keep failing and you want the steps in order, with nothing to install." },
     ],
   },
   {
@@ -64,13 +64,12 @@ export const STARTS: Start[] = [
   {
     slug: "review-architecture",
     job: "Make the code easier to change",
-    pick: "EC04",
+    pick: "A03",
     useWhen: "Small changes take too long, or the agent keeps getting lost in the code.",
-    youGet: "Modules that add little, a before-and-after report, and a conversation about one change.",
-    requires: "engineering-kit installed.",
-    changes: "docs",
+    youGet: "The layers of code you could delete, each with the evidence that nothing needs it.",
+    requires: "Nothing. Paste it into any agent.",
+    changes: "no",
     alts: [
-      { id: "A03", when: "You want a plain prompt that finds layers you could delete, with nothing to install." },
       { id: "M12", when: "You already know the area and want it simplified." },
     ],
   },
@@ -83,7 +82,7 @@ export const STARTS: Start[] = [
     requires: "Nothing. Paste it into any agent.",
     changes: "yes",
     alts: [
-      { id: "EC05", when: "The product direction is still open and you want to be asked questions." },
+      { id: "EC39", when: "The plan is still open and you want to be asked questions. Type /method pressure." },
       { id: "M09", when: "There are several ways to build it and you want them compared." },
     ],
   },

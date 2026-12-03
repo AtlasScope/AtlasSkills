@@ -50,7 +50,7 @@ jobs:
           [ "$runtime" = true ] || [ "$content" = true ] && unit=true
           site=false
           [ "$build" = true ] || [ "$unit" = true ] && site=true
-          library=$(has '^(library/(library\.json|audit\.json|build\.mjs|check\.mjs|copy\.mjs|template\.html|dist/)|tests/library/(copy\.test|page)\.mjs$|kits/engineering-kit/scripts/|kits/design-kit/plugins/design-kit/skills/keen/(SKILL\.md$|jobs/)|kits/engineering-kit/plugins/engineering-kit/skills/(engineer/references/(start-here|investigations)\.md$|database/references/prompts\.md$))')
+          library=$(has '^(library/(library\.json|audit\.json|build\.mjs|check\.mjs|copy\.mjs|template\.html|dist/)|tests/library/(copy\.test|page)\.mjs$|kits/engineering-kit/scripts/|kits/design-kit/plugins/design-kit/skills/keen/(SKILL\.md$|jobs/)|kits/engineering-kit/plugins/engineering-kit/skills/(engineer/(SKILL\.md$|references/(start-here|investigations)\.md$)|database/references/prompts\.md$)|kits/working-style/plugins/working-style/skills/method/SKILL\.md$)')
           routing=$(has '^(library/library\.json$|tests/routing/|kits/[^/]+/plugins/[^/]+/(\.claude-plugin/plugin\.json$|skills/[^/]+/(SKILL\.md$|agents/openai\.yaml$)))')
           [ "$skillshape" = true ] && routing=true
           checker=$(has '^(library/(check\.mjs|build\.mjs|template\.html)$|kits/engineering-kit/scripts/|tests/library/)')
@@ -61,14 +61,15 @@ jobs:
           keen=$(has '^kits/design-kit/plugins/design-kit/skills/(keen/(scripts|tests)|studio/(scripts|src|tests))/')
           engineer=$(has '^kits/engineering-kit/plugins/engineering-kit/skills/engineer/(scripts|tests)/')
           database=$(has '^kits/engineering-kit/plugins/engineering-kit/skills/database/(scripts|tests)/')
+          method=$(has '^kits/working-style/plugins/working-style/skills/method/(scripts|tests)/')
           ea=$(has '^kits/experience-architecture/(plugins/experience-architecture/scripts/|tests/(data/|journeys/|proposals/|[^/]+\.test\.mjs$)|fixtures/(northwind|fernway|kestrel)/|package(-lock)?\.json$)')
-          [ "$all" = true ] && site=true build=true unit=true browser=true library=true routing=true checker=true public=true catalog=true motion=true keen=true engineer=true database=true ea=true
+          [ "$all" = true ] && site=true build=true unit=true browser=true library=true routing=true checker=true public=true catalog=true motion=true keen=true engineer=true database=true method=true ea=true
           # A required check always reports, but irrelevant changes need no checkout or install.
           checkout=false
-          for flag in "$site" "$library" "$routing" "$checker" "$public" "$catalog" "$motion" "$keen" "$engineer" "$database" "$ea"; do
+          for flag in "$site" "$library" "$routing" "$checker" "$public" "$catalog" "$motion" "$keen" "$engineer" "$database" "$method" "$ea"; do
             [ "$flag" = true ] && checkout=true
           done
-          for name in site build unit browser library routing checker public catalog motion keen engineer database ea checkout; do
+          for name in site build unit browser library routing checker public catalog motion keen engineer database method ea checkout; do
             echo "$name=${!name}" >> "$GITHUB_OUTPUT"
           done
 
@@ -153,6 +154,11 @@ jobs:
           psql --version
           AGENT_KIT_PG_URL="postgres://postgres:$password@127.0.0.1:5432/postgres" \
             node --test "kits/engineering-kit/plugins/engineering-kit/skills/database/tests/*.test.mjs"
+
+      # The four checkers read one file each and the walkthrough runs in temp folders; Node only, no network.
+      - name: Test the method scripts
+        if: steps.changes.outputs.method == 'true'
+        run: node --test "kits/working-style/plugins/working-style/skills/method/tests/*.test.mjs"
 
       - name: Test Experience Architecture's deterministic toolkit
         if: steps.changes.outputs.ea == 'true'

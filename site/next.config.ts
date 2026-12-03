@@ -16,8 +16,12 @@ function idRedirects() {
 function retiredAreaRedirects() {
   const file = path.join(process.cwd(), "content", "generated.json");
   if (!fs.existsSync(file)) return [];
-  const { retired = [] } = JSON.parse(fs.readFileSync(file, "utf8")) as { retired?: string[] };
-  return retired.map((slug) => ({ source: `/prompts/${slug}`, destination: "/prompts#dcmd", permanent: true }));
+  const { retired = [], retiredEngineering = [] } = JSON.parse(fs.readFileSync(file, "utf8")) as { retired?: string[]; retiredEngineering?: string[] };
+  return [
+    ...retired.map((slug) => ({ source: `/prompts/${slug}`, destination: "/prompts#dcmd", permanent: true })),
+    // Removed engineering commands go to the engineering commands index instead.
+    ...retiredEngineering.map((slug) => ({ source: `/prompts/${slug}`, destination: "/prompts#ecmd", permanent: true })),
+  ];
 }
 
 // The library's old groups became categories; each old group page points at its new category.

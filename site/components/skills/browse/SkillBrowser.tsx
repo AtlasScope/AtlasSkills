@@ -43,6 +43,11 @@ export function SkillBrowser({ skills, kits }: { skills: BrowseSkill[]; kits: Br
   const [more, setMore] = useState(false);
   const ready = useRef(false);
   const field = useRef<HTMLInputElement>(null);
+  // With no borrowed skill there is one author, so the who-wrote-it switch and author grouping are not shown,
+  // and an old shared link that asks for them (?from=borrowed&by=author) opens the plain list.
+  const total = skills.length;
+  const borrowed = skills.filter((s) => s.borrowed).length;
+  const mixed = borrowed > 0;
 
   // Follow the URL: the first read after hydration, and every later change to it (the header Skills link, another
   // shared view, Back and Forward). A parameter that is absent means its default. The box's own text is compared
@@ -52,10 +57,10 @@ export function SkillBrowser({ skills, kits }: { skills: BrowseSkill[]; kits: Br
     const u = new URLSearchParams(search);
     const fq = (u.get("q") ?? "").trim(); const fw = u.get("from"); const fb = u.get("by");
     setQ((cur) => (cur.trim() === fq ? cur : fq));
-    setWho(fw === "original" || fw === "borrowed" ? fw : "all");
+    setWho(mixed && (fw === "original" || fw === "borrowed") ? fw : "all");
     // A kit anchor (/skills#motion-kit) needs the kit grouping; an author anchor (#by-…, which the rail adds) does not.
     let hash = ""; try { hash = decodeURIComponent(location.hash.slice(1)); } catch {}
-    setBy(fb === "author" && !kits.some((k) => k.name === hash) ? "author" : "kit");
+    setBy(mixed && fb === "author" && !kits.some((k) => k.name === hash) ? "author" : "kit");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search]);
 
@@ -117,8 +122,6 @@ export function SkillBrowser({ skills, kits }: { skills: BrowseSkill[]; kits: Br
     else if (x.bottom > r.bottom) rail.scrollTop += x.bottom - r.bottom;
   }, [current]);
 
-  const total = skills.length;
-  const borrowed = skills.filter((s) => s.borrowed).length;
   const filtered = terms.length > 0 || who !== "all";
   const reset = () => { setQ(""); setWho("all"); field.current?.focus(); };
 
@@ -142,7 +145,7 @@ export function SkillBrowser({ skills, kits }: { skills: BrowseSkill[]; kits: Br
             enterKeyHint="search"
           />
         </div>
-        <button type="button" className="sb__more" aria-expanded={more} aria-controls="sb-opts" onClick={() => setMore((m) => !m)}>
+        {mixed && <><button type="button" className="sb__more" aria-expanded={more} aria-controls="sb-opts" onClick={() => setMore((m) => !m)}>
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M4.5 8h7M6.5 11.5h3" /></svg>
           Filters{(who !== "all" || by !== "kit") && <><span className="sb__dot" aria-hidden="true" /><span className="sr"> (some set)</span></>}
         </button>
@@ -157,7 +160,7 @@ export function SkillBrowser({ skills, kits }: { skills: BrowseSkill[]; kits: Br
             <button key={v} type="button" aria-pressed={by === v} onClick={() => setBy(v)}>{label}</button>
           ))}
         </div>
-        </div>
+        </div></>}
       </div>
 
       <p className="sb__count" aria-live="polite" aria-atomic="true">

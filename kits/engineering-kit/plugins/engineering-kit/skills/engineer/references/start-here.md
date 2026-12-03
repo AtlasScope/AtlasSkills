@@ -26,21 +26,11 @@ Every skill the router may pick, what it does, and the investigations it can run
 
 ### Engineering kit
 
-This plugin's commands. All run only when typed.
+This plugin's other command. It runs only when typed, unless the person chose automatic start.
 
 | Command | What it does | Covers |
 |---|---|---|
 | `/database` | Describe a PostgreSQL problem in plain words and it picks one database prompt from this library, says why, and runs it read-only when it can reach the code and database. In Codex it's $database. |  |
-| `/diagnosing-bugs` | For hard bugs and slowdowns. Builds a check that fails on the bug, shrinks it, ranks likely causes, adds logging, fixes it with a test that keeps it from coming back, then cleans up. | `P01`, `R05`, `A06`, `G06` |
-| `/tdd` | Writes the tests first, one small working slice at a time. Agrees with you where the tests will hook into the code before writing any. | `R03`, `T02`, `T06` |
-| `/improve-codebase-architecture` | Looks at recently busy parts of the code for modules that add little behind their interface, writes a before/after HTML report to the temp folder, then interviews you about one. | `A01`, `A03`, `A05` |
-| `/grill-me` | Asks rounds of numbered questions, each with a suggested answer, until every open question in a plan is settled. For product direction, not routine fixes. | `A01` |
-| `/grill-with-docs` | The same interview, but it writes terms into GLOSSARY.md and records each settled decision as an ADR (a short decision record). | `A02`, `D05` |
-| `/research` | A background agent answers a question from original sources and saves a Markdown note with citations in the repo. |  |
-| `/retro` | Reviews a session and suggests changes to the agent's setup: how it finds its way around, its checks, its instruction files and what its tools cost. | `G01` |
-| `/wizard` | Writes a bash script that walks you through the steps only you can do, like dashboards, secrets and switchovers. |  |
-| `/to-questionnaire` | Turns a decision you can't make alone into a questionnaire for the person who can. |  |
-| `/wait-what` | Asks the agent to explain its last message again in plain words. |  |
 
 ### Trail of Bits
 
@@ -71,9 +61,9 @@ The experience-architecture plugin in AtlasScope/agent-kit (separate install, se
 | `/experience-architecture:verify` | Proves behaviour in a browser and saves the user journeys as a repeat check that ends PASS, FAIL or EXPLORATORY. Typed values and secrets stay out of the logs. | `R07`, `T01`, `G06` |
 | `/experience-architecture:walkthrough` | Uses the running app the way a newcomer would, then says what the product is for, what to keep and the most valuable change to make. Changes no code. |  |
 
-### Built in
+### Built in and nearby
 
-Claude Code commands and the ci-optimizer plugin.
+Claude Code commands, the ci-optimizer plugin, and `/ceo` and `/method` from the working-style plugin in AtlasScope/agent-kit (separate install).
 
 | Command | What it does | Covers |
 |---|---|---|
@@ -83,6 +73,7 @@ Claude Code commands and the ci-optimizer plugin.
 | `/simplify` | Looks over changed code for things to reuse or simplify, and makes the fixes. | `A03` |
 | `/ci-optimizer:ci-check` | Checks CI workflow files (the automatic build and test runs) for speed, cost and safety problems. | `I03`, `T04` |
 | `/ci-optimizer:ci-timings` | Finds the slowest jobs and steps, and flaky tests (ones that pass and fail at random), from recent CI runs. | `I03` |
+| `/method` | Runs one of seven working methods, picked from what you say: pressure-test a plan by interview, write a questionnaire for someone else, research a question against primary sources, run a retro on a session that went badly, say the last message again more plainly, walk you through steps only you can do, or write a document agents read. | `A01`, `A02`, `D05`, `G01` |
 
 ## Thinking prompts
 
@@ -138,7 +129,7 @@ Prove this works without relying only on the code or unit tests you just wrote. 
 
 ### M07 Spec without the interview
 
-The default way to start a real task. The opposite of /grill-me.
+The default way to start a real task. The opposite of /method pressure, which interviews you.
 
 ```text
 Turn my request into a short working specification: desired outcome, what is in scope, what is explicitly out of scope, observable acceptance criteria, and where to stop. Resolve technical questions yourself by reading the repository and primary documentation. Ask me only about product behavior, permissions, or tradeoffs you cannot decide from the codebase. Show me the short spec first and wait for my yes before editing files unless I already told you to proceed immediately.
@@ -178,7 +169,7 @@ Go past the first answer. For each claim you make, check the original evidence (
 
 ### M12 Deepen modules, simplify interfaces
 
-Use it as a cleanup pass on each pull request, or on a schedule for overdue maintenance. It pushes the agent to merge duplicated code, put core logic in one place and cut lines. Shared by Chris (@_khrus) on X on 7 Nov 2026; the idea is John Ousterhout's, from A Philosophy of Software Design, and Matt Pocock pointed him to it. /improve-codebase-architecture is the longer version: a scan, a report and an interview.
+Use it as a cleanup pass on each pull request, or on a schedule for overdue maintenance. It pushes the agent to merge duplicated code, put core logic in one place and cut lines. Shared by Chris (@_khrus) on X on 7 Nov 2026; the idea is John Ousterhout's, from A Philosophy of Software Design, and Matt Pocock pointed him to it. /engineer restructure is the longer version: a survey of where change is costly, the problems grouped under the few fixes that remove them, and the ones you choose carried out.
 
 ```text
 Run a cleanup pass on the code touched by this branch or recent change. Look for logic duplicated in multiple places, functions whose callers need to know internal details, and thin pass-through wrappers that add indirection without value. Merge duplicates, put the core logic behind one clear entry point, and keep each interface simpler than the work inside it. Keep external behavior identical: run the existing tests before and after, and skip anything you cannot verify is safe. Summarize what you merged, moved, or deleted in plain English first, with file paths underneath.
