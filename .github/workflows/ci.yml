@@ -61,16 +61,17 @@ jobs:
           keen=$(has '^kits/design-kit/plugins/design-kit/skills/(keen/(scripts|tests)|studio/(scripts|src|tests))/')
           engineer=$(has '^kits/engineering-kit/plugins/engineering-kit/skills/engineer/(scripts|tests)/')
           database=$(has '^kits/engineering-kit/plugins/engineering-kit/skills/database/(scripts|tests)/')
+          shipshape=$(has '^kits/engineering-kit/plugins/engineering-kit/skills/shipshape/(scripts|tests)/')
           method=$(has '^kits/working-style/plugins/working-style/skills/method/(scripts|tests)/')
           traction=$(has '^kits/experience-architecture/plugins/experience-architecture/skills/traction/(scripts|tests)/')
           ea=$(has '^kits/experience-architecture/(plugins/experience-architecture/scripts/|tests/(data/|journeys/|proposals/|[^/]+\.test\.mjs$)|fixtures/(northwind|fernway|kestrel)/|package(-lock)?\.json$)')
-          [ "$all" = true ] && site=true build=true unit=true browser=true library=true routing=true checker=true public=true catalog=true motion=true keen=true engineer=true database=true method=true traction=true ea=true
+          [ "$all" = true ] && site=true build=true unit=true browser=true library=true routing=true checker=true public=true catalog=true motion=true keen=true engineer=true database=true shipshape=true method=true traction=true ea=true
           # A required check always reports, but irrelevant changes need no checkout or install.
           checkout=false
-          for flag in "$site" "$library" "$routing" "$checker" "$public" "$catalog" "$motion" "$keen" "$engineer" "$database" "$method" "$traction" "$ea"; do
+          for flag in "$site" "$library" "$routing" "$checker" "$public" "$catalog" "$motion" "$keen" "$engineer" "$database" "$shipshape" "$method" "$traction" "$ea"; do
             [ "$flag" = true ] && checkout=true
           done
-          for name in site build unit browser library routing checker public catalog motion keen engineer database method traction ea checkout; do
+          for name in site build unit browser library routing checker public catalog motion keen engineer database shipshape method traction ea checkout; do
             echo "$name=${!name}" >> "$GITHUB_OUTPUT"
           done
 
@@ -155,6 +156,12 @@ jobs:
           psql --version
           AGENT_KIT_PG_URL="postgres://postgres:$password@127.0.0.1:5432/postgres" \
             node --test "kits/engineering-kit/plugins/engineering-kit/skills/database/tests/*.test.mjs"
+
+      # The four reports read git, lockfiles and workflow files and change nothing. The tests build throwaway
+      # repositories in temp folders with their own git identity, and stand in for gh and the network.
+      - name: Test the shipshape scripts
+        if: steps.changes.outputs.shipshape == 'true'
+        run: node --test "kits/engineering-kit/plugins/engineering-kit/skills/shipshape/tests/*.test.mjs"
 
       # The four checkers read one file each and the walkthrough runs in temp folders; Node only, no network.
       - name: Test the method scripts

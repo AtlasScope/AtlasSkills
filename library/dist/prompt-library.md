@@ -2133,6 +2133,12 @@ Stay strictly inside the task I asked for. Do not refactor neighbouring code, re
 Do not edit any files yet. Inspect the codebase and tell me your plan in plain English for someone who knows the product and does not read code. Cover what will change for a user, which areas of the product are touched, any tradeoffs or product choices I need to make, and what could break. Keep it under 200 words, end with any questions that need my call, and wait for my yes before making edits.
 ```
 
+**EC41 · /shipshape** Five jobs behind one command: `/shipshape ready` says whether a change can go out and what it could break, `pr` writes the commit and pull request, `live` confirms a release is merged, live and verified, `undo` rolls one back, and `health` checks branches and worktrees, CI, dependencies, and secrets and large files in history. Four read-only scripts report from git, lockfiles and workflow files.
+
+```text
+/shipshape
+```
+
 **EC37 · /experience-architecture:walkthrough** Clicks through your running app as a first-time user, explains what the product appears to be for, highlights what works, and names the single highest-impact fix.
 
 ```text
