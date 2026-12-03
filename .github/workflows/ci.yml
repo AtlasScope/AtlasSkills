@@ -50,10 +50,10 @@ jobs:
           [ "$runtime" = true ] || [ "$content" = true ] && unit=true
           site=false
           [ "$build" = true ] || [ "$unit" = true ] && site=true
-          library=$(has '^(library/(library\.json|audit\.json|build\.mjs|check\.mjs|copy\.mjs|template\.html|dist/)|tests/library/(copy\.test|page)\.mjs$|kits/(design-kit|engineering-kit)/scripts/|kits/design-kit/plugins/design-kit/skills/(keen/(SKILL\.md$|jobs/)|design/references/(catalog|recipes|situations)\.md$)|kits/engineering-kit/plugins/engineering-kit/skills/(engineer/references/(start-here|investigations)\.md$|database/references/prompts\.md$))')
-          routing=$(has '^(library/library\.json$|tests/routing/|kits/[^/]+/plugins/[^/]+/(\.claude-plugin/plugin\.json$|skills/[^/]+/(SKILL\.md$|agents/openai\.yaml$))|kits/design-kit/plugins/design-kit/skills/design/references/recipes\.md$)')
+          library=$(has '^(library/(library\.json|audit\.json|build\.mjs|check\.mjs|copy\.mjs|template\.html|dist/)|tests/library/(copy\.test|page)\.mjs$|kits/engineering-kit/scripts/|kits/design-kit/plugins/design-kit/skills/keen/(SKILL\.md$|jobs/)|kits/engineering-kit/plugins/engineering-kit/skills/(engineer/references/(start-here|investigations)\.md$|database/references/prompts\.md$))')
+          routing=$(has '^(library/library\.json$|tests/routing/|kits/[^/]+/plugins/[^/]+/(\.claude-plugin/plugin\.json$|skills/[^/]+/(SKILL\.md$|agents/openai\.yaml$)))')
           [ "$skillshape" = true ] && routing=true
-          checker=$(has '^(library/(check\.mjs|build\.mjs|template\.html)$|kits/(design-kit|engineering-kit)/scripts/|tests/library/)')
+          checker=$(has '^(library/(check\.mjs|build\.mjs|template\.html)$|kits/engineering-kit/scripts/|tests/library/)')
           public=$(has '^(kits/|library/library\.json$|scripts/check-public|[A-Z]+\.md$)')
           catalog=$(has '^(\.claude-plugin/|\.agents/|scripts/(check-catalog|sync-page)|tests/sync-page|kits/[^/]+/plugins/[^/]+/(\.(claude|codex)-plugin/plugin\.json$|README\.md$|skills/[^/]+/(SKILL\.md|scripts/(worksheet|evidence)\.mjs|references/evidence\.md)$))')
           [ "$skillshape" = true ] && catalog=true

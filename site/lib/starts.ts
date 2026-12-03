@@ -38,11 +38,11 @@ export const STARTS: Start[] = [
   {
     slug: "improve-a-page",
     job: "Make a page look and work better",
-    pick: "UI028",
-    useWhen: "A screen feels off and you can say how, in plain words.",
-    youGet: "The one design skill that fits, why it was picked, and the change it makes.",
+    pick: "RX02",
+    useWhen: "A screen feels off, whether or not you can say why.",
+    youGet: "What is wrong and why, three versions of the weakest part to choose from, and the tidy-up after, each step checked in a browser.",
     requires: "design-kit installed.",
-    changes: "yes",
+    changes: "asks",
     alts: [
       { id: "RC03", when: "You can't say what's wrong yet and want the worst problems found first." },
       { id: "RC08", when: "It's fine on a laptop but not on a phone." },
@@ -90,13 +90,13 @@ export const STARTS: Start[] = [
   {
     slug: "improve-copy",
     job: "Improve the words in an app",
-    pick: "UI046",
-    useWhen: "Buttons, errors or empty screens are unclear, long or off in tone.",
-    youGet: "Rewritten interface text with length limits and one consistent voice.",
-    requires: "design-kit installed.",
+    pick: "UI083",
+    useWhen: "Text reads stiff, wordy or machine-written, in a file or pasted in.",
+    youGet: "The text rewritten to say the same thing plainly. Labels, errors and empty screens inside an interface go to /keen words.",
+    requires: "design-kit installed. Longer writing also needs the Humanizer plugin.",
     changes: "yes",
     alts: [
-      { id: "RC11", when: "It's longer writing, like a page or an email, that sounds machine-written." },
+      { id: "UI020", when: "You have Impeccable installed and only want labels and error messages made clearer." },
     ],
   },
   {
@@ -108,7 +108,7 @@ export const STARTS: Start[] = [
     requires: "Vercel’s web-design-guidelines skill and internet access while it runs.",
     changes: "no",
     alts: [
-      { id: "UI038", when: "People can use it but get lost. Checks usability, not code rules." },
+      { id: "RX09", when: "People can use it but get lost. Checks usability, not code rules." },
     ],
   },
   {

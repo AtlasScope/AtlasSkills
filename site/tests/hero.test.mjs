@@ -1,5 +1,5 @@
-// The homepage shows one real request and the skill its router picks (HERO.example in lib/site.ts). Keep it true:
-// it must be a routing case whose first pick is that skill, and the router's own situations row must pick it too.
+// The homepage shows one real request and the job /keen picks (HERO.example in lib/site.ts). Keep it true:
+// it must be a routing case whose first pick is that skill, and that job must be in Keen's own job table.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -17,9 +17,11 @@ test("the homepage example is a routing case with the same first pick", () => {
   assert.equal(c.expect[0], `/${ex.pick}`);
 });
 
-test("the design router's situations table sends a row to that skill first", () => {
-  const rows = read("kits/design-kit/plugins/design-kit/skills/design/references/situations.md").split("\n");
-  assert.ok(rows.some((l) => l.split("|")[2]?.trim().replaceAll("`", "") === `/${HERO.example.pick}`), `a row's first pick is /${HERO.example.pick}`);
+test("the job the homepage names is in Keen's job table", () => {
+  const rows = read("kits/design-kit/plugins/design-kit/skills/keen/SKILL.md").split("\n");
+  const [skill, job] = HERO.example.pick.split(" ");
+  assert.equal(skill, "keen");
+  assert.ok(rows.some((l) => l.split("|")[1]?.trim() === `\`${job}\``), `Keen's job table has ${job}`);
 });
 
 test("each extra homepage request is a routing case with the same first pick", () => {

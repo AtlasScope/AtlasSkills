@@ -43,5 +43,5 @@ test("the portable page, its cheat sheet and the site give the same text and per
       compared++;
     }
   }
-  assert.ok(compared > 500, `only ${compared} comparisons`);
+  assert.ok(compared > 450, `only ${compared} comparisons`);
 });

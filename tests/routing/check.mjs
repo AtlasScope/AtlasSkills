@@ -32,17 +32,21 @@ for (const kit of fs.readdirSync(path.join(root, "kits"))) {
 }
 const ids = new Set(L.entries.map((e) => e.id));
 const commands = new Set(L.entries.map((e) => e.cmd).filter(Boolean));
-const recipes = new Set(
-  [...read("kits/design-kit/plugins/design-kit/skills/design/references/recipes.md").matchAll(/^## (.+)$/gm)].map((m) => m[1]),
-);
+// Recipes by title: the library's own, whether a library entry or one of the page's recipes.
+const recipes = new Set([...L.entries.filter((e) => e.sec === "recipe"), ...(L.v3?.recipes || [])].map((e) => e.t));
+// Keen's jobs come from the job tables in its SKILL.md, so "/keen <job>" names a job Keen really has.
+const keenSkill = read("kits/design-kit/plugins/design-kit/skills/keen/SKILL.md");
+const keenJobs = new Set([...keenSkill.matchAll(/^\| `([a-z]+)` \|/gm)].map((m) => m[1]));
+if (!keenJobs.size) fail("No jobs found in Keen's SKILL.md");
+const keenJob = (r) => { const m = /^\/keen ([a-z]+)$/.exec(r); return !!m && keenJobs.has(m[1]); };
 const SPECIAL = new Set(["ask", "none", "say-missing"]);
 
 const resolves = (r) =>
-  SPECIAL.has(r) || ids.has(r) || shipped.has(r) || commands.has(r) || (r.startsWith("recipe:") && recipes.has(r.slice(7)));
-// "/hallmark <prompt>" is the shipped /hallmark skill; "/impeccable polish" is still Impeccable.
+  SPECIAL.has(r) || ids.has(r) || shipped.has(r) || keenJob(r) || commands.has(r) || (r.startsWith("recipe:") && recipes.has(r.slice(7)));
+// "/motion fix" is the shipped /motion skill; "/impeccable polish" is an outside plugin.
 const isShipped = (r) => SPECIAL.has(r) || ids.has(r) || shipped.has(r.split(" ")[0]) || r.startsWith("recipe:");
 
-const ROUTERS = ["/design", "/engineer", "/database", "diagnose", "none"];
+const ROUTERS = ["/keen", "/engineer", "/database", "diagnose", "none"];
 const KINDS = ["clear", "ambiguous", "negative", "missing-dep", "cross-kit"];
 const seen = new Set();
 for (const c of cases) {
@@ -56,7 +60,7 @@ for (const c of cases) {
   if (c.source !== undefined && c.source !== "observed") fail(`${at}: source, when present, must be "observed"`);
   if (!c.request || !c.context) fail(`${at}: needs a request and a context line`);
   if (c.router.startsWith("/") && !c.request.startsWith(c.router + " ")) fail(`${at}: an explicit router case must start with "${c.router} "`);
-  if (c.router === "none" && /^\/(design|engineer|database)\b/.test(c.request)) fail(`${at}: a negative case must not type a router`);
+  if (c.router === "none" && /^\/(keen|engineer|database)\b/.test(c.request)) fail(`${at}: a negative case must not type a router`);
   if (!Array.isArray(c.expect) || !c.expect.length) fail(`${at}: expect must list at least one acceptable route`);
   for (const k of ["expect", "without", "disallowed"]) {
     for (const r of c[k] || []) if (!resolves(r)) fail(`${at}: ${k} route ${r} is not a shipped skill, library command, library ID or recipe`);
@@ -72,8 +76,8 @@ for (const c of cases) {
   if (c.kind === "negative") {
     for (const r of c.disallowed || []) {
       const name = r.slice(1);
-      if (!["design", "engineer", "database"].includes(name)) continue;
-      const kit = name === "design" ? "design-kit" : "engineering-kit";
+      if (!["keen", "engineer", "database"].includes(name)) continue;
+      const kit = name === "keen" ? "design-kit" : "engineering-kit";
       const base = `kits/${kit}/plugins/${kit}`;
       const skill = read(`${base}/skills/${name}/SKILL.md`);
       // Automatic start goes through the session-start note, never the Skill tool, so the router stays command-only.

@@ -118,7 +118,7 @@ test("desktop: New collection creates one and opens it; Remove takes an item out
   await page.locator(`html[data-ws-sel="${DESIGN}"]`).waitFor({ state: "attached" });
   const before = await openPanel(page).locator(".prow, .srow").count();
   // Pop's trigger is a <summary>, which has no button role in Chromium's accessibility tree; find it by its label.
-  await openPanel(page).locator('summary[aria-label^="Remove ux-heuristics"]').click();
+  await openPanel(page).locator('summary[aria-label^="Remove studio"]').click();
   await openPanel(page).getByRole("button", { name: "Remove", exact: true }).click();
   await page.waitForFunction((n) => document.querySelectorAll(".ws__panel[data-col$='0002'] :is(.prow, .srow)").length === n - 1, before, { timeout: 10000 });
 

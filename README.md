@@ -4,7 +4,7 @@ Agent Kit by AtlasScope is a free, open set of skills and prompts for AI coding 
 
 It's for people who use Claude Code, Codex, Cursor, or another coding agent and want it to follow a clear method for design, motion, engineering, database, and product structure work. If you've never used a coding agent before, the site also has an eight-step [first-app guide](https://www.atlasscope.dev/start).
 
-Most of the skills come from other authors: 49 of the 66 come from Emil Kowalski, Matt Pocock, Wondel.ai, and seven other authors. Agent Kit routes between them and adds 17 skills of its own. See [CREDITS.md](CREDITS.md).
+Agent Kit wrote 16 of its 30 skills, including everything in the design kit. The other 14 are Matt Pocock's engineering skills, shipped with credit under his license. See [CREDITS.md](CREDITS.md).
 
 ## Get one result
 
@@ -12,17 +12,17 @@ In Claude Code:
 
 1. `claude plugin marketplace add AtlasScope/agent-kit` registers the catalog without installing anything yet.
 2. `claude plugin install design-kit@agent-kit` installs one kit. Start a new session so it loads.
-3. Type `/design` followed by what you need, like `/design the settings page looks generic, fix the hierarchy`. It names the skill it picked and why in one line, then starts.
+3. Type `/keen` followed by what you need, like `/keen the settings page looks generic, fix the hierarchy`. It names the job it picked and why in one line, then starts.
 
-Some `/design` recipes hand steps to external plugins Agent Kit doesn't ship, like Impeccable. Those are listed under [Plugins the routers call but don't ship](CREDITS.md#plugins-the-routers-call-but-dont-ship) and install separately.
+Used the design kit before version 2.0.0? [What replaced what](kits/design-kit/README.md#what-replaced-what) lists each old command and what to type now.
 
 ## What's inside
 
-Agent Kit has 5 kits (66 skills total) and 255 library entries.
+Agent Kit has 5 kits (30 skills total) and 243 library entries.
 
 | Kit | Skills | What it does |
 |---|---|---|
-| [design-kit](kits/design-kit) | 40 | `/design` routes to the right design skill or recipe: layout, typography, color, motion, UX writing, usability, landing copy, native iOS, and more. Includes `/design-setup`, `/palette-builder`, `fix-writing` and an early `/keen`, Agent Kit's own design command. |
+| [design-kit](kits/design-kit) | 4 | `/keen` gives a product an original look, or finds what is wrong with a screen and fixes it, across 22 jobs from critique and audit to layout, type, colour, words and polish. `/studio` opens a live page for choosing colours, type, buttons and other parts by looking at real options. Includes `/fix-writing` and `/design-setup`. All four are original to Agent Kit. |
 | [motion-kit](kits/motion-kit) | 1 | `/motion` sets up a motion system, storyboards a sequence, builds an animation, and reviews or fixes existing motion using code scans and browser frame captures. |
 | [engineering-kit](kits/engineering-kit) | 17 | `/engineer` understands, diagnoses and fixes difficult codebases with evidence, or points to the right skill: bug diagnosis, test-first work, architecture scans, plan interviews, retros, and research. `/database` picks and runs a read-only PostgreSQL investigation. Includes `/engineering-setup`. |
 | [experience-architecture](kits/experience-architecture) | 4 | `diagnose`, `rethink`, `verify`, and `walkthrough` (preview) inspect and test how a web app's pages, navigation, URLs, and Back button hang together. |
@@ -30,7 +30,7 @@ Agent Kit has 5 kits (66 skills total) and 255 library entries.
 
 ## Install
 
-Commands in `design-kit`, `motion-kit`, `engineering-kit`, and `working-style` wait to be typed unless you turn on automatic start for `/design`, `/engineer`, or `/database`. The four `experience-architecture` skills, `fix-writing`, five borrowed design skills, and four engineering helper skills can also be picked by the agent when your request calls for them.
+Commands in `design-kit`, `motion-kit`, `engineering-kit`, and `working-style` wait to be typed unless you turn on automatic start for `/keen`, `/engineer`, or `/database`. The four `experience-architecture` skills, `fix-writing`, and four engineering helper skills can also be picked by the agent when your request calls for them.
 
 ### Claude Code
 
@@ -43,13 +43,13 @@ claude plugin install experience-architecture@agent-kit
 claude plugin install working-style@agent-kit
 ```
 
-**Choices at install.** Claude Code asks three short questions when you turn on `design-kit` and two for `engineering-kit`. All default to how the kit has always worked, and you can change them later (changes take effect in the next session):
+**Choices at install.** Claude Code asks two short questions when you turn on `design-kit` and two for `engineering-kit`. All default to how the kit has always worked, and you can change them later (changes take effect in the next session):
 
-- **How should the router start?** `typed` (the default) runs `/design`, `/engineer`, or `/database` only when you type it. `automatic` also starts it when you ask for that kind of work in plain words. Other commands still wait to be typed.
-- **Ask before a design skill edits files?** (`design-kit` only, off by default.) When on, `/design` names its pick and waits for your yes before changing files.
-- **Keep a local log of what the router picks?** Off by default. When on, each pick adds a line to `.artifacts/agent-kit/router-log.jsonl` in that project with your request, the pick, and what you did next. That folder gitignores itself, and nothing is sent anywhere.
+- **How should it start?** `typed` (the default) runs `/keen`, `/engineer`, or `/database` only when you type it. `automatic` also starts it when you ask for that kind of work in plain words. Other commands still wait to be typed.
+- **Ask before `/keen` edits files?** (`design-kit` only, off by default.) When on, a `/keen` job that changes files says what it will do and waits for your yes.
+- **Keep a local log of what the router picks?** (`engineering-kit` only, off by default.) When on, each pick adds a line to `.artifacts/agent-kit/router-log.jsonl` in that project with your request, the pick, and what you did next. That folder gitignores itself, and nothing is sent anywhere.
 
-To change an answer, type `/design-setup` or `/engineering-setup`. Both explain the choices in plain words and update your settings only after you confirm. `/config` works too. On Windows these choices need Git for Windows (Git Bash); without it the kits keep their defaults. Codex and claude.ai don't ask, so routers there stay typed-only.
+To change an answer, type `/design-setup` or `/engineering-setup`. Both explain the choices in plain words and update your settings only after you confirm. `/config` works too. On Windows these choices need Git for Windows (Git Bash); without it the kits keep their defaults. Codex doesn't ask, so these commands stay typed-only there.
 
 **Claude Code cloud sessions.** Add this to the repo's `.claude/settings.json`, keeping only the kits you want:
 
@@ -131,4 +131,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) to add or improve a prompt or skill, [GLO
 
 ## License
 
-[MIT](LICENSE) covers everything written for Agent Kit: the routers, the original skills, the prompt library, and the website. Borrowed skills keep their own licenses (MIT, and CC BY 4.0 for `color-expert`), shipped in each skill's folder and listed in [CREDITS.md](CREDITS.md) and each kit's `THIRD_PARTY.md`. The MIT license here does not replace them.
+[MIT](LICENSE) covers everything written for Agent Kit: the routers, the original skills, the prompt library, and the website. Borrowed skills keep their own license (MIT), shipped in each skill's folder and listed in [CREDITS.md](CREDITS.md) and engineering-kit's `THIRD_PARTY.md`. The MIT license here does not replace them.

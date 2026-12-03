@@ -5,7 +5,6 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { compile, modules, modulesOf } from "../scripts/lib/build.mjs";
 import { checkHtml, dimProblems, extensionProblems } from "../scripts/lib/check.mjs";
 import { create, addModules, migrate, write, assemble, sessionModules } from "../scripts/lib/session.mjs";
@@ -88,9 +87,34 @@ test("palette and typography code runs in its own scope, so its helpers cannot r
   assert.match(html, /\nfunction choose\(c, op\)/);
 });
 
-test("the colour maths stays byte-identical to Palette Builder's", () => {
-  const here = fileURLToPath(new URL("../src/studio/colour.mjs", import.meta.url));
-  const builder = fileURLToPath(new URL("../../../../../../design-kit/plugins/design-kit/skills/palette-builder/scripts/palette.mjs", import.meta.url));
-  if (!fs.existsSync(builder)) return; // a copy of the plugin on its own
-  assert.equal(fs.readFileSync(here, "utf8"), fs.readFileSync(builder, "utf8"));
+test("the colour maths gives the same answers it always has", async () => {
+  // Fixed expected values, so a change to colour.mjs that moves any colour, ratio or format fails here.
+  const C = await import(new URL("../src/studio/colour.mjs", import.meta.url));
+  const role = { id: "text", type: "text", side: "dark", against: [["page", 4.5]] };
+  assert.equal(C.showRatio(C.ratio("#777777", "#FFFFFF")), "4.4", "a ratio just under 4.5 is rounded down");
+  assert.equal(+C.ratio("#1A73E8", "#FFFFFF").toFixed(6), 4.505031);
+  assert.deepEqual([C.oklch(0.7, 0.15, 250), C.oklch(0.5, 0.4, 30), C.oklch(1, 0, 0), C.oklch(0, 0, 0)], ["#4BA3F7", "#BB0A00", "#FFFFFF", "#000000"]);
+  assert.deepEqual(C.toOklch("#1A73E8").map((v) => +v.toFixed(5)), [0.5737, 0.1946, 257.85776]);
+  assert.deepEqual(Object.fromEntries(C.FORMATS.map((f) => [f, C.formatColor("#1A73E8", f)])), {
+    hex: "#1A73E8", rgb: "rgb(26 115 232)", "rgb-channels": "26 115 232", "rgb-channels-comma": "26, 115, 232",
+    hsl: "hsl(214.08 81.75% 50.59%)", "hsl-channels": "214.08 81.75% 50.59%", "hsl-channels-comma": "214.08, 81.75%, 50.59%",
+    oklch: "oklch(0.5737 0.1946 257.86)", "oklch-channels": "0.5737 0.1946 257.86",
+  });
+  assert.deepEqual([C.familyOf("#1A73E8", true), C.familyOf("#101418", false), C.familyOf("#808080", true)], ["Blue", "Blue", "Neutral"]);
+  assert.deepEqual(C.roleRange({ type: "page", side: "dark" }, "#101418").map((v) => +v.toFixed(5)), [0.08, 0.22]);
+  assert.deepEqual(C.shadeRows({ type: "accent", side: "dark" }, C.HUES[1], [0.6, 0.93], true), [
+    ["Soft", ["#6882A4", "#7893B5", "#89A4C7", "#99B5D9", "#AAC7EB", "#BCD8FE", "#D9EAFF"]],
+    ["Mid", ["#4682CC", "#5693DE", "#67A4F1", "#7CB6FF", "#9CC7FF", "#BBD9FF", "#D9EAFF"]],
+    ["Vivid", ["#007DF2", "#2F90FF", "#5AA3FF", "#7CB6FF", "#9CC7FF", "#BBD9FF", "#D9EAFF"]],
+  ]);
+  assert.deepEqual(C.shadeRows({ type: "page", side: "dark" }, C.TINTS[1], [0.08, 0.22], false), [
+    ["Faint", ["#010203", "#030406", "#05070A", "#090B0F", "#0E1014", "#131519", "#181B1E"]],
+    ["Tinted", ["#010204", "#020408", "#04070D", "#070B12", "#0C1017", "#11161D", "#161B22"]],
+    ["Strong", ["#00010A", "#00030F", "#010614", "#030B1A", "#06101F", "#0B1525", "#101B2B"]],
+  ]);
+  assert.deepEqual([C.familyPreview({ type: "accent", side: "dark" }, C.HUES[5], [0.6, 0.93], true), C.familyPreview({ type: "surface", side: "light" }, C.TINTS[9], [0.88, 1], false)], ["#51C672", "#FAE9CD"]);
+  assert.equal(C.applyTint({ type: "surface", side: "dark" }, "#20242A", [80, 0.026]), "#2A2215");
+  const values = { text: "#6B7280", page: "#111827" };
+  assert.deepEqual(C.failures([role], values).map((f) => ({ ...f, got: +f.got.toFixed(4) })), [{ role: "text", bg: "page", min: 4.5, got: 3.6694 }]);
+  assert.equal(C.nearestPassing(role, values), "#7A8190");
 });

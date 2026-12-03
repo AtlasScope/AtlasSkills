@@ -6,10 +6,8 @@ readability list measured now and today. It paints the example page and offers i
 
 ## Project input: `PROJECT.palette`
 
-Use Palette Builder's role contract (design-kit `palette-builder/references/config.md`), so a palette read for one
-tool works in the other. Read the colours the same way it does: `palette-builder/scripts/extract.mjs` on the repo, or
-its `capture-page.js` on the running page, when Design Kit is installed; otherwise read the tokens and the main
-components yourself.
+Give each colour the product uses a role, as below. Read the colours from the running page first (computed styles
+on the main components), then from the project's tokens and CSS.
 
 ```js
 palette:{
@@ -39,7 +37,7 @@ palette:{
 
 Every found value is the baseline exactly: nothing is nudged, rebuilt or made readable behind the user's back. A
 pair that fails today shows in Readability as a finding about the product, apart from any change. Each role opens
-Palette Builder's families and shades; a failing role offers "Use the nearest readable shade" as a choice, never as
+its own families and shades; a failing role offers "Use the nearest readable shade" as a choice, never as
 a silent repair. Gradients, glass and images behind words are not measured; the page says so.
 
 Signals map by name: an id or name with warn, warm, caution or star draws as the caution colour; err, bad, fail,
@@ -89,5 +87,5 @@ A look may also set `r_<role id>` for a role that should keep a particular colou
 
 ## The proposal
 
-Role by role, by Palette Builder id: before and after, how today's value was known, and each token with the new value
+Role by role, by role id: before and after, how today's value was known, and each token with the new value
 written in its own format. Unchanged roles are listed once at the end.

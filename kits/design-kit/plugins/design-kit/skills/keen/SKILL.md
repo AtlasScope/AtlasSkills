@@ -1,6 +1,6 @@
 ---
 name: keen
-description: Use only when the user explicitly invokes /keen or $keen. One command for interface design work, written for people who direct the work and judge the result without reading code. It reads what the person wants, chooses how far to go (refine, reinvent, experiment or restrain) and runs one of its 22 jobs, or several in order, such as create, critique, audit, distill or polish. create turns a product idea into an original direction and a built result. Typed alone it shows a short menu. Every job ends in plain English with proof the person can look at. Ordinary design talk must not activate it.
+description: Use only when the user explicitly invokes /keen or $keen, or when the Agent Kit session-start note says /keen starts automatically and points to this file. One command for interface design work, written for people who direct the work and judge the result without reading code. It reads what the person wants, chooses how far to go (refine, reinvent, experiment or restrain) and runs one of its 22 jobs, or several in order, such as create, critique, audit, distill or polish. create turns a product idea into an original direction and a built result. Typed alone it shows a short menu. Every job ends in plain English with proof the person can look at. Ordinary design talk must not activate it.
 disable-model-invocation: true
 metadata:
   short-description: Original design direction and design jobs, with proof
@@ -86,6 +86,8 @@ Read each job's file before running it.
 3. **They want it better and named the screen** ("make the pricing page better"): open it and form a view first. If one outcome is clearly the answer, run it as in rule 2. If it could equally be a review or an edit, show the menu with your view as the suggestion.
 4. **`/keen all`**: list every job from the tables above, grouped the same way, one line each, and stop.
 5. **`/keen` alone, or nothing to go on**: show the menu and stop.
+
+If the session-start note says the person set `/keen` to start automatically, a design request in their own words counts as typing `/keen`: say in your first line that Keen started on its own, then follow the rules above.
 
 ## The menu
 

@@ -1,7 +1,7 @@
 {
   "name": "design-kit",
-  "description": "A design library for AI coding agents: a /design router that picks the right skill or recipe, plus vetted skills for typography, color, motion, UX writing, usability, landing copy, native iOS and more.",
-  "version": "1.15.0",
+  "description": "Original design skills for AI coding agents. /keen gives a product an original look or finds what is wrong with a screen and fixes it, across 22 jobs from critique and audit to type, colour, words and polish, each ending in plain English with proof to look at. /studio opens a live page where every choice for colours, type, buttons and other parts is drawn for real before anything changes. /fix-writing rewrites text that reads badly. /keen and /studio run only when you call them, unless you choose at install to let /keen start on its own.",
+  "version": "2.0.0",
   "author": {
     "name": "AtlasScope"
   },

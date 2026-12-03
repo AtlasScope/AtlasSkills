@@ -31,7 +31,7 @@ test("the benchmark still finds a right answer among the first five palette resu
 });
 
 test("names of pages and kits land on them", () => {
-  for (const [q, want] of [["install", "page:install"], ["kits", "page:kits"], ["design kit", "kit:design-kit"], ["motion-kit", "kit:motion-kit"], ["/design", "design"], ["tdd", "s:tdd"]]) {
+  for (const [q, want] of [["install", "page:install"], ["kits", "page:kits"], ["design kit", "kit:design-kit"], ["motion-kit", "kit:motion-kit"], ["/studio", "studio"], ["tdd", "s:tdd"]]) {
     assert.equal(key(find(entries, q, "all", 1)[0]), want, q);
   }
 });
@@ -52,7 +52,7 @@ test("scopes keep to their kinds", () => {
 
 test("marks underline whole-word starts, merged and in order", () => {
   assert.deepEqual(marks("Feels right on a phone", "phone right"), [[6, 11], [17, 22]]);
-  assert.deepEqual(marks("ux-writing", "writing"), [[3, 10]]);
+  assert.deepEqual(marks("fix-writing", "writing"), [[4, 11]]);
   assert.deepEqual(marks("Two apps", "app"), [[4, 8]]);
   assert.deepEqual(marks("apple", "app"), []);
   assert.deepEqual(marks("Grapple", "app"), []);

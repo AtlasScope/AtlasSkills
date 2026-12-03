@@ -1,7 +1,7 @@
 {
   "name": "design-kit",
-  "description": "A design library for AI coding agents: a /design router that picks the right skill or recipe, plus vetted skills for typography, color, motion, UX writing, usability, landing copy, native iOS and more.",
-  "version": "1.15.0",
+  "description": "Original design skills for AI coding agents. /keen gives a product an original look or finds what is wrong with a screen and fixes it, across 22 jobs from critique and audit to type, colour, words and polish, each ending in plain English with proof to look at. /studio opens a live page where every choice for colours, type, buttons and other parts is drawn for real before anything changes. /fix-writing rewrites text that reads badly. /keen and /studio run only when you call them, unless you choose at install to let /keen start on its own.",
+  "version": "2.0.0",
   "author": {
     "name": "AtlasScope"
   },
@@ -12,8 +12,8 @@
   "userConfig": {
     "start_mode": {
       "type": "string",
-      "title": "How should /design start?",
-      "description": "typed: /design runs only when you type it. automatic: the assistant also starts /design when you ask for design work in your own words. Type /design-setup for a plain-English walk through both choices.",
+      "title": "How should /keen start?",
+      "description": "typed: /keen runs only when you type it. automatic: the assistant also starts /keen when you ask for design work in your own words. Type /design-setup for a plain-English walk through both choices.",
       "options": [
         "typed",
         "automatic"
@@ -22,14 +22,8 @@
     },
     "ask_before_edits": {
       "type": "boolean",
-      "title": "Ask before a design skill edits files?",
-      "description": "On: /design names its pick and waits for your yes before any skill that changes files. Off: it names the pick and starts it.",
-      "default": false
-    },
-    "router_log": {
-      "type": "boolean",
-      "title": "Keep a local log of what /design picks?",
-      "description": "On: each time /design picks a route, the assistant adds one line to .artifacts/agent-kit/router-log.jsonl in that project, with your request, the pick and whether you went with it. The file stays on your machine and is never committed or sent anywhere. Off: nothing is written.",
+      "title": "Ask before /keen edits files?",
+      "description": "On: a /keen job that changes files says what it will do and waits for your yes. Off: it says what it will do and starts.",
       "default": false
     }
   }

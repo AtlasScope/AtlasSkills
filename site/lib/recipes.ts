@@ -1,5 +1,5 @@
 // Recipes for the MCP server. A recipe is a library entry in the "plan" section (Recipes) or the older
-// "recipe" section (Older recipes); it keeps the id and slug it has everywhere else. Everything here is
+// "recipe" section (More design recipes); it keeps the id and slug it has everywhere else. Everything here is
 // pure and takes the library's own functions as arguments, so tests can run it on the built content and
 // the existing tools (find, get_prompt, ...) never depend on it.
 export const RECIPE_SECS = ["plan", "recipe"];

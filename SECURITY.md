@@ -12,6 +12,6 @@ Examples of what to report:
 
 ## What a skill can and can't do
 
-A skill is written instructions. It runs with whatever permissions you've already given your coding agent: if your agent can edit files or run commands, a skill can ask it to. Most commands wait to be typed (unless you opt into automatic start for `/design`, `/engineer`, or `/database` in Claude Code; `experience-architecture`, `fix-writing`, and nine borrowed skills (five design, four engineering; see each `THIRD_PARTY.md`) can also be chosen by the agent), and the database prompts default to read-only, but your agent's permission settings are what actually enforce that. Review what an agent proposes before approving changes to production systems.
+A skill is written instructions. It runs with whatever permissions you've already given your coding agent: if your agent can edit files or run commands, a skill can ask it to. Most commands wait to be typed (unless you opt into automatic start for `/keen`, `/engineer`, or `/database` in Claude Code; `experience-architecture`, `fix-writing`, and four borrowed engineering skills (see engineering-kit's `THIRD_PARTY.md`) can also be chosen by the agent), and the database prompts default to read-only, but your agent's permission settings are what actually enforce that. Review what an agent proposes before approving changes to production systems.
 
-Borrowed skills are copied at a pinned commit and read in full before they're added (see each kit's `THIRD_PARTY.md`). They don't update on their own.
+Borrowed skills are copied at a pinned commit and read in full before they're added (see engineering-kit's `THIRD_PARTY.md`). They don't update on their own.

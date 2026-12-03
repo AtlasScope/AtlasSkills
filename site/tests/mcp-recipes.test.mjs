@@ -12,7 +12,7 @@ const search = makeSearch(listed, data.skills);
 const byId = (id) => data.prompts.find((p) => p.id === id);
 const URL_ = "https://example.test";
 const deps = {
-  siteUrl: URL_, kindLabel: (p) => (p.sec === "plan" ? "Recipe" : "Older recipe"), whatOf: (p) => p.line || p.why || p.use || "",
+  siteUrl: URL_, kindLabel: (p) => (p.sec === "plan" ? "Recipe" : "Design recipe"), whatOf: (p) => p.line || p.why || p.use || "",
 };
 const detail = (p) => recipeDetailMd(p, {
   promptMd: (x) => `# ${x.t}\n\nbody`, copyText: (x) => x.payload, copyLabel: (x) => (x.split ? "Copy step 1" : "Copy recipe"),
@@ -76,12 +76,13 @@ test("a prompt that is not a recipe is not one", () => {
 });
 
 // find's results, captured from the running server before recipes were added. Recipes only filter this
-// ranking, so these move only with a deliberate ranking change: since each entry's line became searchable,
+// ranking, so these move only with a deliberate ranking change or when entries leave the library (the design kit's
+// borrowed skills and its router did): since each entry's line became searchable,
 // a step chain that names slow APIs is fifth for "my API is slow".
 test("find's top results for existing queries are unchanged", () => {
   const top = (q, n = 5) => search(q, 60).slice(0, n).map((h) => h.ref);
   assert.deepEqual(top("my API is slow"), ["slowest-journeys-end-to-end", "impeccable-optimize", "it-got-slow", "is-our-ingestion-process-more-complicated-than-necessary", "steps-that-wait-for-no-reason"]);
-  assert.deepEqual(top("review typography"), ["review-animations", "steve-jobs-design-review", "web-typography", "harsh-review", "differential-review-diff-review"]);
-  assert.deepEqual(top("landing page"), ["new-landing-page", "landing-page-that-converts", "a-landing-page-that-gets-people-to-act", "this-page-kind-of-stinks", "cinematic-launch-page"]);
-  assert.deepEqual(top("recipe"), ["design", "new-landing-page", "new-dashboard-or-tool", "this-page-kind-of-stinks", "rethink-it-rules-off"]);
+  assert.deepEqual(top("review typography"), ["keen", "type-and-color-system-from-scratch", "harsh-review", "differential-review-diff-review", "code-review"]);
+  assert.deepEqual(top("landing page"), ["new-landing-page", "a-landing-page-that-gets-people-to-act", "this-page-kind-of-stinks", "get-a-page-ready-for-launch", "lost-place-back-refresh-and-shared-links"]);
+  assert.deepEqual(top("recipe"), ["new-landing-page", "new-dashboard-or-tool", "this-page-kind-of-stinks", "rethink-it-rules-off", "it-looks-ai-generated"]);
 });

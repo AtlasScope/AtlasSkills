@@ -21,7 +21,8 @@
 .sd-body { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; grid-template-areas: "head rail" "doc rail"; gap: var(--space-10) var(--space-16); align-items: start; }
 .sd-body > .sd-head { grid-area: head; }
 .sd-rail { grid-area: rail; align-self: stretch; min-width: 0; padding-top: 2.75rem; } /* 2.75rem: lines the panel up with the eyebrow under the crumbs */
-.sd-rail__in { position: sticky; top: calc(var(--header-h) + var(--space-6)); display: flex; flex-direction: column; gap: var(--space-8); max-height: calc(100dvh - var(--header-h) - 2 * var(--space-6)); }
+/* Sticky makes its own stacking context: without a level, the floating Copy inside it paints under rows further down the page. */
+.sd-rail__in { position: sticky; z-index: 1; top: calc(var(--header-h) + var(--space-6)); display: flex; flex-direction: column; gap: var(--space-8); max-height: calc(100dvh - var(--header-h) - 2 * var(--space-6)); }
 .sd-doc { grid-area: doc; min-width: 0; }
 
 /* Install panel. Same anatomy as the prompt page's payload: flat surface, a bar with the label and the one Copy
