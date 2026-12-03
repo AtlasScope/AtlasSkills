@@ -211,7 +211,7 @@ async function main(argv) {
     const maxReg = Math.floor(opt['max-registry'] ?? 60);
     const looked = direct.slice(0, maxReg);
     facts.sentToNpm = looked.length;
-    const metas = await pool(looked, 6, (p) => fetchJson(`https://registry.npmjs.org/${p.name.replace('/', '%2F')}`, {}, timeoutMs));
+    const metas = await pool(looked, 6, (p) => fetchJson(`https://registry.npmjs.org/${encodeURIComponent(p.name).replace(/^%40/, '@')}`, {}, timeoutMs));
     const deprecated = []; const behind = []; const quiet = []; let regFailed = 0;
     metas.forEach((r, i) => {
       const p = looked[i];
