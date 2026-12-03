@@ -146,3 +146,11 @@ test('bad input exits 2; running it changes nothing', () => {
   run('deps.mjs', [planted.dir]);
   assert.equal(snapshot(planted.dir), before);
 });
+
+test('requirements that name their own index are not treated as public packages', () => {
+  const own = readRequirements('--extra-index-url https://packages.internal.example/simple\ninternal-project-sdk==1.2.3\nrequests==2.32.3\n');
+  assert.ok(own.packages.length === 2 && own.packages.every((p) => p.registry === false));
+  assert.match(own.notes.join(' '), /names its own package index/);
+  const plain = readRequirements('--index-url https://pypi.org/simple\nrequests==2.32.3\n');
+  assert.ok(plain.packages.every((p) => p.registry === true));
+});

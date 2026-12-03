@@ -76,7 +76,7 @@ const DESTRUCTIVE_SQL = [
   [/\badd\s+column\b(?!.*\bdefault\b).*\bnot\s+null\b|\bset\s+not\s+null\b/i, 'requires a value on every existing row'],
   [/\.(dropTable|dropColumn|dropIndex|renameColumn|renameTable|removeColumn|remove_column|drop_table|rename_column)\b/, 'removes or renames through the migration tool'],
 ];
-const FOCUSED_TEST = /\b(?:describe|context|it|test)\.only\s*\(|\b(?:fdescribe|fit)\s*\(/;
+const FOCUSED_TEST = /\b(?:describe|context|it|test)(?:\.concurrent)?\.only\s*(?:\(|`|\.(?:each|failing)\b)|\b(?:fdescribe|fit)\s*\(/;
 const SKIPPED_TEST = /\b(?:describe|context|it|test)\.skip\s*\(|\b(?:xdescribe|xit|xtest)\s*\(|@pytest\.mark\.skip|@unittest\.skip|\bt\.Skip\(|#\[ignore\]|@Disabled\b|@Ignore\b/;
 const ENV_READ = [
   /\bprocess\.env\.([A-Z][A-Z0-9_]{2,})\b/g, /\bprocess\.env\[\s*['"]([A-Z][A-Z0-9_]{2,})['"]\s*\]/g, /\bimport\.meta\.env\.([A-Z][A-Z0-9_]{2,})\b/g,
@@ -225,7 +225,7 @@ async function main(argv) {
   if (conflicts.length) add('high', 'conflict-markers', 'Unresolved merge conflict markers were added', null, conflicts);
   if (focused.length) add('high', 'focused-test', 'A test is marked to run alone', 'A focused test makes the runner skip every other test in the file or suite, so a green run proves little.', focused);
   const migrationFiles = files.filter((f) => f.areas.includes('migrations'));
-  const editedMigrations = migrationFiles.filter((f) => f.status === 'M' && f.deleted > 0 && !/schema\.(prisma|rb)$|structure\.sql$/.test(f.path));
+  const editedMigrations = migrationFiles.filter((f) => f.status === 'M' && (f.added > 0 || f.deleted > 0) && !/schema\.(prisma|rb)$|structure\.sql$/.test(f.path));
   if (editedMigrations.length) {
     add('high', 'migration-edited', 'A migration that already existed on the base was edited',
       'Databases that already ran the old version will not run it again, so they end up different from new ones. A new migration is the usual fix.', editedMigrations.map((f) => `${f.path} (+${f.added} -${f.deleted})`));

@@ -121,3 +121,17 @@ test('running it changes nothing in the repository', () => {
   run('change.mjs', ['--repo', planted.dir, '--worktree', '--json']);
   assert.equal(snapshot(planted.dir), before);
 });
+
+test('lines appended to an existing migration, and a focused parameterized test, both stop a release', () => {
+  const repo = makeRepo(tempDir());
+  repo.write('db/migrations/0001_users.sql', 'CREATE TABLE users (id INT);\n');
+  repo.write('calc.test.js', "test.each([[1, 1]])('adds', (a, b) => {});\n");
+  repo.commit('Start');
+  repo.run(['checkout', '-q', '-b', 'change/append']);
+  repo.write('db/migrations/0001_users.sql', 'CREATE TABLE users (id INT);\nALTER TABLE users ADD COLUMN display_name TEXT;\n');
+  repo.write('calc.test.js', "test.only.each([[1, 1]])('adds', (a, b) => {});\n");
+  repo.commit('Append and focus');
+  const r = runJson('change.mjs', ['--repo', repo.dir, '--base', 'main']);
+  assert.ok(ids(r, 'high').includes('migration-edited'));
+  assert.ok(ids(r, 'high').includes('focused-test'));
+});

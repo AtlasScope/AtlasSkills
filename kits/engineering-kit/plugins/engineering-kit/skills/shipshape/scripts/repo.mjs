@@ -145,7 +145,10 @@ async function main(argv) {
       b.ahead = ahead; b.behind = behind;
       if (ahead === 0) { if (!checkedOut.has(b.name)) groups.merged.push(label); continue; }
       const cherry = (git(repo, ['cherry', base, b.tip], { allowFail: true }) || '').split('\n').filter(Boolean);
-      if (cherry.length && cherry.every((l) => l.startsWith('-'))) { groups.equivalent.push(label); continue; }
+      // git cherry compares ordinary commits only. A merge commit on the branch can carry changes of its own
+      // (a conflict resolution, a file added during the merge), so a branch with one is never called equivalent.
+      const ownMerges = gitLine(repo, ['rev-list', '--merges', '--count', `${base}..${b.tip}`]) || '0';
+      if (cherry.length && cherry.every((l) => l.startsWith('-')) && Number(ownMerges) === 0) { groups.equivalent.push(label); continue; }
       const pr = mergedPrs && mergedPrs.find((p) => p.headRefOid === b.tip);
       if (pr) { groups.mergedPr.push(`${label}, merged as pull request #${pr.number}`); continue; }
       const prByName = mergedPrs && mergedPrs.find((p) => p.headRefName === b.name);

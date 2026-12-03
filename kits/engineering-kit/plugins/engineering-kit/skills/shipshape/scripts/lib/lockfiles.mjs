@@ -138,16 +138,26 @@ export function readTomlLock(text, kind) {
 }
 
 export function readRequirements(text) {
-  const packages = []; const loose = [];
+  const packages = []; const loose = []; let otherIndex = false; let includes = false;
   for (const rawLine of text.replace(/\\\r?\n/g, ' ').split(/\r?\n/)) {
     const line = rawLine.replace(/(^|\s)#.*$/, '').trim();
     if (!line) continue;
+    // An index or links option means some of these packages may come from a private index. Which ones cannot be told
+    // from this file, so none of them is treated as public, and none is sent anywhere.
+    const index = /(?:^|\s)(?:-i|--index-url|--extra-index-url|-f|--find-links)(?:\s+|=)(\S+)/.exec(line);
+    if (index && !/^https:\/\/(?:pypi\.org|files\.pythonhosted\.org)\//.test(index[1])) otherIndex = true;
+    if (/^(?:-r|--requirement|-c|--constraint)\b/.test(line)) includes = true;
     if (/^(-r|--requirement|-c|--constraint|-e|--editable|-i|--index-url|--extra-index-url|-f|--find-links|--hash)\b/.test(line) || /^(git\+|https?:|file:|\.{0,2}\/)/.test(line) || / @ /.test(line)) { loose.push(line.split(/\s/).slice(0, 2).join(' ')); continue; }
     const m = /^([A-Za-z0-9][A-Za-z0-9._-]*)(\[[^\]]*\])?\s*(===?)\s*([A-Za-z0-9.!+*_-]+)/.exec(line);
     if (m && !m[4].includes('*')) packages.push({ name: m[1].toLowerCase().replace(/[-_.]+/g, '-'), version: m[4], ecosystem: 'PyPI', source: 'PyPI', registry: true, integrity: /--hash=/.test(line) ? 'present' : null, installScript: null, direct: true, dev: null });
     else loose.push(line.split(/[;\s]/)[0]);
   }
-  return { format: 'requirements.txt', packages, directSpecs: null, loose, notes: [] };
+  const notes = [];
+  if (otherIndex) {
+    for (const p of packages) { p.registry = false; p.source = 'an index named in the requirements file'; }
+    notes.push('requirements.txt names its own package index, so its packages are not treated as public and are not looked up.');
+  } else if (includes) notes.push('requirements.txt includes another file, which may name a private index; only this file was read.');
+  return { format: 'requirements.txt', packages, directSpecs: null, loose, notes };
 }
 
 export const LOCK_READERS = {

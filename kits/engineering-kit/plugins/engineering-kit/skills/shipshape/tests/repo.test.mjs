@@ -153,3 +153,24 @@ test('running it changes nothing: files, refs, index, stash and worktree records
   run('repo.mjs', ['--repo', planted.dir]);
   assert.equal(snapshot(parent), before);
 });
+
+test('a branch whose merge commit carries its own change is not called equivalent', () => {
+  const repo = makeRepo(tempDir());
+  repo.write('a.txt', 'one\n');
+  repo.commit('Start');
+  repo.run(['checkout', '-q', '-b', 'feature/merge-only']);
+  repo.write('b.txt', 'feature\n');
+  const pick = repo.commit('Add b');
+  repo.run(['checkout', '-q', 'main']);
+  repo.run(['cherry-pick', pick]);
+  repo.write('c.txt', 'main\n');
+  repo.commit('Add c');
+  repo.run(['checkout', '-q', 'feature/merge-only']);
+  repo.run(['merge', '-q', '--no-ff', '--no-commit', 'main']);
+  repo.write('only-in-merge.txt', 'unique\n');
+  repo.commit('Merge main, with an extra file');
+  repo.run(['checkout', '-q', 'main']);
+  const r = runJson('repo.mjs', ['--repo', repo.dir, '--no-history']);
+  const eq = get(r, 'branches-equivalent');
+  assert.ok(!eq || !eq.items.some((i) => /feature\/merge-only/.test(i)));
+});
