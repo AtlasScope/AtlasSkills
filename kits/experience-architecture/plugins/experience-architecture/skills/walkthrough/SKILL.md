@@ -63,7 +63,7 @@ Before naming any problem, list the value and contracts a change must keep: what
 
 ## 5. Read the code to settle what you saw
 
-Open the source only for questions the pass raised: is the second navigation a phone layout of the first, does that separate page protect a permission, is the empty state missing or unreachable. Use `ea map` and the layer playbooks under `${CLAUDE_PLUGIN_ROOT}/references/layers/` as Diagnose does. An observation the code explains gets its cause. When the code appears to contradict what the browser did, keep the observation as it happened and record the disagreement as something to investigate: the deployment, stored state, a redirect or the revision may differ.
+Open the source only for questions the pass raised: is the second navigation a phone layout of the first, does that separate page protect a permission, is the empty state missing or unreachable. Use `ea map` and the layer playbooks under `${CLAUDE_PLUGIN_ROOT}/references/layers/` as Diagnose does. Check what you counted by hand against the source: `ea task . --path ...` for the steps, choices and fields of a journey you walked, `ea reach .` for pages you never arrived at, `ea names .` for a page that seemed to have two names (`${CLAUDE_PLUGIN_ROOT}/references/measure.md`). An observation the code explains gets its cause. When the code appears to contradict what the browser did, keep the observation as it happened and record the disagreement as something to investigate: the deployment, stored state, a redirect or the revision may differ.
 
 ## 6. Develop the direction, job by job
 

@@ -8,12 +8,12 @@ Seconds, no install, read-only. Writes:
 
 | File | What it is |
 |---|---|
-| `model.json` | Routes (path, kind, file, layouts, templates, params, inbound refs), redirects, auth guards, persistent chrome components, every navigation reference (file:line, kind push/replace/link/nav-item/redirect, target, resolved route, status ok/dead/redirected/dynamic), and signals |
+| `model.json` | Routes (path, kind, file, layouts, templates, params, inbound refs), redirects, auth guards, persistent chrome components, each page's form fields and heading, which pages show each shared link, every navigation reference (file:line, kind push/replace/link/nav-item/redirect, target, resolved route, status ok/dead/redirected/dynamic), and signals |
 | `summary.md` | Route table, redirects and guards, chrome table, signals grouped by area, unresolved dynamic targets |
 | `nav-graph.mmd` / `.dot` | Who links to what. Double-bracket nodes are chrome components; ✕ nodes are dead targets |
 | `sitemap-current.mmd` | URL tree; dashed nodes are URL prefixes with no page, yellow are orphans |
 
-Discovery covers Next.js App and Pages Router, React Router config objects and `<Route>` JSX (including `x/*` mounts with nested `<Routes>`), React Router 7 / Remix flat routes, and TanStack file routes. It follows `tsconfig`/`jsconfig` path aliases, nav-config arrays imported by nav components, and URL helper functions (`ticketUrl(id)`).
+Discovery covers plain HTML sites (one page per file, when no router is found), Next.js App and Pages Router, React Router config objects and `<Route>` JSX (including `x/*` mounts with nested `<Routes>`), React Router 7 / Remix flat routes, and TanStack file routes. It follows `tsconfig`/`jsconfig` path aliases, nav-config arrays imported by nav components, URL helper functions (`ticketUrl(id)`), and a path prefix a caller passes to a component (`base="/learn"`).
 
 Signal kinds, by area:
 
@@ -23,6 +23,17 @@ Signal kinds, by area:
 - **continuity**: `template-state`, `state-above-entity`, `global-entity-state`, `view-state-not-in-url`, `view-state-push`, `overlay-replace`, `overlay-not-in-url`, `in-app-back-push`, `nested-component`, `no-scroll-restoration`
 
 Signals are leads. Each carries `verify:` text saying how to confirm it. Read the cited lines before promoting one to a finding. Static analysis cannot see behavior that depends on runtime data, conditional rendering, CSS at a breakpoint, or code it cannot parse; dynamic navigation targets it could not resolve are listed at the end of `summary.md`.
+
+## Measure: `ea reach`, `ea task`, `ea names`, `ea diff`
+
+Static, read-only, print to the terminal, `--json` for data. Options and how to read each report are in `measure.md`.
+
+- `ea reach [root|model.json]`: clicks from the entry point to every page, pages no link reaches, dead ends, pages with a single way in.
+- `ea task [root|model.json] --path /a,/b,/c`: steps, choices and form fields along a task path; `--before` prints the change against an earlier map.
+- `ea names [root|model.json]`: pages called different things in navigation and headings, and names used for more than one page.
+- `ea diff <before> <after>`: what a restructure changed between two maps; `--ci` exits 1 on a regression.
+
+Each report ends with what the scan could not see. Quote that with the number.
 
 ## Browser: Playwright mode
 

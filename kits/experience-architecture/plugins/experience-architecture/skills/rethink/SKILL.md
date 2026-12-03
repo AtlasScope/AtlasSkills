@@ -46,6 +46,8 @@ Only hard constraints bind the options. If the owner set a constraint ("keep the
 
 ## 3. Decide what should exist
 
+Measure today's structure first: `ea reach .` (depth, unreached pages, dead ends, single ways in), `ea names .` (naming conflicts) and `ea task . --path ...` for each core loop. These numbers are the baseline every option is compared with; how to read them is in `${CLAUDE_PLUGIN_ROOT}/references/measure.md`.
+
 For every current page, give a verdict from `judgment.md` (keep, merge, demote, promote, move, retire) with its evidence, plus any destination that should be introduced. Then answer the bigger question: does the product's organising idea fit the shape of the users' work, and which alternative idea would fit better?
 
 ## 4. Two or three options that differ in kind
@@ -76,7 +78,7 @@ For the chosen option (or the recommendation, if the owner wants the plan first)
 
 ## 7. Implement only on a clear go
 
-Change the app only when the owner has picked an option and explicitly asked you to build it. Then: confirm the first step's scope, work on a new branch, one step per commit, and run the regression journeys with Verify after each step (`ea journey <spec> --ci`). Never remove old routes in the same step that adds their redirects. Preserve every hard constraint; if a step would weaken one, stop and say so.
+Change the app only when the owner has picked an option and explicitly asked you to build it. Then: save the map as it stands (`ea map . --out <out>/before`), confirm the first step's scope, work on a new branch, one step per commit, and after each step run `ea diff <out>/before/model.json . --mapping <mapping.json> --ci` and the regression journeys with Verify (`ea journey <spec> --ci`). When the work is done, `ea task . --path ... --before <out>/before/model.json` shows what each core loop gained. Never remove old routes in the same step that adds their redirects. Preserve every hard constraint; if a step would weaken one, stop and say so.
 
 ## Output
 

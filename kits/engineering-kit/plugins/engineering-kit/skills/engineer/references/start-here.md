@@ -56,9 +56,9 @@ The experience-architecture plugin in AtlasScope/agent-kit (separate install, se
 
 | Command | What it does | Covers |
 |---|---|---|
-| `/experience-architecture:diagnose` | Start here for any complaint about navigation, the Back button, filters, shared links or too many pages. Finds the causes, says whether the page structure is the problem, and checks its own file references before reporting. | `A08`, `R07`, `A01` |
-| `/experience-architecture:rethink` | For questions like whether a page should exist, where a feature belongs, or whether to add a tab. Gives a recommendation, and for a real structural problem two or three options with a clickable prototype and a move-over plan that keeps old links working. | `A08`, `A05` |
-| `/experience-architecture:verify` | Proves behaviour in a browser and saves the user journeys as a repeat check that ends PASS, FAIL or EXPLORATORY. Typed values and secrets stay out of the logs. | `R07`, `T01`, `G06` |
+| `/experience-architecture:diagnose` | Start here for any complaint about navigation, the Back button, filters, shared links or too many pages. Finds the causes, says whether the page structure is the problem, and checks its own file references before reporting. It counts from the source how many clicks each page is from the start, which pages nothing links to, and where one page goes by two names. | `A08`, `R07`, `A01` |
+| `/experience-architecture:rethink` | For questions like whether a page should exist, where a feature belongs, or whether to add a tab. Gives a recommendation, and for a real structural problem two or three options with a clickable prototype and a move-over plan that keeps old links working. It measures today's structure first, so each option is compared with real counts of clicks, steps and form fields. | `A08`, `A05` |
+| `/experience-architecture:verify` | Proves behaviour in a browser and saves the user journeys as a repeat check that ends PASS, FAIL or EXPLORATORY. After a restructure it also compares the map before and after: pages that lost their way in, moved further away or were renamed. Typed values and secrets stay out of the logs. | `R07`, `T01`, `G06` |
 | `/experience-architecture:walkthrough` | Uses the running app the way a newcomer would, then says what the product is for, what to keep and the most valuable change to make. Changes no code. |  |
 
 ### Built in and nearby

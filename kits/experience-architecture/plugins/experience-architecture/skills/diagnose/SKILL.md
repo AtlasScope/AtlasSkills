@@ -64,6 +64,8 @@ Merge everything into one ledger. Drop refuted signals with a one-line reason. C
 
 ## 5. Judge the structure
 
+Count before judging. `ea reach .` gives each page's distance from the entry point, pages no link reaches, dead ends and pages with a single way in. `ea names .` lists pages called different things and names used for more than one page. `ea task . --path /a,/b,/c` gives the steps, choices and fields of a core loop. Quote each number with its "Could not see" list (`${CLAUDE_PLUGIN_ROOT}/references/measure.md`); an unreached page beside unread links is a lead until a crawl or the code settles it.
+
 Read `${CLAUDE_PLUGIN_ROOT}/references/judgment.md` and give an explicit verdict, even for a narrow question:
 
 - **sound**: the problems are local; fix them in place;

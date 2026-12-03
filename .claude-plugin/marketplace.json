@@ -43,7 +43,7 @@
     {
       "name": "engineering-kit",
       "description": "Original engineering skills for AI coding agents. /engineer understands, diagnoses and fixes difficult codebases with evidence: what a change would reach, what the Git history shows, and before-and-after runs in throwaway copies. It also hunts a stubborn bug, works test-first, finds where restructuring pays and records decisions. /database investigates PostgreSQL read-only with bounded queries and reconciles disputed figures to an exact bridge. Both run only when you call them, unless you choose at install to let them start on their own.",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "source": "./kits/engineering-kit/plugins/engineering-kit",
       "category": "engineering",
       "homepage": "https://github.com/AtlasScope/agent-kit/tree/main/kits/engineering-kit",
@@ -57,8 +57,8 @@
     },
     {
       "name": "experience-architecture",
-      "description": "Find out why a web app's navigation, pages, links or Back button feel wrong, decide whether its structure should change, and prove it in a real browser. Diagnose, Rethink and Verify over a zero-dependency toolkit for route maps, browser journeys, prototypes and URL migrations, plus Walkthrough (preview), which learns the product by using it, says what it should become and can carry the improvement through. Strongest on React and Next.js.",
-      "version": "0.4.1",
+      "description": "Find out why a web app's navigation, pages, links or Back button feel wrong, decide whether its structure should change, and prove it in a real browser. Diagnose, Rethink and Verify over a zero-dependency toolkit for route maps, measurements (clicks to every page, unreachable pages, task steps and fields, naming conflicts, before and after a restructure), browser journeys, prototypes and URL migrations, plus Walkthrough (preview), which learns the product by using it, says what it should become and can carry the improvement through. Strongest on React and Next.js.",
+      "version": "0.5.0",
       "source": "./kits/experience-architecture/plugins/experience-architecture",
       "category": "engineering",
       "homepage": "https://github.com/AtlasScope/agent-kit/tree/main/kits/experience-architecture",

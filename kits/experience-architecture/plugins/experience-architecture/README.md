@@ -69,6 +69,10 @@ On the Bash PATH while the plugin is enabled (`node <plugin>/scripts/ea.mjs` wor
 
 ```
 ea map <app-root>            static model: routes, layouts, chrome, nav graph, ~30 kinds of signal
+ea reach <app-root>          clicks from the entry point to every page, pages no link reaches, dead ends, single ways in
+ea task <app-root> --path    steps, choices and form fields along a task path; --before prints the change
+ea names <app-root>          pages called different things, and names used for more than one page
+ea diff <before> <after>     what a restructure changed between two maps
 ea crawl <url>               runtime link graph by page region, dead pages, active-state conflicts, duplicates, mobile nav
 ea journey <spec.json>       step-by-step journeys with state snapshots, history reconstruction and anomaly checks
 ea probe                     the snapshot script, for driving any browser tool by hand
@@ -78,7 +82,9 @@ ea sitemap <model|proposal>  Mermaid site map
 ea migrate <model> <mapping> URL migration coverage, redirects, regression journeys
 ```
 
-Static discovery covers Next.js (App and Pages Router, route groups, parallel and intercepting routes, layouts and templates, `next.config` redirects, middleware guards), React Router (data-router objects, `<Route>` JSX, nested `x/*` mounts, `<Navigate>` redirects, loader guards), React Router 7 and Remix flat routes, and TanStack Router file routes. It follows path aliases, nav-config arrays and URL-helper functions. Other frameworks use the crawler and journeys, which work on any site.
+The four measuring commands (`reach`, `task`, `names`, `diff`) read source only, write nothing, print plain text or `--json`, and end every report with what they could not see, such as links built while the app runs. [`references/measure.md`](references/measure.md) has the options.
+
+Static discovery covers plain HTML sites, Next.js (App and Pages Router, route groups, parallel and intercepting routes, layouts and templates, `next.config` redirects, middleware guards), React Router (data-router objects, `<Route>` JSX, nested `x/*` mounts, `<Navigate>` redirects, loader guards), React Router 7 and Remix flat routes, and TanStack Router file routes. It follows path aliases, nav-config arrays, URL-helper functions and a path prefix a caller passes to a component. Other frameworks use the crawler and journeys, which work on any site.
 
 ## Requirements
 
@@ -100,6 +106,7 @@ Reports and artifacts go to `.experience-architecture/<date>-<topic>/` at the ap
 
 ## Limits
 
+- The measuring commands count what the source connects. A link in a shared component is counted on every page that imports it, and a link built at runtime is listed as unread, so "not reached" is a lead until a crawl confirms it.
 - Static signals are leads. Conditional rendering, CSS breakpoints, runtime data and unparseable code hide things from it; findings are confirmed in code or in the browser before they are reported.
 - Route discovery for frameworks outside the list above is manual; the crawler only finds what is linked.
 - Journeys cannot judge visual design, and they only exercise the paths someone wrote down. The automatic checks catch generic breakage, not product-specific promises.
