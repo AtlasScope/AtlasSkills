@@ -219,8 +219,15 @@ export function makeWalkthrough(stepsFile, opts = {}) {
   const script = buildScript(data, name, path.basename(abs));
   const secretFiles = [...new Set(data.steps.filter((s) => s.secret).map((s) => s.secret.save_to))];
   if (!opts.lint) {
+    // The path check above is on names only. A link at the output, or a linked folder on the way to it,
+    // would send the write somewhere else (a git hook, for one), so both are refused.
     fs.mkdirSync(path.dirname(out), { recursive: true });
-    fs.writeFileSync(out, script, { mode: 0o755 });
+    const realFolder = fs.realpathSync(folder);
+    const realRel = path.relative(realFolder, fs.realpathSync(path.dirname(out)));
+    if (realRel.startsWith('..') || path.isAbsolute(realRel)) return { errors: [`--out must stay inside ${folder}; a linked folder leads out of it`] };
+    const existing = fs.lstatSync(out, { throwIfNoEntry: false });
+    if (existing && !existing.isFile()) return { errors: [`${path.basename(out)} is a link or not a plain file; remove it and run this again`] };
+    fs.writeFileSync(out, script, { mode: 0o755, flag: existing ? 'w' : 'wx' });
   }
   return { errors: [], out, script, steps: data.steps.length, state: path.join(path.dirname(out), `${name}.state`), secretFiles };
 }

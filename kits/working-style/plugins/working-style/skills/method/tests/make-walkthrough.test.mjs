@@ -165,3 +165,20 @@ test('--redo asks for a step again even when its check still passes', () => {
   assert.equal(fs.readFileSync(path.join(dir, '.env.local'), 'utf8'), `SHOP_API_KEY=${next}\n`);
   assert.ok(!(r.stdout + r.stderr).includes(next));
 });
+
+test('the script is not written through a link', () => {
+  const dir = folder();
+  const target = path.join(dir, 'elsewhere');
+  fs.writeFileSync(target, 'untouched');
+  fs.symlinkSync(target, path.join(dir, 'shop.sh'));
+  const r = makeWalkthrough(path.join(dir, 'shop.steps.json'));
+  assert.match(r.errors.join(' '), /link/);
+  assert.equal(fs.readFileSync(target, 'utf8'), 'untouched');
+
+  const dir2 = folder();
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'method-outside-'));
+  fs.symlinkSync(outside, path.join(dir2, 'sub'));
+  const r2 = makeWalkthrough(path.join(dir2, 'shop.steps.json'), { out: 'sub/shop.sh' });
+  assert.match(r2.errors.join(' '), /linked folder/);
+  assert.deepEqual(fs.readdirSync(outside), []);
+});
