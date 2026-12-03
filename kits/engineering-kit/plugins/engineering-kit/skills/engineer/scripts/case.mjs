@@ -15,7 +15,8 @@
 //     "copy": ["site/node_modules"],      optional: the same two forms, copied into each clone instead of linked. Use it
 //                                         when a tool refuses files outside its project: Next.js with Turbopack fails
 //                                         on a linked node_modules, because the link leads out of the clone
-//     "env": "inherit",                   or "minimal" (PATH, HOME, temp and locale only)
+//     "env": "guarded",                   the default: the environment without credential-like variables;
+//                                         "inherit" passes everything, "minimal" only PATH, HOME, temp and locale
 //     "timeout": 120,                     seconds per step
 //     "steps": [
 //       { "id": "fresh", "run": ["node", "library/check.mjs"], "expect": { "exit": 0, "unchanged": true, "writes": 0 } },
@@ -38,7 +39,8 @@
 //
 // The copies live in the system temp folder and are deleted afterwards (--keep leaves them). Nothing is written
 // to the checkout itself, except through folders named in "link". This is isolation of files, not a sandbox:
-// commands keep network access, credentials in the environment and anything else the user's account allows.
+// commands keep network access and anything else the user's account allows. Variables whose names look like
+// credentials are withheld unless "env" is "inherit", and credentials are taken out of reported output.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -61,11 +63,11 @@ export function expectationsFor(step, variant) {
   return Object.keys(e).some((k) => VARIANTS.includes(k)) ? e[variant] || {} : e;
 }
 
-const git = (cwd, args, input) => execFileSync("git", ["-c", "core.quotepath=false", ...args], { cwd, encoding: "utf8", input, maxBuffer: 256 * 1024 * 1024, stdio: ["pipe", "pipe", "pipe"], env: { ...process.env, GIT_OPTIONAL_LOCKS: "0" } });
+export const git = (cwd, args, input) => execFileSync("git", ["-c", "core.quotepath=false", ...args], { cwd, encoding: "utf8", input, maxBuffer: 256 * 1024 * 1024, stdio: ["pipe", "pipe", "pipe"], env: { ...process.env, GIT_OPTIONAL_LOCKS: "0" } });
 const sha256 = (buf) => crypto.createHash("sha256").update(buf).digest("hex");
 const posix = (p) => p.split(path.sep).join("/");
 
-function repoName(root) {
+export function repoName(root) {
   try {
     const m = /[/:]([\w.-]+\/[\w.-]+?)(\.git)?$/.exec(git(root, ["remote", "get-url", "origin"]).trim());
     if (m) return m[1];
@@ -74,7 +76,7 @@ function repoName(root) {
 }
 
 /** A path inside the copy, refusing absolute paths and anything that climbs out of it. */
-function inside(base, rel) {
+export function inside(base, rel) {
   if (typeof rel !== "string" || !rel || path.isAbsolute(rel) || /^[a-z]:/i.test(rel) || rel.split(/[\\/]/).includes("..")) throw new Error(`Not a path inside the repository: ${rel}`);
   return path.join(base, ...rel.split("/"));
 }
@@ -84,7 +86,7 @@ function inside(base, rel) {
  * or a link a step left behind, can point anywhere, so a change, copy or link made through one could land outside
  * the copy. Every part of the path that exists is checked, the last one included.
  */
-function refuseLinks(base, rel, what) {
+export function refuseLinks(base, rel, what) {
   let at = base;
   for (const part of rel.split(WINDOWS ? /[\\/]/ : "/")) {
     at = path.join(at, part);
@@ -136,13 +138,13 @@ export function validate(spec) {
     if (placed.has(rel)) fail(`${rel} is named twice in link and copy`);
     placed.add(rel);
   }
-  if (spec.env !== undefined && !["inherit", "minimal"].includes(spec.env)) fail('"env" is "inherit" or "minimal"');
+  if (spec.env !== undefined && !["guarded", "inherit", "minimal"].includes(spec.env)) fail('"env" is "guarded", "inherit" or "minimal"');
   if (spec.timeout !== undefined && !(Number.isFinite(spec.timeout) && spec.timeout > 0 && spec.timeout <= 3600)) fail('"timeout" is 1 to 3600 seconds');
   return spec;
 }
 
 /** A throwaway copy of the repository at a revision, or at the checkout's current working tree. */
-function makeCopy(root, ref, dir) {
+export function makeCopy(root, ref, dir) {
   const head = git(root, ["rev-parse", "HEAD"]).trim();
   const working = ref === "working-tree";
   const revision = working ? head : git(root, ["rev-parse", "--verify", "--end-of-options", `${ref}^{commit}`]).trim();
@@ -191,13 +193,46 @@ function snapshot(dir) {
   return out;
 }
 
-function environment(kind, home) {
+/** Names that usually hold a credential or a live connection: tokens, keys, passwords, database and webhook addresses. */
+const SECRET_NAME = /(TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|PRIVATE|API_?KEY|_KEY$|^KEY$|AUTH|DATABASE_URL|_DSN$|CONNECTION_STRING|WEBHOOK|EDGE_CONFIG|COOKIE)/i;
+export const looksSecret = (name) => SECRET_NAME.test(name) && name !== "SSH_AUTH_SOCK";
+export const withheldNames = () => Object.keys(process.env).filter(looksSecret).sort();
+
+/**
+ * The environment a command gets. "guarded" (the default) is the caller's environment without the variables
+ * whose names look like credentials, so a test run cannot reach a live database or service by accident.
+ * "inherit" passes everything; "minimal" passes PATH, HOME, temp and locale only.
+ */
+export function environment(kind = "guarded", home) {
   const base = kind === "minimal"
     ? Object.fromEntries(["PATH", "Path", "SystemRoot", "SYSTEMROOT", "ComSpec", "PATHEXT", "TEMP", "TMP", "TMPDIR", "LANG"].filter((k) => process.env[k] !== undefined).map((k) => [k, process.env[k]]))
     : { ...process.env };
   if (kind === "minimal") { base.HOME = home; base.USERPROFILE = home; }
+  if (kind === "guarded") for (const k of Object.keys(base)) if (looksSecret(k)) delete base[k];
   delete base.NODE_OPTIONS;
   return base;
+}
+
+/** One sentence for a report's limits: what the command could and could not see. */
+export function envNote(kind = "guarded") {
+  if (kind === "inherit") return "The command ran with the full environment, credentials included.";
+  if (kind === "minimal") return "The command ran with a minimal environment (PATH, HOME, temp and locale).";
+  const n = withheldNames().length;
+  return n ? `${n} environment variable(s) with credential-like names were withheld from the command (--with-secrets, or "env": "inherit" in a case file, passes them).` : "No environment variable with a credential-like name was set, so none was withheld.";
+}
+
+const TOKEN_SHAPES = [
+  /\b(?:sk|pk|rk)[-_](?:live|test|proj|ant)?[-_]?[A-Za-z0-9_-]{16,}/g, /\bgh[pousr]_[A-Za-z0-9]{20,}/g, /\bgithub_pat_[A-Za-z0-9_]{20,}/g,
+  /\bAKIA[0-9A-Z]{16}\b/g, /\bxox[abprs]-[A-Za-z0-9-]{10,}/g, /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{6,}/g,
+  /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g,
+];
+/** Take credentials out of text before it is reported: values of credential-named variables, common token shapes, passwords in URLs. */
+export function redact(text) {
+  let t = String(text ?? "");
+  for (const k of withheldNames()) { const v = process.env[k]; if (v && v.length >= 8) t = t.split(v).join(`<${k} withheld>`); }
+  for (const re of TOKEN_SHAPES) t = t.replace(re, "<credential withheld>");
+  t = t.replace(/\b([a-z][a-z0-9+.-]*:\/\/[^\s:/@]+):[^\s@/]+@/gi, "$1:<withheld>@");
+  return t.replace(/\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{12,}/g, "$1 <withheld>");
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -260,7 +295,7 @@ const groupAlive = (g) => { try { process.kill(-g, 0); return true; } catch { re
  * process group of its own, so it and everything it started can be stopped together; whatever is still running
  * when it ends is stopped before the result is returned.
  */
-function execute(run, { cwd, env, timeout, logFile }) {
+export function execute(run, { cwd, env, timeout, logFile }) {
   return new Promise((resolve) => {
     const opts = { cwd, env, detached: !WINDOWS, windowsHide: true };
     const child = typeof run === "string" ? spawn(run, { ...opts, shell: true }) : spawn(run[0], run.slice(1), opts);
@@ -292,6 +327,55 @@ function execute(run, { cwd, env, timeout, logFile }) {
   });
 }
 
+/**
+ * Run one command in a folder with a timeout in seconds, without the write tracer: for the instruments that
+ * only need the exit code, the output and the time (repeat.mjs, bisect.mjs, redgreen.mjs).
+ */
+export async function runCommand(run, { cwd, env = environment("guarded"), timeout = 120 }) {
+  // The tracer is loaded only so that Node children the command detaches are recorded and can be stopped afterwards.
+  const logDir = fs.mkdtempSync(path.join(os.tmpdir(), "engineer-run-")), logFile = path.join(logDir, "events.log");
+  fs.writeFileSync(logFile, "");
+  try {
+    const started = process.hrtime.bigint();
+    const res = await execute(run, { cwd, env: { ...env, ENGINEER_CASE_LOG: logFile, NODE_OPTIONS: `--require=${JSON.stringify(TRACER)}` }, timeout: timeout * 1000, logFile });
+    return { exit: res.status, signal: res.signal || null, error: res.error, ms: Number((process.hrtime.bigint() - started) / 1000000n), stdout: res.stdout, stderr: res.stderr, leftRunning: res.leftRunning };
+  } finally { fs.rmSync(logDir, { recursive: true, force: true, maxRetries: 3 }); }
+}
+
+/** Output with the copy's own folder written as <copy>, the home folder as ~ and credentials withheld, so reports carry neither temp paths nor secrets. */
+export function scrubPaths(text, dirs) {
+  let t = redact(text);
+  for (const [from, to] of [...dirs.map((d) => [d, "<copy>"]), [os.homedir(), "~"]]) if (from) t = t.split(from).join(to);
+  return t;
+}
+
+/** Keep the start and the end of long output: errors come first, summaries last. */
+export const clip = (t) => (t.length > OUTPUT_MAX ? `${t.slice(0, 1000)}\n... (${t.length - OUTPUT_MAX} characters left out) ...\n${t.slice(-(OUTPUT_MAX - 1000))}` : t);
+
+/** Put the folders named in "link" and "copy" (ignored ones such as node_modules) into a copy. */
+export function placeFolders(root, dir, spec) {
+  for (const how of ["link", "copy"]) for (const l of spec[how] || []) {
+    const rel = typeof l === "string" ? l : l.path;
+    const src = typeof l === "string" ? inside(root, l) : path.resolve(root, l.from);
+    if (!fs.existsSync(src)) throw new Error(`${how} ${rel}: ${typeof l === "string" ? "not in the checkout" : `${l.from} does not exist`}`);
+    const dst = inside(dir, rel);
+    refuseLinks(dir, rel, `${how} ${rel}`);
+    if (fs.existsSync(dst)) throw new Error(`${how} ${rel}: the copy already has it; ${how} only ignored folders such as node_modules`);
+    fs.mkdirSync(path.dirname(dst), { recursive: true });
+    if (how === "link") fs.symlinkSync(src, dst, process.platform === "win32" ? "junction" : "dir");
+    // Links inside the folder (node_modules/.bin) keep their own targets, so they stay inside the clone too.
+    else fs.cpSync(src, dst, { recursive: true, verbatimSymlinks: true, mode: fs.constants.COPYFILE_FICLONE });
+  }
+}
+
+/** The steps lead process groups of their own, out of reach of the terminal's Ctrl-C: stop them with the program. */
+export function stopOnSignal() {
+  if (!WINDOWS) for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"]) process.once(sig, () => {
+    for (const g of active) try { process.kill(-g, "SIGKILL"); } catch { /* gone */ }
+    process.kill(process.pid, sig);
+  });
+}
+
 async function runStep(dir, spec, step, variant, logFile, home) {
   const where = `step ${step.id} (${variant})`;
   for (const c of step.change || []) { const verb = ["write", "append", "delete"].find((k) => k in c); refuseLinks(dir, c[verb], `${where}: ${verb} ${c[verb]}`); }
@@ -307,7 +391,7 @@ async function runStep(dir, spec, step, variant, logFile, home) {
   }
   const before = snapshot(dir);
   fs.writeFileSync(logFile, "");
-  const env = { ...environment(spec.env || "inherit", home), ENGINEER_CASE_LOG: logFile, NODE_OPTIONS: `--require=${JSON.stringify(TRACER)}` };
+  const env = { ...environment(spec.env || "guarded", home), ENGINEER_CASE_LOG: logFile, NODE_OPTIONS: `--require=${JSON.stringify(TRACER)}` };
   const cwd = step.cwd ? inside(dir, step.cwd) : dir;
   const timeout = (spec.timeout || 120) * 1000;
   const started = process.hrtime.bigint();
@@ -344,13 +428,8 @@ async function runStep(dir, spec, step, variant, logFile, home) {
   const project = [...written.keys()].filter((f) => before.has(f) || after.has(f));
   const trackedWrites = project.filter((f) => before.has(f));
   const sameBytes = trackedWrites.filter((f) => after.has(f) && before.get(f) === after.get(f) && !after.get(f).startsWith(UNREADABLE));
-  const scrub = (s) => {
-    let t = String(s ?? "");
-    for (const [from, to] of [[realDir, "<copy>"], [dir, "<copy>"], [os.homedir(), "~"]]) if (from) t = t.split(from).join(to);
-    return t;
-  };
-  // keep the start and the end: errors come first, summaries last
-  const trim = (t) => (t.length > OUTPUT_MAX ? `${t.slice(0, 1000)}\n... (${t.length - OUTPUT_MAX} characters left out) ...\n${t.slice(-(OUTPUT_MAX - 1000))}` : t);
+  const scrub = (s) => scrubPaths(s, [realDir, dir]);
+  const trim = clip;
   const result = {
     exit: res.status,
     signal: res.signal || null,
@@ -390,18 +469,7 @@ export async function runCase(root, spec, { keep = false } = {}) {
     for (const [name, ref] of variants) {
       const dir = path.join(base, name);
       const copy = makeCopy(root, ref, dir);
-      for (const how of ["link", "copy"]) for (const l of spec[how] || []) {
-        const rel = typeof l === "string" ? l : l.path;
-        const src = typeof l === "string" ? inside(root, l) : path.resolve(root, l.from);
-        if (!fs.existsSync(src)) throw new Error(`${how} ${rel}: ${typeof l === "string" ? "not in the checkout" : `${l.from} does not exist`}`);
-        const dst = inside(dir, rel);
-        refuseLinks(dir, rel, `${how} ${rel}`);
-        if (fs.existsSync(dst)) throw new Error(`${how} ${rel}: the copy already has it; ${how} only ignored folders such as node_modules`);
-        fs.mkdirSync(path.dirname(dst), { recursive: true });
-        if (how === "link") fs.symlinkSync(src, dst, process.platform === "win32" ? "junction" : "dir");
-        // Links inside the folder (node_modules/.bin) keep their own targets, so they stay inside the clone too.
-        else fs.cpSync(src, dst, { recursive: true, verbatimSymlinks: true, mode: fs.constants.COPYFILE_FICLONE });
-      }
+      placeFolders(root, dir, spec);
       out.variants[name] = { ref, revision: copy.revision, workingTree: copy.working, uncommittedFiles: copy.changed, ...(keep ? { copy: dir } : {}) };
       const home = path.join(base, `${name}-home`);
       fs.mkdirSync(home);
@@ -430,7 +498,7 @@ function summarize(step, name, r) {
 }
 
 export function report(root, spec, out) {
-  const limits = "Each variant ran in its own temporary clone of the repository (a candidate \"working-tree\" includes uncommitted and untracked, unignored files). File effects are measured two ways: before-and-after hashes of every project file, which see any program, and a write tracer loaded into Node processes, which also sees writes that left the bytes unchanged but misses non-Node programs. Commands kept network access and the environment" + (spec.env === "minimal" ? " minus all but PATH, temp and locale variables" : "") + "; folders named in link were shared with the checkout, and folders named in copy were copied from it. When a step's program ended or timed out, anything it had started that was still running was stopped before the files were compared" + (WINDOWS ? " (on Windows only at a timeout, through taskkill /T)" : "; a program that put itself in a new session after its parent exited, outside Node, could escape that") + ". One run per step: timing is not a benchmark, and a flaky command needs repeated runs.";
+  const limits = envNote(spec.env || "guarded") + " Each variant ran in its own temporary clone of the repository (a candidate \"working-tree\" includes uncommitted and untracked, unignored files). File effects are measured two ways: before-and-after hashes of every project file, which see any program, and a write tracer loaded into Node processes, which also sees writes that left the bytes unchanged but misses non-Node programs. Commands kept network access and the environment" + (spec.env === "minimal" ? " minus all but PATH, temp and locale variables" : "") + "; folders named in link were shared with the checkout, and folders named in copy were copied from it. When a step's program ended or timed out, anything it had started that was still running was stopped before the files were compared" + (WINDOWS ? " (on Windows only at a timeout, through taskkill /T)" : "; a program that put itself in a new session after its parent exited, outside Node, could escape that") + ". One run per step: timing is not a benchmark, and a flaky command needs repeated runs.";
   const subjects = new Map(), observations = [];
   const subj = (kind, key, label) => { if (!subjects.has(`${kind}:${key}`)) subjects.set(`${kind}:${key}`, { kind, key, label }); return key; };
   for (const step of out.steps) {
@@ -497,11 +565,7 @@ async function main(argv) {
   if (files.length !== 1) throw new Error("Usage: node case.mjs <case.json> [--json] [--keep]");
   const spec = JSON.parse(fs.readFileSync(files[0], "utf8"));
   const root = fs.realpathSync(git(process.cwd(), ["rev-parse", "--show-toplevel"]).trim());
-  // the steps lead process groups of their own, out of reach of the terminal's Ctrl-C: stop them with the case
-  if (!WINDOWS) for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"]) process.once(sig, () => {
-    for (const g of active) try { process.kill(-g, "SIGKILL"); } catch { /* gone */ }
-    process.kill(process.pid, sig);
-  });
+  stopOnSignal();
   const out = await runCase(root, spec, { keep: argv.includes("--keep") });
   const r = report(root, spec, out);
   process.stdout.write((argv.includes("--json") ? JSON.stringify(r, null, 2) : toText(r)) + "\n");

@@ -1,6 +1,6 @@
 # Diagnosis
 
-Use this when behavior is wrong, slow or unreliable and the cause is not obvious. A small obvious bug needs a failing test and a fix. For a long hunt, the kit's `/diagnosing-bugs` gives a stricter loop.
+Use this when behavior is wrong, slow or unreliable and the cause is not obvious. A small obvious bug needs a failing test and a fix. When a first look has not found it, or it comes and goes, switch to the full loop in `hunt.md`.
 
 ## Explanations before fixes
 
@@ -14,7 +14,7 @@ Preserve the failing state before touching it: the inputs, the revision, the use
 
 `scripts/case.mjs` runs the same steps against a baseline and a candidate, each in its own temporary clone, and records exit codes, output, which project files changed, and which were written even with identical bytes. Reach for it when the question is what a command does to the files it touches, when a fix must keep a failure visible, or when "it passed the second time" needs explaining. Add a known-good control and a deliberately broken one when you need to know whether a check can fail at all.
 
-When the failing input is large, shrink it while it still fails. When the failure is intermittent, find the states and transitions and look for the interleaving that produces the bad state: a duplicate delivery, out-of-order events, two writers, a retry after a partial commit, a stale read. A controllable clock or a barrier reproduces timing better than sleeps. Between a known good and a known bad revision, `git bisect` narrows the change; read the diff before calling it the cause.
+When the failing input is large, shrink it while it still fails. When the failure is intermittent, find the states and transitions and look for the interleaving that produces the bad state: a duplicate delivery, out-of-order events, two writers, a retry after a partial commit, a stale read. A controllable clock or a barrier reproduces timing better than sleeps. Between a known good and a known bad revision, `scripts/bisect.mjs` finds the first failing commit in a throwaway clone; read the diff before calling it the cause. `scripts/repeat.mjs` says how often an intermittent failure really happens, and how many clean runs a fix needs before it means anything.
 
 ## Speed
 

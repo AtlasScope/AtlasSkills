@@ -520,7 +520,7 @@ export function exportNamesOf(toks, defs, name) {
 }
 
 /** The token range of a definition's body: braces after a function head, or the initializer of a const. */
-function bodyRange(toks, at) {
+export function bodyRange(toks, at) {
   for (let j = at + 1; j < toks.length && j < at + 200; j++) {
     const v = toks[j].t === "p" ? toks[j].v : null;
     if (v === "(" || v === "[" || v === "<") { j = matching(toks, j); continue; }

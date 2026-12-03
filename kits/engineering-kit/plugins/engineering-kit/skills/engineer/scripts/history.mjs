@@ -60,8 +60,11 @@ export function collect(root, { ref = "HEAD", limit = 300, since = null } = {}) 
 
 const within = (p, t) => (t.endsWith("/") ? p.startsWith(t) : p === t);
 
+/** How many times more often two things changed together than their separate rates predict: (together / a) / (b / n). */
+export const lift = (together, a, b, n) => (together / a) / (b / n);
+
 /** Paths whose first lines say they are generated, plus any named on the command line. */
-function generatedPaths(root, paths, extra) {
+export function generatedPaths(root, paths, extra) {
   const out = new Set(extra);
   for (const p of paths) {
     try {
@@ -116,7 +119,7 @@ export function analyze(history, targets, { maxFiles = 50, minSupport = 2, top =
     const k = shas.length, b = counts.get(p);
     // with the current tree's structure: a co-change with no relationship the program can see is the one worth reading
     const link = links ? links.get(p) ?? null : undefined;
-    related.push({ path: p, support: k, targetCommits: n, otherCommits: b, eligible: N, together: k / n, baseRate: b / N, lift: (k / n) / (b / N), commits: shas, generated: isGen, gone: !exists(p), ...(link !== undefined ? { link } : {}) });
+    related.push({ path: p, support: k, targetCommits: n, otherCommits: b, eligible: N, together: k / n, baseRate: b / N, lift: lift(k, n, b, N), commits: shas, generated: isGen, gone: !exists(p), ...(link !== undefined ? { link } : {}) });
   }
   related.sort((a, b) => b.support - a.support || b.lift - a.lift || a.path.localeCompare(b.path));
   // each pair of targets
@@ -125,7 +128,7 @@ export function analyze(history, targets, { maxFiles = 50, minSupport = 2, top =
     const a = targets[i], b = targets[j];
     const na = eligible.filter((c) => touches(c, a)).length, nb = eligible.filter((c) => touches(c, b)).length;
     const both = eligible.filter((c) => touches(c, a) && touches(c, b));
-    pairs.push({ a, b, aCommits: na, bCommits: nb, both: both.length, eligible: N, lift: na && nb ? (both.length / na) / (nb / N) : null, commits: both.map((c) => c.sha) });
+    pairs.push({ a, b, aCommits: na, bCommits: nb, both: both.length, eligible: N, lift: na && nb ? lift(both.length, na, nb, N) : null, commits: both.map((c) => c.sha) });
   }
   const window = {
     commits: history.commits.length,
