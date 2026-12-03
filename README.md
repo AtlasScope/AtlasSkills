@@ -18,13 +18,13 @@ Used the design or engineering kit before version 2.0.0? Each kit's README lists
 
 ## What's inside
 
-Agent Kit has 5 kits (17 skills total) and 234 library entries.
+Agent Kit has 5 kits (19 skills total) and 236 library entries.
 
 | Kit | Skills | What it does |
 |---|---|---|
 | [design-kit](kits/design-kit) | 4 | `/keen` gives a product an original look, or finds what is wrong with a screen and fixes it, across 22 jobs from critique and audit to layout, type, colour, words and polish. `/studio` opens a live page for choosing colours, type, buttons and other parts by looking at real options. Includes `/fix-writing` and `/design-setup`. All four are original to Agent Kit. |
 | [motion-kit](kits/motion-kit) | 1 | `/motion` sets up a motion system, storyboards a sequence, builds an animation, and reviews or fixes existing motion using code scans and browser frame captures. |
-| [engineering-kit](kits/engineering-kit) | 3 | `/engineer` understands, diagnoses and fixes difficult codebases with evidence. It also hunts a stubborn bug, works test-first, finds where restructuring pays and records decisions. `/database` picks and runs a read-only PostgreSQL investigation. Includes `/engineering-setup`. All three are original to Agent Kit. |
+| [engineering-kit](kits/engineering-kit) | 4 | `/engineer` understands, diagnoses and fixes difficult codebases with evidence. It also hunts a stubborn bug, works test-first, finds where restructuring pays and records decisions. `/database` picks and runs a read-only PostgreSQL investigation. `/shipshape` says whether a change is ready to ship, confirms a release is live, undoes one and checks a project's health, with scripts that report from git, lockfiles and workflow files. Includes `/engineering-setup`. All four are original to Agent Kit. |
 | [experience-architecture](kits/experience-architecture) | 5 | `diagnose`, `rethink`, `verify`, and `walkthrough` (preview) inspect and test how a web app's pages, navigation, URLs, and Back button hang together. `/traction` works on whether people start, reach the product's value, come back and pay, with scripts that read funnels, retention, A/B tests and landing pages. |
 | [working-style](kits/working-style) | 5 | `/ceo` explains in plain English, `/recommend` makes the call, `/harsh-review` gives direct critique, and `/viewport-proof` checks a screen across sizes. `/method` runs one of seven working methods: a plan interview, a questionnaire for someone else, sourced research, a retro, a plainer second explanation, a guided walkthrough, or a document agents read. |
 

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Shipshape"
+  short_description: "Ship a change safely and check a project's health"
+  default_prompt: "Use $shipshape to tell me whether this change is ready to ship and what it could break."
+
+policy:
+  allow_implicit_invocation: false

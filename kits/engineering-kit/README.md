@@ -2,7 +2,7 @@
 
 The **Engineering Kit** plugin is in [`plugins/engineering-kit`](plugins/engineering-kit/README.md), with its README. That folder is what Claude Code, Codex and the plugin directory install.
 
-Version 2.0.0 ships three skills, all written for Agent Kit: `/engineer`, `/database` and `/engineering-setup`. It no longer ships skills by other authors. Matt Pocock, whose 14 skills it used to carry, is credited under "Inspired by" in [CREDITS.md](../../CREDITS.md).
+The kit ships four skills, all written for Agent Kit: `/engineer`, `/database`, `/shipshape` and `/engineering-setup`. `/shipshape` joined in version 2.1.0. Since version 2.0.0 the kit ships no skills by other authors. Matt Pocock, whose 14 skills it used to carry, is credited under "Inspired by" in [CREDITS.md](../../CREDITS.md).
 
 ## Install
 
