@@ -381,6 +381,18 @@ SVG counts: drawn fills, strokes, text and gradients join the readings, and `gra
 
 A default is not a fault. It is a choice nobody made, and the list is a smoke alarm for a dozen common habits. It cannot see an idea, craft or fitness for the people using the product, so an empty list is never reported as evidence that a design is good. Jobs report defaults only when they are relevant to what the person asked.
 
+### Colour, stress and phone
+
+Three more instruments answer questions that reading code cannot. Each file's opening comment is its manual.
+
+| Instrument | What it answers | Used by |
+|---|---|---|
+| `node <skill-dir>/scripts/colour.mjs <command>` | Runs in the terminal, not the page. `show` a colour in every notation and whether an ordinary screen can show it; `contrast` and `matrix` for pairs; `fix` for the nearest lightness that passes with the hue kept; `ramp` and `neutrals` for an even scale from one colour; `blind` for colours that merge for colour-blind people; `scan <folder>` for every colour written in the source, grouped by look | `colour`, `audit`, `extract`, `document`, `create` |
+| `node <skill-dir>/scripts/stress.mjs <case>` | Prints a script for the page. Swaps the screen's short text for worst-case text (`long`, `unbroken`, `short`, `scripts`, `numbers`) and reports what is cut off, spills, overlaps or scrolls sideways. `stress.mjs restore` puts the words back | `harden`, `adapt`, `polish` |
+| `node <skill-dir>/scripts/phone.mjs` | Prints a script for the page. At a phone size, finds what makes a website feel like a website on a phone: blocked zoom, `vh` heights, fields that zoom or raise the wrong keyboard, bars with no room for the notch, scroll that leaks to the page behind, hover that sticks | `adapt`, `audit`, `harden` |
+
+A colour value, a contrast ratio or a scale that goes into a file comes from `colour.mjs`, never from memory. Models misremember colour arithmetic with confidence.
+
 ## Sources
 
-Keen's jobs are written from published standards and platform guidance, named in each job file: the Web Content Accessibility Guidelines 2.2, Apple's Human Interface Guidelines, Material Design, Jakob Nielsen's ten usability heuristics, Google's Core Web Vitals, the Gestalt principles of grouping, Nielsen's response-time limits, and the CSS Color specification. The creative kernel and its craft cards draw on design research (on design fixation, analogy and parallel prototyping), on the typographic and graphic design canon (Bringhurst, Müller-Brockmann, Gerstner, Albers, Tufte, Bertin) and on primary technical sources (OKLab, CSS Fonts and Text Level 4); each card names its own.
+Keen's jobs are written from published standards and platform guidance, named in each job file: the Web Content Accessibility Guidelines 2.2, Apple's Human Interface Guidelines, Material Design, Jakob Nielsen's ten usability heuristics, Google's Core Web Vitals, the Gestalt principles of grouping, Nielsen's response-time limits, the CSS Color, Values and Units, Media Queries and Overscroll Behavior specifications, and Machado, Oliveira and Fernandes's model of colour-blindness (2009). The creative kernel and its craft cards draw on design research (on design fixation, analogy and parallel prototyping), on the typographic and graphic design canon (Bringhurst, Müller-Brockmann, Gerstner, Albers, Tufte, Bertin) and on primary technical sources (OKLab, CSS Fonts and Text Level 4); each card names its own.

@@ -1,0 +1,1 @@
+{ "name": "Cards", "order": 100, "css": ["cards.css"], "js": ["module.js"] }

@@ -24,6 +24,7 @@ Match their words to one mode. Say which one in the first line. They never need 
 | "animate this", "add a transition", "make the sheet draggable", "this button feels dead" | **build** | Edits code |
 | "review our animations", "is this motion any good", "where should things move" | **review** | Report only |
 | "it stutters", "it flickers", "the exit doesn't play", "it feels slow, off, cheap" | **fix** | Diagnoses first, then edits |
+| "what is that effect called", "the bouncy thing when a menu opens", "like when you pull too far on iPhone" | **name** | Report only |
 | `/motion` alone | **status** | Report only |
 
 If the request fits two modes that do different things to files (a review or a fix?), ask the one question that separates them and stop. A request to make one screen "feel better" is **review** scoped to that screen.
@@ -88,6 +89,10 @@ Read-only. Read [references/review.md](references/review.md).
 4. Report in this order: **Cut** (motion with no job), **Broken**, **Wrong**, **Rough**, **Add** (places a job is going undone). Every item has a file and line or a frame, a spec line for what it should be, and the reason in one sentence.
 
 Lead with the cut list. Removing motion is the cheapest improvement and the one most reviews skip.
+
+### Name
+
+For an effect described without its name. Read [references/vocabulary.md](references/vocabulary.md). Reply with the name, one sentence on what is really happening, the spec line for their case, and the `/motion build …` line that would make it. If two names fit, ask the one question that separates them. If they already said to build it, treat it as **build** and use the name in the first line.
 
 ### Fix
 

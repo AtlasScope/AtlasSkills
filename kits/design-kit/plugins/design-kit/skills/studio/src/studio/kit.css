@@ -1,0 +1,18 @@
+/* ===== Kit: the small shared parts component studios draw around their subject (see kit.js) =====
+   A drawing that carries style="${kitCss()}" gets the foundations as --k-* properties. Its subject is the studio's own;
+   these parts are only the things around it, so they stay plain. */
+.kit{box-sizing:border-box;text-align:left;-webkit-font-smoothing:antialiased;line-height:1.45;font-size:14px;width:100%;min-height:100%}
+.kit *,.kit *::before,.kit *::after{box-sizing:border-box}
+.kit :where(h1,h2,h3,h4,p,ul,ol,li,figure,dl,dd){margin:0;padding:0}
+.kit :where(ul,ol){list-style:none}
+.kit .k-h{font-family:var(--k-display);font-weight:650;letter-spacing:-.01em;line-height:1.2}
+.kit .k-mut{color:var(--k-text2)}
+.kit .k-dim{color:var(--k-text3)}
+.kit .k-card{background:var(--k-surface);border-radius:var(--k-r);box-shadow:inset 0 0 0 var(--k-bw) var(--k-line),var(--k-shadow)}
+.kit .k-btn,.kit .k-btn2{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:var(--k-ctl);padding:0 calc(var(--k-ctl)*.45);border-radius:var(--k-rs);font:inherit;font-weight:600;white-space:nowrap;border:0}
+.kit .k-btn{background:var(--k-accent);color:var(--k-on-accent)}
+.kit .k-btn2{background:transparent;color:var(--k-text);box-shadow:inset 0 0 0 1px var(--k-control)}
+.kit .k-bar{display:block;height:.62em;border-radius:99px;background:currentColor;opacity:.16}
+.kit .k-ic{display:inline-flex;flex:none;align-items:center;justify-content:center;line-height:0}
+.kit .k-ic svg{display:block;width:100%;height:100%}
+.kit{--ic-knock:var(--k-page)}

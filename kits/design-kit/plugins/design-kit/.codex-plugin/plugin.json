@@ -1,7 +1,7 @@
 {
   "name": "design-kit",
   "description": "A design library for AI coding agents: a /design router that picks the right skill or recipe, plus vetted skills for typography, color, motion, UX writing, usability, landing copy, native iOS and more.",
-  "version": "1.14.3",
+  "version": "1.15.0",
   "author": {
     "name": "AtlasScope"
   },

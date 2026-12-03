@@ -1,0 +1,170 @@
+/* ===== Imagery module. Atmospheres are painted inline from the kit's colours; this file is layout, treatments, frames and movement ===== */
+.im{position:relative;overflow:hidden;isolation:isolate;container-type:inline-size;text-align:left;
+ --im-ar:16/9;--im-fg:var(--k-text);--im-fg2:var(--k-text2);
+ --im-h2:color-mix(in oklab,var(--k-accent) 55%,var(--k-text));--im-h3:color-mix(in oklab,var(--k-accent) 50%,var(--k-text3));
+ --im-rad:min(var(--k-r),40px);--im-k:.95;--im-g:.13}
+@supports (color:oklch(from red l c h)){.im{--im-h2:oklch(from var(--k-accent) calc(l + .05) c calc(h + 48));--im-h3:oklch(from var(--k-accent) calc(l + .02) c calc(h - 52))}}
+.im-in{position:relative;z-index:2;color:var(--im-fg);padding:clamp(28px,7cqw,72px) clamp(18px,5cqw,56px) clamp(28px,6cqw,56px)}
+.im-sky{position:absolute;inset:-14%;z-index:0;pointer-events:none;background-repeat:repeat;background-position:0 0}
+.im-sky,.im-grain,.im-deco{user-select:none}
+.im-at-aurora .im-sky{filter:blur(9px);mask-image:linear-gradient(180deg,#000 0,#000 45%,transparent 95%)}
+.im-at-aurora .im-sky::after{content:"";position:absolute;inset:0;transform:skewX(-14deg);opacity:calc(var(--im-k)*.75);background:repeating-linear-gradient(90deg,transparent 0 2%,color-mix(in oklab,var(--im-h2) 70%,transparent) 5%,transparent 9%,color-mix(in oklab,var(--k-accent) 65%,transparent) 13%,transparent 17%,color-mix(in oklab,var(--im-h3) 60%,transparent) 21%,transparent 25%);mask-image:linear-gradient(180deg,#000 0,transparent 62%)}
+.im-at-spot .im-sky{mask-image:radial-gradient(130% 110% at 50% 0,#000 22%,rgba(0,0,0,.3) 80%)}
+.im-at-dots .im-sky{mask-image:radial-gradient(110% 95% at 50% 25%,#000 28%,rgba(0,0,0,.18) 100%)}
+.im-at-lines .im-sky{mask-image:radial-gradient(110% 95% at 50% 25%,#000 28%,rgba(0,0,0,.2) 100%)}
+.im-at-night{--im-fg:#f2f5ff;--im-fg2:color-mix(in srgb,#f2f5ff 74%,transparent)}
+.im-at-night .im-act{background:color-mix(in oklab,var(--k-accent) 62%,#fff);color:#0b0e18}
+/* grain: feTurbulence noise, blended softly over the atmosphere */
+.im-grain{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:var(--im-g);mix-blend-mode:overlay;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.im-at-grain .im-grain{opacity:calc(var(--im-g)*1.2 + .22)}
+
+/* hero */
+.im-hero{position:relative;z-index:2;max-width:38em;margin:0 auto;display:flex;flex-direction:column;align-items:center;text-align:center}
+.im-eyebrow{margin:0;padding:.38em .95em;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:color-mix(in oklab,var(--k-accent) 78%,var(--im-fg));background:color-mix(in oklab,var(--k-accent) 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--k-accent) 30%,transparent)}
+.im-h{margin:.5em 0 0;font-family:var(--k-display);font-weight:650;letter-spacing:-.028em;line-height:1.05;font-size:clamp(26px,7cqw,60px);text-wrap:balance}
+.im-p{margin:.9em 0 0;max-width:32em;color:var(--im-fg2);font-size:clamp(13px,1.9cqw,17px);line-height:1.5;text-wrap:pretty;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.im-cta{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px 22px;margin-top:1.5em}
+.im-act{position:relative}
+.im-sec{font-weight:600;color:var(--im-fg)}
+.im-meta{position:relative;z-index:2;margin:0;padding:0 clamp(18px,5cqw,56px) 22px;font-size:12px;color:var(--im-fg2);text-align:center}
+.im-live{min-height:100%}
+
+/* decoration */
+.im-ac-glow .im-act{box-shadow:0 10px 34px -8px color-mix(in oklab,var(--k-accent) 75%,transparent)}
+.im-ac-glow .im-act::before{content:"";position:absolute;inset:-70% -45%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,color-mix(in oklab,var(--k-accent) calc(var(--im-k)*55%),transparent),transparent);filter:blur(8px)}
+.im-deco{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.im-deco i{position:absolute;display:block}
+.im-ac-float .im-deco i:nth-child(1){left:6%;top:14%;width:8cqw;aspect-ratio:1;border-radius:50%;background:linear-gradient(135deg,color-mix(in oklab,var(--k-accent) 80%,#fff),var(--k-accent));opacity:.85}
+.im-ac-float .im-deco i:nth-child(2){right:9%;top:10%;width:11cqw;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 2px color-mix(in oklab,var(--k-accent) 70%,transparent)}
+.im-ac-float .im-deco i:nth-child(3){right:4%;top:64%;width:6cqw;aspect-ratio:1;border-radius:22%;rotate:18deg;background:var(--im-h2);opacity:.8}
+.im-ac-float .im-deco i:nth-child(4){left:5%;top:70%;width:3.4cqw;aspect-ratio:1;border-radius:50%;background:var(--im-h3)}
+.im-ac-float .im-deco i:nth-child(5){left:22%;top:6%;width:7cqw;height:3.5cqw;border-radius:7cqw 7cqw 0 0;background:color-mix(in oklab,var(--im-h2) 70%,transparent);rotate:-14deg}
+.im-ac-rings .im-deco i{left:50%;top:32%;width:150cqw;aspect-ratio:1;translate:-50% -50%;border-radius:50%;
+ background:repeating-radial-gradient(circle closest-side,transparent 0 5cqw,color-mix(in oklab,var(--k-accent) 46%,transparent) 5cqw calc(5cqw + 1px));mask-image:radial-gradient(closest-side,#000 8%,transparent 72%)}
+
+/* the row of pictures */
+.im-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,3cqw,28px);align-items:center;margin-top:clamp(22px,5cqw,48px)}
+.im-fig{margin:0;min-width:0}
+.im-pic{position:relative;width:100%;aspect-ratio:var(--im-ar);border-radius:var(--im-rad)}
+.im-img{position:relative;width:100%;height:100%;overflow:hidden;isolation:isolate;border-radius:inherit;background:var(--k-surface)}
+.im-art{position:absolute;inset:0;overflow:hidden}
+.im-art svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.im-rt-wide{--im-ar:16/9}.im-rt-classic{--im-ar:4/3}.im-rt-square{--im-ar:1}.im-rt-tall{--im-ar:3/4}.im-rt-pano{--im-ar:3/1}
+.im-rt-tall .im-row{width:72%;margin-inline:auto}
+.im-rt-pano .im-row{grid-template-columns:minmax(0,1fr)}
+.im-rt-pano .im-fig:nth-child(n+2){display:none}
+/* frames */
+.im-fr-sharp .im-pic{--im-rad:0px}
+.im-fr-round .im-pic{--im-rad:min(calc(var(--k-r)*1.8 + 10px),56px)}
+.im-fr-circle .im-pic{--im-rad:50%;aspect-ratio:1}
+.im-fr-circle.im-rt-pano .im-row{width:34%;margin-inline:auto}
+.im-fr-thin .im-pic{--im-rad:min(var(--k-rs),14px);padding:5px;background:color-mix(in oklab,var(--im-fg) 5%,transparent);box-shadow:0 0 0 1px color-mix(in oklab,var(--im-fg) 26%,transparent)}
+.im-fr-thin .im-img{border-radius:max(0px,calc(var(--im-rad) - 3px))}
+.im-fr-print .im-pic{--im-rad:3px;padding:6px 6px 22px;background:color-mix(in oklab,var(--k-accent) 4%,#fff);box-shadow:0 1px 1px rgba(0,0,0,.22),0 16px 28px -10px rgba(0,0,0,.5)}
+.im-fr-print .im-img{border-radius:1px}
+.im-fr-print .im-cap{display:none}
+.im-fr-tilt .im-pic{--im-rad:min(var(--k-rs),12px);rotate:-3deg;box-shadow:0 18px 30px -14px rgba(0,0,0,.55),0 2px 4px rgba(0,0,0,.2)}
+.im-fr-tilt .im-f1 .im-pic{rotate:2.4deg;translate:0 8px}
+.im-fr-tilt .im-f2 .im-pic{rotate:-1.2deg}
+.im-live .im-fig .im-pic{transition:translate .25s var(--k-ease-out),box-shadow .25s}
+.im-live .im-fig:hover .im-pic{translate:0 -4px}
+
+/* picture colours: five steps from sky to foreground, a sun and a second hue, set by tone */
+.im{--im-p1:color-mix(in oklab,var(--k-accent) 24%,var(--k-page));--im-p2:color-mix(in oklab,var(--k-accent) 42%,var(--k-page));--im-p3:color-mix(in oklab,var(--k-accent) 62%,var(--k-page));--im-p4:color-mix(in oklab,var(--k-accent) 82%,var(--k-page));--im-p5:color-mix(in oklab,var(--k-accent) 88%,var(--k-text));--im-sun:color-mix(in oklab,var(--im-h2) 40%,#fff)}
+.im-tn-match.im-dk{--im-p1:color-mix(in oklab,var(--k-accent) 42%,var(--k-page));--im-p2:color-mix(in oklab,var(--k-accent) 30%,var(--k-page));--im-p3:color-mix(in oklab,var(--k-accent) 20%,var(--k-page));--im-p4:color-mix(in oklab,var(--k-accent) 12%,var(--k-page));--im-p5:color-mix(in oklab,var(--k-accent) 6%,var(--k-page));--im-sun:color-mix(in oklab,var(--im-h2) 70%,#fff)}
+.im-tn-light{--im-p1:color-mix(in oklab,var(--k-accent) 9%,#fff);--im-p2:color-mix(in oklab,var(--k-accent) 20%,#fff);--im-p3:color-mix(in oklab,var(--k-accent) 36%,#fff);--im-p4:color-mix(in oklab,var(--k-accent) 56%,#fff);--im-p5:color-mix(in oklab,var(--k-accent) 78%,#fff);--im-sun:#fff}
+.im-tn-mid{--im-p1:color-mix(in oklab,var(--k-accent) 40%,#fff);--im-p2:color-mix(in oklab,var(--k-accent) 64%,#fff);--im-p3:var(--k-accent);--im-p4:color-mix(in oklab,var(--k-accent) 70%,#0a0c12);--im-p5:color-mix(in oklab,var(--k-accent) 42%,#0a0c12);--im-sun:color-mix(in oklab,var(--im-h2) 55%,#fff)}
+.im-tn-dark{--im-p1:color-mix(in oklab,var(--k-accent) 38%,#070a12);--im-p2:color-mix(in oklab,var(--k-accent) 26%,#070a12);--im-p3:color-mix(in oklab,var(--k-accent) 16%,#070a12);--im-p4:color-mix(in oklab,var(--k-accent) 9%,#070a12);--im-p5:#05070d;--im-sun:color-mix(in oklab,var(--im-h2) 62%,#fff)}
+.im-art .f1{fill:var(--im-p1)}.im-art .f2{fill:var(--im-p2)}.im-art .f3{fill:var(--im-p3)}.im-art .f4{fill:var(--im-p4)}.im-art .f5{fill:var(--im-p5)}.im-art .fs{fill:var(--im-sun)}
+.im-art .fr{fill:none;stroke:var(--im-p1);stroke-width:3}
+.im-sb-hills .im-art{background:linear-gradient(180deg,var(--im-p1),color-mix(in oklab,var(--im-p1) 55%,var(--im-sun)) 62%)}
+.im-sb-shapes .im-art{background:linear-gradient(135deg,var(--im-p1),var(--im-p2))}
+.im-sb-tiles .im-art{background:var(--im-p1)}
+.im-sb-blobs .im-art{background:radial-gradient(38% 42% at calc(24% + var(--bi)*22%) 30%,var(--im-p4),transparent 70%),radial-gradient(44% 46% at calc(78% - var(--bi)*16%) 36%,var(--im-h2),transparent 70%),radial-gradient(52% 50% at 50% 94%,var(--im-p5),transparent 70%),radial-gradient(34% 36% at calc(62% - var(--bi)*12%) 64%,var(--im-sun),transparent 70%),var(--im-p1)}
+.im-sb-object .im-art{background:radial-gradient(75% 60% at 28% 10%,var(--im-sun),transparent 70%),linear-gradient(180deg,transparent 60%,color-mix(in oklab,var(--im-p3) 70%,transparent)),linear-gradient(180deg,var(--im-p1),var(--im-p2))}
+.im-ob{position:absolute;left:50%;top:47%;translate:-50% -50%;height:62%;display:block}
+.im-ob b{position:absolute;display:block;border-radius:99px;background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,.08))}
+.im-ob0{aspect-ratio:.5;border-radius:24% 24% 14% 14%/12% 12% 9% 9%;background:linear-gradient(95deg,var(--im-p5),var(--im-p4) 30%,color-mix(in oklab,var(--im-p4) 55%,var(--im-sun)) 48%,var(--im-p4) 64%,var(--im-p5))}
+.im-ob0::before{content:"";position:absolute;left:27%;right:27%;top:-13%;height:15%;border-radius:3px 3px 0 0;background:linear-gradient(90deg,var(--im-p5),var(--im-p3),var(--im-p5))}
+.im-ob0 b{left:16%;top:10%;bottom:16%;width:10%}
+.im-ob1{aspect-ratio:1;border-radius:16%;background:linear-gradient(140deg,color-mix(in oklab,var(--im-p4) 50%,var(--im-sun)),var(--im-p4) 38%,var(--im-p5))}
+.im-ob1 b{left:12%;top:11%;width:34%;height:8%}
+.im-ob2{aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 26%,var(--im-sun),var(--im-p4) 36%,var(--im-p5) 88%)}
+.im-ob2 b{left:20%;top:14%;width:26%;height:14%;rotate:-38deg}
+.im-sh{position:absolute;left:50%;top:77%;translate:-50% 0;width:46%;height:8%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in oklab,var(--im-p5) 70%,#000),transparent)}
+
+/* treatments */
+.im-tint,.im-tint2{display:none;position:absolute;inset:0;pointer-events:none}
+.im-tr-duotone .im-art{filter:grayscale(1) contrast(1.12) brightness(1.04)}
+.im-tr-duotone .im-tint2{display:block;background:color-mix(in oklab,var(--k-accent) 42%,#000);mix-blend-mode:lighten}
+.im-tr-duotone .im-tint{display:block;background:var(--k-accent);mix-blend-mode:color}
+.im-tr-mono .im-art{filter:grayscale(1) contrast(1.1)}
+.im-tr-wash .im-art{filter:saturate(.5) brightness(1.08)}
+.im-tr-wash .im-tint{display:block;background:var(--k-accent);mix-blend-mode:soft-light;opacity:.55}
+.im-tr-wash .im-tint2{display:block;background:var(--k-page);opacity:.26}
+.im-tr-contrast .im-art{filter:contrast(1.6) saturate(1.45) brightness(.92)}
+.im-tr-contrast .im-tint{display:block;background:radial-gradient(120% 90% at 50% 40%,transparent 42%,rgba(0,0,0,.5))}
+
+/* words on pictures */
+.im-cap{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;flex-direction:column;gap:1px;padding:10px 12px;color:#fff;font-size:clamp(11px,1.7cqw,14px);line-height:1.3}
+.im-cap b{font-family:var(--k-display);font-weight:620}
+.im-cap span{font-size:.84em;opacity:.88}
+.im-wd-shade .im-cap{padding-top:36%;background:linear-gradient(0deg,rgba(6,8,14,.8),rgba(6,8,14,0))}
+.im-wd-blur .im-cap{left:7px;right:7px;bottom:7px;padding:7px 10px;border-radius:calc(var(--im-rad)/2 + 2px);background:rgba(10,12,20,.4);-webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.im-wd-band .im-cap{color:var(--k-text);background:var(--k-surface);box-shadow:inset 0 1px 0 var(--k-line)}
+.im-fr-circle .im-cap{align-items:center;text-align:center;padding-bottom:16%}
+.im-fr-circle.im-wd-blur .im-cap,.im-fr-circle.im-wd-band .im-cap{left:16%;right:16%;bottom:14%;padding:6px 8px}
+.im-fr-circle.im-wd-band .im-cap{border-radius:999px}
+
+/* movement */
+@keyframes im-drift{from{transform:translate3d(-3%,-2%,0) scale(1.03)}to{transform:translate3d(3%,2%,0) scale(1.1) rotate(.8deg)}}
+@keyframes im-breathe{from{opacity:.55}to{opacity:1}}
+@keyframes im-sweep{from{transform:translateX(-26%)}to{transform:translateX(26%)}}
+@keyframes im-bob{from{translate:0 -6px}to{translate:0 8px}}
+.im-mv-drift .im-sky{animation:im-drift 16s ease-in-out infinite alternate}
+.im-mv-breathe .im-sky{animation:im-breathe 5.5s ease-in-out infinite alternate}
+.im-mv-sweep .im-sky{inset:-14% -45%;animation:im-sweep 4.5s ease-in-out infinite alternate}
+.im-mv-drift .im-deco i,.im-mv-breathe .im-deco i{animation:im-bob 6s ease-in-out infinite alternate}
+.im-mv-drift .im-deco i:nth-child(even){animation-duration:8s}
+
+/* tiles: drawn at a fixed size; the shell scales them to fit */
+.im-tile{width:380px;height:156px}
+.im-tile .im-in{height:100%;display:grid;place-items:center;align-content:center;padding:14px 18px}
+.im-tile .im-eyebrow{font-size:9px}
+.im-tile .im-h{font-size:22px;margin-top:.4em}
+.im-tile .im-p{font-size:10.5px;-webkit-line-clamp:2;margin-top:.5em;max-width:28em}
+.im-tile .im-cta{margin-top:10px;gap:8px 14px}
+.im-tile .im-act{height:28px;padding:0 14px;font-size:11px}
+.im-tile .im-sec{font-size:10.5px}
+.im-tile .im-cap{font-size:10.5px;padding:7px 9px}
+.im-t-hero .im-p{display:none}
+.im-t-deco .im-p{display:none}
+.im-t-deco .im-h{font-size:19px}
+.im-t-pic .im-in{padding:10px}
+.im-t-pic .im-row{display:flex;justify-content:center;margin:0;width:auto}
+.im-t-pic .im-fig{width:auto}
+.im-t-pic .im-pic{height:128px;width:auto}
+.im-t-pic.im-rt-pano .im-pic{height:auto;width:322px}
+.im-t-pic.im-fr-circle .im-pic{height:128px}
+.im-t-pic.im-fr-print .im-pic{height:140px}
+.im-t-frame .im-in{padding:12px}
+.im-t-pic .im-in,.im-t-frame .im-in{place-items:center}
+.im-t-frame .im-row{display:flex;justify-content:center;gap:30px;margin:0;width:auto}
+.im-t-frame .im-fig{width:132px}
+.im-t-frame .im-fig:nth-child(3){display:none}
+.im-t-full{width:420px;height:228px}
+.im-t-full .im-p,.im-t-full .im-eyebrow{display:none}
+.im-t-full .im-in{padding:16px 24px;display:block;place-items:normal}
+.im-t-full .im-h{font-size:22px;margin-top:0}
+.im-t-full .im-row{margin-top:14px;gap:12px}
+.im-t-full .im-hero{max-width:30em}
+.im-t-full.im-rt-tall .im-row{width:60%}
+.im-t-full.im-fr-circle.im-rt-pano .im-row{width:30%}
+@media (max-width:600px){.im-live .im-p{-webkit-line-clamp:4}}
+
+/* the example page: a quiet atmosphere behind the scene's own content */
+.scene[data-mods~="imagery"]{background-image:var(--sc-im-bg,none);background-size:var(--sc-im-size,auto)}
+.im-t-full.im-rt-square .im-row,.im-t-full.im-fr-circle .im-row{width:52%;margin-inline:auto}
+.im-t-full.im-rt-tall .im-row{width:44%;margin-inline:auto}
+.im-t-full.im-rt-pano .im-row{width:78%;margin-inline:auto}
