@@ -133,7 +133,8 @@ export async function redgreen(root, options) {
       placeFolders(root, dir, o);
       const res = await runCommand(o.run, { cwd: dir, env: environment(o.secrets ? "inherit" : "guarded"), timeout: o.timeout });
       const dirs = [fs.realpathSync(dir), dir];
-      return { exit: res.exit, signal: res.signal, error: res.error, ms: res.ms, stdout: clip(scrubPaths(res.stdout, dirs)), stderr: clip(scrubPaths(res.stderr, dirs)), revision: copy.revision, ...(o.keep ? { copy: dir } : {}) };
+      const full = { stdout: scrubPaths(res.stdout, dirs), stderr: scrubPaths(res.stderr, dirs) };
+      return { full, exit: res.exit, signal: res.signal, error: res.error, ms: res.ms, stdout: clip(full.stdout), stderr: clip(full.stderr), revision: copy.revision, ...(o.keep ? { copy: dir } : {}) };
     };
     const red = await run("red", (dir) => {
       const copy = makeCopy(root, base, dir);
@@ -149,7 +150,10 @@ export async function redgreen(root, options) {
       return copy;
     });
     const green = await run("green", (dir) => makeCopy(root, "working-tree", dir));
-    return { options: o, base, tests, change, red, green, result: classify(red, green) };
+    // Sort the red run on everything it printed: a load error in the middle of long output is cut from the report's copy.
+    const result = classify({ ...red, ...red.full }, { ...green, ...green.full });
+    delete red.full; delete green.full;
+    return { options: o, base, tests, change, red, green, result };
   } finally {
     if (!o.keep) fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 3 });
   }

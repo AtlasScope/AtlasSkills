@@ -114,7 +114,7 @@ export async function bisect(root, options) {
     const test = async (sha) => {
       if (tested.has(sha)) return tested.get(sha);
       git(dir, ["-c", "advice.detachedHead=false", "checkout", "--quiet", "--force", "--detach", sha]);
-      git(dir, ["clean", "-fdq", ...placed.flatMap((p) => ["-e", `/${p}`])]);
+      git(dir, ["clean", "-ffdq", ...placed.flatMap((p) => ["-e", `/${p}`])]);
       const started = Date.now();
       let res;
       const setup = o.setup ? await runCommand(o.setup, { cwd: dir, env, timeout: o.timeout }) : null;

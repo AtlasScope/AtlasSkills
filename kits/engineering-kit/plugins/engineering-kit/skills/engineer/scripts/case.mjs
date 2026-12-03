@@ -332,9 +332,14 @@ export function execute(run, { cwd, env, timeout, logFile }) {
  * only need the exit code, the output and the time (repeat.mjs, bisect.mjs, redgreen.mjs).
  */
 export async function runCommand(run, { cwd, env = environment("guarded"), timeout = 120 }) {
-  const started = process.hrtime.bigint();
-  const res = await execute(run, { cwd, env, timeout: timeout * 1000, logFile: os.devNull });
-  return { exit: res.status, signal: res.signal || null, error: res.error, ms: Number((process.hrtime.bigint() - started) / 1000000n), stdout: res.stdout, stderr: res.stderr, leftRunning: res.leftRunning };
+  // The tracer is loaded only so that Node children the command detaches are recorded and can be stopped afterwards.
+  const logDir = fs.mkdtempSync(path.join(os.tmpdir(), "engineer-run-")), logFile = path.join(logDir, "events.log");
+  fs.writeFileSync(logFile, "");
+  try {
+    const started = process.hrtime.bigint();
+    const res = await execute(run, { cwd, env: { ...env, ENGINEER_CASE_LOG: logFile, NODE_OPTIONS: `--require=${JSON.stringify(TRACER)}` }, timeout: timeout * 1000, logFile });
+    return { exit: res.status, signal: res.signal || null, error: res.error, ms: Number((process.hrtime.bigint() - started) / 1000000n), stdout: res.stdout, stderr: res.stderr, leftRunning: res.leftRunning };
+  } finally { fs.rmSync(logDir, { recursive: true, force: true, maxRetries: 3 }); }
 }
 
 /** Output with the copy's own folder written as <copy>, the home folder as ~ and credentials withheld, so reports carry neither temp paths nor secrets. */
