@@ -15,6 +15,7 @@ Each source below was opened and read while this skill was written (December 202
 | [gitignore](https://git-scm.com/docs/gitignore) | Files already tracked are not affected by ignore rules; `git rm --cached` stops tracking one. |
 | [git-check-ignore](https://git-scm.com/docs/git-check-ignore) | `--no-index -q` and its exit status, used to ask whether a path would be ignored. |
 | [git-revert](https://git-scm.com/docs/git-revert) | A revert records new commits and needs a clean tree; reverting a merge needs `-m` and makes later merges of the same branch bring nothing back. |
+| [git-merge-tree](https://git-scm.com/docs/git-merge-tree) | `--write-tree` merges without touching the index or working tree; `--merge-base` sets the base, which makes a revert trial possible; `--name-only` lists conflicted paths; exit status 1 means conflicts. |
 | [git-commit](https://git-scm.com/docs/git-commit) | The summary line of no more than 50 characters, the blank line, and the title rule. |
 
 ## GitHub
