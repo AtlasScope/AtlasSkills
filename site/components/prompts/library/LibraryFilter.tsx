@@ -142,6 +142,11 @@ export function LibraryFilter({ tiles, total, between, children }: { tiles: Fami
 function AddressWatch({ onChange }: { onChange: (search: string) => void }) {
   const params = useSearchParams();
   const search = params.size ? `?${params}` : "";
-  useEffect(() => { onChange(search); }, [search]);
+  // Only a later change counts: this mounts after hydration, when the page has already read the address itself.
+  const seen = useRef<string | null>(null);
+  useEffect(() => {
+    if (seen.current !== null && seen.current !== search) onChange(search);
+    seen.current = search;
+  }, [search]);
   return null;
 }

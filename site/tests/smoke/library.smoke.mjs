@@ -64,6 +64,11 @@ for (const size of SIZES) {
     await page.getByRole("button", { name: "Clear", exact: true }).click();
     await page.waitForFunction(() => !location.search);
     assert.equal(await page.locator("[data-card]:not([hidden])").count(), listed);
+    // A link to the plain page (the header's Prompts link) also shows everything again.
+    await page.locator('.fams .fam[data-fam="look"]').click();
+    await page.waitForFunction(() => new URL(location.href).searchParams.get("for") === "look");
+    await page.evaluate(() => document.querySelector('header a[href="/prompts"]').click());
+    await page.waitForFunction((n) => !location.search && document.querySelectorAll("[data-card]:not([hidden])").length === n, listed);
     assert.deepEqual(errors, []);
     await ctx.close();
   });
