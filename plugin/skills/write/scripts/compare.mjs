@@ -12,8 +12,8 @@
 // items fewer, a code block changed, or a bold label whose words no longer appear anywhere. Adding
 // headings or lists is allowed, and a label turned into a heading or lead-in passes. Length, long
 // sentences, notes left in prose, added linking phrases, grown list items, sentences that end on a
-// trailing "-ing" clause and labels that are no longer bold are listed "to look at": places to read
-// again, never failures.
+// trailing "-ing" clause, labels that are no longer bold, runs of short subject-first sentences and one
+// adverb leaned on through the passage are listed "to look at": places to read again, never failures.
 
 import { splitSentences as _split } from './lib/readability.mjs';
 import { STOPWORDS as _STOP } from './lib/tables.mjs';
@@ -240,6 +240,44 @@ const trailingIng = (doc) => doc.sentences.filter((s) => {
   return false;
 }).map((s) => s.text.replace(/\s+/g, ' ').trim());
 
+// How the edit sounds. Two patterns a careful reader hears and a fact check cannot: a run of short sentences of
+// much the same length that each open on their subject, and one adverb leaned on through the passage. Both are
+// located by line so the final pass can act on them, and both are listed only, never failed.
+const RUN_MIN = 4; const RUN_SHORT = 16;
+const NOT_SUBJECT = new Set('if when whenever because although though after before while since unless until once as so but and or yet still then however therefore also in on at for with by from to into under over during without within where here now only even just instead both either neither not no never'.split(' '));
+/** Runs of RUN_MIN or more sentences in one paragraph, each 4 to RUN_SHORT words, each opening on its subject. */
+export function choppyRuns(doc) {
+  const runs = [];
+  for (const [unit, list] of doc.byUnit) {
+    if (unit.type !== 'paragraph') continue;
+    let cur = [];
+    const flush = () => {
+      if (cur.length >= RUN_MIN) runs.push({ line: unit.line, sentences: cur.length, lengths: cur.map((s) => s.words), opens: cur.map((s) => s.text.replace(/^[^A-Za-z0-9]+/, '').split(/\s+/).slice(0, 2).join(' ')) });
+      cur = [];
+    };
+    for (const s of list) {
+      const first = (s.text.replace(/^[^A-Za-z]+/, '').split(/\s+/)[0] || '').toLowerCase().replace(/[^a-z']/g, '');
+      const opensOnSubject = !NOT_SUBJECT.has(first) && !s.text.split(/\s+/).slice(0, 4).join(' ').includes(',');
+      if (s.words >= 4 && s.words <= RUN_SHORT && opensOnSubject) cur.push(s); else flush();
+    }
+    flush();
+  }
+  return runs;
+}
+const CRUTCH = ['still', 'also', 'now', 'then', 'just', 'already', 'again', 'instead', 'currently', 'both', 'remain(?:s|ed)?', 'really', 'simply', 'actually', 'as well'];
+const CRUTCH_MIN = 4;
+/** Adverbs and status words used CRUTCH_MIN or more times, with the lines they are on. */
+export function crutchWords(doc) {
+  const out = [];
+  const prose = doc.units.filter((u) => u.type !== 'heading');
+  for (const w of CRUTCH) {
+    const lines = []; let n = 0;
+    for (const u of prose) { const k = countOf(u.text, w); if (k) { n += k; lines.push(u.line); } }
+    if (n >= CRUTCH_MIN) out.push({ word: w.replace(/\(.*$/, ''), pattern: w, count: n, lines: [...new Set(lines)] });
+  }
+  return out;
+}
+
 /** The checks for a tightening edit. Returns { ok, length, shape, density, notes, filler, check }; ok follows shape only. */
 export function tightenGates(beforeText, afterText) {
   const a = buildDoc(beforeText);
@@ -283,7 +321,10 @@ export function tightenGates(beforeText, afterText) {
       if (share >= 0.6 && (!best || share > best.share)) best = { ...c, share };
     }
     const words = _count(u.text);
-    if (best && best.words > words + 2 && best.words > words * 1.1) grewItems.push({ before: words, after: best.words, text: clip(best.u.text) });
+    if (!best) continue;
+    const sentencesBefore = (a.byUnit.get(u) || []).length; const sentencesAfter = (b.byUnit.get(best.u) || []).length;
+    const paragraph = sentencesAfter >= 3 && sentencesAfter > sentencesBefore;
+    if (paragraph || (best.words > words + 2 && best.words > words * 1.1)) grewItems.push({ line: best.u.line, before: words, after: best.words, sentencesBefore, sentencesAfter, paragraph, text: clip(best.u.text) });
   }
 
   const density = [];
@@ -317,7 +358,10 @@ export function tightenGates(beforeText, afterText) {
   const filler = fresh(FILLER, false);
   const ingA = trailingIng(a); const ingB = trailingIng(b);
   const ingAdded = ingB.length > ingA.length ? ingB.filter((t) => !ingA.includes(t)).slice(0, 5).map((t) => clip(t, 80)) : [];
-  const check = { unbolded, trailingIng: { before: ingA.length, after: ingB.length, added: ingAdded }, grewItems, links: fresh(LINKS.filter((w) => !FILLER.includes(w)), false), persons: fresh(PERSONS, true), untouched, openers, unchanged: { same, total } };
+  const runsA = choppyRuns(a);
+  const choppy = choppyRuns(b).map((r) => ({ ...r, inOriginal: runsA.some((x) => x.sentences >= RUN_MIN && x.opens[0] === r.opens[0]) }));
+  const crutch = crutchWords(b).map((c) => ({ ...c, before: countOf(plainA, c.pattern) })).filter((c) => c.count >= c.before);
+  const check = { unbolded, trailingIng: { before: ingA.length, after: ingB.length, added: ingAdded }, grewItems, choppy, crutch, links: fresh(LINKS.filter((w) => !FILLER.includes(w)), false), persons: fresh(PERSONS, true), untouched, openers, unchanged: { same, total } };
   const notesGate = { before: notesA.length, after: notesB.length, left: clippedLeft, ok: !clippedLeft.some((c) => !c.inList) };
 
   return { ok: !shape.length, length, shape, density, notes: notesGate, filler, check };
@@ -348,9 +392,14 @@ export function renderGates(g) {
   }
   if (g.filler.length) out.push(`             added linking phrases: ${g.filler.map((x) => `"${x.word}" (${x.before} -> ${x.after})`).join(', ')}. The original did without; keep only a link the original states.`);
   if (grewItems.length) {
-    out.push('             list items that grew: fine when a note became a sentence.');
-    for (const s of grewItems) out.push(`               ${s.before} -> ${s.after} words: "${s.text}"`);
+    out.push('             list items that grew: fine when a note became one sentence. An item of three or more sentences is a paragraph now; bring it back to scanning length.');
+    for (const s of grewItems) out.push(`               line ${s.line}, ${s.before} -> ${s.after} words${s.paragraph ? `, ${s.sentencesBefore} -> ${s.sentencesAfter} sentences` : ''}: "${s.text}"`);
   }
+  if (g.check.choppy.length) {
+    out.push('             runs of short sentences that each open on their subject (choppy): join two that share a subject, or open one on its condition or time.');
+    for (const r of g.check.choppy) out.push(`               line ${r.line}, ${r.sentences} sentences of ${r.lengths.join(', ')} words${r.inOriginal ? ', as in the original' : ''}: ${r.opens.map((o) => `"${o}"`).join(', ')}`);
+  }
+  if (g.check.crutch.length) out.push(`             one word leaned on: ${g.check.crutch.map((c) => `"${c.word}" ${c.before} -> ${c.count}, lines ${c.lines.join(', ')}`).join('; ')}. Keep it where it carries meaning; elsewhere use a word that means the same, or drop it if nothing is lost.`);
   if (openers.length) out.push(`             sentences that open like the one before (choppy): ${openers.map((o) => `line ${o.line} "${o.text}"`).join('; ')}`);
   if (links.length) out.push(`             linking words added: ${links.map((x) => `${x.word} (${x.before} -> ${x.after})`).join(', ')}. Keep only a link the original states.`);
   if (persons.length) out.push(`             persons the original never used: ${persons.map((x) => x.word).join(', ')}. Take them out unless the original names that actor.`);
@@ -442,8 +491,9 @@ heading dropped, fewer list items, a code block changed, or a bold label whose w
 word, if it has several) no longer appear anywhere. Adding headings or lists is allowed, and a label
 made into a heading or lead-in passes. It also lists, under "To look at (not failures)", the change
 in length, sentences over 30 words, clipped notes left in prose, linking phrases the edit added,
-list items that grew, labels that are no longer bold and sentences the edit ended on a trailing
-"-ing" clause. Those are places to read again, not failures. Give the original as both files to list what it has itself.
+list items that grew (with their sentence counts), labels that are no longer bold, sentences the
+edit ended on a trailing "-ing" clause, runs of four or more short sentences that each open on their
+subject, and an adverb or status word ("still", "also", "remains") used four or more times. Those are places to read again, not failures. Give the original as both files to list what it has itself.
 
 Exit codes: 0 nothing lost, altered or added   1 something to check   2 usage error
 With --tighten, a long sentence the edit added is listed to look at and does not change the exit code.
