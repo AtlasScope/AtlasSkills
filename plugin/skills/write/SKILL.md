@@ -56,28 +56,25 @@ Read `references/editing.md` before `tighten`, `references/plain-language.md` be
 
 ## How to edit
 
-The instrument finds patterns. It cannot tell what a sentence is for, so an edit works unit by unit, in three
-passes. `references/editing.md` has the full method and worked examples of padding against substance.
+The instrument finds patterns and measures outcomes. It cannot tell what a sentence is for, so an edit works
+unit by unit, in three passes. `references/editing.md` has the method, the order of work and worked examples.
 
 1. Ledger. Read for the point; if you cannot state it in one sentence, say so (for `check` that is the first
    finding; for an edit, ask). Then take each sentence, list item and heading in turn, note what it asserts and
-   why, and mark it: says something, says it again, or says nothing.
-2. Rewrite. Cut what says nothing. Keep a repeated point once. Leave a plain full sentence in the writer's
-   words. Reshape the rest without changing what it asserts: strip padding from around a claim, split at the
-   second idea, write shorthand and fragments as sentences, untangle a chain of items, fix the long word. A
-   change must make the unit clearer or shorter, or it is reverted.
-3. Check. Walk the ledger against the rewrite. Every unit that said something is still there with the same
-   scope, strength, time, actor and reason, and nothing was added: no new "so" or "because", no gloss on the
-   writer's shorthand, no description turned into an order. Then read once for what the edit introduced:
-   fragments, choppy runs, a list that changes form half way, a label that lost its bold.
+   why, and mark it: says something, says it again, or says nothing. The ledger is private. Nothing from it
+   appears in the rewrite or the reply.
+2. Rewrite. Cut what says nothing and the words that carry nothing. Split every sentence over 30 words or
+   chained on semicolons. Write clipped notes in running prose as the sentences a person would say, with the
+   fewest words. Say stiff phrases plainly. Leave the shape: headings, lists, bold labels and compact reference
+   items. Leave a sentence that already reads well in the writer's words.
+3. Check. Walk the ledger against the rewrite: every unit that said something is still there with the same
+   scope, strength, time, actor and reason, and nothing was added. Then run `compare` and clear what it reports.
 
-Shorthand is not padding. Notes, specs and change descriptions often carry a fact in every word and a verb in
-none: write each fragment as the sentence a person would say, adding the fewest words (usually one verb, shared
-across fragments; a list for three or more parallel items), and unpack any phrase nobody would say aloud. Keep
-bold labels, names of controls, links and list structure exactly, and keep the writer's mood: a description stays
-a description and an instruction stays an instruction. Leaving shorthand nearly untouched fails the edit; so does
-a rewrite more than about a tenth longer than the original. Keep the writer's terms, including their exact verb
-for a finding or a status.
+A `tighten` must clear the checks `compare --tighten` reports: every fact kept; no more than a tenth longer,
+and longer only to finish clipped notes; the same headings, lists and labels with no list item grown; no
+sentence over 30 words; no clipped note left in running prose. Fix the edit and run it again until it says "all
+clear", three runs at most. Whatever still fails is named in the reply with the reason. Clearing the checks is
+not the job: an edit that leaves awkward text much as it was has failed too.
 
 ## Run it
 
@@ -85,7 +82,7 @@ for a finding or a status.
 node <skill>/scripts/prose.mjs <file | folder | glob>        # or pipe text in
 node <skill>/scripts/prose.mjs draft.md --json > before.json
 node <skill>/scripts/prose.mjs draft.md --baseline before.json
-node <skill>/scripts/compare.mjs before.md after.md
+node <skill>/scripts/compare.mjs before.md after.md --tighten   # leave out --tighten for plain and voice
 ```
 
 `--only` and `--skip` take rule ids; `--max 0` lists every finding; `--terms <file>` holds the writer's own
@@ -93,10 +90,10 @@ node <skill>/scripts/compare.mjs before.md after.md
 to fix, 1 findings, 2 a usage error.
 
 For an edit: keep an untouched copy of the original first, in the primary checkout's ignored `.artifacts/write/`
-or a temporary folder. Edit, then run `compare` on the pair. If it reports a lost or altered fact or a new
-finding, fix the edit and run it again. Each sentence it lists as not carried over either said nothing or goes
-back. If scripts cannot be run, the ledger check stands in; say the numbers are missing. Edit files in place only
-when the person named a file; for pasted text, reply with the rewrite.
+or a temporary folder. Edit, then run `compare` on the pair. If it reports a lost or altered fact, a new finding
+or a failed check, fix the edit and run it again. Each sentence it lists as not carried over either said nothing
+or goes back. If scripts cannot be run, count the words, walk the checks by hand and say the numbers are missing.
+Edit files in place only when the person named a file; for pasted text, the reply ends with the whole rewrite.
 
 ## What the person gets back
 
@@ -106,8 +103,9 @@ Plain English first, proof they can see, and one approval at most.
   number and the offending words. Then the numbers in one line: words, grade, share of long sentences, score.
   Offer `tighten` or `plain` as the next step. Details (every finding by rule) go underneath.
 - `tighten`, `plain`, `voice`: what changed in two or three sentences. Then the table from `compare`: words,
-  grade, longest sentence, score, before and after. Then "Facts: all N kept" or the list of what was lost. Then
-  anything the person must decide, batched. The rewritten text or the file path comes last.
+  grade, longest sentence, score, before and after. Then "Facts: all N kept" or the list of what was lost, and
+  for `tighten` the checks: clear, or what still fails and why. Then anything the person must decide, batched.
+  The rewritten text or the file path comes last, with nothing after it.
 
 Naming the job is the approval. Ask a question first only when the answer changes the edit: who the reader is for
 `plain`, and approval of the style note for `voice`.
@@ -115,11 +113,7 @@ Naming the job is the approval. Ask a question first only when the answer change
 ## Traps
 
 - Do not write to the score. A text can score 100 and say nothing. Under about 150 words, leave it out.
-- Quoted material and code are not scored and must not be edited. A quotation is a fact: keep it word for word.
-- The instrument reads the patterns in a style guide's own unquoted examples as findings; `--skip` the rule.
+- Quotations and code are kept word for word. A blockquote used as the writer's own note is prose: edit it.
 - Passive voice, undefined initialisms and the consistency rules are questions. Raise them; do not auto-fix them.
 
-Sources: Orwell, "Politics and the English Language"; Strunk and White; Williams and Bizup, *Style*; the US
-Federal Plain Language Guidelines; GOV.UK content design guidance; Flesch (1948) and Kincaid et al. (1975);
-Pinker, *The Sense of Style*; Kobak et al. (Science Advances, 2025) and Liang et al. (ICML 2024) on machine-text
-vocabulary; Anthropic's and OpenAI's prompt guidance for `agent-docs`.
+Sources (Orwell, Strunk and White, Williams and Bizup, plain-language guidance and others) are cited by rule in `references/rules.md`.

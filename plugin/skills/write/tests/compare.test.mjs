@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { compare, compareFacts, extractFacts, renderCompare, run } from '../scripts/compare.mjs';
+import { compare, compareFacts, extractFacts, renderCompare, renderGates, run, tightenGates } from '../scripts/compare.mjs';
 
 const BEFORE = `# Quarterly Update For The Team
 
@@ -121,4 +121,98 @@ test('a claim in plain words that the edit removed is listed as not carried over
   assert.equal(dropped.length, 1);
   assert.match(dropped[0].text, /fewer defects/);
   assert.equal(droppedSentences(before, 'Teams that review code ship fewer defects. Reviews take about an hour a week.').length, 0);
+});
+
+const DENSE = `# Sync notes
+
+## What changed
+
+The panel shows the owner; the date it was last synced; any rows that failed, with the reason; and a retry button.
+
+- \`map\`: clicks from the entry page to every page
+- **Speed.** Imports run in the background.
+
+Every report page is built ahead of time and served from the cache to visitors and members alike, which is safe because nothing on those pages depends on who is asking for them at the time.
+`;
+
+test('tighten checks: a longer edit, a grown list item and a long sentence all fail', () => {
+  const after = DENSE
+    .replace('- `map`: clicks from the entry page to every page', '- `map` is the command that counts the clicks it takes to get from the entry page to every page')
+    .replace('The panel shows the owner; the date it was last synced; any rows that failed, with the reason; and a retry button.', 'The panel shows the owner, the date it was last synced, any rows that failed with the reason, and a retry button.');
+  const g = tightenGates(DENSE, after);
+  assert.equal(g.ok, false);
+  assert.equal(g.length.longer, true);
+  assert.ok(g.shape.some((s) => s.what === 'list item grew'));
+  assert.equal(g.density.length, 1);
+  assert.match(renderGates(g), /Length {3}FAIL/);
+  assert.equal(tightenGates('The job runs at night.\n', 'The job, as it happens and as we all well know, runs at night.\n').length.ok, false);
+});
+
+test('tighten checks: a split that keeps the shape and adds no words is clear', () => {
+  const after = DENSE
+    .replace('The panel shows the owner; the date it was last synced; any rows that failed, with the reason; and a retry button.', 'The panel shows the owner and the date it was last synced. It lists any rows that failed, with the reason, and has a retry button.')
+    .replace('to visitors and members alike, which is safe because nothing on those pages depends on who is asking for them at the time.', 'to visitors and members alike. That is safe because nothing on those pages depends on who is asking.');
+  const g = tightenGates(DENSE, after);
+  assert.deepEqual(g.shape, []);
+  assert.deepEqual(g.density, []);
+  assert.equal(g.length.ok, true);
+  assert.equal(g.ok, true);
+});
+
+test('tighten checks: a list turned into prose, a dropped label and an added heading fail the shape check', () => {
+  const after = `# Sync notes
+
+## What changed
+
+### Panel
+
+The panel shows the owner and the date it was last synced. The map command counts clicks from the entry page to every page, and imports run in the background.
+`;
+  const g = tightenGates(DENSE, after);
+  const whats = g.shape.map((s) => s.what);
+  assert.ok(whats.includes('headings'));
+  assert.ok(whats.includes('list items'));
+  assert.ok(whats.includes('bold labels'));
+});
+
+test('tighten checks: added linking words and a new person are listed to check, not failed', () => {
+  const before = 'The job runs at night. The cache is cleared first.\n';
+  const after = 'The job runs at night, so you clear the cache first.\n';
+  const g = tightenGates(before, after);
+  assert.deepEqual(g.check.links.map((x) => x.word), ['so']);
+  assert.deepEqual(g.check.persons.map((x) => x.word), ['you']);
+});
+
+test('--tighten makes a failed check the exit code; without it the run is unchanged', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'write-gates-'));
+  writeFileSync(join(dir, 'a.md'), 'The job runs at night.\n');
+  writeFileSync(join(dir, 'b.md'), 'The job, as it happens and as we all know, runs at night.\n');
+  assert.equal(run(['a.md', 'b.md'], { cwd: dir }).code, 0);
+  const res = run(['a.md', 'b.md', '--tighten'], { cwd: dir });
+  assert.equal(res.code, 1);
+  assert.match(res.stdout, /NOT CLEAR/);
+});
+
+test('tighten checks: clipped notes in running prose fail until they are sentences; a code-led list item is left alone', () => {
+  const before = 'Public pages: plain, no jargon. Exports: CSV/JSON.\n\n- `map`: clicks to every page\n';
+  const g = tightenGates(before, before);
+  assert.equal(g.notes.ok, false);
+  assert.equal(g.notes.after, 2);
+  const after = 'Public pages are plain and have no jargon. Exports come as CSV or JSON.\n\n- `map`: clicks to every page\n';
+  const h = tightenGates(before, after);
+  assert.equal(h.notes.ok, true);
+  assert.equal(h.notes.after, 0);
+});
+
+test('tighten checks: a sentence that opens like the one before is listed', () => {
+  const g = tightenGates('The panel shows the owner and the date.\n', 'It shows the owner here. It shows the date there.\n');
+  assert.equal(g.check.openers.length, 1);
+});
+
+test('tighten checks: added filler fails; a long inline run of items is reported as density', () => {
+  const g = tightenGates('The card is cached for a day. It says "Not live yet".\n', 'The card is cached for a day. That is because it says "Not live yet".\n');
+  assert.deepEqual(g.filler.map((x) => x.word), ['that is because']);
+  assert.equal(g.ok, false);
+  const run = 'These pages render per request: the home page, the news index, each news post, the roadmap, the class hub, and the patch notes for the current season.\n';
+  assert.equal(tightenGates(run, run).density.length, 1);
 });

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // compare.mjs: what an edit changed, in numbers, and whether the facts survived.
 //
-//   node compare.mjs <before> <after> [--json] [--terms <file>]
+//   node compare.mjs <before> <after> [--tighten] [--json] [--terms <file>]
 //
 // Facts are the things an edit must not drop or change without the writer knowing:
 // numbers, dates, money, percentages, URLs, code, proper nouns and quoted strings.
@@ -13,7 +13,8 @@ import { STOPWORDS as _STOP } from './lib/tables.mjs';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { analyse, newFindings, parseTerms, DISCLAIMER, RULE_IDS } from './prose.mjs';
+import { countWords as _count } from './lib/readability.mjs';
+import { analyse, buildDoc, newFindings, parseTerms, DISCLAIMER, RULE_IDS } from './prose.mjs';
 
 const MONTH = '(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)';
 const DATE = new RegExp(`\\b\\d{4}-\\d{2}-\\d{2}\\b|\\b\\d{1,2}/\\d{1,2}/\\d{2,4}\\b|\\b\\d{1,2}(?:st|nd|rd|th)?\\s+${MONTH}\\.?(?:,?\\s+\\d{4})?\\b|\\b${MONTH}\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,\\s*\\d{4})?\\b|\\b${MONTH}\\.?\\s+\\d{4}\\b|\\bQ[1-4]\\s+\\d{4}\\b`, 'g');
@@ -170,6 +171,132 @@ export function droppedSentences(beforeText, afterText) {
   return out;
 }
 
+// The checks a `tighten` must clear. Each one is an outcome a reader can see, measured on the text:
+// the edit is no longer than the original, it kept the original's shape, and no sentence is still too
+// dense to read in one pass. Linking words and persons the original did not use are listed to be checked.
+const LONG = 30;
+const GROWTH = 1.1; // completing clipped notes costs words; more than a tenth is padding
+const VERBS = 'add allow appear apply approve ask become borrow break bring build buy cache call carry change check cite close come contain cost count cover create cut decide delete depend differ do drop edit end exist explain fail fall feel fetch find fit fix follow get give go grow handle happen have help hide hold include join keep know label land lead leave lend let link list live load look lose make mark match mean measure meet move need offer open own pass pay point publish put reach read record remain remove render replace report require rest return rise run save say see seem sell send serve set ship show sit skip split stand start stay stop support take tell test try turn update use wait want work write invent attribute respect preserve state name credit avoid ensure describe enter sign treat expect prefer store sync lock unlock wrap copy paste install tap click play win compare rank rate score rely agree confirm verify prove review flag raise lower limit block share track watch draw pick choose select plan pull push merge deploy log sum equal exceed fund hire trade earn spend'.split(' ');
+const VERB_FORMS = new Set(['is', 'are', 'was', 'were', 'be', 'been', 'being', 'am', 'has', 'had', 'does', 'did', 'done', 'can', 'could', 'will', 'would', 'should', 'must', 'may', 'might', 'shall', 'cannot', 'went', 'gone', 'made', 'kept', 'ran', 'got', 'gave', 'took', 'came', 'saw', 'knew', 'held', 'left', 'lost', 'met', 'paid', 'read', 'said', 'sent', 'sold', 'stood', 'told', 'wrote', 'written', 'built', 'bought', 'brought', 'found', 'fell', 'grew', 'led', 'lent', 'meant', 'rose', 'sat', 'shown', 'broke', 'hid']);
+for (const v of VERBS) { VERB_FORMS.add(v); VERB_FORMS.add(`${v}s`); VERB_FORMS.add(v.endsWith('s') || v.endsWith('h') || v.endsWith('x') ? `${v}es` : v.endsWith('y') && !/[aeiou]y$/.test(v) ? `${v.slice(0, -1)}ies` : `${v}s`); }
+/** A sentence with no finite verb the reader can find: a note, not a sentence. Rough on purpose; it only lists. */
+const clipped = (text) => {
+  const words = text.toLowerCase().match(/[a-z]+(?:['\u2019][a-z]+)?/g) || [];
+  if (words.length < 2) return false;
+  return !words.some((w) => VERB_FORMS.has(w) || /['\u2019](?:s|re|ve|ll|d|t|m)$/.test(w) || /(?:ed|ing)$/.test(w) && w.length > 4);
+};
+const LINKS = ['so', 'because', 'therefore', 'thus', 'since', 'hence', 'however', 'yet', 'too', 'also'];
+const FILLER = ['that is because', 'this is because', 'this means', 'that means', 'which means', 'in other words', 'they also', 'it also', 'as well'];
+const PERSONS = ['i', 'we', 'you', 'our', 'my', 'your'];
+const clip = (t, n = 110) => (t.length > n ? `${t.slice(0, n - 3)}...` : t);
+const countOf = (text, phrase) => (text.toLowerCase().match(new RegExp(`(?<![a-z'\u2019-])${phrase.replace(/\s+/g, '\\s+')}(?![a-z'\u2019-])`, 'g')) || []).length;
+
+function sections(doc) {
+  const out = [{ heading: '(opening)', words: 0 }];
+  for (const u of doc.units) {
+    if (u.type === 'heading') out.push({ heading: u.text.trim(), words: 0 });
+    else out[out.length - 1].words += _count(u.text);
+  }
+  return out.filter((s, i) => i > 0 || s.words > 0);
+}
+
+/** The checks for a tightening edit. Returns { ok, length, shape, density, check }. */
+export function tightenGates(beforeText, afterText) {
+  const a = buildDoc(beforeText);
+  const b = buildDoc(afterText);
+  const sa = sections(a); const sb = sections(b);
+  const grew = [];
+  for (let i = 0; i < sa.length; i++) {
+    const match = sa.length === sb.length ? sb[i] : sb.find((s) => s.heading.toLowerCase() === sa[i].heading.toLowerCase());
+    if (match && match.words > sa[i].words) grew.push({ section: sa[i].heading, before: sa[i].words, after: match.words });
+  }
+  const length = { before: a.stats.words, after: b.stats.words, ok: b.stats.words <= Math.round(a.stats.words * GROWTH), longer: b.stats.words > a.stats.words, grew };
+
+  const kind = (doc, type) => doc.units.filter((u) => u.type === type);
+  const shape = [];
+  const ha = kind(a, 'heading').length; const hb = kind(b, 'heading').length;
+  if (hb !== ha) shape.push({ what: 'headings', before: ha, after: hb, text: hb > ha ? 'The edit added headings the original did not have.' : 'The edit dropped headings.' });
+  const la = kind(a, 'list'); const lb = kind(b, 'list');
+  if (lb.length < la.length) shape.push({ what: 'list items', before: la.length, after: lb.length, text: 'A list became prose, or items were merged. Put the list back.' });
+  const labels = (text) => (text.replace(/^(?:`{3,}|~{3,})[^\n]*\n[\s\S]*?^(?:`{3,}|~{3,})\s*$/gm, '').match(/^\s*(?:[-*+]\s+|\d+[.)]\s+)?(?:\*\*|__)[^*_\n]{1,80}(?:\*\*|__)/gm) || []).length;
+  const labA = labels(beforeText); const labB = labels(afterText);
+  if (labB < labA) shape.push({ what: 'bold labels', before: labA, after: labB, text: 'Bold labels the reader scans for were dropped. Put them back.' });
+  if (b.stats.codeBlocks !== a.stats.codeBlocks) shape.push({ what: 'code blocks', before: a.stats.codeBlocks, after: b.stats.codeBlocks, text: 'Code blocks must be kept exactly.' });
+  const stems = (u) => new Set(contentStems(u.text));
+  const afterItems = lb.map((u) => ({ u, set: stems(u), words: _count(u.text) }));
+  for (const u of la) {
+    const mine = [...stems(u)];
+    if (!mine.length) continue;
+    let best = null;
+    for (const c of afterItems) {
+      const share = mine.filter((w) => c.set.has(w)).length / mine.length;
+      if (share >= 0.6 && (!best || share > best.share)) best = { ...c, share };
+    }
+    const words = _count(u.text);
+    if (best && best.words > words + 2 && best.words > words * 1.1) shape.push({ what: 'list item grew', before: words, after: best.words, text: clip(best.u.text) });
+  }
+
+  const density = [];
+  for (const s of b.sentences) {
+    const semis = (s.text.match(/;/g) || []).length;
+    const commas = (s.text.match(/,/g) || []).length;
+    const run = commas >= 5 && s.words >= 24;
+    if (s.words > LONG || semis >= 2 || run) density.push({ line: s.unit.line, words: s.words, semicolons: semis, ...(run && s.words <= LONG && semis < 2 ? { run: commas } : {}), text: clip(s.text) });
+  }
+
+  const reference = (u) => u.type === 'list' && /^\s*(?:\uE000|\*\*|__)/.test(u.text);
+  const notes = (doc) => doc.sentences.filter((s) => !reference(s.unit) && !s.unit.header && (clipped(s.text) || /(?<![\w/.])[a-z]{3,}\/[a-z]{3,}(?![\w/.])/i.test(s.text)));
+  const notesA = notes(a); const notesB = notes(b);
+  const clippedLeft = notesB.map((s) => ({ line: s.unit.line, inList: s.unit.type === 'list', text: clip(s.text, 90) }));
+  const openers = [];
+  for (const list of b.byUnit.values()) {
+    for (let i = 1; i < list.length; i++) {
+      const head = (t) => t.toLowerCase().split(/\s+/).slice(0, 2).join(' ');
+      if (list[i].words > 2 && list[i - 1].words > 2 && head(list[i].text) === head(list[i - 1].text)) openers.push({ line: list[i].unit.line, text: clip(list[i].text, 60) });
+    }
+  }
+  const flat = (t) => t.replace(/\s+/g, ' ');
+  const afterFlat = flat(afterText);
+  const untouched = a.sentences.filter((s) => s.words >= 25 && afterFlat.includes(flat(s.text)))
+    .map((s) => ({ words: s.words, text: clip(s.text) }));
+  const plainA = a.units.map((u) => u.text).join('\n'); const plainB = b.units.map((u) => u.text).join('\n');
+  const fresh = (list, onlyIfNew) => list.map((w) => ({ word: w, before: countOf(plainA, w), after: countOf(plainB, w) }))
+    .filter((x) => (onlyIfNew ? x.before === 0 && x.after > 0 : x.after > x.before));
+  const same = a.sentences.filter((s) => s.words >= 4 && afterFlat.includes(flat(s.text))).length;
+  const total = a.sentences.filter((s) => s.words >= 4).length;
+  const filler = fresh(FILLER, false);
+  const check = { links: fresh(LINKS.filter((w) => !FILLER.includes(w)), false), persons: fresh(PERSONS, true), untouched, openers, unchanged: { same, total } };
+  const notesGate = { before: notesA.length, after: notesB.length, left: clippedLeft, ok: !clippedLeft.some((c) => !c.inList) };
+
+  return { ok: length.ok && !shape.length && !density.length && notesGate.ok && !filler.length, length, shape, density, notes: notesGate, filler, check };
+}
+
+export function renderGates(g) {
+  const out = ['', `  Tighten checks: ${g.ok ? 'all clear' : 'NOT CLEAR. Fix the edit and run this again.'}`];
+  out.push(g.length.ok
+    ? `  Length   clear   ${g.length.before} -> ${g.length.after} words${g.length.longer ? '. Longer than the original: every added word must finish a clipped note. Cut the rest.' : ''}`
+    : `  Length   FAIL    ${g.length.before} -> ${g.length.after} words, more than a tenth longer. The edit added padding. Cut ${g.length.after - Math.round(g.length.before * GROWTH)} words or more.`);
+  for (const s of g.length.grew) out.push(`             grew: "${clip(s.section, 50)}" ${s.before} -> ${s.after} words`);
+  out.push(`  Shape    ${g.shape.length ? 'FAIL' : 'clear'}`);
+  for (const s of g.shape) out.push(`             ${s.what}: ${s.before} -> ${s.after}. ${s.text}`);
+  out.push(`  Density  ${g.density.length ? `FAIL    ${g.density.length} sentence${g.density.length === 1 ? '' : 's'} over ${LONG} words, chained with semicolons or running a list of items inline. Split each or make it a list, or say why it stays.` : 'clear'}`);
+  for (const s of g.density) out.push(`             line ${s.line}, ${s.words} words${s.semicolons >= 2 ? `, ${s.semicolons} semicolons` : ''}${s.run ? `, ${s.run} commas: a run of items, make it a list` : ''}: "${s.text}"`);
+  out.push(`  Notes    ${g.notes.ok ? 'clear' : 'FAIL'}   ${g.notes.before} -> ${g.notes.after} clipped notes (no verb, or a slash pair)${g.notes.ok ? '' : '. In running prose, write each as the sentence a person would say, or say why it stays.'}`);
+  for (const c of g.notes.left.slice(0, 12)) out.push(`             line ${c.line}${c.inList ? ' (list item: finish it only if a reader would stumble)' : ''}: "${c.text}"`);
+  out.push(`  Filler   ${g.filler.length ? `FAIL    the edit added ${g.filler.map((x) => `"${x.word}" (${x.before} -> ${x.after})`).join(', ')}. The original did without. Take each out or join the sentences.` : 'clear'}`);
+  const { links, persons, untouched, openers, unchanged } = g.check;
+  out.push('  To check (not failures)');
+  out.push(`             ${unchanged.same} of ${unchanged.total} sentences are word for word as the original.${unchanged.total && unchanged.same / unchanged.total > 0.6 ? ' That is a light edit: make sure nothing a reader trips on was left.' : ''}`);
+  if (openers.length) out.push(`             sentences that open like the one before (choppy): ${openers.map((o) => `line ${o.line} "${o.text}"`).join('; ')}`);
+  if (links.length) out.push(`             linking words the edit added: ${links.map((x) => `${x.word} (${x.before} -> ${x.after})`).join(', ')}. Each must state a link the original states, and earn its place.`);
+  if (persons.length) out.push(`             persons the original never used: ${persons.map((x) => x.word).join(', ')}. Take them out unless the original names that actor.`);
+  if (untouched.length) {
+    out.push('             long sentences left word for word. Read each aloud; if you trip, it needs the edit:');
+    for (const s of untouched) out.push(`               ${s.words} words: "${s.text}"`);
+  }
+  return out.join('\n');
+}
+
 export function compare(beforeText, afterText, opts = {}) {
   const a = analyse(beforeText, opts);
   const b = analyse(afterText, opts);
@@ -188,6 +315,7 @@ export function compare(beforeText, afterText, opts = {}) {
     added: newFindings(b.findings, a.findings),
     facts: compareFacts(beforeText, afterText),
     dropped: droppedSentences(beforeText, afterText),
+    ...(opts.tighten ? { gates: tightenGates(beforeText, afterText) } : {}),
   };
 }
 
@@ -206,6 +334,7 @@ export function renderCompare(result, names = ['before', 'after']) {
     : '  The edit added no new findings.');
   out.push('', `  ${pad('', 26)}${pad('before', 10)}${pad('after', 10)}change`);
   for (const m of result.metrics) out.push(`  ${pad(m.label, 26)}${pad(m.before, 10)}${pad(m.after, 10)}${delta(m.before, m.after)}`);
+  if (result.gates) out.push(renderGates(result.gates));
   if (result.rules.length) {
     out.push('', '  Findings by rule');
     for (const r of result.rules) out.push(`  ${pad(r.rule, 26)}${pad(r.before, 10)}${pad(r.after, 10)}${delta(r.before, r.after)}`);
@@ -238,11 +367,16 @@ export function renderCompare(result, names = ['before', 'after']) {
 
 const HELP = `compare.mjs: what an edit changed, and whether the facts survived.
 
-  node compare.mjs <before> <after> [--json] [--terms <file>]
+  node compare.mjs <before> <after> [--tighten] [--json] [--terms <file>]
 
 Shows words, sentence length, reading grade, score and each rule's count before and after,
 lists findings the edit added, and checks that every number, date, money amount, percentage,
 URL, code span, proper noun and quoted string in the before is still in the after.
+
+--tighten adds the checks a tightening edit must clear: no longer than the original, the same
+headings, lists and labels, no more than a tenth longer, no sentence over 30 words or chained with
+semicolons, and no clipped notes left in running prose. Give the
+original as both files to list what the original itself fails.
 
 Exit codes: 0 nothing lost, altered or added   1 something to check   2 usage error
 `;
@@ -250,10 +384,12 @@ Exit codes: 0 nothing lost, altered or added   1 something to check   2 usage er
 export function run(argv, { cwd = process.cwd() } = {}) {
   const paths = [];
   let json = false;
+  let tighten = false;
   let termsFile = null;
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--json') json = true;
+    else if (a === '--tighten') tighten = true;
     else if (a === '--help' || a === '-h') return { code: 0, stdout: HELP, stderr: '' };
     else if (a === '--terms') termsFile = argv[++i];
     else if (a.startsWith('--')) return { code: 2, stdout: '', stderr: `Unknown option: ${a}\n\n${HELP}` };
@@ -268,8 +404,8 @@ export function run(argv, { cwd = process.cwd() } = {}) {
   } catch (err) {
     return { code: 2, stdout: '', stderr: `${err.message}\n` };
   }
-  const result = compare(before, after, { terms });
-  const code = result.facts.lost.length || result.facts.altered.length || result.added.length ? 1 : 0;
+  const result = compare(before, after, { terms, tighten });
+  const code = result.facts.lost.length || result.facts.altered.length || result.added.length || (result.gates && !result.gates.ok) ? 1 : 0;
   return { code, stdout: `${json ? JSON.stringify(result, null, 2) : renderCompare(result, paths)}\n`, stderr: '' };
 }
 
