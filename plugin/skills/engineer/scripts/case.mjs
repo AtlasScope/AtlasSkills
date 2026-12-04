@@ -370,6 +370,10 @@ export function defaultTimeout(run) {
 export function checkXcodeCopy(root, run, spec) {
   const text = Array.isArray(run) ? run.join(" ") : String(run ?? "");
   if (!/\bxcodebuild\b/.test(text)) return;
+  // which project the command opens: the one it names, else what sits in the folder it runs in. A command that
+  // changes folder first (cd Packages/Kit && xcodebuild ...) opens something this cannot see, so it is let through.
+  const named = [...text.matchAll(/-(?:project|workspace)\s+["']?([^\s"']+)/g)].map((m) => path.posix.normalize(m[1]).replace(/\/+$/, ""));
+  if (!named.length && /(^|[;&|(]\s*)cd\s/.test(text)) return;
   const brought = [...(spec.link || []), ...(spec.copy || [])].map((l) => (typeof l === "string" ? l : l.path).replace(/\/+$/, ""));
   const tracked = new Set(git(root, ["ls-files", "-z", "--cached"]).split("\0").filter(Boolean).map((f) => f.split("/").slice(0, -1).join("/")));
   const missing = [];
@@ -379,8 +383,8 @@ export function checkXcodeCopy(root, run, spec) {
     for (const e of ents) {
       if (!e.isDirectory() || [".git", "node_modules", ".build", "DerivedData", "Pods"].includes(e.name)) continue;
       const p = rel ? `${rel}/${e.name}` : e.name;
-      if (/\.(xcodeproj|xcworkspace)$/.test(e.name)) { if (!tracked.has(p) && !brought.includes(p) && !/\.xcodeproj\/project\.xcworkspace$/.test(p)) missing.push(p); }
-      else if (depth < 3 && !e.name.startsWith(".")) walk(p, depth + 1);
+      if (/\.(xcodeproj|xcworkspace)$/.test(e.name)) { if (!tracked.has(p) && !brought.includes(p) && (named.length ? named.includes(p) : !rel)) missing.push(p); }
+      else if (named.length && depth < 3 && !e.name.startsWith(".")) walk(p, depth + 1);
     }
   };
   walk("", 0);

@@ -158,6 +158,9 @@ test("a project Git ignores is read from disk, and structure says so", () => {
     assert.throws(() => checkXcodeCopy(dir, "xcodebuild test -scheme Garden", {}), /Garden\.xcodeproj is not tracked.*--copy Garden\.xcodeproj/);
     assert.doesNotThrow(() => checkXcodeCopy(dir, "xcodebuild test -scheme Garden", { copy: ["Garden.xcodeproj"] }));
     assert.doesNotThrow(() => checkXcodeCopy(dir, "swift test", {}));
+    assert.throws(() => checkXcodeCopy(dir, "xcodebuild test -project Garden.xcodeproj -scheme Garden", {}), /--copy Garden\.xcodeproj/);
+    // a command that runs in another folder, such as a package's, opens a different project
+    assert.doesNotThrow(() => checkXcodeCopy(dir, "cd Kit && xcodebuild test -scheme Kit-Package", {}));
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
