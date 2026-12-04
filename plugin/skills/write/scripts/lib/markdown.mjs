@@ -39,7 +39,7 @@ export function cleanInline(line) {
   // Repeat until nothing changes, so removing one tag cannot leave another assembled from its neighbours.
   for (let before = null; before !== s;) {
     before = s;
-    s = s.replace(/<!--[\s\S]*?--!?>/g, '').replace(/<\/?[A-Za-z][^<>]*>/g, '');
+    s = s.replace(/<!--[\s\S]*?--!?>/g, '').replace(/<\/?[A-Za-z][^<>]*>/g, '').replace(/<!--/g, '');
   }
   s = s.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&(?:[a-z]+|#\d+);/gi, ' ');
   s = s.replace(/(\*\*|__)(?=\S)(.+?)(?<=\S)\1/g, '$2');
