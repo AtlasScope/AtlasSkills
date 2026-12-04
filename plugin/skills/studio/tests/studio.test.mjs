@@ -118,3 +118,16 @@ test("the colour maths gives the same answers it always has", async () => {
   assert.deepEqual(C.failures([role], values).map((f) => ({ ...f, got: +f.got.toFixed(4) })), [{ role: "text", bg: "page", min: 4.5, got: 3.6694 }]);
   assert.equal(C.nearestPassing(role, values), "#7A8190");
 });
+
+test("today's button colour must be a colour the page offers, and the page falls back to the project's own", () => {
+  const html = build({ modules: ["button"] });
+  const withToday = (today) => html.replace(/today:\{[^}]*\}/, `today:${today}`);
+  assert.match(html, /today:\{[^}]*\}/, "the fresh page has a today to fill in");
+  assert.deepEqual(checkHtml(withToday("{swatch:'Mint'}")), [], "a colour from the bank");
+  assert.deepEqual(checkHtml(withToday("{swatch:'Blue'}")), [], "the project's own colour, by its name in brand");
+  const problems = checkHtml(withToday("{swatch:'brand'}"));
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /today\.swatch 'brand' is not a colour on the page/);
+  assert.match(problems[0], /Leave swatch out/);
+  assert.match(html, /if \(P\.today\.swatch == null \|\| !SW\.some\(/, "an unknown name starts on the project's colour instead of a lost choice");
+});

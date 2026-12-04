@@ -98,3 +98,8 @@ test("a page that handles the phone comes back with nothing to fix", { skip: bro
   assert.equal(got.usesSafeArea, true);
   assert.equal(got.homeScreen.manifest, true);
 });
+
+test("a page wider than the phone still reports the phone's width", { skip: browserSkip }, async (t) => {
+  const got = await read(t, GOOD.replace("</body>", `<div style="width:700px;height:10px"></div></body>`));
+  assert.equal(got.width, 390);
+});

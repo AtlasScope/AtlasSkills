@@ -378,6 +378,11 @@ async function capture(pw) {
   }
   await context.close();
 
+  // A transition that lasts no time is a change, not movement. The usual reduced-motion reset
+  // (transition-duration: 0.01ms on everything) leaves every transition in place and makes each one instant,
+  // so listing them as "what moved", or as layout work, would report the fix as the fault.
+  const timeless = animations.filter((a) => a.duration < 1 && a.delay < 1 && a.iterations !== "infinite");
+  for (const a of timeless) animations.splice(animations.indexOf(a), 1);
   const moved = frames.filter((f) => f.i > 0 && !f.same).length;
   const instant = !!before && moved === 0 && !before.equals(fs.readFileSync(path.join(outDir, frames[0].file)));
   const clipNote = !opt("--clip") ? "" : !clip ? `; --clip "${opt("--clip")}" matched nothing visible, so frames show the whole viewport` : lateClip ? "; the crop was taken after the action revealed its target, so there is no before frame" : "";
@@ -386,11 +391,12 @@ async function capture(pw) {
   const cutNote = !CAP && runsTo > windowMs ? `; a later animation runs to about ${runsTo}ms, past this window, so capture again with --ms ${Math.ceil(runsTo / 50) * 50}` : "";
   const note = (animations.length
     ? `${animations.length} animation${animations.length === 1 ? "" : "s"} stepped frame by frame`
+    : timeless.length ? `${timeless.length} change${timeless.length === 1 ? " was" : "s were"} instant (transitions that last 0ms): the end state shows at once, and nothing moves`
     : moved ? "no CSS or Web Animations found; script-driven motion stepped with a paused clock"
     : instant ? "the change was instant: the first frame already differs from before the action, and nothing moves after it"
     : "nothing changed on screen after the action") + clipNote + cutNote;
   // startedAt is time since the action. The first 34ms pass before frame 0, to let scripts start their animations.
-  const meta = { url, action: trigger, instant, clip: clip || null, before: before ? "frames/before.png" : null, viewport: { width: vp.width, height: vp.height }, reducedMotion: flag("--reduced"), windowMs, frames, framesChanged: moved, animations: animations.map(({ start, ...a }) => ({ ...a, startedAt: start ? start + 34 : 0 })), note, errors };
+  const meta = { url, action: trigger, instant, clip: clip || null, before: before ? "frames/before.png" : null, viewport: { width: vp.width, height: vp.height }, reducedMotion: flag("--reduced"), windowMs, frames, framesChanged: moved, animations: animations.map(({ start, ...a }) => ({ ...a, startedAt: start ? start + 34 : 0 })), instantChanges: timeless.length, note, errors };
 
   if (flag("--perf")) meta.perf = await perf(browser, actions, windowMs);
 
@@ -462,6 +468,7 @@ if (meta.animations.length) {
   for (const a of meta.animations.slice(0, 30)) lines.push(`  ${a.target}  ${a.properties.join(", ") || a.name}  ${a.delay ? a.delay + "ms delay + " : ""}${a.duration}ms${a.iterations === "infinite" ? " infinite" : ""}  ${a.keyframeEasing && a.easing === "linear" ? a.keyframeEasing : a.easing}  ${a.layout.length ? "LAYOUT (" + a.layout.join(", ") + ")" : a.discrete ? "switch" : a.composited ? "compositor" : "paint"}`);
   if (meta.animations.length > 30) lines.push(`  and ${meta.animations.length - 30} more in filmstrip.json`);
 }
+if (meta.animations.length && meta.instantChanges) lines.push("", `${meta.instantChanges} more change${meta.instantChanges === 1 ? " was" : "s were"} instant (0ms) and ${meta.instantChanges === 1 ? "is" : "are"} not listed: nothing moves.`);
 if (meta.reducedMotion && meta.animations.some((a) => a.duration > 0 && a.properties.some((p) => /transform|translate|scale|rotate|top|left|width|height/.test(p)))) lines.push("", "Movement still runs with reduced motion on. Replace it with a fade or an instant change.");
 if (meta.perf) { const p = meta.perf; lines.push("", `Real-time run at ${p.cpuThrottle}× CPU slowdown, ${p.windowMs}ms`, `  ${p.frames} frames, ${p.longFrames} over 25ms, worst ${p.worstFrameMs}ms`, `  ${p.layouts} layouts (${p.layoutMs}ms), ${p.styleRecalcs} style recalculations, ${p.scriptMs}ms of script`); }
 if (meta.errors.length) lines.push("", "Page errors during capture", ...meta.errors.slice(0, 5).map((e) => "  " + e));

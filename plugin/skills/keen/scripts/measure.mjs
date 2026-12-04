@@ -283,8 +283,13 @@ export function measurePage(helpers) {
   const maxScale = /maximum-scale\s*=\s*([\d.]+)/.exec(viewText);
   const cut = (list) => ({ count: list.length, first: list.slice(0, LIMIT) });
 
+  // A phone browser widens its window to fit a page that is too wide, so innerWidth grows with the overflow.
+  // The layout width does not, and is the screen's width there. (On a desktop it is the window less a scrollbar.)
+  const layoutWidth = document.documentElement.clientWidth;
+  const screenWidth = layoutWidth && innerWidth - layoutWidth > 20 ? layoutWidth : innerWidth;
+
   return {
-    width: innerWidth,
+    width: screenWidth,
     height: innerHeight,
     // True when the browser is behaving as a touch device. Phone sizes should be measured this way.
     touch: matchMedia("(pointer: coarse)").matches,
@@ -305,7 +310,7 @@ export function measurePage(helpers) {
     controls: { count: controls.length, under24: cut(under24), under44: cut(under44), unnamed: cut(unnamed) },
     picturesWithoutText: cut(picturesWithoutText),
     headings: { count: headings.length, mainHeadings: headings.filter((h) => h.level === 1).length, skipped },
-    sidewaysScroll: document.documentElement.scrollWidth > innerWidth + 1 ? document.documentElement.scrollWidth - innerWidth : 0,
+    sidewaysScroll: document.documentElement.scrollWidth > screenWidth + 1 ? document.documentElement.scrollWidth - screenWidth : 0,
     languageSet: Boolean(document.documentElement.getAttribute("lang")),
     zoomBlocked: /user-scalable\s*=\s*(no|0)/.test(viewText) || Boolean(maxScale && Number(maxScale[1]) < 2),
     variety: {

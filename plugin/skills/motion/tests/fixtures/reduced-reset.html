@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf8">
+<title>Reduced motion by a global reset</title>
+<style>
+  body { margin: 0; padding: 40px; font: 16px system-ui, sans-serif; }
+  #status { margin-top: 0; padding: 12px; width: 240px; background: #1849c4; color: #fff; transition: margin-top 400ms ease, background-color 400ms ease; }
+  #status.warn { margin-top: 40px; background: #8a4b00; }
+  /* The reset most sites use: every transition still exists, but lasts no time at all. */
+  @media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; animation: none !important; } }
+</style>
+<button id="warn" onclick="document.getElementById('status').classList.add('warn')">Warn</button>
+<div id="status">Status</div>
+</html>

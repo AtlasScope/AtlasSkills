@@ -105,6 +105,16 @@ export function install() {
     }
     return pairs;
   };
+  // A phone browser widens its window to fit a page that is too wide, so innerWidth grows with the overflow
+  // and cannot be the yardstick. The layout width does not grow. (On a desktop it is the window less a scrollbar.)
+  const screenWidth = () => { const w = document.documentElement.clientWidth; return w && innerWidth - w > 20 ? w : innerWidth; };
+  // How far a piece of text reaches past the box that holds it.
+  const reach = (node) => {
+    const box = textBox(node), el = node.parentElement;
+    if (!box || !el) return 0;
+    const holder = el.getBoundingClientRect();
+    return Math.max(box.right - holder.right, holder.left - box.left, box.bottom - holder.bottom);
+  };
   let counter = 0;
   const tag = (el) => { if (!el.__keenId) { counter += 1; el.__keenId = counter; } return el; };
 
@@ -127,7 +137,10 @@ export function install() {
     for (const el of holders) for (let a = el; a && a !== document.documentElement; a = a.parentElement) if (!before.has(a)) before.set(a, overflowing(a));
     const overlapsBefore = neighbourOverlaps(holders);
     const page = document.scrollingElement || document.documentElement;
-    const sidewaysBefore = page.scrollWidth > innerWidth + 1;
+    const screen = screenWidth();
+    const sidewaysBefore = page.scrollWidth > screen + 1;
+    // Tight headings (line-height 1) already have letters past their line box. That is not this test's finding.
+    const reachBefore = new Map(nodes.map((n) => [n, reach(n)]));
     const heightBefore = page.scrollHeight;
 
     let swapped = 0;
@@ -143,6 +156,9 @@ export function install() {
 
     const cutOff = [], shortened = [], spills = [];
     const reported = new Set();
+    // A box that cuts content holds many pieces of text. The one to name is the one that pokes out furthest.
+    const pokes = (node, box) => { const b = textBox(node); if (!b) return 0; const r = box.getBoundingClientRect(); return Math.max(b.right - r.right, b.bottom - r.bottom, 0); }; // right and down: where a box's hidden overflow is counted
+    const worst = new Map();
     for (const node of original.keys()) {
       const el = node.parentElement;
       if (!el || !node.isConnected) continue;
@@ -161,9 +177,10 @@ export function install() {
         if (s.overflowX === "auto" || s.overflowX === "scroll" || s.overflowY === "auto" || s.overflowY === "scroll") { scrolls = true; break; }
       }
       if (hidden) {
-        if (reported.has(hidden.box)) continue;
-        reported.add(hidden.box);
+        const by = pokes(node, hidden.box), seen = worst.get(hidden.box);
+        if (seen) { if (by > seen.by) { seen.by = by; seen.entry.was = original.get(node).trim().slice(0, 40); } continue; }
         const entry = { box: name(hidden.box), where: where(hidden.box), was: original.get(node).trim().slice(0, 40) };
+        worst.set(hidden.box, { by, entry });
         if (hidden.meant) {
           // A way in to the full value counts. A title tooltip alone does not: it needs a mouse held still.
           const reachable = !!el.closest("a[href], button, summary, [role='button'], [role='link']");
@@ -172,11 +189,9 @@ export function install() {
         } else cutOff.push(entry);
         continue;
       }
-      const box = scrolls ? null : textBox(node);
-      if (!box) continue;
-      const holder = el.getBoundingClientRect();
-      const out = Math.max(box.right - holder.right, holder.left - box.left, box.bottom - holder.bottom);
-      if (out > 1.5 && !reported.has(el)) { reported.add(el); spills.push({ box: name(el), where: where(el), by: Math.round(out), was: original.get(node).trim().slice(0, 40) }); }
+      if (scrolls || !textBox(node)) continue;
+      const out = reach(node);
+      if (out > 1.5 && out > (reachBefore.get(node) || 0) + 1.5 && !reported.has(el)) { reported.add(el); spills.push({ box: name(el), where: where(el), by: Math.round(out), was: original.get(node).trim().slice(0, 40) }); }
     }
     const overlapsAfter = neighbourOverlaps(holders);
     const overlaps = [];
@@ -191,15 +206,15 @@ export function install() {
     const cap = (list) => ({ count: list.length, items: list.slice(0, LIMIT) });
     return {
       case: kind,
-      width: innerWidth,
+      width: screen,
       swapped,
-      sidewaysScroll: !sidewaysBefore && page.scrollWidth > innerWidth + 1 ? { pageWidth: page.scrollWidth, screenWidth: innerWidth } : false,
+      sidewaysScroll: !sidewaysBefore && page.scrollWidth > screen + 1 ? { pageWidth: page.scrollWidth, screenWidth: screen } : false,
       cutOff: cap(cutOff),
       spills: cap(spills),
       overlaps: cap(overlaps),
       shortened: { count: shortened.length, withoutAWayToReadTheRest: shortened.filter((s) => !s.fullValueReachable).length, items: shortened.slice(0, LIMIT) },
       pageGrew: heightBefore ? Number((page.scrollHeight / heightBefore).toFixed(2)) : 1,
-      holds: !cutOff.length && !spills.length && !overlaps.length && !(!sidewaysBefore && page.scrollWidth > innerWidth + 1),
+      holds: !cutOff.length && !spills.length && !overlaps.length && !(!sidewaysBefore && page.scrollWidth > screen + 1),
       note: "The page is still showing the swapped words. Take the picture now, then run the restore script or reload.",
     };
   }

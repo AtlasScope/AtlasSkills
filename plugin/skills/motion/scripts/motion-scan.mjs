@@ -41,6 +41,7 @@ const durations = new Map();   // ms -> count
 const easings = new Map();     // normalised easing -> count
 const properties = new Map();  // animated property -> count
 const libraries = new Map();   // library -> files importing it
+const stateDurations = new Set(); // durations of things that happen once; loops (spinners, tickers) are left out
 const springs = [];            // { file, line, text }
 const findings = [];
 const totals = { transitions: 0, animations: 0, keyframes: 0, literalDurations: 0, tokenDurations: 0, noEasing: 0, infinite: 0 };
@@ -49,7 +50,14 @@ const modern = { viewTransitions: 0, scrollDriven: 0, startingStyle: 0, linearEa
 
 // Report paths with forward slashes on every OS, so findings read the same on Windows as on Linux and macOS.
 const rel = (file) => path.relative(root, file).split(path.sep).join("/");
-const find = (rule, level, file, line, text, why) => findings.push({ rule, level, file: rel(file) || path.basename(file), line, text: text.trim().replace(/\s+/g, " ").slice(0, 120), why });
+// One declaration is one place to look, however many of its properties trip the same rule.
+const found = new Set();
+const find = (rule, level, file, line, text, why) => {
+  const f = { rule, level, file: rel(file) || path.basename(file), line, text: text.trim().replace(/\s+/g, " ").slice(0, 120), why };
+  const key = [f.rule, f.file, f.line, f.text].join("\n");
+  if (found.has(key)) return;
+  found.add(key); findings.push(f);
+};
 const ms = (num, unit) => Math.round(parseFloat(num) * (unit === "s" ? 1000 : 1));
 // Splits on commas that sit outside parentheses, so cubic-bezier(…) stays whole.
 const splitTop = (s, sep = ",") => {
@@ -84,6 +92,7 @@ function scanCssValue(kind, prop, value, file, line, text) {
   for (const layer of splitTop(value)) {
     const tokens = splitTop(layer, " ");
     let sawTime = 0, sawEase = false, unnamedVar = false;
+    const loops = tokens.includes("infinite");
     const props = tokens.filter((t) => kind === "transition" && prop === "transition" && /^[a-z-]+$/.test(t) && !EASE_WORD.test(t) && !/^(allow-discrete|normal|infinite)$/.test(t));
     for (const t of tokens) {
       const time = t.match(/^(-?\d*\.?\d+)(ms|s)$/);
@@ -92,6 +101,7 @@ function scanCssValue(kind, prop, value, file, line, text) {
           const v = ms(time[1], time[2]);
           if (v === 0) { sawTime++; continue; } // a reset, not a choice
           bump(durations, v); totals.literalDurations++;
+          if (!loops) stateDurations.add(v);
           if (prop === "transition-duration") totals.transitions++; else if (prop === "animation-duration") totals.animations++;
           if (kind === "transition" && v >= 500) find("long-transition", "check", file, line, text, `${v}ms is long for a state change. Most interface transitions land between 120 and 320ms.`);
         }
@@ -130,6 +140,11 @@ function scanText(file, src) {
     if (isScript && !/["'`;]|^\s*$/.test(src.slice(Math.max(0, m.index - 1), m.index)) && /^\s*\{/.test(m[3])) continue; // a JS object, handled below
     if (/^\s*[{[]/.test(m[3])) continue;
     if (m[1] === "transition") { if (prop === "transition") totals.transitions++; } else if (prop === "animation") totals.animations++;
+    // In a script the value can be an expression that picks between strings (dragging ? "none" : "transform 280ms …").
+    // The strings are the CSS; the names around them are the program's own.
+    const strings = isScript && !/^\s*["'`]/.test(m[3]) ? [...m[3].matchAll(/(["'`])((?:(?!\1)[^\\\n]|\\.)*)\1/g)].map((q) => q[2]) : [];
+    if (strings.length) { for (const value of strings) scanCssValue(m[1], prop, value, file, lineAt(m.index), m[0]); continue; }
+    if (isScript && !m[2] && !/^\s*["'`]/.test(m[3]) && /^\s*[A-Za-z_$][\w$.]*\s*(\?|\|\||&&|,|$)/.test(m[3])) continue; // a variable holds the value; nothing to read here
     scanCssValue(m[1], prop, m[3].replace(/["'`,]\s*$/, "").replace(/^\s*["'`]/, ""), file, lineAt(m.index), m[0]);
   }
   // Keyframes: which properties they move.
@@ -194,6 +209,7 @@ function scanText(file, src) {
       const u = msAt > sAt ? "ms" : sAt > msAt ? "s" : unit;
       const n = parseFloat(m[1]); const v = Math.round(n * (u === "s" || (u === "?" && n <= 20) ? 1000 : 1));
       bump(durations, v); totals.literalDurations++; totals.transitions++;
+      if (!/repeat\s*:\s*(Infinity|-1)/.test(src.slice(m.index, m.index + 200))) stateDurations.add(v);
       if (v >= 500 && !/repeat\s*:\s*(Infinity|-1)/.test(src.slice(m.index, m.index + 200))) find("long-transition", "check", file, lineAt(m.index), m[0], `${v}ms is long for a state change. Most interface transitions land between 120 and 320ms.`);
     }
     for (const m of src.matchAll(/(?<![\w.])eas(?:e|ing)\s*:\s*(\[[^\]]+\]|["'`][^"'`]+["'`])/g)) {
@@ -219,7 +235,9 @@ const hasMotion = totals.transitions + totals.animations + totals.keyframes + sp
 const reducedTotal = reduced.css + reduced.tailwind + reduced.js;
 const system = [];
 if (hasMotion && reducedTotal === 0) system.push({ rule: "no-reduced-motion", level: "fix", why: "Nothing checks prefers-reduced-motion. People who ask their system for less motion still get all of it." });
-if (durations.size > 6) system.push({ rule: "duration-sprawl", level: "check", why: `${durations.size} different durations. A product needs about four; the rest are usually accidents.` });
+// Sprawl is about state changes. A spinner or a ticker has its own pace and is not part of the scale.
+const loopOnly = durations.size - [...durations.keys()].filter((d) => stateDurations.has(d)).length;
+if (durations.size - loopOnly > 6) system.push({ rule: "duration-sprawl", level: "check", why: `${durations.size - loopOnly} different durations${loopOnly ? `, not counting ${loopOnly} used only by loops` : ""}. A product needs about four; the rest are usually accidents.` });
 const realEasings = [...easings.keys()].filter((e) => !e.startsWith("var("));
 if (realEasings.length > 4) system.push({ rule: "easing-sprawl", level: "check", why: `${realEasings.length} different easing curves. Two or three cover almost every interface.` });
 if (totals.noEasing > 2) system.push({ rule: "default-easing", level: "check", why: `${totals.noEasing} transitions name no easing, so they get the browser's default "ease". Nobody chose that curve.` });

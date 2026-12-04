@@ -72,6 +72,7 @@ Then read "What moved":
 - `LAYOUT` means it animates a property that runs layout. Expected for an accordion, a finding almost anywhere else. `switch` marks `display` and `overlay` flipping once at the start or end of an entry or exit.
 - Durations and curves here are what the browser resolved, so they show the real values behind variables and utility classes. Compare them with MOTION.md.
 - More animations than you expected usually means `transition: all`.
+- "N changes were instant (0ms)" counts transitions that last no time, which is what the usual reduced-motion reset (`transition-duration: 0.01ms` on everything) produces. They are changes, not movement, and are never a layout finding.
 
 ### The reduced run
 
@@ -79,7 +80,7 @@ Run the same command with `--reduced`. The list should show opacity and color on
 
 ### The real-time run
 
-`--perf` repeats the interaction without pausing and reports frames, long frames, layouts and style recalculations under a CPU slowdown. Read it with [performance.md](performance.md). It compares a before with an after on this machine. It is not a device measurement.
+`--perf` repeats the interaction without pausing and reports frames, long frames, layouts and style recalculations under a CPU slowdown. Read it with [performance.md](performance.md). It compares a before with an after on this machine. It is not a device measurement. One real-time run is noisy: take three on each side, and call a difference a change only when it is larger than the spread between runs of the same code. Layout and style counts hold steady from run to run; long frames do not.
 
 ### What it cannot do
 

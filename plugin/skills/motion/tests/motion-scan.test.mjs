@@ -122,3 +122,19 @@ test("a file that mixes Motion and element.animate() reads each duration in its 
   assert.deepEqual(r.durations.map((d) => d.ms).sort((a, b) => a - b), [200, 300]);
   assert.ok(!rules(r).includes("long-transition"));
 });
+
+test("a transition chosen by a JavaScript condition is read from its strings, not from the condition", () => {
+  const r = scan("inline-style");
+  const props = r.properties.map((p) => p.property);
+  assert.ok(!props.includes("dragging"), "the variable in the condition is not an animated property");
+  assert.deepEqual(props.sort(), ["opacity", "transform"]);
+  assert.deepEqual(r.durations.map((d) => d.ms).sort((a, b) => a - b), [180, 220]);
+  assert.ok(r.easings.some((e) => e.easing === "cubic-bezier(.2,.8,.2,1)"));
+});
+
+test("durations that only loop are not counted as sprawl, and one declaration is listed once per rule", () => {
+  const r = scan("loops");
+  assert.ok(!r.system.some((s) => s.rule === "duration-sprawl"), "three state durations and five loops are not sprawl");
+  assert.equal(r.findings.filter((f) => f.rule === "long-transition").length, 1, "three properties on one line are one place to look");
+  assert.equal(r.findings.filter((f) => f.rule === "infinite").length, 5);
+});

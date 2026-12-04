@@ -61,7 +61,7 @@ function fixState(s) {
   s.fs = isFinite(fs) && fs > 0 ? (fs > 3 ? Math.min(1.35, Math.max(0.85, Math.round(fs / Math.min(20, Math.max(13, s.h * 0.31)) * 20) / 20)) : Math.min(1.35, Math.max(0.85, fs))) : 1;
 }
 function fixDefaults(DEF) {
-  if (P.today.swatch == null) DEF.swatch = SW[0][0];
+  if (P.today.swatch == null || !SW.some((w) => w[0] === DEF.swatch)) DEF.swatch = SW[0][0];
   fixState(DEF);
 }
 
