@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkPage, readability, countSyllables, readPage } from '../scripts/page-check.mjs';
+import { readFileSync as readFileSyncFs, writeFileSync } from 'node:fs';
 import { run, tempFile } from './helpers.mjs';
 
 const page = (body, script = '') => `<!doctype html><html><head><title>t</title><style>.x{color:red}</style></head><body>${body}${script ? `<script>${script}</script>` : ''}</body></html>`;
@@ -187,4 +188,52 @@ test('a main area whose button the markup cannot identify is a thing to check, n
   const f = r.findings.find((x) => x.id === 'no-action-in-main');
   assert.equal(f?.level, 'check');
   assert.ok(!r.findings.some((x) => x.id === 'first-action'));
+});
+
+test('a consent box ticked by a script after load is caught; one ticked by the visitor\'s own click is not', () => {
+  const box = '<label><input type="checkbox" id="news" name="news"> Send me product news and offers</label>';
+  const onLoad = checkPage(page(box, "document.addEventListener('DOMContentLoaded', function () { document.getElementById('news').checked = true; });"));
+  const f = onLoad.findings.find((x) => x.id === 'pre-ticked');
+  assert.equal(f?.level, 'deceptive');
+  assert.match(f.evidence[0], /ticked by a script after load/);
+  for (const js of ["$('#news').prop('checked', true);", 'document.querySelector(\'[name="news"]\').checked = true;']) {
+    assert.ok(ids(checkPage(page(box, js)), 'deceptive').includes('pre-ticked'), js);
+  }
+  const onClick = checkPage(page(`${box}<button id="all">Select all</button>`, "document.getElementById('all').addEventListener('click', () => { document.getElementById('news').checked = true; });"));
+  assert.ok(!ids(onClick, 'deceptive').includes('pre-ticked'));
+  // A box the markup does not contain (added later by a script) is left for a person to find.
+  const unknown = checkPage(page(box, "document.getElementById('extras').checked = true;"));
+  assert.ok(ids(unknown, 'check').includes('script-ticks'));
+  // Restoring a visitor's own saved choices through a variable is not reported: it cannot be told from a default.
+  assert.ok(!ids(checkPage(page(box, 'saved.forEach((k) => { document.getElementById(k).checked = true; });')), 'check').includes('script-ticks'));
+});
+
+test('a countdown driven by a script file saved beside the page is judged from that file', () => {
+  const dir = tempFile('timer.js', 'var left = 15 * 60; setInterval(function () { left--; document.getElementById("t").textContent = left; }, 1000);');
+  const html = tempFile('page.html', page('<div id="t" class="countdown">15:00</div><a class="btn" href="/buy">Buy now</a><script src="timer.js"></script>'));
+  writeFileSync(`${html.dir}/timer.js`, readFileSyncFs(dir.path, 'utf8'));
+  const r = run('page-check.mjs', [html.path, '--json']);
+  assert.ok(JSON.parse(r.out).findings.some((f) => f.id === 'fake-timer'));
+  // With the file missing, the report says which script was not read.
+  const alone = checkPage(page('<div id="t" class="countdown">15:00</div><script src="https://cdn.example/timer.js"></script>'));
+  const u = alone.findings.find((f) => f.id === 'timer-unknown');
+  assert.match(u.evidence.join(' '), /script not read: https:\/\/cdn\.example\/timer\.js/);
+});
+
+test('a decline that says more than no is flagged in any language; plain declines and "No credit card" are not', () => {
+  for (const label of ['Nein danke, ich zahle lieber den vollen Preis', 'No gracias, prefiero seguir perdiendo clientes', 'No, my team is fine being slow']) {
+    const r = checkPage(page(`<a href="/x">${label}</a>`));
+    assert.ok(ids(r, 'check').includes('long-decline'), label);
+    assert.deepEqual(ids(r, 'deceptive'), [], label);
+  }
+  for (const label of ['No thanks', 'Nein danke', 'No, take me back', 'No credit card required to start your trial', 'Not now', 'Skip this step']) {
+    assert.ok(!ids(checkPage(page(`<a href="/x">${label}</a>`)), 'check').includes('long-decline'), label);
+  }
+});
+
+test('a page whose only actions are links is a thing to check, not a page with no call to action', () => {
+  const r = checkPage(page('<main><h1>Pick your league</h1><a href="/l/one">League one</a><a href="/setup">Add a league</a></main>'));
+  assert.ok(ids(r, 'check').includes('links-only'));
+  assert.ok(!ids(r, 'problem').includes('no-action'));
+  assert.ok(ids(checkPage(page('<main><h1>Nothing to press</h1><p>Just words.</p></main>')), 'problem').includes('no-action'));
 });

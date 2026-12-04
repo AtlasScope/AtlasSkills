@@ -7,6 +7,8 @@
 // It reads markup, not a rendered page. It cannot see layout, colour, what a script
 // inserts later, or whether a claim is true. Findings marked "check" need a person.
 import { fileURLToPath } from 'node:url';
+import { readFileSync, statSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { UsageError, readText, parseArgs, runCli } from './lib/io.mjs';
 
 const USAGE = `Usage: node page-check.mjs <page.html | https://...> [--kind landing|pricing] [--allow-network]
@@ -44,7 +46,7 @@ function attrs(tag) {
 export function readPage(html) {
   const scripts = [];
   let src = html.replace(/<!--[\s\S]*?-->/g, blank).replace(/<![^>]*>/g, blank);
-  src = src.replace(/<script\b[^>]*>([\s\S]*?)<\/script\b[^>]*>/gi, (m, body, at) => { scripts.push({ code: body, line: lineAt(html, at) }); return blank(m); });
+  src = src.replace(/<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi, (m, tag, body, at) => { scripts.push({ code: body, line: lineAt(html, at), src: attrs(`<script${tag}>`).src || null }); return blank(m); });
   src = src.replace(/<(style|noscript|template|svg|head)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, blank);
 
   const words = [];        // every visible word, in order
@@ -198,12 +200,42 @@ const SHAME = /^(?:no[,.!]?\s*(?:thanks|thank you)?[,.!\s-]*)?(?:i(?:'d| would) 
 const URGENCY_TEXT = /offer ends|sale ends|ends (?:in|soon|today|tonight)|expires (?:in|soon|today)|hurry|limited[- ]time|last chance|don'?t miss|act now|before it'?s gone|price goes up|today only/i;
 const CLOCK_TEXT = /\b\d{1,2}\s?:\s?\d{2}(?:\s?:\s?\d{2})?\b|\b\d+\s?(?:h|hrs?|hours?)\s?:?\s?\d+\s?(?:m|mins?|minutes?)\b/i;
 const SCARCITY = /\bonly \d+ (?:\w+ )?(?:left|remaining|available)\b|\b\d+ (?:spots?|seats?|places|licen[cs]es|copies) (?:left|remaining)\b|\b\d+ (?:people|others|customers|businesses|visitors) (?:are |have )?(?:viewing|looking|watching|bought|purchased|signed up|joined)(?: (?:this|it))?(?: (?:right now|now|today|in the last))?/i;
+const LONG_DECLINE = /^(?:no|nope|nah|nein|non|nee|nej|não|não obrigado|not now|maybe later|skip)(?:\s+(?:thanks|thank you|danke|merci|gracias|grazie|bedankt|tack|obrigado|obrigada))?\s*[,.!:\u2013\u2014-]\s*\S+(?:\s+\S+){3,}/i;
+const TICK_JS = [
+  /getElementById\(\s*['"]([\w:-]+)['"]\s*\)\s*\.checked\s*=\s*(?:true|!0)/g,
+  /querySelector\(\s*['"]#([\w:-]+)['"]\s*\)\s*\.checked\s*=\s*(?:true|!0)/g,
+  /querySelector\(\s*['"](?:input)?\[name=\\?["']?([\w:-]+)\\?["']?\]['"]\s*\)\s*\.checked\s*=\s*(?:true|!0)/g,
+  /\$\(\s*['"]#([\w:-]+)['"]\s*\)\s*\.(?:prop|attr)\(\s*['"]checked['"]\s*,\s*(?:true|!0|['"]checked['"])\s*\)/g,
+  /getElementById\(\s*['"]([\w:-]+)['"]\s*\)\s*\.setAttribute\(\s*['"]checked['"]/g,
+];
+// A box the visitor's own click or change sets is not a default.
+const IN_HANDLER = /addEventListener\(\s*['"](?:click|change|input|submit)['"]|\bon(?:click|change|input)\s*=|\.(?:on|click|change)\(\s*(?:['"](?:click|change)['"]\s*,)?\s*(?:function|\()/;
+
+// Marks boxes that a script ticks without the visitor doing anything.
+function scriptTicks(page, js) {
+  page.unmatchedTicks = [];
+  for (const re of TICK_JS) {
+    for (const m of js.matchAll(re)) {
+      if (IN_HANDLER.test(js.slice(Math.max(0, m.index - 240), m.index))) continue;
+      const box = page.checkboxes.find((c) => c.type === 'checkbox' && (c.id === m[1] || c.name === m[1]));
+      const sc = page.scripts.find((x) => x.code.includes(m[0]));
+      if (box && !box.checked) { box.checked = true; box.byScript = `script at line ${sc?.line ?? '?'}`; }
+      else if (!box) page.unmatchedTicks.push({ line: sc?.line ?? '?', code: m[0] });
+    }
+  }
+}
+
 const RESET_JS = /(?:Date\.now\(\)|new Date\(\)(?:\.getTime\(\))?|performance\.now\(\)|\+new Date\(\))\s*\+\s*[\d(\w]/;
 const LITERAL_COUNTDOWN_JS = /(?:let|var)\s+\w+\s*=\s*\d+(?:\s*\*\s*\d+)*\s*;?[\s\S]{0,600}?setInterval[\s\S]{0,600}?(?:--|-=\s*1)/;
 const FIXED_DATE_JS = /new Date\(\s*['"`]\d{4}-\d{2}-\d{2}|new Date\(\s*\d{4}\s*,|Date\.UTC\(\s*\d{4}|Date\.parse\(\s*['"`]\d{4}-/;
 
-export function checkPage(html, { kind = 'landing', maxGrade = 9 } = {}) {
+// files: code of external scripts the caller could read (src -> text), for a page saved with its files.
+export function checkPage(html, { kind = 'landing', maxGrade = 9, files = {} } = {}) {
   const page = readPage(html);
+  for (const sc of page.scripts) if (sc.src && files[sc.src] !== undefined) { sc.code = files[sc.src]; sc.line = `${sc.line} (${sc.src})`; }
+  const unread = page.scripts.filter((sc) => sc.src && files[sc.src] === undefined).map((sc) => sc.src);
+  const allJs = page.scripts.map((sc) => sc.code).join('\n');
+  scriptTicks(page, allJs);
   const findings = [];
   const add = (level, id, title, detail, evidence = []) => findings.push({ level, id, title, detail, evidence });
   const total = page.words.length;
@@ -213,6 +245,8 @@ export function checkPage(html, { kind = 'landing', maxGrade = 9 } = {}) {
   // Actions
   // Where the page marks its main content, the header's buttons (search, sign in, the menu) are the site's, not this page's ask.
   const asks = page.clickables.filter((c) => c.buttonLike && !c.nav && !c.utility && !SHAME.test(c.label));
+  const inMain = page.hasMain && page.clickables.some((c) => c.main);
+  const pageLinks = page.clickables.filter((c) => c.kind === 'link' && !c.buttonLike && !c.nav && !c.utility && (!inMain || c.main) && !/^(#|javascript:|mailto:|tel:)/i.test(c.href || ''));
   const headerOnly = page.hasMain && asks.length > 0 && !asks.some((c) => c.main);
   const actions = headerOnly ? [] : asks.some((c) => c.main) ? asks.filter((c) => c.main) : asks;
   const labels = new Map();
@@ -221,6 +255,7 @@ export function checkPage(html, { kind = 'landing', maxGrade = 9 } = {}) {
   const distinct = [...labels.values()];
   const ev = distinct.map((a) => `line ${a.line}: "${quote(a.label, 60)}"${a.href ? ` -> ${quote(a.href, 50)}` : ''}`);
   if (headerOnly) add('check', 'no-action-in-main', 'No button found in the main content', `The only buttons the markup shows are in the site header (${[...new Set(asks.map((a) => `"${quote(a.label, 40)}"`))].slice(0, 6).join(', ')}). If the page's own call to action is a link styled as a button by a stylesheet, it cannot be seen from the markup: look at the page and count what it asks for.`);
+  else if (distinct.length === 0 && pageLinks.length) add('check', 'links-only', 'No button found, only links', `The main content has no button the markup can identify, but it offers ${pageLinks.length} link${pageLinks.length === 1 ? '' : 's'}. If one of them is the page's call to action styled by a stylesheet, look at the page and judge whether it reads as the thing to press.`, pageLinks.slice(0, 6).map((a) => `line ${a.line}: "${quote(a.label, 60)}"${a.href ? ` -> ${quote(a.href, 50)}` : ''}`));
   else if (distinct.length === 0) add('problem', 'no-action', 'No call to action found', 'The page has no button or button-styled link outside the navigation. A visitor who is convinced has nothing to press. (Links styled as buttons by a stylesheet alone cannot be seen from the markup.)');
   else if (distinct.length === 1) add('ok', 'one-action', 'One primary action', `Every button asks for the same thing: "${distinct[0].label}".`, ev);
   else if (distinct.length === 2) add('check', 'two-actions', 'Two different actions', 'Two different button labels. Fine if one is clearly secondary (quieter, second). If they look equal, the visitor has to choose before they have decided to act.', ev);
@@ -273,7 +308,6 @@ export function checkPage(html, { kind = 'landing', maxGrade = 9 } = {}) {
   if (lateFees.length) add('check', 'late-costs', 'A cost is mentioned far from the price', 'A fee or billing term appears well after the headline price. Check that a visitor who reads only the price block still knows the full cost.', lateFees.map((c) => `line ${c.line}: "${quote(c.text)}"`));
 
   // Urgency
-  const allJs = page.scripts.map((s) => s.code).join('\n');
   const clockChunks = page.chunks.filter((c) => CLOCK_TEXT.test(c.text) && (URGENCY_TEXT.test(c.text) || /left|remaining|ends|expires/i.test(c.text)));
   const urgencyChunks = page.chunks.filter((c) => URGENCY_TEXT.test(c.text));
   const hasTimer = page.timers.length > 0 || clockChunks.length > 0;
@@ -285,7 +319,7 @@ export function checkPage(html, { kind = 'landing', maxGrade = 9 } = {}) {
       const s = page.scripts.find((x) => RESET_JS.test(x.code) || LITERAL_COUNTDOWN_JS.test(x.code));
       add('deceptive', 'fake-timer', 'The countdown restarts for every visitor', 'The timer counts down from the moment the page loads (or from a fixed number of minutes), with no real end date. The deadline is invented. Remove it, or tie it to an offer that ends at one date for everyone and then end the offer.', [...tev, `line ${s.line}: script starts the clock from the current time`]);
     } else if (fixed) add('check', 'timer-fixed', 'A countdown to a fixed date', 'The timer points at a calendar date. That is honest only if the offer really ends then and does not quietly restart.', tev);
-    else add('check', 'timer-unknown', 'A countdown with no visible end date', 'The page shows a countdown and nothing in its markup or inline scripts says when the offer ends. If the clock restarts on reload or the offer never ends, it is fake urgency. Reload the page and watch.', tev);
+    else add('check', 'timer-unknown', 'A countdown with no visible end date', `The page shows a countdown and nothing in its markup or the scripts read says when the offer ends.${unread.length ? ' Some scripts are separate files that were not read; the clock is probably set there. Save the page with its files ("web page, complete") and check again, or open those files.' : ''} If the clock restarts on reload or the offer never ends, it is fake urgency. Reload the page and watch.`, [...tev, ...unread.slice(0, 5).map((u) => `script not read: ${quote(u, 80)}`)]);
   } else if (urgencyChunks.length) add('check', 'urgency-words', 'Urgency wording', 'The page presses the visitor to hurry. Honest only if there is a real deadline and it is stated.', urgencyChunks.slice(0, 4).map((c) => `line ${c.line}: "${quote(c.text)}"`));
 
   const scarce = page.chunks.filter((c) => SCARCITY.test(c.text));
@@ -295,12 +329,17 @@ export function checkPage(html, { kind = 'landing', maxGrade = 9 } = {}) {
   const ticked = page.checkboxes.filter((c) => c.type === 'checkbox' && c.checked && !HARMLESS.test(c.label));
   const consent = ticked.filter((c) => CONSENT.test(c.label));
   const other = ticked.filter((c) => !CONSENT.test(c.label));
-  if (consent.length) add('deceptive', 'pre-ticked', 'A consent or add-on box is ticked in advance', 'The visitor is opted in unless they notice and untick. Consent given by a default is not consent, and an add-on slipped in this way is a charge they did not choose. Leave the box empty.', consent.map((c) => `line ${c.line}: "${quote(c.label)}"`));
-  if (other.length) add('check', 'pre-ticked-other', 'A box is ticked in advance', 'Check what this box commits the visitor to. If it costs money, shares data or signs them up for anything, it must start empty.', other.map((c) => `line ${c.line}: "${quote(c.label)}"`));
+  const boxEv = (c) => `line ${c.line}: "${quote(c.label)}"${c.byScript ? ` (ticked by a script after load, ${c.byScript})` : ''}`;
+  if (consent.length) add('deceptive', 'pre-ticked', 'A consent or add-on box is ticked in advance', 'The visitor is opted in unless they notice and untick. Consent given by a default is not consent, and an add-on slipped in this way is a charge they did not choose. Leave the box empty.', consent.map(boxEv));
+  if (other.length) add('check', 'pre-ticked-other', 'A box is ticked in advance', 'Check what this box commits the visitor to. If it costs money, shares data or signs them up for anything, it must start empty.', other.map(boxEv));
+  if (page.unmatchedTicks.length) add('check', 'script-ticks', 'A script ticks a box after the page loads', 'A script sets a box to ticked without the visitor doing anything, and the checker could not tell which box. Find out which one; if it is consent or an add-on, it must start empty.', page.unmatchedTicks.map((t) => `line ${t.line}: ${quote(t.code, 90)}`));
 
   // Confirm-shaming
   const shame = page.clickables.filter((c) => SHAME.test(c.label));
   if (shame.length) add('deceptive', 'confirm-shaming', 'The way to say no is written to shame the visitor', 'The decline option makes the visitor state something bad about themselves. Label it plainly: "No thanks".', shame.map((c) => `line ${c.line}: "${quote(c.label)}"`));
+  // The wording list above is English. A decline that runs on past "no" in any language is worth a look.
+  const longNo = page.clickables.filter((c) => !SHAME.test(c.label) && LONG_DECLINE.test(c.label));
+  if (longNo.length) add('check', 'long-decline', 'A way to say no that says more than no', 'The decline option carries a sentence after the "no". Read it: if it makes the visitor say something bad about themselves or what they are giving up, it is confirm-shaming. Label it plainly.', longNo.map((c) => `line ${c.line}: "${quote(c.label)}"`));
 
   // Superlatives
   const flat = [];
@@ -341,6 +380,18 @@ export function formatPage(r, source) {
   return out.join('\n');
 }
 
+// A page saved with its files keeps its scripts beside it. Those are read too, offline; nothing is fetched.
+function localScripts(html, source) {
+  const files = {};
+  for (const m of html.matchAll(/<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/gi)) {
+    const src = m[1];
+    if (/^(?:[a-z]+:)?\/\//i.test(src) || /^data:/i.test(src)) continue;
+    const path = resolve(dirname(source), decodeURIComponent(src.replace(/[?#].*$/, '')).replace(/^\//, ''));
+    try { if (statSync(path).size <= 2_000_000) files[src] = readFileSync(path, 'utf8'); } catch { /* not saved beside the page */ }
+  }
+  return files;
+}
+
 export async function main(argv) {
   const args = parseArgs(argv, { kind: 'string', 'allow-network': 'boolean', 'max-grade': 'number', json: 'boolean' });
   if (args._.length !== 1) throw new UsageError('Give one HTML file or URL.');
@@ -355,7 +406,8 @@ export async function main(argv) {
     if (!res.ok) throw new UsageError(`Could not fetch ${source}: HTTP ${res.status}.`);
     html = await res.text();
   } else html = readText(source);
-  const result = checkPage(html, { kind, maxGrade: args['max-grade'] ?? 9 });
+  const files = /^https?:\/\//i.test(source) ? {} : localScripts(html, source);
+  const result = checkPage(html, { kind, maxGrade: args['max-grade'] ?? 9, files });
   return { text: formatPage(result, source), json: { source, ...result } };
 }
 

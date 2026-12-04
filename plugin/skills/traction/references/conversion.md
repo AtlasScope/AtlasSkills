@@ -4,7 +4,7 @@ The job is to get more of the right people to start and to pay, using only persu
 
 ## Order of work on a page
 
-1. Run `scripts/page-check.mjs` on the page. Remove every deceptive pattern it finds before anything else, and go through its "check by hand" items with the page open.
+1. Run `scripts/page-check.mjs` on the page. Remove every deceptive pattern it finds before anything else, and go through its "check by hand" items with the page open. With only source code and no way to render it, write the page's visible text, buttons, links, form fields (with their starting values) and scripts into one HTML file, say that it is a reconstruction, and check that. Then search the source for what a reconstruction misses: boxes that start ticked (`defaultChecked`, `checked`, state that starts `true`), countdowns, and decline labels.
 2. Read the page as a stranger for five seconds, then answer from memory: what is this, who is it for, what do I do next, what does it cost? Whatever you could not answer is the first fix. This is one reader's test; label it as that.
 3. Check the page says the same thing as whatever sent the visitor (the ad, the search result, the post). A mismatch loses people before the page gets read.
 4. Work through the sections below.

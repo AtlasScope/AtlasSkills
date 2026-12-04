@@ -30,7 +30,7 @@ Every job reads `references/off-limits.md` before recommending anything that per
 
 ## Instruments
 
-Run the script instead of doing the arithmetic or reading the page by eye. Each reads one input, prints plain text (add `--json` for data), works offline and writes no files. `references/instruments.md` has every option and how to read the output.
+Run the script instead of doing the arithmetic or reading the page by eye. Each reads one input, prints plain text (`--json` for data) and works offline, writing nothing. `references/instruments.md` has every option and how to read the output.
 
 | Evidence | Run |
 |---|---|
@@ -40,11 +40,11 @@ Run the script instead of doing the arithmetic or reading the page by eye. Each 
 | A finished A/B test | `node scripts/experiment.mjs check --control conv/visitors --treatment conv/visitors` |
 | A landing or pricing page | `node scripts/page-check.mjs <page.html>` (a URL needs `--allow-network`) |
 
-Paths are relative to this skill's folder, the one holding this file.
+Paths are relative to the folder holding this file.
 
 ## Gates
 
-1. **No invented numbers.** Every rate, lift and sample size in the answer comes from a script run or from a figure the user gave. Never quote an industry benchmark from memory as a target. If there is no data, say what to measure and how long it will take.
+1. **No invented numbers.** Every rate, lift and sample size comes from a script run on measured figures or from a figure the user gave; a guessed baseline fed to a script is still invented. Never quote a benchmark from memory as a target. With no data, say what to measure and how long it takes.
 2. **No ranking inside the noise.** When the funnel reader says steps cannot be separated, do not pick one on the numbers. Choose on cost to fix and on what other evidence says, and say that is what you did.
 3. **A failed group-size check ends the analysis.** When `experiment.mjs check` reports the groups are the wrong sizes, the result is not a win, a loss or "directional". The only next step is finding the cause.
 4. **Deceptive patterns are removed without weighing them.** Anything in `references/off-limits.md` is cut even if it converts. Do not propose one, do not A/B test one, and do not soften the finding when the page checker reports one.
@@ -58,7 +58,7 @@ Paths are relative to this skill's folder, the one holding this file.
 
 1. State in one sentence what the user asked and which job you are running.
 2. Gather the evidence that exists: files they named, analytics exports in the repo, the running product or page, notes from users. Say what is missing in one line and carry on with what there is.
-3. Run the instruments that fit. Keep the raw output for the detail section.
+3. Run the instruments that fit. Keep raw output for the detail.
 4. Apply the job's method from its reference file.
 5. Make the change only when the job is an edit they asked for (copy, an empty state, a page). Diagnoses and plans end with a recommendation and wait.
 

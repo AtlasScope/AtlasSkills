@@ -133,7 +133,7 @@ export function cohortsFromEvents(records, { userColumn, timeColumn, eventColumn
   // Everyone already using the product when the export begins has their "first day" on its first day.
   if (result.length > 1) {
     result[0].leftOpen = true;
-    notes.push(`The first cohort (${result[0].cohort}) starts when the data starts, ${iso(dataStart)}. Anyone who was already a user before then is counted as new in it, so its row likely shows more people staying than a truly new cohort would. It is shown with a ^ and left out of the headline. Export from an earlier date to judge it.`);
+    notes.push(`The first cohort (${result[0].cohort}) starts when the data starts, ${iso(dataStart)}. Anyone who was already a user before then is counted as new in it, so its row likely shows more people staying than a truly new cohort would. It is shown with a ^ and left out of the headline. Export from an earlier date to judge it; if the export already starts at launch, the first cohort is real and can be read.`);
   }
   if (dataEnd - dataStart >= 365 * DAY && period !== 'day') notes.push('The data covers more than a year. Buying that rises and falls with the calendar (holidays, seasons) moves each cohort\'s row at different periods, so compare cells for the same calendar month before reading a rise or fall as a change in how people stay.');
   return { cohorts: result, dataEnd: iso(end), notes };
