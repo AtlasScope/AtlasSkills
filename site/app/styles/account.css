@@ -7,31 +7,31 @@
 .signin { min-height: calc(100svh - var(--header-h, 65px)); }
 .signin::after { top: 18svh; height: 420px; background: radial-gradient(42% 46% at 50% 50%, color-mix(in oklab, var(--c-brand-glow) 16%, transparent), color-mix(in oklab, oklch(70% .12 250) 5%, transparent) 55%, transparent 78%); }
 .signin__in { display: grid; justify-items: center; width: min(600px, 100% - 2 * var(--gutter)); margin-inline: auto; padding-block: clamp(32px, 7svh, 96px) 72px; text-align: center; }
-.signin h1 { margin: 0; font: 600 clamp(2.125rem, 2vw + 1.4rem, 3rem)/1.05 var(--font-body); letter-spacing: -0.04em; color: #fff; text-wrap: balance; }
-.signin__lede { margin: 10px 0 0; font-size: 1.0625rem; line-height: 1.5; color: var(--c-fg-3); text-wrap: balance; }
-.signin__card { position: relative; width: min(440px, 100%); margin-top: clamp(24px, 4svh, 36px); padding: 8px; border-radius: 26px; text-align: left;
+.signin h1 { margin: 0; font: 600 var(--type-h1)/1.05 var(--font-body); letter-spacing: -0.04em; color: #fff; text-wrap: balance; }
+.signin__lede { margin: 10px 0 0; font-size: var(--type-lead); line-height: 1.5; color: var(--c-fg-3); text-wrap: balance; }
+.signin__card { position: relative; width: min(440px, 100%); margin-top: clamp(24px, 4svh, 36px); padding: 8px; border-radius: var(--radius-xl); text-align: left;
   background: linear-gradient(180deg, oklch(21% .01 235 / .8), oklch(12% .007 235 / .86)); -webkit-backdrop-filter: blur(26px) saturate(1.4); backdrop-filter: blur(26px) saturate(1.4);
   box-shadow: inset 0 1px 0 oklch(100% 0 0 / .14), inset 0 0 0 1px oklch(100% 0 0 / .07), 0 1px 2px oklch(0% 0 0 / .5), 0 30px 60px -24px oklch(0% 0 0 / .9), 0 34px 80px -34px color-mix(in oklab, var(--c-brand-glow) 40%, transparent); }
 .signin__card::before { content: ""; position: absolute; top: 0; left: 12%; right: 12%; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--c-brand-hi) 80%, transparent), transparent); }
 .signin__out { margin: 22px 0 0; }
-.signin__out a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 10px; color: var(--c-fg-2); font-size: .9375rem; text-decoration: none; }
-.signin__note { margin: 4px 0 0; font-size: .8125rem; color: var(--c-fg-4); }
+.signin__out a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: var(--radius-md); color: var(--c-fg-2); font-size: var(--type-sm); text-decoration: none; }
+.signin__note { margin: 4px 0 0; font-size: var(--type-xs); color: var(--c-fg-4); }
 .signin__note a { color: var(--c-fg-3); text-decoration: underline; text-decoration-color: var(--c-line-2); text-underline-offset: .2em; }
 @media (hover: hover) and (pointer: fine) { .signin__out a:hover { color: #fff; background: oklch(100% 0 0 / .06); } .signin__note a:hover { color: var(--c-fg); } }
 .signin__wait { display: grid; place-items: center; min-height: 22rem; }
 /* Clerk's card sits inside ours: no second box. */
 .signin .cl-rootBox, .signin .cl-cardBox { width: 100%; max-width: none; }
-.signin .cl-cardBox { border: 0; border-radius: 20px; background: transparent; box-shadow: none; }
-.signin .cl-card { padding: 22px 20px 18px; border: 0; border-radius: 20px; background: transparent; box-shadow: none; }
-.signin .cl-headerTitle { font: 600 1.25rem/1.2 var(--font-body); letter-spacing: -0.02em; color: #fff; }
+.signin .cl-cardBox { border: 0; border-radius: var(--radius-xl); background: transparent; box-shadow: none; }
+.signin .cl-card { padding: 22px 20px 18px; border: 0; border-radius: var(--radius-xl); background: transparent; box-shadow: none; }
+.signin .cl-headerTitle { font: 600 var(--type-h3)/1.2 var(--font-body); letter-spacing: -0.02em; color: #fff; }
 .signin .cl-headerSubtitle { color: var(--c-fg-3); }
-.signin .cl-socialButtonsBlockButton { min-height: 46px; border: 0; border-radius: 14px; background: oklch(100% 0 0 / .06); box-shadow: inset 0 0 0 1px var(--c-line-2); color: var(--c-fg); transition: box-shadow var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }
+.signin .cl-socialButtonsBlockButton { min-height: 46px; border: 0; border-radius: var(--radius-lg); background: oklch(100% 0 0 / .06); box-shadow: inset 0 0 0 1px var(--c-line-2); color: var(--c-fg); transition: box-shadow var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }
 .signin .cl-dividerLine { background: var(--c-line); }
 .signin .cl-dividerText { color: var(--c-fg-4); }
 .signin .cl-formFieldLabel { color: var(--c-fg-2); }
-.signin .cl-formFieldInput { min-height: 46px; border: 0; border-radius: 14px; background: oklch(6% .005 240 / .7); box-shadow: inset 0 0 0 1px var(--c-line-2); color: var(--c-fg); }
+.signin .cl-formFieldInput { min-height: 46px; border: 0; border-radius: var(--radius-lg); background: oklch(6% .005 240 / .7); box-shadow: inset 0 0 0 1px var(--c-line-2); color: var(--c-fg); }
 .signin .cl-formFieldInput:focus { box-shadow: inset 0 0 0 1px var(--c-brand-edge), 0 0 0 3px color-mix(in oklab, var(--c-brand) 22%, transparent); }
-.signin .cl-formButtonPrimary { min-height: 48px; border: 0; border-radius: 14px; color: var(--c-on-brand); font-weight: 600; font-size: .9375rem;
+.signin .cl-formButtonPrimary { min-height: 48px; border: 0; border-radius: var(--radius-lg); color: var(--c-on-brand); font-weight: 600; font-size: var(--type-sm);
   background: radial-gradient(120% 100% at 50% -30%, oklch(100% 0 0 / .18), transparent 62%), linear-gradient(180deg, color-mix(in oklab, var(--c-brand), var(--c-brand-hi) 34%), color-mix(in oklab, var(--c-brand), var(--c-brand-lo) 30%));
   box-shadow: inset 0 1px 0 oklch(100% 0 0 / .34), 0 0 0 1px var(--c-brand-edge), 0 10px 26px -12px color-mix(in oklab, var(--c-brand-glow) 60%, transparent); }
 .signin .cl-footer { background: transparent; }
@@ -46,10 +46,10 @@
 .signin .cl-card.cl-signIn-start .cl-header { display: none; }
 /* The sample stand-in for Clerk's form (/account/fixture/sign-in): the same sizes and finish, signing nobody in. */
 .signin__sample { display: grid; gap: 12px; padding: 22px 20px 20px; }
-.signin__sampleh { margin: 0 0 4px; font: 600 1.0625rem/1.3 var(--font-body); color: #fff; text-align: center; }
-.signin__sample > span { display: flex; align-items: center; justify-content: center; min-height: 46px; border-radius: 14px; font-size: .9375rem; }
+.signin__sampleh { margin: 0 0 4px; font: 600 var(--type-h3)/1.3 var(--font-body); color: #fff; text-align: center; }
+.signin__sample > span { display: flex; align-items: center; justify-content: center; min-height: 46px; border-radius: var(--radius-lg); font-size: var(--type-sm); }
 .signin__samplebtn { background: oklch(100% 0 0 / .06); box-shadow: inset 0 0 0 1px var(--c-line-2); color: var(--c-fg); }
-.signin__sample > .signin__samplediv { min-height: 20px; color: var(--c-fg-4); font-size: .8125rem; }
+.signin__sample > .signin__samplediv { min-height: 20px; color: var(--c-fg-4); font-size: var(--type-xs); }
 .signin__sample > .signin__samplein { justify-content: flex-start; padding-left: 16px; background: oklch(6% .005 240 / .7); box-shadow: inset 0 0 0 1px var(--c-line-2); color: var(--c-fg-4); }
 .signin__samplego { color: var(--c-on-brand); font-weight: 600;
   background: radial-gradient(120% 100% at 50% -30%, oklch(100% 0 0 / .18), transparent 62%), linear-gradient(180deg, color-mix(in oklab, var(--c-brand), var(--c-brand-hi) 34%), color-mix(in oklab, var(--c-brand), var(--c-brand-lo) 30%));
@@ -66,7 +66,7 @@
 .col__popform .btn { justify-self: start; }
 .col__poplabel { color: var(--c-fg-3); font-size: var(--type-xs); }
 .col__inline { display: contents; }
-.col__rm { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 8px; background: none; color: var(--c-fg-3); cursor: pointer; }
+.col__rm { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--c-fg-3); cursor: pointer; }
 .col__pop > summary.col__rm { display: grid; }
 @media (hover: hover) and (pointer: fine) { .col__rm:hover { background: var(--c-fill); color: var(--c-fg); } }
 @media (pointer: coarse) { .col__rm { width: 44px; height: 44px; } }
@@ -80,12 +80,12 @@
 .ws__count { color: var(--c-fg-3); font-size: var(--type-xs); }
 .ws__railhead .col__popbody { left: 0; right: auto; }
 .ws__list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
-.ws__item { --on: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name n" "state n"; column-gap: var(--space-3); align-items: center; min-height: 52px; padding: 7px var(--space-3); border-radius: 10px; color: var(--c-fg-2); text-decoration: none; transition: background-color var(--dur-fast) var(--ease-out); }
-.ws__name { grid-area: name; display: flex; align-items: center; gap: 6px; min-width: 0; font-weight: 550; font-size: 0.9375rem; line-height: 1.3; }
+.ws__item { --on: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name n" "state n"; column-gap: var(--space-3); align-items: center; min-height: 52px; padding: 7px var(--space-3); border-radius: var(--radius-md); color: var(--c-fg-2); text-decoration: none; transition: background-color var(--dur-fast) var(--ease-out); }
+.ws__name { grid-area: name; display: flex; align-items: center; gap: 6px; min-width: 0; font-weight: 550; font-size: var(--type-sm); line-height: 1.3; }
 .ws__name > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ws__name .i { width: 14px; height: 14px; }
 .ws__state { grid-area: state; color: var(--c-fg-3); font-size: var(--type-micro); line-height: 1.4; }
-.ws__n { grid-area: n; color: var(--c-fg-3); font: 400 0.8125rem/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.ws__n { grid-area: n; color: var(--c-fg-3); font: 400 var(--type-xs)/1 var(--font-mono); font-variant-numeric: tabular-nums; }
 /* The open collection: a raised row, ink text. --on is set to 1 by the inlined per-collection rule. */
 :root[data-ws-sel] .ws__item { background: color-mix(in oklab, var(--c-fill-2) calc(var(--on) * 100%), transparent); color: color-mix(in oklab, var(--c-fg) calc(var(--on) * 100%), var(--c-fg-2)); }
 :root:not([data-ws-sel]) .ws__list li:first-child .ws__item { background: var(--c-fill-2); color: var(--c-fg); }
@@ -99,7 +99,7 @@
 /* One open collection. */
 .cpanel__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-3) var(--space-4); padding-top: var(--space-2); }
 .cpanel__title { display: grid; gap: 6px; min-width: 0; }
-.cpanel__title h2 { margin: 0; font: 600 clamp(1.5rem, 0.8vw + 1.1rem, 1.875rem)/1.15 var(--font-body); letter-spacing: -0.03em; overflow-wrap: anywhere; }
+.cpanel__title h2 { margin: 0; font: 600 var(--type-h2)/1.15 var(--font-body); letter-spacing: -0.03em; overflow-wrap: anywhere; }
 .cpanel__title h2:focus { outline: none; box-shadow: none; }
 .cpanel__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--space-3); color: var(--c-fg-3); font-size: var(--type-sm); }
 .cpanel__state { display: inline-flex; align-items: center; gap: 7px; }

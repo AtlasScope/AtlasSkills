@@ -2,32 +2,32 @@
    Owner: W6 skills and kits browsing (DESIGN-CONTRACT.md). */
 .sec-head { display: grid; gap: 6px; }
 .sec-head h2 { margin: 0; }
-.sec-head p { max-width: 72ch; color: var(--color-muted); font-size: 0.9375rem; line-height: 1.5; text-wrap: pretty; }
+.sec-head p { max-width: 72ch; color: var(--color-muted); font-size: var(--type-sm); line-height: 1.5; text-wrap: pretty; }
 /* What the install adds: one row per kit, name and size, what it does, the commands that start it. Flat, hairlines only. */
 .adds { display: grid; gap: var(--space-lg); margin-bottom: var(--space-lg); }
 .adds__head { display: grid; gap: var(--space-xs); }
-.adds__head h2 { margin: 0; font: 600 clamp(1.25rem, 0.6vw + 1rem, 1.5rem)/1.2 var(--font-body); letter-spacing: -0.025em; }
-.adds__head p { max-width: 60ch; font-size: 0.9375rem; line-height: 1.5; color: var(--color-muted); text-wrap: pretty; }
+.adds__head h2 { margin: 0; font: 600 var(--type-h2)/1.2 var(--font-body); letter-spacing: -0.025em; }
+.adds__head p { max-width: 60ch; font-size: var(--type-sm); line-height: 1.5; color: var(--color-muted); text-wrap: pretty; }
 .adds__list { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--color-rule); }
 .adds__list > li { position: relative; display: grid; grid-template-columns: 15rem minmax(0, 1fr) minmax(0, 21rem); grid-template-areas: "name line type" "n line type"; column-gap: var(--space-xl); row-gap: 2px; padding-block: 18px; border-top: 1px solid var(--color-rule); }
-.adds__name { grid-area: name; margin: 0; font: 600 1.0625rem/1.3 var(--font-body); letter-spacing: -0.015em; }
+.adds__name { grid-area: name; margin: 0; font: 600 var(--type-h3)/1.3 var(--font-body); letter-spacing: -0.015em; }
 .adds__name a { text-decoration: none; text-underline-offset: 0.2em; }
 .adds__name a::after { content: ""; position: absolute; inset: 0; }
 .adds__name a:focus-visible { outline: none; }
-.adds__list > li:has(.adds__name a:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 4px; border-radius: 4px; }
-.adds__n { grid-area: n; font-size: 0.8125rem; line-height: 1.46; color: var(--color-muted); font-variant-numeric: tabular-nums; }
-.adds__list > li > p { grid-area: line; max-width: 56ch; font-size: 0.9375rem; line-height: 1.5; color: var(--color-muted); text-wrap: pretty; }
-.adds__type { grid-area: type; position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-content: start; gap: 2px var(--space-md); margin: 0; padding: 0; list-style: none; font: 400 0.875rem/1.6 var(--font-mono); }
+.adds__list > li:has(.adds__name a:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 4px; border-radius: var(--radius-xs); }
+.adds__n { grid-area: n; font-size: var(--type-xs); line-height: 1.46; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.adds__list > li > p { grid-area: line; max-width: 56ch; font-size: var(--type-sm); line-height: 1.5; color: var(--color-muted); text-wrap: pretty; }
+.adds__type { grid-area: type; position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-content: start; gap: 2px var(--space-md); margin: 0; padding: 0; list-style: none; font: 400 var(--type-code)/1.6 var(--font-mono); }
 .adds__type code { font: inherit; overflow-wrap: anywhere; }
 /* A command in a kit row is a button that copies itself. It keeps the mono look and gains a hairline so it reads as pressable. */
-.adds__cmd { min-height: 32px; padding: 0 10px; border: 1px solid var(--c-edge); border-radius: 8px; background: transparent; color: var(--color-ink); font: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out); }
+.adds__cmd { min-height: 32px; padding: 0 10px; border: 1px solid var(--c-edge); border-radius: var(--radius-sm); background: transparent; color: var(--color-ink); font: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out); }
 .adds__cmd[data-copied] { border-color: var(--led, currentColor); }
 .adds__cmd:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .adds__type:has(.adds__cmd) { gap: var(--space-xs); }
 @media (hover: hover) and (pointer: fine) { .adds__cmd:hover { background: var(--color-paper-3); } }
 @media (pointer: coarse) { .adds__cmd { min-height: 44px; padding: 0 14px; } }
 /* The action under a page's lead line, and the install on a kit page. */
-.page-act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-md); margin-top: var(--space-md); font-size: 0.9375rem; }
+.page-act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-md); margin-top: var(--space-md); font-size: var(--type-sm); }
 @media (pointer: coarse) { .page-act .btn { min-height: 44px; } }
 @media (hover: hover) and (pointer: fine) { .adds__name a:hover, .adds__list > li:has(.adds__name a:hover) .adds__name a { text-decoration: underline; text-decoration-color: var(--color-rule-2); } }
 @media (max-width: 60rem) { .adds { margin-bottom: 0; } }
