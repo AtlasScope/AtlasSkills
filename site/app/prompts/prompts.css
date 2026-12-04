@@ -133,6 +133,8 @@
   .fams { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 74%; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter);
     overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
   .fams::-webkit-scrollbar { display: none; }
+  /* A scrolling row clips what leaves it, so give the hover lift and its shadow room above and below. */
+  .fams, .starts2__list { padding-block: var(--space-2) var(--space-6); margin-block: calc(-1 * var(--space-2)) calc(-1 * var(--space-6)); }
   .fam { min-height: 140px; scroll-snap-align: start; }
   .starts2__list { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 82%; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter);
     overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
