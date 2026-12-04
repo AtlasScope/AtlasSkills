@@ -62,18 +62,12 @@ Give a product an original look, or find out what is wrong with a screen and fix
 
 **/keen extract** Tidies the design behind the screens without changing how they look: repeated values get one name, and repeated parts become one shared part.
 
-### Also in Agent Kit
+### Choose a look
 
 **UI109 · /studio** Opens a live page where you choose colours, type, buttons and other parts of the interface by looking at real options, then sends the agent a proposal.
 
 ```text
 /studio our colours and type
-```
-
-**UI106 · /design-setup** Explains the design kit's two choices in plain words (whether /keen starts on its own, and whether it asks before it edits files), then saves your answers to your Claude Code settings after showing the change. Claude Code only; takes effect next session.
-
-```text
-/design-setup
 ```
 
 ### Recipes
@@ -313,7 +307,7 @@ Run these in order, and check in with me between steps:
 If a command in these steps isn't installed, tell me which one and stop before that step.
 ```
 
-### Prompts that work without the plugin
+### Prompts that work without Agent Kit
 
 **MO02 · Animations that cost frames** Finds animations that trigger expensive browser recalculations and stutter on phones or older laptops, backed by throttled performance recordings.
 
@@ -426,12 +420,6 @@ Find out why something broke or got slow, prove it, and fix the cause. Type /eng
 /engineer
 ```
 
-**EC36 · /engineering-setup** Walks you through two settings for Claude Code — whether `/engineer` and `/database` can activate automatically from plain chat, and whether they keep a local pick log — and saves your choice after confirmation.
-
-```text
-/engineering-setup
-```
-
 ### Something broke
 
 **A06 · Code that relies on lucky timing** Finds background steps, requests, or UI events that silently assume one thing finishes before another without enforcing it.
@@ -498,12 +486,6 @@ Treat this as a read-only investigation. Do not edit code, data, configuration, 
 Give me: Each silent fallback with its trigger, what appears on screen, and whether anything alerts the user that loading failed.
 If this describes the project, say so and stop instead: Every error path already displays a clear error or unavailable state on screen.
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
-```
-
-**EC17 · /variant-analysis** After one bug is found, hunts for the other places with the same root cause.
-
-```text
-/variant-analysis
 ```
 
 **A07 · Timers and connections nobody closes** Finds timers, listeners and connections that nobody clearly owns or shuts off.
@@ -658,18 +640,6 @@ If this describes the project, say so and stop instead: Brand-new test suites wr
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**EC18 · /property-based-testing** Writes and reviews property tests (tests that throw many generated inputs at a rule) with fast-check or Hypothesis.
-
-```text
-/property-based-testing
-```
-
-**EC20 · /spec-to-code-compliance** Checks code against the document that specifies it, one requirement at a time.
-
-```text
-/spec-to-code-compliance
-```
-
 ## Data
 
 Prove the numbers are right, make imports cheaper and safer, and change a database without breaking it. Everything here starts read-only.
@@ -801,12 +771,6 @@ Treat this as a read-only investigation. Do not edit code, data, configuration, 
 Give me: Each tracked value with its unit and numeric type at every layer (file:line), highlighting every hop where units shift or rounding loses accuracy.
 If this describes the project, say so and stop instead: Products that handle no money, rates, percentages, or converted units.
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
-```
-
-**EC19 · /dimensional-analysis** Finds bugs from mixed-up units and decimal scaling by labeling each value with its unit.
-
-```text
-/dimensional-analysis
 ```
 
 **D03 · Old records, new meanings** Checks whether changing a rule, plan tier, or category today accidentally rewrites what historical records meant in the past.
@@ -1232,25 +1196,37 @@ People get lost, Back does the wrong thing, a filter resets, or a shared link op
 
 ### Commands
 
-**EC23 · /experience-architecture:diagnose** Investigates broken navigation, confusing menus, Back-button bugs, reset filters, and broken shared links, stating whether the page structure itself needs rethinking.
+**EC37 · /experience walkthrough** Clicks through your running app as a first-time user, explains what the product appears to be for, highlights what works, and names the single highest-impact fix.
 
 ```text
-/experience-architecture:diagnose
+/experience walkthrough
 ```
 
-**EC24 · /experience-architecture:rethink** Answers structural questions ("should these two pages merge?", "where does this feature belong?") with concrete options, a clickable prototype for major changes, and a transition plan that keeps old links working.
+**EC23 · /experience diagnose** Investigates broken navigation, confusing menus, Back-button bugs, reset filters, and broken shared links, stating whether the page structure itself needs rethinking.
 
 ```text
-/experience-architecture:rethink
+/experience diagnose
 ```
 
-**EC25 · /experience-architecture:verify** Tests real user journeys in a browser (Back/Forward, refresh, signed-out links, different accounts, screen widths) and saves repeatable PASS/FAIL checks without logging secrets.
+**EC24 · /experience rethink** Answers structural questions ("should these two pages merge?", "where does this feature belong?") with concrete options, a clickable prototype for major changes, and a transition plan that keeps old links working.
 
 ```text
-/experience-architecture:verify
+/experience rethink
 ```
 
-### Prompts that work without the plugin
+**EC25 · /experience verify** Tests real user journeys in a browser (Back/Forward, refresh, signed-out links, different accounts, screen widths) and saves repeatable PASS/FAIL checks without logging secrets.
+
+```text
+/experience verify
+```
+
+**EC40 · /traction** Six jobs behind one command: `/traction diagnose` finds where people are lost, `activation` works on onboarding and first use, `retention` on people coming back, `conversion` on landing pages, pricing and checkout, `positioning` on who it is for and how to say it, and `next` on what to build and how to test it cheaply. Four scripts read funnels, retention, A/B tests and landing pages.
+
+```text
+/traction
+```
+
+### Prompts that work without Agent Kit
 
 **R07 · Lost place: Back, refresh and shared links** Tests Back, Forward, page refresh, new tabs, and shared URLs to find where filters reset, drafts disappear, or pasted links land on the wrong screen.
 
@@ -1340,12 +1316,6 @@ If this describes the project, say so and stop instead: Core rules are already e
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**EC21 · /audit-context-building** Reads the code one function at a time and writes down what each one assumes, before any bug hunt starts.
-
-```text
-/audit-context-building
-```
-
 ### Fix it
 
 **M12 · Deepen modules, simplify interfaces** Runs a focused cleanup pass over recently changed code to merge duplicated logic and hide messy internals behind one clear entry point.
@@ -1360,22 +1330,16 @@ Run a cleanup pass on the code touched by this branch or recent change. Look for
 Before adding any new code, layer, setting, table, or dependency, look for something you can remove instead. Check whether deleting a redundant wrapper, special case, duplicate path, or unused rule solves the problem or makes it simpler. Only if removal cannot solve it, propose the smallest addition that works and justify each new piece. Judge options by how little there will be to understand and maintain next month, avoiding unnecessary moving parts.
 ```
 
-**EC28 · /simplify** Scans recently changed code for duplicated logic or avoidable complexity and tidies it directly.
-
-```text
-/simplify
-```
-
 ## Before you ship
 
 Reviews that report first, so you decide what gets fixed: bugs, security, how it looks on every screen size, and whether merged really means live.
 
 ### Review the change
 
-**EC26 · /code-review** Reviews uncommitted changes or a pull request for bugs and logic errors at your chosen depth.
+**EC41 · /shipshape** Five jobs behind one command: `/shipshape ready` says whether a change can go out and what it could break, `pr` writes the commit and pull request, `live` confirms a release is merged, live and verified, `undo` rolls one back, and `health` checks branches and worktrees, CI, dependencies, and secrets and large files in history. Four read-only scripts report from git, lockfiles and workflow files.
 
 ```text
-/code-review
+/shipshape
 ```
 
 **EC31 · /harsh-review** Gives a blunt, severity-ranked critique of a branch, page, or plan backed by evidence, then applies and verifies up to four small, certain fixes right away.
@@ -1390,19 +1354,7 @@ Reviews that report first, so you decide what gets fixed: bugs, security, how it
 /viewport-proof
 ```
 
-**EC15 · /differential-review:diff-review** Security review of a set of code changes, using their history and how many other places each change could affect.
-
-```text
-/differential-review:diff-review
-```
-
 ### Security
-
-**EC27 · /security-review** Checks the unmerged changes on your current branch for security holes before you ship.
-
-```text
-/security-review
-```
 
 **T03 · Outside input reaching sensitive actions** Traces every form field, upload, URL parameter, webhook, and AI output from entry to sensitive actions to find missing permission or safety checks.
 
@@ -1446,30 +1398,6 @@ Treat this as a read-only investigation. Do not edit code, data, configuration, 
 Give me: Active advisories matched to installed versions, packages with lifecycle install scripts, workflow permission gaps (file:line), and a map of which CI jobs can access which secrets.
 If this describes the project, say so and stop instead: A zero-dependency repository with no automated CI or deployment workflows.
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
-```
-
-**EC12 · /insecure-defaults:audit** Finds unsafe defaults: fallback secrets, default passwords, switches that let everything through when they fail, weak encryption, loose access rules and debug details leaking out.
-
-```text
-/insecure-defaults:audit
-```
-
-**EC13 · /supply-chain-risk-auditor** Checks the outside packages your project uses for known security problems, abandoned projects and risky publishers.
-
-```text
-/supply-chain-risk-auditor
-```
-
-**EC14 · /agentic-actions-auditor** Checks GitHub Actions that run Claude, Codex or Gemini for exposed tokens and prompt injection (hidden instructions in issues and PRs that the AI might follow).
-
-```text
-/agentic-actions-auditor
-```
-
-**EC16 · /sharp-edges** Finds APIs that are easy to misuse and configuration options that are dangerous.
-
-```text
-/sharp-edges
 ```
 
 ### Merged but not live
@@ -1559,18 +1487,6 @@ If this describes the project, say so and stop instead: CI runs finish in a minu
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**EC29 · /ci-optimizer:ci-check** Checks CI workflow files (the automatic build and test runs) for speed, cost and safety problems.
-
-```text
-/ci-optimizer:ci-check
-```
-
-**EC30 · /ci-optimizer:ci-timings** Finds the slowest jobs and steps, and flaky tests (ones that pass and fail at random), from recent CI runs.
-
-```text
-/ci-optimizer:ci-timings
-```
-
 ### Your computer
 
 **I01 · Duplicate tools and stale caches** Finds disk space and confusion spent on duplicate developer tools and stale saved files on your computer.
@@ -1599,102 +1515,14 @@ Start your report in plain English: what you found, what it means, and whether I
 
 ## Writing
 
-Make docs, pages and messages read like a person wrote them. /fix-writing picks the right tool for the text you give it.
+Make docs, pages and messages clearer and shorter. /write checks the text, edits it, and shows that every fact survived.
 
 ### Start here
 
-**UI083 · /fix-writing** Cleans up stiff, wordy, or AI-sounding copy in pasted text or a file you point to, choosing the right editing rules automatically.
+**UI083 · /write** Checks, tightens or rewrites prose in pasted text or a file you name: `check` reports what a reader would trip over, `tighten` cuts, `plain` rewrites for a reader outside the field, `voice` matches your own samples, and `agent-docs` works on instructions an agent reads.
 
 ```text
-/fix-writing README.md:12-40
-```
-
-### Check and fix
-
-**UI084 · /humanizer** Removes signs of AI writing: not-X-but-Y contrasts, one-line closers, staged openers, forced lists of three, dashes everywhere, inflated claims, sales language, stock AI words, bold labels, filler.
-
-```text
-/humanizer rewrite this PR description
-```
-
-**UI098 · /slop-guard** Runs the slop-guard checker on a file, folder or pasted text and explains the top problems.
-
-```text
-/slop-guard README.md
-```
-
-**UI099 · sg -v <path>** The slop-guard checker itself, run in a terminal.
-
-```text
-sg -v docs/*.md
-```
-
-**UI093 · /sepia:sepia-review** Points out the signs of AI writing without changing anything.
-
-```text
-/sepia:sepia-review this PR reply
-```
-
-**UI094 · /sepia:sepia-refactor** Makes small edits in place and keeps your structure.
-
-```text
-/sepia:sepia-refactor the postmortem draft
-```
-
-**UI095 · /sepia:sepia-recreate** Rewrites the whole piece from the same facts.
-
-```text
-/sepia:sepia-recreate this blog post
-```
-
-**UI092 · /sepia:sepia** Picks the right operation and document rules for you.
-
-```text
-/sepia:sepia de-AI these release notes
-```
-
-**UI096 · /sepia:sepia-write** Writes a new piece under the rules for its format.
-
-```text
-/sepia:sepia-write release notes for v2.3
-```
-
-### Vale, for a whole repo of docs
-
-**UI085 · /vale:setup** Installs Vale (a writing checker), writes .vale.ini, downloads its style rules and does a first run. Only for a repo with no Vale setup yet.
-
-```text
-/vale:setup
-```
-
-**UI086 · /vale:triage** Turns a huge first run into a decision for each rule: fix, downgrade or switch off. Gives a short plan in order.
-
-```text
-/vale:triage vale is too noisy in this repo
-```
-
-**UI087 · /vale:fix** Runs Vale and fixes the error-level problems, one pull request per file. Leaves warnings and suggestions for you.
-
-```text
-/vale:fix the docs folder
-```
-
-**UI088 · /vale:vocab** Adds your own terms (product names, APIs, jargon) to a word list so spell check stops flagging them.
-
-```text
-/vale:vocab stop flagging our product names
-```
-
-**UI089 · /vale:ci** Sets Vale to run automatically: in GitHub Actions, as a check before each commit, or in another runner.
-
-```text
-/vale:ci run vale on pull requests
-```
-
-**UI090 · vale <path>** The Vale checker itself, run in a terminal from the repo's main folder.
-
-```text
-vale docs/
+/write tighten README.md
 ```
 
 ## Add to any task
@@ -1725,12 +1553,6 @@ Do not implement the first workable idea you think of. Lay out three meaningfull
 
 ```text
 /method
-```
-
-**EC22 · /goal-prompt** Drafts /goal commands with a checkable finish line and limits on when to stop.
-
-```text
-/goal-prompt
 ```
 
 ### While it works
@@ -1772,6 +1594,12 @@ Go past the first answer. For each claim you make, check the original evidence (
 ```
 
 ### Understand and hand off
+
+**EC38 · /ceo** Explains project status, a technical system, or a bug in plain English for a non-coding owner, without pushing you to decide immediately.
+
+```text
+/ceo
+```
 
 **EC34 · /recommend** Lays out the real options and tradeoffs for a decision, then makes one firm recommendation.
 
@@ -2015,9 +1843,9 @@ When you finish, explain what you changed so I could describe it to someone else
 Before making this change, list everyone and everything that will feel its impact beyond the files you edit: users on each plan, people mid-task during deploy, saved links and bookmarks, links inside emails already sent, search engines, analytics and reports, external apps or scripts calling this, cached responses, older client or app versions still running, in-flight background jobs, and admins or support. For each item that applies to this project, explain what they will experience and whether it needs a redirect, a migration, a notice, or temporary backwards compatibility. Show me the list before editing anything, include the agreed code transitions when you build the change, and separate what you handled from what needs manual action from me.
 ```
 
-## Other tools
+## More prompts
 
-Commands written by other people. Each names the Agent Kit job that now does the same work, where there is one.
+Prompts that sit outside the areas above.
 
 **AD07 · Sign-up, sign-in, and locked-out users** Traces every way someone creates an account, signs in, resets a password, switches devices, or deletes an account, and finds where people can get locked out or keep access they shouldn't have.
 
@@ -2131,338 +1959,4 @@ Stay strictly inside the task I asked for. Do not refactor neighbouring code, re
 
 ```text
 Do not edit any files yet. Inspect the codebase and tell me your plan in plain English for someone who knows the product and does not read code. Cover what will change for a user, which areas of the product are touched, any tradeoffs or product choices I need to make, and what could break. Keep it under 200 words, end with any questions that need my call, and wait for my yes before making edits.
-```
-
-**EC41 · /shipshape** Five jobs behind one command: `/shipshape ready` says whether a change can go out and what it could break, `pr` writes the commit and pull request, `live` confirms a release is merged, live and verified, `undo` rolls one back, and `health` checks branches and worktrees, CI, dependencies, and secrets and large files in history. Four read-only scripts report from git, lockfiles and workflow files.
-
-```text
-/shipshape
-```
-
-**EC37 · /experience-architecture:walkthrough** Clicks through your running app as a first-time user, explains what the product appears to be for, highlights what works, and names the single highest-impact fix.
-
-```text
-/experience-architecture:walkthrough
-```
-
-**EC40 · /traction** Six jobs behind one command: `/traction diagnose` finds where people are lost, `activation` works on onboarding and first use, `retention` on people coming back, `conversion` on landing pages, pricing and checkout, `positioning` on who it is for and how to say it, and `next` on what to build and how to test it cheaply. Four scripts read funnels, retention, A/B tests and landing pages.
-
-```text
-/traction
-```
-
-**EC38 · /ceo** Explains project status, a technical system, or a bug in plain English for a non-coding owner, without pushing you to decide immediately.
-
-```text
-/ceo
-```
-
-**UI001 · /impeccable** Typed alone, it looks at where this project stands and suggests the next command. If there is no PRODUCT.md yet, it suggests init first.
-
-```text
-/impeccable
-```
-
-Agent Kit job: `/keen`
-
-**UI002 · /impeccable init** One-time setup for a project. It asks you questions, then writes PRODUCT.md (who uses it, the brand, the guiding principles), which every other command reads.
-
-```text
-/impeccable init
-```
-
-Agent Kit job: `/keen init`
-
-**UI003 · /impeccable shape** Plans how a page should work and look before any code is written. It asks a few questions and writes a design brief for you to approve. For a new page or a new look, it then makes three image mockups, you pick one, and it builds to match.
-
-```text
-/impeccable shape the billing settings page
-```
-
-Agent Kit job: `/keen shape`
-
-**UI004 · /impeccable document** Writes DESIGN.md by reading the code you already have: colors, fonts, spacing and the building blocks of the interface.
-
-```text
-/impeccable document
-```
-
-Agent Kit job: `/keen document`
-
-**UI005 · /impeccable extract** Finds styles that repeat across the app and turns them into shared settings and pieces. Use it when the look has drifted out of sync.
-
-```text
-/impeccable extract the card styles
-```
-
-Agent Kit job: `/keen extract`
-
-**UI006 · /impeccable critique** Reviews how easy a screen is to use: what stands out, how things are organized, and how much it asks you to think. Gives scores and tests it from the view of different kinds of users.
-
-```text
-/impeccable critique the dashboard
-```
-
-Agent Kit job: `/keen critique`
-
-**UI007 · /impeccable audit** Runs technical checks: accessibility, speed, light and dark themes, how it fits different screens, and common mistakes. Ranks problems from P0 (worst) to P3. Checks phone apps against Apple's and Google's rules.
-
-```text
-/impeccable audit the checkout flow
-```
-
-Agent Kit job: `/keen audit`
-
-**UI008 · /impeccable polish** The last pass before you ship. Fixes alignment, spacing, consistency and small details.
-
-```text
-/impeccable polish the pricing page
-```
-
-Agent Kit job: `/keen polish`
-
-**UI009 · /impeccable bolder** Makes a safe or bland design stand out more, without making it harder to use.
-
-```text
-/impeccable bolder the hero
-```
-
-Agent Kit job: `/keen bolder`
-
-**UI010 · /impeccable quieter** Tones down a design that is too loud or busy.
-
-```text
-/impeccable quieter the sidebar
-```
-
-Agent Kit job: `/keen quieter`
-
-**UI011 · /impeccable distill** Removes what isn't needed so the screen is less cluttered.
-
-```text
-/impeccable distill the settings screen
-```
-
-Agent Kit job: `/keen distill`
-
-**UI012 · /impeccable harden** Gets a screen ready for real use: error messages, very long text, other languages and unusual data.
-
-```text
-/impeccable harden the signup form
-```
-
-Agent Kit job: `/keen harden`
-
-**UI013 · /impeccable onboard** Designs what new users see first, what empty screens show, and the moments that get people to start using the product.
-
-```text
-/impeccable onboard new users
-```
-
-Agent Kit job: `/keen onboard`
-
-**UI014 · /impeccable animate** Adds motion that has a purpose, plus small animated responses to clicks and taps, as part of a design pass.
-
-```text
-/impeccable animate the modal
-```
-
-Agent Kit job: `/motion build`
-
-**UI015 · /impeccable colorize** Adds color in chosen places to an interface that looks flat or gray.
-
-```text
-/impeccable colorize the stats cards
-```
-
-Agent Kit job: `/keen colour`
-
-**UI016 · /impeccable typeset** Fixes the font choice, which text stands out most, text sizes and how easy it is to read.
-
-```text
-/impeccable typeset the article page
-```
-
-Agent Kit job: `/keen type`
-
-**UI017 · /impeccable layout** Fixes spacing, the visual rhythm of a page, and screens where nothing clearly stands out.
-
-```text
-/impeccable layout the home screen
-```
-
-Agent Kit job: `/keen layout`
-
-**UI018 · /impeccable delight** Adds personality and small touches people remember.
-
-```text
-/impeccable delight the empty state
-```
-
-**UI019 · /impeccable overdrive** Goes beyond the usual with advanced graphics, bouncy realistic motion and effects that react as you scroll. For moments meant to impress.
-
-```text
-/impeccable overdrive the landing hero
-```
-
-**UI020 · /impeccable clarify** Rewrites confusing on-screen text, labels and error messages.
-
-```text
-/impeccable clarify the error messages
-```
-
-Agent Kit job: `/keen words`
-
-**UI021 · /impeccable adapt** Makes a design work on different screen sizes, devices and platforms, including phone apps built with SwiftUI, Compose, React Native and Flutter.
-
-```text
-/impeccable adapt the table for mobile
-```
-
-Agent Kit job: `/keen adapt`
-
-**UI022 · /impeccable optimize** Finds and fixes slow loading, choppy scrolling or drawing, large images and too much code sent to the browser.
-
-```text
-/impeccable optimize the fund list
-```
-
-Agent Kit job: `/keen optimize`
-
-**UI023 · /impeccable live** Click an element in the app running on your computer and see different versions of it swapped in right away.
-
-```text
-/impeccable live
-```
-
-Agent Kit job: `/keen variants`
-
-**UI024 · /impeccable generate** Name an element and the change you want, and get as many versions as you ask for to flip through and pick from.
-
-```text
-/impeccable generate 3 bolder variants of the pricing card
-```
-
-Agent Kit job: `/keen variants`
-
-**UI025 · /impeccable hooks on|off|status** Turns on or off the design check that runs on its own after you edit interface files, or shows its status. It can also ignore a rule, file or value you have accepted, or reset those choices.
-
-```text
-/impeccable hooks ignore-file app/legacy.tsx
-```
-
-**UI026 · /impeccable doctor** Finds and fixes places where PRODUCT.md, DESIGN.md and the installed version no longer match.
-
-```text
-/impeccable doctor
-```
-
-**UI027 · /impeccable pin <command>** Makes a shortcut so a command like /audit works without typing /impeccable first. Unpin removes the shortcut.
-
-```text
-/impeccable pin audit
-```
-
-**UI032 · /dataviz** Picks the right kind of chart, builds a color set that works for everyone and checks it with a tool, then sets the shapes, axes and hover labels.
-
-```text
-/dataviz a weekly task-completion chart
-```
-
-**UI051 · /interface-design** Builds or improves app screens. It suggests a direction, asks you to confirm, builds it, then offers to save the design system for reuse.
-
-```text
-/interface-design build a fund comparison table
-```
-
-Agent Kit job: `/keen shape`
-
-**UI052 · /interface-design:design-review** A strict review, in several passes, of a screen's craft and what stands out first, with severity scores and a pass bar. It judges first and rebuilds only if you ask.
-
-```text
-/interface-design:design-review the settings page
-```
-
-Agent Kit job: `/keen critique`
-
-**UI053 · /interface-design:design-deslop** A quick pass over a branch that removes signs a UI was made by AI: nothing stands out, identical cards, default fonts, timid color.
-
-```text
-/interface-design:design-deslop
-```
-
-Agent Kit job: `/keen bolder`
-
-**UI054 · design status / audit / extract** Plain requests it understands: summarize the saved design system, check files for drift from it, or find repeated values worth turning into shared patterns.
-
-```text
-Use interface-design to check the dashboard for drift from system.md
-```
-
-Agent Kit job: `/keen document`
-
-**UI074 · /web-design-guidelines <file-or-pattern>** Reviews the files you name for accessibility, usability and interface best practices.
-
-```text
-/web-design-guidelines src/components/**/*.tsx
-```
-
-Agent Kit job: `/keen audit`
-
-**UI075 · example-skills:frontend-design** Gives new UI a distinctive look: a visual direction, font choices, and avoiding template defaults.
-
-```text
-example-skills:frontend-design a landing page for a coaching app
-```
-
-Agent Kit job: `/keen shape`
-
-**UI076 · example-skills:theme-factory** Applies one of 10 preset themes (arctic-frost, ocean-depths, midnight-galaxy, golden-hour and others) or makes a new one.
-
-```text
-example-skills:theme-factory apply ocean-depths to this deck
-```
-
-Agent Kit job: `/keen colour`
-
-**UI077 · example-skills:canvas-design** Makes original posters and still art as PNG or PDF, starting from a written design philosophy.
-
-```text
-example-skills:canvas-design a poster for a chess tournament
-```
-
-**UI078 · example-skills:brand-guidelines** Applies Anthropic's own colors and fonts to an artifact.
-
-```text
-example-skills:brand-guidelines style this page
-```
-
-**UI079 · example-skills:algorithmic-art** Art drawn by code in p5.js, with repeatable randomness and settings you can adjust.
-
-```text
-example-skills:algorithmic-art a flow-field piece I can tweak
-```
-
-**UI080 · example-skills:slack-gif-creator** Makes animated GIFs sized and checked to work in Slack.
-
-```text
-example-skills:slack-gif-creator a rook sliding across the board
-```
-
-**UI081 · example-skills:webapp-testing** Tests a web app running on your own computer with Playwright (a browser robot): screenshots, console logs, how the UI behaves.
-
-```text
-example-skills:webapp-testing the signup flow on localhost:3000
-```
-
-**UI082 · example-skills:web-artifacts-builder** Builds claude.ai artifacts with many parts, using React, Tailwind and shadcn/ui. Not for simple pages.
-
-```text
-example-skills:web-artifacts-builder a multi-view artifact with routing
-```
-
-**UI097 · /sepia:sepia-hemingway** Fiction writing in a spare, Hemingway-style voice.
-
-```text
-/sepia:sepia-hemingway revise this short story
 ```

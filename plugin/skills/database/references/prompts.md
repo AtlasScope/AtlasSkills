@@ -24,7 +24,7 @@ Rank findings by measured impact. Separate confirmed problems from theoretical w
 - Avoid: Turning one look into a standing review, a new process, extra infrastructure or automated governance.
 - Needs: the repository and read-only database access. Helps: query statistics (pg_stat_statements) and, on Supabase, the built-in Advisors.
 - Mode: read-only.
-- Tools that can help: Supabase agent skills, pg_stat_statements, Supabase Advisors
+- Tools that can help: pg_stat_statements, Supabase Advisors
 - Related: `PG01`, `PG05`, `PG10`, `PG13`
 
 ## Accuracy and evidence
@@ -118,7 +118,7 @@ Measure how much PostgreSQL write activity actually changes meaningful data. Loo
 - Avoid: Suppressing deliberate last-seen timestamps, trigger side effects, version counters or refreshes that are meant to happen.
 - Needs: the repository, read-only database access and a separate copy for before-and-after tests. Helps: query statistics (pg_stat_statements).
 - Mode: read-only on production; any rebuild, replay or migration test runs on a separate database the user approves.
-- Tools that can help: pg_stat_statements, Postgres best practices skill (Supabase)
+- Tools that can help: pg_stat_statements
 - Related: `P04`, `P09`, `PG05`, `PG07`, `PG13`
 
 ### PG07 Is our ingestion process more complicated than necessary?
@@ -180,7 +180,6 @@ Inventory the tables, views, materialized views, functions, triggers, and indexe
 - Avoid: Calling objects unused, or removing them, without checking dynamic SQL, reporting tools and other outside clients.
 - Needs: read-only database access to the catalog, plus the repository and any outside clients.
 - Mode: read-only.
-- Tools that can help: Postgres best practices skill (Supabase)
 - Related: `A03`, `I06`, `PG09`, `PG11`, `PG12`
 
 ### PG11 Are we storing the same truth multiple times?
@@ -228,7 +227,7 @@ Measure which PostgreSQL tables, indexes, queries, and background maintenance ta
 - Avoid: Judging an index from a code search alone, or looking only at query time and ignoring write cost.
 - Needs: read-only database access and query statistics (pg_stat_statements). Helps: Supabase Advisors, and HypoPG to test an index without building it.
 - Mode: read-only.
-- Tools that can help: pg_stat_statements, Supabase Advisors, HypoPG, Postgres best practices skill (Supabase)
+- Tools that can help: pg_stat_statements, Supabase Advisors, HypoPG
 - Related: `P03`, `I03`, `PG06`, `PG14`
 
 ### PG14 What will become expensive as the database grows?
@@ -277,7 +276,7 @@ Review this database change against the live schema, existing consumers, prior m
 - Avoid: Claiming a rollback exists because the application code can be reverted.
 - Needs: the repository, read-only access to the live schema and a separate database to replay the migration. Helps: pgTAP and, on Supabase, Advisors and branches.
 - Mode: read-only on production; any rebuild, replay or migration test runs on a separate database the user approves.
-- Tools that can help: pgTAP database tests, Supabase Advisors, Declarative schemas (Supabase), Postgres best practices skill (Supabase)
+- Tools that can help: pgTAP database tests, Supabase Advisors, Declarative schemas (Supabase)
 - Related: `G02`, `I02`, `S06`, `PG15`
 
 ## Agent decisions
@@ -379,10 +378,8 @@ These live in the /engineer catalog. Use them when the routing table names them.
 
 ## Tools
 
-Install steps last checked 2026-11-07. Check the linked page before telling the user a command is current. None of these is installed by this plugin.
+Install steps last checked 2026-11-07. Check the linked page before telling the user a command is current. None of these is installed by Agent Kit.
 
-- [Supabase agent skills](https://github.com/supabase/agent-skills): Official skills for Supabase and Postgres work. Install with: claude plugin marketplace add supabase/agent-skills, then claude plugin install supabase@supabase-agent-skills. Other agents: npx skills add supabase/agent-skills.
-- [Postgres best practices skill (Supabase)](https://github.com/supabase/agent-skills/blob/main/skills/supabase-postgres-best-practices/SKILL.md): Rules for queries, indexes, connections, locking and RLS. Works on any Postgres, not only Supabase. Install with: claude plugin install postgres-best-practices@supabase-agent-skills.
 - [pg_stat_statements](https://supabase.com/docs/guides/database/extensions/pg_stat_statements): Postgres extension that counts how often each statement runs and how long it takes. Check it is enabled before trusting its numbers.
 - [Supabase Advisors](https://supabase.com/docs/guides/observability/advisors): Built-in security and performance checks in the Supabase dashboard. Read their output rather than running another scanner.
 - [HypoPG](https://supabase.com/docs/guides/database/extensions/hypopg): Tests whether an index would help without building it. Optional, and not needed for most investigations.
