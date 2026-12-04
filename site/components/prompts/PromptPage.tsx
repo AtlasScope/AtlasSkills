@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Crumbs } from "@/components/Crumbs";
 import { SkillCards } from "@/components/Cards";
-import { FamilyIcon } from "@/components/prompts/library/FamilyIcon";
+import { Ticks } from "@/components/ui/Ticks";
 import { LibraryCard } from "@/components/prompts/library/LibraryCard";
 import { modeOf, marksChange } from "@/components/prompts/browse/mode";
 import { CopyButton } from "@/components/CopyButton";
@@ -15,13 +15,8 @@ type Fact = [string, string | undefined];
 const present = (fs: Fact[]) => fs.filter((f): f is [string, string] => Boolean(f[1]));
 const KIND = { command: "Command", recipe: "Recipe", prompt: "Prompt" } as const;
 
-function FactList({ items }: { items: [string, string][] }) {
-  return <dl className="pd-dl">{items.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;
-}
-
-// A prompt's own page, in the order people decide: what it is and what it changes, when to use it and when not,
-// then the exact text and one Copy, then what it returns and what it needs, with risks and notes folded away.
-// It wears its problem family's colour, like its card in the library. Payload text comes from library/copy.mjs
+// A prompt's own page: a light title and what it does, one quiet line of where it lives and what it changes, then the
+// exact text with its Copy, then when to use it, what it returns, what it needs and its risks as hairline rows. Payload text comes from library/copy.mjs
 // (via the content build) through copyText and is never altered here.
 export function PromptPage({ p }: { p: Prompt }) {
   const a = getArea(p.area)!;
@@ -43,31 +38,21 @@ export function PromptPage({ p }: { p: Prompt }) {
   const more = present([["Avoid", p.avoid], ["Watch for", p.blind], ["Also called", p.aka], ["Notes", p.note]]);
   const related = p.related.map((s) => getPrompt(s)).filter((x): x is Prompt => Boolean(x));
 
+  // Everything that helps decide and run it, as one list of hairline rows under the text.
+  const facts = present([["Use it when", when], ["Skip it when", skip], ["You get back", p.ev], ...needs, ...more]);
+  const meta2 = [fam && <Link key="f" href={`/prompts?for=${fam.key}`}>{fam.title}</Link>, <Link key="a" href={`/prompts/${a.slug}`}>{a.title}</Link>,
+    <span key="k">{KIND[kindOf(p)]}</span>, mode && <span key="m" className={marksChange(p) ? "warn" : undefined}>{mode}</span>,
+    p.badge && <span key="b">{p.badge}</span>, p.fresh && <span key="n">New, not yet run on a real project</span>].filter(Boolean);
+
   return (
     <main className="page pd" data-fam={p.family}>
-      <header className="page-head pd-head">
+      <header className="pd-head">
         <Crumbs items={[["Prompts", "/prompts"], [a.title, `/prompts/${a.slug}`], [p.t, `/prompts/${p.slug}`]]} />
-        <p className="pd-tags">
-          {fam && <Link className="pd-fam" href={`/prompts?for=${fam.key}`}><span className="pd-fam__i"><FamilyIcon k={fam.key} /></span>{fam.title}</Link>}
-          <Link className="pd-tag" href={`/prompts/${a.slug}`}>{a.title}</Link>
-        </p>
         <h1>{p.t}</h1>
-        {what && <p className="lead">{what}</p>}
-        <p className="pd-badges">
-          <span className="pd-badge pd-badge--kind">{KIND[kindOf(p)]}</span>
-          {mode && <span className={`pd-badge${marksChange(p) ? " pd-badge--change" : ""}`}>{mode}</span>}
-          {p.badge && <span className="pd-badge">{p.badge}</span>}
-          {p.fresh && <span className="pd-badge">New, not yet run on a real project</span>}
-        </p>
+        {what && <p className="pd-lead"><Ticks text={what} /></p>}
+        <p className="pd-meta">{meta2}</p>
         {to && <p className="pd-replaced">The library now covers this with <Link className="lic" href={`/prompts/${to.slug}`}>{to.t}</Link>. This page stays so old links keep working.</p>}
       </header>
-
-      {(when || skip) && (
-        <dl className="pd-fit">
-          {when && <div className="pd-fit__c pd-fit__c--use"><dt>Use it when</dt><dd>{when}</dd></div>}
-          {skip && <div className="pd-fit__c"><dt>Skip it when</dt><dd>{skip}</dd></div>}
-        </dl>
-      )}
 
       <div className="pd-main">
         {p.split && p.planSteps ? (
@@ -91,22 +76,13 @@ export function PromptPage({ p }: { p: Prompt }) {
           <Payload label={blockLabel} meta={meta} text={text} prose={prose} copyLabel={copyLabel(p)} actions={<>{save}{md}</>} title={p.t} />
         )}
 
-        {p.steps && (
-          <section className="pd-card">
-            <h2 className="pd-card__h">Steps</h2>
+        {(p.steps || (p.planSteps && !p.split)) && (
+          <section className="pd-sec" aria-labelledby="steps-h">
+            <h2 id="steps-h">Steps</h2>
             <ol className="pd-steps" role="list">
-              {p.steps.map(([c, d], i) => (
+              {p.steps ? p.steps.map(([c, d], i) => (
                 <li key={i}><span className="pd-steps__n">{i + 1}</span><span className="pd-steps__t"><code>{c}</code><span className="pd-steps__d">{d}</span></span></li>
-              ))}
-            </ol>
-          </section>
-        )}
-
-        {p.planSteps && !p.split && (
-          <section className="pd-card">
-            <h2 className="pd-card__h">Steps</h2>
-            <ol className="pd-steps" role="list">
-              {p.planSteps.map((st, i) => (
+              )) : p.planSteps!.map((st, i) => (
                 <li key={i}>
                   <span className="pd-steps__n">{i + 1}</span>
                   <span className="pd-steps__t">
@@ -121,29 +97,19 @@ export function PromptPage({ p }: { p: Prompt }) {
 
         {p.gnote && <p className="note pd-gnote">{p.gnote}</p>}
 
-        {(p.ev || needs.length > 0) && (
-          <div className="pd-info">
-            {p.ev && <section className="pd-card pd-card--get"><h2 className="pd-card__h">What you get back</h2><p className="pd-card__p">{p.ev}</p></section>}
-            {needs.length > 0 && <section className="pd-card"><h2 className="pd-card__h">What it needs</h2><FactList items={needs} /></section>}
-          </div>
-        )}
-
-        {(more.length > 0 || p.src) && (
-          <details className="pd-more">
-            <summary>Risks and notes</summary>
-            <dl className="pd-dl">
-              {more.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
-              {p.src && <div><dt>Original post</dt><dd><a href={p.src} rel="noopener">{p.src.replace(/^https?:\/\//, "")}</a></dd></div>}
-            </dl>
-          </details>
+        {(facts.length > 0 || p.src) && (
+          <dl className="pd-facts">
+            {facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd><Ticks text={v} /></dd></div>)}
+            {p.src && <div><dt>Original post</dt><dd><a href={p.src} rel="noopener">{p.src.replace(/^https?:\/\//, "")}</a></dd></div>}
+          </dl>
         )}
       </div>
 
       {p.skills.length > 0 && (
-        <section className="section"><h2>Skills it uses</h2><SkillCards names={p.skills} /></section>
+        <section className="pd-sec"><h2>Skills it uses</h2><SkillCards names={p.skills} /></section>
       )}
       {related.length > 0 && (
-        <section className="section"><h2>Related prompts</h2><ul className="lgrid">{related.map((r) => <LibraryCard key={r.slug} p={r} />)}</ul></section>
+        <section className="pd-sec"><h2>Related prompts</h2><ul className="lgrid">{related.map((r) => <LibraryCard key={r.slug} p={r} />)}</ul></section>
       )}
     </main>
   );
