@@ -19,7 +19,7 @@
 .lc__peek pre { max-height: 220px; margin: var(--space-2) 0 0; padding: var(--space-3); overflow: auto; border-radius: var(--radius-md); background: var(--c-sunken);
   color: var(--c-fg-2); font: var(--type-micro)/1.55 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (hover: hover) and (pointer: fine) { .lc__peek summary:hover { color: var(--c-fg); } }
-/* Phones: the shared flat row (library.css), with Copy as a square at the right and Star under it. No preview here. */
+/* Phones: the shared flat row (library.css), with Copy as a square at the right and Star under it. No preview here unless a copy fails. */
 @media (max-width: 40rem) {
   .lc { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); row-gap: var(--space-1); align-content: start; }
   .lc > :not(.lc__a) { grid-column: 1; }
@@ -27,4 +27,7 @@
   .lc__a .star { order: 1; }
   .lc__peek { display: none; }
   .lc__d { -webkit-line-clamp: 2; }
+  /* A refused copy: Copy says so under the row, and the preview comes back (and stays once opened) so the text can be selected by hand. */
+  .lc:is(:has(.card-copy[data-blocked]), :has(.lc__peek[open])) .lc__a { grid-column: 1 / -1; grid-row: auto; flex-direction: row; flex-wrap: wrap; padding-top: var(--space-2); }
+  .lc:has(.card-copy[data-blocked]) .lc__peek, .lc__peek[open] { display: block; }
 }

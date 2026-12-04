@@ -146,4 +146,8 @@
   .card-copy.btn { width: 44px; min-width: 44px; padding: 0; }
   .card-copy.btn > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .card-copy.btn[data-copied] .i { color: var(--c-signal); }
+  /* If the browser refuses the copy, the button drops under the row at full width and says so. */
+  .prow:has(.card-copy[data-blocked]) .prow__a { grid-column: 1 / -1; grid-row: auto; flex-direction: row; padding-top: var(--space-2); }
+  .card-copy.btn[data-blocked] { width: auto; padding: 0 var(--space-3); }
+  .card-copy.btn[data-blocked] > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
 }
