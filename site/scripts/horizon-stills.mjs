@@ -9,7 +9,7 @@
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
-import { launch, site, startLab } from "./orbit-browser.mjs";
+import { launch, site, startLab } from "./lab-browser.mjs";
 
 const bench = process.argv.includes("--bench");
 const out = path.join(site, "public", "horizon", "stills");
@@ -18,7 +18,7 @@ const SHAPES = { wide: { width: 1920, height: 800, tall: 0 }, tall: { width: 780
 const lab = await startLab(4320), browser = await launch();
 try {
   // name, direction, and how far the camera has receded: the homepage's view also has a still of its install-page pose.
-  const WANTED = [["day", "day", 0], ["afternoon", "afternoon", 0], ["day-install", "day", 1], ["sunrise", "sunrise", 0], ["dawn", "dawn", 0], ["night", "night", 0]];
+  const WANTED = [["day", "day", 0], ["day-install", "day", 1]];
   const only = process.argv.find((a) => a.startsWith("--only="))?.slice(7);
   for (const [name, direction, recede] of WANTED.filter((w) => !only || w[0] === only)) for (const [shape, size] of Object.entries(SHAPES)) {
     const page = await browser.newPage({ viewport: { width: size.width, height: size.height }, deviceScaleFactor: 2 });

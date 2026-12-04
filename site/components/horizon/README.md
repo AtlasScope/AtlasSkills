@@ -1,10 +1,10 @@
 # Horizon: the real planet, lit by computed air
 
-The renderer used by the shared homepage/Install stage (merged in PR #153). Historical comparison routes and the procedural renderer in `components/orbit/` remain available for development. Source imagery, terms and production caveats live in `SOURCES.md` and `PRODUCTION.md`; the latter is a dated record, not current release status.
+The renderer behind the shared homepage/Install stage (merged in PR #153). It draws one view, `day`. The other views, the `/horizon` gallery and the earlier procedural planet were retired on 4 December 2026; git history has them. Source imagery, terms and production caveats live in `SOURCES.md` and `PRODUCTION.md`; the latter is a dated record, not current release status.
 
 ## The idea
 
-The procedural planet drew its clouds from noise, and noise is what made it look like a game. Here nothing is invented:
+An earlier, procedural planet drew its clouds from noise, and noise is what made it look like a game. Here nothing is invented:
 
 - **Cloud** is one day of NASA VIIRS true-colour imagery (22 November 2026), compared pixel by pixel with the cloud-free Blue Marble to leave only the cloud.
 - **Land and sea** are the Blue Marble Next Generation; **city lights** are the Black Marble.
@@ -21,21 +21,22 @@ The procedural planet drew its clouds from noise, and noise is what made it look
 | `glsl.ts` | The shader: air, cloud, sea, land, lamps, stars, sun, print |
 | `ephemeris.ts` | Sun, moon, orbits, and aiming a camera |
 | `renderer.ts` | WebGL 2 set-up, map loading, the `Look` numbers |
-| `stage.ts` | The directions (`day`, `dawn`, `night`, `now`), the meter, and what the opening and the hand-off do |
+| `stage.ts` | The view (`day`), the meter, and what the opening and the hand-off do |
 | `SOURCES.md` | Where each map comes from and its terms |
 | `../../lab/horizon.html` | A bare lab: every number as a query parameter |
 | `../../scripts/horizon-maps.mjs` | Builds the maps from the originals |
 | `../../scripts/horizon-shot.mjs`, `horizon-site.mjs` | Stills of the lab, and stills and films of the real site |
+| `../../scripts/horizon-stills.mjs` | The stills shown before the live scene starts, and with reduced motion |
 
 ## Seeing it
 
 ```sh
 cd site && npm ci && npm run content
-npm run dev                      # then /horizon, /horizon/day, /horizon/dawn, /horizon/night, /horizon/now
-npm run lab                      # then http://localhost:4317/lab/horizon.html?dir=dawn
+npm run dev                      # then / and /install
+npm run lab                      # then http://localhost:4317/?dir=day
 ```
 
-`?rate=20` on a `/horizon/<direction>` page hurries the orbit; `?cloud=clouds-16k` uses the 16,384-pixel cloud map if it has been built locally (it is 27 MB and is not committed).
+In the lab, `&rate=20` hurries the orbit and `&cloud=clouds-16k` uses the 16,384-pixel cloud map if it has been built locally (it is 27 MB and is not committed).
 
 ## Known limits
 

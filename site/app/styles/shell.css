@@ -142,7 +142,7 @@ html[data-auth] .sheet__acct--in { display: grid; }
 /* The footer keeps the full lockup on phones; the header swaps to the symbol alone. */
 @media (max-width: 720px) { .foot .aslogo--full { display: block; } }
 @media (max-width: 720px) { .foot .aslogo--mark { display: none; } }
-/* The homepage is one screen: no footer under it (its legal links sit at the foot of the hero, LaunchHero.tsx). */
+/* The homepage is one screen: no footer under it (its legal links sit at the foot of the hero, components/stage/HomeHero.tsx). */
 body:has(main.home) .foot { display: none; }
 /* The old one-line footer, kept for any page that still renders it. */
 .footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-4) var(--space-10); padding-block: var(--space-10) max(var(--space-10), env(safe-area-inset-bottom));

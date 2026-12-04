@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The real website with a horizon direction behind it, captured from a production build (`npx next build` first).
 //   node scripts/horizon-site.mjs <folder> [--engine chromium|webkit] [--film seconds] [--base url] name=path@WxHxS ...
-// e.g. node scripts/horizon-site.mjs ../.artifacts/horizon/site day=/horizon/day@1440x900x2 phone=/horizon/day@390x844x3
+// e.g. node scripts/horizon-site.mjs ../.artifacts/horizon/site home=/@1440x900x2 phone=/@390x844x3
 // Each job waits for the opening to finish, then saves a still. With --film it also records that many seconds of
 // the page at real speed (Playwright's recorder: CSS resolution, about 25 frames a second).
 // `webkit` is Playwright's WebKit build. It is the same engine family as Safari but not Safari itself.
@@ -9,7 +9,7 @@ import { spawn } from "node:child_process";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { webkit } from "playwright";
-import { launch, site } from "./orbit-browser.mjs";
+import { launch, site } from "./lab-browser.mjs";
 
 const args = process.argv.slice(2), folder = args.shift();
 const take = (flag, fallback) => { const i = args.indexOf(flag); return i < 0 ? fallback : args.splice(i, 2)[1]; };

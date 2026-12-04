@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// The orbit lab: a development page for tuning the homepage's procedural planet (components/orbit/).
+// The horizon lab: a development page that draws the homepage's view (components/horizon/) on its own.
 // It is not part of the website. Nothing under app/ links to it and `next build` never sees it.
 //   cd site && npm run lab        then open http://localhost:4317
 // The renderer's TypeScript is served straight from disk with its types stripped, so a saved edit shows on the next
-// load, and the page reloads itself when a file under components/orbit or lab changes.
+// load, and the page reloads itself when a file under components/horizon or lab changes.
 // It listens on this machine only. To judge the scene on a real phone on the same network, start it with
 // HOST=0.0.0.0 and open the computer's address from the phone.
 import { createServer } from "node:http";
@@ -22,8 +22,8 @@ const TYPES = {
   ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".avif": "image/avif", ".svg": "image/svg+xml",
 };
 
-// Only these folders are served: the lab page, the renderer, and the hero stills for side-by-side comparison.
-const ALLOWED = ["lab", "components/orbit", "components/horizon", "public/hero", "public/horizon"].map((dir) => path.join(ROOT, dir) + path.sep);
+// Only these folders are served: the lab page, the renderer and its maps and stills.
+const ALLOWED = ["lab", "components/horizon", "public/horizon"].map((dir) => path.join(ROOT, dir) + path.sep);
 const clients = new Set();
 
 // The file an address names, or null. The address is resolved against the site folder and must then lie inside it,
@@ -31,7 +31,7 @@ const clients = new Set();
 function resolve(urlPath) {
   let wanted;
   try { wanted = decodeURIComponent(urlPath); } catch { return null; }
-  if (wanted === "/") return path.join(ROOT, "lab", "index.html");
+  if (wanted === "/") return path.join(ROOT, "lab", "horizon.html");
   const full = path.resolve(ROOT, `./${wanted}`);
   if (!full.startsWith(ROOT + path.sep)) return null;
   if (!ALLOWED.some((dir) => full.startsWith(dir))) return null;
@@ -72,7 +72,7 @@ const server = createServer(async (req, res) => {
 });
 
 let pending = 0;
-for (const dir of ["lab", "components/orbit", "components/horizon"]) {
+for (const dir of ["lab", "components/horizon"]) {
   watch(path.join(ROOT, dir), { recursive: true }, () => {
     clearTimeout(pending);
     pending = setTimeout(() => { for (const client of clients) client.write("data: reload\n\n"); }, 80);
@@ -80,4 +80,4 @@ for (const dir of ["lab", "components/orbit", "components/horizon"]) {
 }
 
 process.removeAllListeners("warning");
-server.listen(PORT, HOST, () => console.log(`orbit lab: http://localhost:${PORT}`));
+server.listen(PORT, HOST, () => console.log(`horizon lab: http://localhost:${PORT}`));

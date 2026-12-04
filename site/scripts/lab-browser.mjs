@@ -1,4 +1,4 @@
-// Shared by the scripts that draw the orbit scene outside the website (orbit-capture.mjs, build-hero-images.mjs):
+// Shared by the scripts that draw the horizon scene outside the website (horizon-stills.mjs, horizon-shot.mjs):
 // start the lab's server, and a browser to open it in.
 import { spawn } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
@@ -13,7 +13,7 @@ export const site = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
 // function that stops it.
 export async function startLab(port = 4318) {
   if (process.env.LAB_URL) return { base: process.env.LAB_URL.replace(/\/$/, ""), stop() {} };
-  const server = spawn("node", [path.join(site, "scripts", "orbit-lab.mjs")], { env: { ...process.env, PORT: String(port) }, stdio: "ignore" });
+  const server = spawn("node", [path.join(site, "scripts", "lab.mjs")], { env: { ...process.env, PORT: String(port) }, stdio: "ignore" });
   const base = `http://127.0.0.1:${port}`;
   for (let i = 0; i < 50; i++) {
     try { if ((await fetch(base)).ok) break; } catch {}
