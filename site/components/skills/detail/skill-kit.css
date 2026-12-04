@@ -2,19 +2,20 @@
    Tokens from tokens.css (--c-*, --type-*, --space-N, --radius-*, --dur-*). Flat, hairlines only.
    Classes: sd- (skill detail), ip- (install panel). */
 
-/* Page head: eyebrow, name, one-sentence purpose, the rest of the description, then four facts. */
+/* Page head: the group as a coloured tag (pd-tags in detail-prompt.css; --f from [data-group]), name, one
+   sentence, then how it runs and where it works as two small cards. The rest of the description is folded. */
 .sd-head { display: grid; gap: var(--space-3); max-width: var(--measure); min-width: 0; }
 .sd-head h1 { font-size: var(--type-h1); line-height: var(--lh-h1); letter-spacing: var(--tr-h1); }
-.sd-eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-2) 0 0; font-size: var(--type-xs); color: var(--c-fg-3); }
+.sd-group { padding-left: var(--space-3); }
+.sd-group::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--f); box-shadow: 0 0 10px color-mix(in oklab, var(--f) 60%, transparent); }
 .sd-lead { max-width: 56ch; color: var(--c-fg); }
-.sd-more { max-width: 68ch; margin: 0; font-size: var(--type-sm); line-height: var(--lh-sm); color: var(--c-fg-3); text-wrap: pretty; }
-.sd-spec { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin: var(--space-3) 0 var(--space-2); border-block: 1px solid var(--c-line); }
-.sd-spec > div { display: grid; align-content: start; gap: var(--space-1); padding: var(--space-3) var(--space-4) var(--space-3) 0; }
-.sd-spec > div:nth-child(even) { padding-left: var(--space-4); border-left: 1px solid var(--c-line); }
-.sd-spec > div:nth-child(n + 3) { border-top: 1px solid var(--c-line); }
-.sd-spec dt { font-size: var(--type-micro); font-weight: var(--weight-medium); color: var(--c-fg-3); }
+.sd-spec { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--space-3); margin: var(--space-2) 0 0; }
+.sd-spec > div { display: grid; align-content: start; gap: var(--space-1); padding: var(--space-3) var(--space-4); border: 1px solid var(--c-line); border-radius: var(--radius-lg); background: var(--c-surface); }
+.sd-spec > div:first-child { border-color: color-mix(in oklab, var(--f) 30%, var(--c-line)); background: linear-gradient(135deg, color-mix(in oklab, var(--f) 9%, var(--c-surface)), var(--c-surface) 70%); }
+.sd-spec dt { font: var(--weight-semibold) var(--type-micro)/var(--lh-micro) var(--font-body); color: var(--c-fg-3); text-transform: uppercase; letter-spacing: .06em; }
+.sd-spec > div:first-child dt { color: var(--f); }
 .sd-spec dd { margin: 0; font-size: var(--type-sm); line-height: var(--lh-sm); color: var(--c-fg-2); text-wrap: pretty; }
-.sd-spec code { font: var(--weight-regular) var(--type-xs)/1.4 var(--font-mono); color: var(--c-fg); overflow-wrap: anywhere; }
+.sd-spec code { font: var(--weight-medium) var(--type-xs)/1.4 var(--font-mono); color: var(--c-fg); overflow-wrap: anywhere; }
 
 /* Skill body: head, install rail and the SKILL.md share one grid. The rail comes before the text in the source,
    so on a phone install shows before the long read; on wide screens it sits beside the head and sticks. */
@@ -86,9 +87,10 @@
 .sd-prose blockquote { margin: 1.2em 0; border-left-color: var(--c-line-2); color: var(--c-fg-3); }
 
 /* After the text: what's in the folder, and who wrote it. */
-.sd-foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--space-16); padding-top: var(--space-10); border-top: 1px solid var(--c-line); }
-.sd-files, .sd-credit { display: grid; align-content: start; gap: var(--space-3); min-width: 0; }
-.sd-sub { margin: 0; font: var(--weight-semibold) var(--type-h2)/var(--lh-h2) var(--font-body); letter-spacing: var(--tr-h2); color: var(--c-fg); }
+.sd-foot { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-3); }
+.sd-files, .sd-credit { display: grid; align-content: start; gap: var(--space-3); min-width: 0; padding: var(--space-5); border: 1px solid var(--c-line); border-radius: var(--radius-lg); background: var(--c-surface); }
+.sd-sub { margin: 0; font: var(--weight-semibold) var(--type-sm)/var(--lh-sm) var(--font-body); color: var(--c-fg); }
+.sd-credit p { margin: 0; font-size: var(--type-sm); line-height: var(--lh-sm); color: var(--c-fg-2); }
 .sd-filelist { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .sd-filelist a { display: inline-flex; align-items: center; min-height: var(--control-h-sm); padding: 0 var(--space-3); border: 1px solid var(--c-line-2); border-radius: var(--radius-sm); background: var(--c-surface); color: var(--c-fg); text-decoration: none; transition: background-color var(--dur-fast) var(--ease-out); }
 .sd-filelist code { font-size: var(--type-xs); }
@@ -106,11 +108,8 @@
   .sd-jump__n { font: var(--weight-regular) var(--type-micro)/1 var(--font-mono); color: var(--c-fg-3); }
   .sd-jump ol { margin: 0; padding: 0 var(--space-4) var(--space-3); list-style: none; border-top: 1px solid var(--c-line); }
   .sd-jump a { display: flex; align-items: center; min-height: 40px; /* 44px on touch, below */ font-size: var(--type-sm); line-height: 1.35; color: var(--c-fg-2); text-decoration: none; }
-  .sd-foot { grid-template-columns: minmax(0, 1fr); gap: var(--space-10); }
 }
 @media (max-width: 40rem) {
-  .sd-spec > div { padding-right: var(--space-3); }
-  .sd-spec > div:nth-child(even) { padding-left: var(--space-3); }
   .sd-prose { font-size: var(--type-sm); line-height: 1.65; }
   .sd-prose pre, .sd-prose table { margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
   .sd-prose pre { border-radius: 0; border-inline: 0; }
@@ -136,6 +135,6 @@
 /* The description's trigger rules, written for the agent, kept on the page behind a disclosure. */
 .sd-agent { max-width: 68ch; font-size: var(--type-xs); color: var(--c-fg-3); }
 .sd-agent summary { display: inline-flex; align-items: center; min-height: 28px; font-weight: var(--weight-medium); cursor: pointer; }
-.sd-agent p { margin: var(--space-1) 0 0; padding-left: var(--space-3); border-left: 1px solid var(--c-line-2); line-height: var(--lh-xs); text-wrap: pretty; }
+.sd-agent p { margin: var(--space-2) 0 0; padding-left: var(--space-3); border-left: 2px solid color-mix(in oklab, var(--f) 50%, var(--c-line-2)); font-size: var(--type-sm); line-height: var(--lh-sm); text-wrap: pretty; }
 @media (hover: hover) and (pointer: fine) { .sd-agent summary:hover { color: var(--c-fg); } }
 @media (pointer: coarse) { .sd-agent summary { min-height: var(--tap); } }

@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Crumbs, JsonLd } from "@/components/Crumbs";
-import { PromptCards } from "@/components/Cards";
+import { PromptCards, skillLine } from "@/components/Cards";
 import { SaveMenu } from "@/components/SaveMenu";
 import { SkillInstall } from "@/components/skills/detail/SkillInstall";
 import { Toc } from "@/components/skills/detail/Toc";
@@ -37,30 +37,36 @@ export default async function SkillPage({ params }: { params: Promise<{ name: st
   if (!s) notFound();
   const g = getGroup(s.group)!;
   const { more, agent } = describe(s.description);
+  // The head shows the first thought; the full description is under More about it.
+  const full = skillLead(s);
+  const line = skillLine(s);
+  const lead = line.length > 200 ? line.match(/^.{40,}?[.!?](?=\s)/)?.[0] || line : line;
+  // What the lead leaves out, without repeating it.
+  const tail = full.startsWith(lead.replace(/\.$/, "")) ? full.slice(lead.replace(/\.$/, "").length).replace(/^[\s.,;:—–-]+/, "") : full;
+  const rest = lead !== full && tail ? tail.charAt(0).toUpperCase() + tail.slice(1) : undefined;
   const { html, toc } = withAnchors(scrollersFocusable(demote(s.bodyHtml)));
   const folder = `${SITE.repo}/tree/main/${s.sourcePath}`;
   const files = ["SKILL.md", ...s.files];
   return (
-    <main className="page sd">
+    <main className="page sd" data-group={s.group}>
       <div className="sd-body">
       <header className="sd-head">
         <Crumbs items={[["Skills", "/skills"], [s.name, `/skills/${s.name}`]]} />
-        <p className="sd-eyebrow"><span>Skill</span><span aria-hidden="true">·</span><Link className="lic" href={`/skills#${g.id}`}>{g.title}</Link></p>
+        <p className="pd-tags sd-eyebrow"><Link className="pd-fam sd-group" href={`/skills#${g.id}`}>{g.title}</Link></p>
         <h1 translate="no">{s.name}</h1>
-        <p className="lead sd-lead">{skillLead(s)}</p>
-        {more && <p className="sd-more">{more}</p>}
-        {agent && (
+        <p className="lead sd-lead">{lead}</p>
+        <dl className="sd-spec">
+          <div><dt>Runs</dt><dd>{s.typedOnly ? <>Type <code translate="no">/{s.name}</code></> : <>On its own, or type <code translate="no">/{s.name}</code></>}</dd></div>
+          <div><dt>Works in</dt><dd>Claude Code and Codex in the <span translate="no">{plugin.name}</span> plugin; any agent with <code>npx skills</code></dd></div>
+        </dl>
+        {(rest || more || agent) && (
           <details className="sd-agent">
-            <summary>When an agent uses it</summary>
-            <p>{agent}</p>
+            <summary>More about it</summary>
+            {rest && <p>{rest}</p>}
+            {more && <p>{more}</p>}
+            {agent && <p>{agent}</p>}
           </details>
         )}
-        <dl className="sd-spec">
-          <div><dt>Runs</dt><dd>{s.typedOnly ? <>Type <code translate="no">/{s.name}</code> to run</> : <>Starts automatically, or type <code translate="no">/{s.name}</code></>}</dd></div>
-          <div><dt>Works in</dt><dd>Claude Code and Codex as part of the <span translate="no">{plugin.name}</span> plugin; any agent with <code>npx skills</code></dd></div>
-          <div><dt>Source</dt><dd>Written for Agent Kit</dd></div>
-          <div><dt>License</dt><dd>MIT</dd></div>
-        </dl>
         <div className="toolbar">
           {authEnabled() && <SaveMenu kind="skill" refId={s.name} title={s.name} />}
           <a className="btn btn--sm" href={`/skills/${s.name}.md`}>Markdown</a>
@@ -94,12 +100,11 @@ export default async function SkillPage({ params }: { params: Promise<{ name: st
           <ul className="sd-filelist">
             {files.map((f) => <li key={f}><a href={`${folder}/${f}`} translate="no"><code>{f}</code></a></li>)}
           </ul>
-          <p className="note"><a className="lic" href={folder}>Browse the folder</a> on GitHub.</p>
         </section>
         <section className="sd-credit" id="source" aria-labelledby="sd-credit-h">
           <h2 id="sd-credit-h" className="sd-sub">Credit</h2>
           <div className="credit">
-            <p><strong>Written for Agent Kit.</strong> MIT, © AtlasScope. <a className="lic" href={`${SITE.repo}/blob/main/CREDITS.md`}>The credits</a> name the work that informed it.</p>
+            <p>Written for Agent Kit. MIT, © AtlasScope. <a className="lic" href={`${SITE.repo}/blob/main/CREDITS.md`}>The credits</a> name the work that informed it.</p>
           </div>
         </section>
       </div>

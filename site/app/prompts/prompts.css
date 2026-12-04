@@ -1,0 +1,115 @@
+/* The Prompts library (/prompts): problem tiles, Start here, the filter bar and the prompt cards.
+   Each problem family has a colour (--fam-* in tokens.css). It is used as light and as a mark: a tile's glow and
+   edge, a card's edge, a chip's dot. Text stays in the neutral greys. */
+
+.plib { gap: var(--space-8); }
+.plib__head { display: grid; gap: var(--space-3); max-width: var(--measure); }
+.plib__lead { max-width: 46ch; color: var(--c-fg-3); font-size: var(--type-lead); line-height: var(--lh-lead); }
+.plib__h { margin: 0; font-size: var(--type-h3); line-height: var(--lh-h3); letter-spacing: var(--tr-h3); }
+
+/* Six problem tiles: the way in. */
+.fams { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+.fam {
+  position: relative; display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "i . n" "t t t" "ask ask ask";
+  row-gap: var(--space-2); align-content: start; min-height: 156px; padding: var(--space-5); text-align: left;
+  border: 1px solid color-mix(in oklab, var(--f) 24%, var(--c-line)); border-radius: var(--radius-lg);
+  background: radial-gradient(130% 100% at 0% 0%, color-mix(in oklab, var(--f) 15%, transparent), transparent 62%), var(--c-surface);
+  box-shadow: var(--shadow-1); color: var(--c-fg); font: inherit; cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+.fam__i { grid-area: i; display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: var(--space-2); border-radius: var(--radius-md);
+  background: color-mix(in oklab, var(--f) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--f) 26%, transparent); color: var(--f); }
+.fam__i .fam-i { width: 24px; height: 24px; }
+.fam__n { grid-area: n; color: var(--c-fg-3); font: var(--weight-medium) var(--type-xs)/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.fam__t { grid-area: t; font-size: var(--type-h3); font-weight: var(--weight-semibold); line-height: var(--lh-h3); letter-spacing: var(--tr-h3); }
+.fam__ask { grid-area: ask; color: var(--c-fg-3); font-size: var(--type-sm); line-height: var(--lh-sm); text-wrap: pretty; }
+.fam[aria-pressed="true"] { border-color: var(--f); box-shadow: inset 0 0 0 1px var(--f), 0 14px 36px -20px color-mix(in oklab, var(--f) 70%, transparent); }
+@media (hover: hover) and (pointer: fine) {
+  .fam:hover { transform: translateY(calc(-2px * var(--travel))); border-color: color-mix(in oklab, var(--f) 55%, var(--c-line)); box-shadow: var(--shadow-2), 0 16px 40px -22px color-mix(in oklab, var(--f) 60%, transparent); }
+}
+.fam:active { transform: none; }
+
+/* Start here: four jobs, one place to start for each. */
+.starts2 { position: relative; display: grid; gap: var(--space-4); scroll-margin-top: var(--header-h); }
+.st { scroll-margin-top: calc(var(--header-h) + var(--space-4)); }
+.starts2__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.st { position: relative; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-5); border-radius: var(--radius-lg);
+  background: var(--glass-bg); box-shadow: var(--glass-rim), var(--shadow-1); overflow: hidden; }
+.st::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: linear-gradient(90deg, var(--f), transparent 80%); }
+.st__i { color: var(--f); }
+.st__i .fam-i { width: 22px; height: 22px; }
+.st__job { margin: 0; font-size: var(--type-h3); line-height: var(--lh-h3); }
+.st__pick { margin: 0; color: var(--c-fg-2); font-size: var(--type-sm); }
+.st__pick a { color: inherit; text-decoration: none; }
+.st__pick a.stretch::after { content: ""; position: absolute; inset: 0; }
+.st__when { color: var(--c-fg-3); font-size: var(--type-xs); line-height: var(--lh-xs); }
+.st__copy { position: relative; z-index: 1; align-self: flex-start; margin-top: auto; }
+.st:has(.stretch:focus-visible) { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .st:has(.stretch:hover) .st__pick a { color: var(--c-fg); text-decoration: underline; text-underline-offset: .2em; } }
+
+/* The filter bar stays under the header while the cards scroll. */
+.lbar { position: sticky; top: var(--header-h); z-index: 5; display: grid; gap: var(--space-3); margin-inline: calc(-1 * var(--gutter)); padding: var(--space-3) var(--gutter);
+  border-block: 1px solid var(--c-line); background: var(--c-overlay); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); scroll-margin-top: var(--header-h); }
+.lbar__anchor { position: absolute; top: 0; scroll-margin-top: var(--header-h); }
+.lbar__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.lbar__search { display: flex; flex: 1 1 260px; align-items: center; gap: var(--space-2); height: var(--control-h); padding: 0 var(--space-3);
+  border-radius: var(--radius-md); background: var(--c-fill); box-shadow: inset 0 0 0 1px var(--c-line); color: var(--c-fg-3); }
+.lbar__search:focus-within { box-shadow: inset 0 0 0 1px var(--c-edge); background: var(--c-surface); }
+.lbar__search input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: var(--c-fg); font: inherit; font-size: var(--type-body); outline: none; }
+.lbar__search input::placeholder { color: var(--c-fg-4); }
+.lbar__kinds { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--radius-md); background: var(--c-fill); }
+.lbar__kinds button, .lbar__reads, .lbar__clear, .chip { font: inherit; cursor: pointer; }
+.lbar__kinds button { min-height: calc(var(--control-h) - 6px); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm); background: none; color: var(--c-fg-3); font-size: var(--type-xs); font-weight: var(--weight-medium); }
+.lbar__kinds button[aria-pressed="true"] { background: var(--c-surface); box-shadow: var(--shadow-1); color: var(--c-fg); }
+.lbar__reads { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--control-h); padding: 0 var(--space-3); border: 1px solid var(--c-line-2);
+  border-radius: var(--radius-md); background: none; color: var(--c-fg-3); font-size: var(--type-xs); font-weight: var(--weight-medium); }
+.lbar__dot { width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--c-edge); }
+.lbar__reads[aria-pressed="true"] { border-color: var(--c-edge); color: var(--c-fg); }
+.lbar__reads[aria-pressed="true"] .lbar__dot { background: var(--c-fg); box-shadow: none; }
+.lbar__chips { display: flex; gap: var(--space-2); margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); overflow-x: auto; scrollbar-width: none; }
+.lbar__chips::-webkit-scrollbar { display: none; }
+.chip { display: inline-flex; flex: none; align-items: center; gap: var(--space-2); min-height: var(--control-h-sm); padding: 0 var(--space-3);
+  border: 1px solid var(--c-line-2); border-radius: var(--radius-pill); background: none; color: var(--c-fg-2); font-size: var(--type-xs); font-weight: var(--weight-medium); white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out); }
+.chip__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--f); }
+.chip[aria-pressed="true"] { border-color: var(--f, var(--c-fg)); background: color-mix(in oklab, var(--f, var(--c-fg)) 14%, transparent); color: var(--c-fg); }
+@media (hover: hover) and (pointer: fine) { .chip:hover, .lbar__reads:hover { border-color: var(--c-edge); color: var(--c-fg); } .lbar__kinds button:hover { color: var(--c-fg); } }
+.lbar__count { display: flex; align-items: center; gap: var(--space-3); margin: 0; color: var(--c-fg-3); font: var(--weight-regular) var(--type-xs)/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.lbar__clear { padding: 0; border: 0; background: none; color: var(--c-fg); font-size: var(--type-xs); text-decoration: underline; text-underline-offset: .2em; text-decoration-color: var(--c-edge); }
+
+/* The cards, grouped by problem. */
+.lres { display: grid; gap: var(--space-12); }
+.lres__none { color: var(--c-fg-3); }
+.fsec { display: grid; gap: var(--space-4); scroll-margin-top: calc(var(--header-h) + 120px); }
+.fsec[hidden], .lc[hidden] { display: none; }
+.fsec__head { display: grid; grid-template-columns: auto auto 1fr; align-items: center; column-gap: var(--space-3); row-gap: var(--space-1); }
+.fsec__i { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-sm); background: color-mix(in oklab, var(--f) 14%, transparent); color: var(--f); }
+.fsec__i .fam-i { width: 18px; height: 18px; }
+.fsec__n { color: var(--c-fg-3); font: var(--type-xs)/1 var(--font-mono); }
+.fsec__ask { grid-column: 1 / -1; color: var(--c-fg-3); font-size: var(--type-sm); }
+.fsec__areas { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: var(--type-xs); }
+.fsec__areas a { color: var(--c-fg-3); text-decoration: underline; text-decoration-color: var(--c-line-2); text-underline-offset: .2em; }
+@media (hover: hover) and (pointer: fine) { .fsec__areas a:hover { color: var(--c-fg); text-decoration-color: currentColor; } }
+
+
+/* Narrower screens: tiles in two columns, then a row that scrolls sideways on a phone. */
+@media (max-width: 70rem) { .starts2__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 60rem) { .fams { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 40rem) {
+  .plib { gap: var(--space-6); }
+  .fams { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 74%; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter);
+    overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
+  .fams::-webkit-scrollbar { display: none; }
+  /* A scrolling row clips what leaves it, so give the hover lift and its shadow room above and below. */
+  .fams, .starts2__list { padding-block: var(--space-2) var(--space-6); margin-block: calc(-1 * var(--space-2)) calc(-1 * var(--space-6)); }
+  .fam { min-height: 140px; scroll-snap-align: start; }
+  .starts2__list { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 82%; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter);
+    overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
+  .starts2__list::-webkit-scrollbar { display: none; }
+  .st { scroll-snap-align: start; }
+  /* Four rows of controls would cover half a phone screen, so here the bar scrolls with the page. */
+  .lbar { position: static; }
+  .lbar__search { flex-basis: 100%; }
+  .lbar__kinds { flex: 1; }
+  .lbar__kinds button { flex: 1; padding: 0 var(--space-2); }
+}

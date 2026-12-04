@@ -51,23 +51,36 @@ const mixed = data.areas.find((a) => {
 });
 
 for (const size of SIZES) {
-  test(`${size.name}: the index lists every area page and its rail jumps to a section`, async () => {
+  test(`${size.name}: the index links every area page and filters its cards in place`, async () => {
     const { page, ctx, errors } = await open(size, "/prompts");
     await noSideScroll(page, "/prompts");
-    assert.equal(await page.locator(".areas .area").count(), data.areas.length);
-    for (const a of data.areas) assert.equal(await page.locator(`.areas a[href="/prompts/${a.slug}"]`).count(), 1, a.slug);
-    // The commands anchor is where redirects from removed command pages land; it must keep working.
-    // It sits near the end of the page, so on a tall screen the jump reaches the bottom, where the last section is the
-    // marked one; what matters is that the section is on screen. The rail's mark is checked on an earlier section.
-    await page.locator('.rail a[href="#ecmd"]').click();
-    await page.waitForFunction(() => location.hash === "#ecmd");
-    await page.waitForFunction(() => { const r = document.getElementById("ecmd").getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; });
-    await page.locator('.rail a[href="#inv"]').click();
-    await page.locator('.rail a[href="#inv"][aria-current="location"]').waitFor();
-    // At the bottom of the page the last, short section is current.
-    const last = data.sections.at(-1).id;
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    await page.locator(`.rail a[href="#${last}"][aria-current="location"]`).waitFor();
+    for (const a of data.areas) assert.equal(await page.locator(`.fsec__areas a[href="/prompts/${a.slug}"]`).count(), 1, a.slug);
+    const listed = await page.locator("[data-card]").count();
+    assert.ok(listed > 100, "every listed prompt is a card");
+    // A problem tile filters to its family and keeps the choice in the address.
+    await page.locator('.fams .fam[data-fam="data"]').click();
+    await page.waitForFunction(() => new URL(location.href).searchParams.get("for") === "data");
+    assert.equal(await page.locator("[data-card]:not([hidden])").count(), await page.locator('[data-card][data-fam="data"]').count());
+    await page.getByRole("button", { name: "Clear", exact: true }).click();
+    await page.waitForFunction(() => !location.search);
+    assert.equal(await page.locator("[data-card]:not([hidden])").count(), listed);
+    // A link to the plain page (the header's Prompts link) also shows everything again.
+    await page.locator('.fams .fam[data-fam="look"]').click();
+    await page.waitForFunction(() => new URL(location.href).searchParams.get("for") === "look");
+    await page.evaluate(() => document.querySelector('header a[href="/prompts"]').click());
+    await page.waitForFunction((n) => !location.search && document.querySelectorAll("[data-card]:not([hidden])").length === n, listed);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+
+  // Redirects from removed command pages land on /prompts#ecmd; it must still open on the commands.
+  test(`${size.name}: an old section anchor opens the matching kind`, async () => {
+    const { page, ctx, errors } = await open(size, "/prompts#ecmd");
+    await page.waitForFunction(() => new URL(location.href).searchParams.get("kind") === "command");
+    const shown = page.locator("[data-card]:not([hidden])");
+    assert.equal(await shown.count(), await page.locator('[data-card][data-kind="command"]').count());
+    assert.ok(await shown.count() > 0);
+    await page.waitForFunction(() => { const r = document.getElementById("browse").getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; });
     assert.deepEqual(errors, []);
     await ctx.close();
   });
@@ -81,9 +94,9 @@ for (const size of SIZES) {
     const first = data.prompts.find((p) => p.slug === a.prompts[0]);
     await rows.first().getByRole("button", { name: /^Copy/ }).click();
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), first.payload);
-    // The rail (computer) and the selector (phone) both mark this page.
+    // The family's area chips mark this page.
     const current = await page.locator(`.sibs a[aria-current="page"]`).evaluateAll((as) => as.map((x) => x.getAttribute("href")));
-    assert.deepEqual(current, [`/prompts/${a.slug}`, `/prompts/${a.slug}`]);
+    assert.deepEqual(current, [`/prompts/${a.slug}`]);
     assert.deepEqual(errors, []);
     await ctx.close();
   });
@@ -104,8 +117,6 @@ for (const size of SIZES) {
     await page.reload({ waitUntil: "networkidle" });
     assert.equal(await page.locator("#area-list .prows > li:not([hidden])").count(), n);
     // Following the plain link to this same page clears the filter, in the address and in the list.
-    const pick = page.locator(".sibs__pick > summary");
-    if (await pick.isVisible()) await pick.click();
     await page.locator('.sibs a[aria-current="page"]:visible').click();
     await page.waitForFunction(() => !location.search);
     assert.equal(await page.locator("#area-list .prows > li:not([hidden])").count(), mixed.prompts.length);
@@ -116,16 +127,6 @@ for (const size of SIZES) {
     await ctx.close();
   });
 }
-
-// A phone on its side: a short screen still marks the section a rail link jumped to.
-test("phone landscape: a rail jump marks its section", async () => {
-  const size = { name: "landscape", viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true };
-  const { page, ctx, errors } = await open(size, "/prompts");
-  await page.locator('.rail a[href="#plan"]').click();
-  await page.locator('.rail a[href="#plan"][aria-current="location"]').waitFor();
-  assert.deepEqual(errors, []);
-  await ctx.close();
-});
 
 // Fix pages use the ordered variant of the shared row: numbered, the first marked Best first.
 test("desktop: a Fix page numbers its prompts in order", async () => {

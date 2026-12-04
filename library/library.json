@@ -5635,7 +5635,75 @@
    "prompts": "Text you paste into any agent. Nothing to install. Investigations check your project and report back without changing files.",
    "skills": "Commands you type in your agent. They come with the Agent Kit plugin. Without Agent Kit, open any /keen job and copy its full instructions instead.",
    "recipes": "A bigger job as prompts and skills in order. Some copy as one prompt for a single chat. The ones with commands or several investigations run one step per message, each with its own Copy."
-  }
+  },
+  "families": [
+   {
+    "key": "broken",
+    "title": "Broken or slow",
+    "ask": "Something broke, acts oddly or got slow.",
+    "areas": [
+     "something-broke-or-acts-oddly",
+     "slow-or-costly",
+     "bugs-speed-and-data",
+     "engineering"
+    ]
+   },
+   {
+    "key": "data",
+    "title": "Data you can trust",
+    "ask": "Numbers look wrong, or the database needs care.",
+    "areas": [
+     "numbers-and-records-you-can-trust",
+     "postgres-database-care"
+    ]
+   },
+   {
+    "key": "look",
+    "title": "Look and feel",
+    "ask": "A screen looks off, or you are designing a new one.",
+    "areas": [
+     "screens-navigation-and-motion",
+     "design-motion-and-navigation",
+     "design",
+     "design-recipes"
+    ]
+   },
+   {
+    "key": "ship",
+    "title": "Ship safely",
+    "ask": "Release with confidence and find the risks you can't see.",
+    "areas": [
+     "shipping-and-production",
+     "security",
+     "project-and-agent-health",
+     "risks-you-cant-see-yet",
+     "code-thats-hard-to-change",
+     "shipping-and-running-a-product"
+    ]
+   },
+   {
+    "key": "product",
+    "title": "Product and writing",
+    "ask": "Decide what to build and say it clearly.",
+    "areas": [
+     "your-product-and-business",
+     "product",
+     "writing"
+    ]
+   },
+   {
+    "key": "agent",
+    "title": "Work with your agent",
+    "ask": "Make the agent plan, prove and finish its work.",
+    "areas": [
+     "before-it-starts",
+     "keep-it-honest",
+     "keep-it-simple-and-decisive",
+     "when-its-done",
+     "working-methods"
+    ]
+   }
+  ]
  },
  "removed": [
   [

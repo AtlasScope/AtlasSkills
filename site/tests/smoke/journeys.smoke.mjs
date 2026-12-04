@@ -220,15 +220,18 @@ for (const size of SIZES) {
     await ctx.close();
   });
 
-  test(`${size.name}: the prompt hub leads with best starting points that copy`, async () => {
+  test(`${size.name}: the prompt hub leads with starting points that copy`, async () => {
     const { page, ctx, errors } = await open(size, "/prompts");
     await noSideScroll(page, "/prompts");
-    const cards = page.locator(".scard");
-    assert.equal(await cards.count(), STARTS.length);
-    for (let i = 0; i < STARTS.length; i++) {
-      const p = data.prompts.find((x) => x.id === STARTS[i].pick);
-      await cards.nth(i).locator(".pcard__a").getByRole("button", { name: /^Copy/ }).click();
-      assert.equal(await clipboard(page), p.payload, `${STARTS[i].slug} copies ${p.id}`);
+    const cards = page.locator(".starts2 .st");
+    const n = await cards.count();
+    assert.ok(n >= 3, "Start here shows its picks");
+    for (let i = 0; i < n; i++) {
+      const href = await cards.nth(i).locator(".st__pick a").getAttribute("href");
+      const p = data.prompts.find((x) => `/prompts/${x.slug}` === href);
+      assert.ok(STARTS.some((s) => s.pick === p.id), `${p.id} is a STARTS pick`);
+      await cards.nth(i).getByRole("button", { name: /^Copy/ }).click();
+      assert.equal(await clipboard(page), p.payload, `start ${i} copies ${p.id}`);
     }
     assert.deepEqual(errors, []);
     await ctx.close();
