@@ -54,12 +54,6 @@
 
 .lib__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
 .lib__count { margin: 0; color: var(--c-fg-3); font: var(--weight-regular) var(--type-xs)/1 var(--font-mono); }
-.afilter { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border: 1px solid var(--c-line); border-radius: var(--radius-md); background: var(--c-fill); }
-.afilter__b { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--c-fg-3); font: var(--weight-medium) var(--type-xs)/1 var(--font-body); cursor: pointer; transition: background-color var(--dur-instant) var(--ease-out), color var(--dur-instant) var(--ease-out); }
-.afilter__n { font: var(--weight-regular) var(--type-micro)/1 var(--font-mono); color: var(--c-fg-3); }
-.afilter__b[aria-pressed="true"] { background: var(--c-surface); color: var(--c-fg); box-shadow: var(--shadow-1); }
-@media (hover: hover) and (pointer: fine) { .afilter__b:hover { color: var(--c-fg); } }
-@media (pointer: coarse) { .afilter__b { min-height: 44px; } }
 @media (max-width: 40rem) { .lib__bar { display: grid; } .afilter { justify-self: start; } }
 
 /* Next page in this section, at the end of an area. */
@@ -132,8 +126,4 @@
 .srow__start { color: var(--c-fg-3); font-size: var(--type-xs); line-height: var(--lh-xs); }
 .srow__start code { font: var(--weight-medium) var(--type-micro)/1 var(--font-mono); color: var(--f); overflow-wrap: anywhere; }
 
-/* Phone: tighter spacing between jobs, and the filter stays one line that scrolls sideways. */
-@media (max-width: 40rem) {
-  .afilter { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
-  .afilter::-webkit-scrollbar { display: none; }
-  .afilter__b { white-space: nowrap; flex: none; } }
+

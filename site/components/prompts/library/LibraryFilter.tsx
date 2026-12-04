@@ -108,12 +108,12 @@ export function LibraryFilter({ tiles, total, between, children }: { tiles: Fami
             <span className="sr">Filter prompts</span>
             <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Filter ${total} prompts`} autoComplete="off" spellCheck={false} />
           </label>
-          <div className="lbar__kinds" role="group" aria-label="Kind">
+          <div className="seg" role="group" aria-label="Kind">
             {KINDS.map(([v, label]) => (
               <button key={label} type="button" aria-pressed={kind === v} onClick={() => setKind(v)}>{label}</button>
             ))}
           </div>
-          <button type="button" className="lbar__reads" aria-pressed={reads} onClick={() => setReads((r) => !r)}>
+          <button type="button" className="chip" aria-pressed={reads} onClick={() => setReads((r) => !r)}>
             <span className="lbar__dot" aria-hidden="true" />Changes nothing
           </button>
         </div>
@@ -127,13 +127,13 @@ export function LibraryFilter({ tiles, total, between, children }: { tiles: Fami
         </div>
         <p className="lbar__count" aria-live="polite">
           {shown === total ? `${total} prompts` : `${shown} of ${total}`}
-          {filtered && <button type="button" className="lbar__clear" onClick={clear}>Clear</button>}
+          {filtered && <button type="button" className="textbtn" onClick={clear}>Clear</button>}
         </p>
       </div>
       <div className="lres" ref={results}>
         {children}
         {shown === 0 && (
-          <p className="lres__none">Nothing matches. <button type="button" className="lbar__clear" onClick={clear}>Clear the filters</button> or try fewer words.</p>
+          <p className="lres__none">Nothing matches. <button type="button" className="textbtn" onClick={clear}>Clear the filters</button> or try fewer words.</p>
         )}
       </div>
     </>

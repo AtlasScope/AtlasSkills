@@ -103,7 +103,7 @@ export function SkillBrowser({ skills, groups, plugin }: { skills: BrowseSkill[]
 
       <p className="sb__count" aria-live="polite" aria-atomic="true">
         {filtered ? <>{shown.length} of {total} skills match “{q.trim()}”</> : <span>{total} skills in one plugin, <span translate="no">{plugin.name} {plugin.version}</span></span>}
-        {filtered && <button type="button" className="sb__clear" onClick={reset}>Clear</button>}
+        {filtered && <button type="button" className="textbtn" onClick={reset}>Clear</button>}
       </p>
 
       {visible.length > 0 && <nav className="sb__rail" aria-label="Groups">
@@ -123,7 +123,7 @@ export function SkillBrowser({ skills, groups, plugin }: { skills: BrowseSkill[]
           {visible.length === 0 && (
             <div className="sb__empty">
               <p>No skill matches “{q.trim()}”.</p>
-              <p className="ink2">Try a job, like “animation” or “database”, or <button type="button" className="sb__clear" onClick={reset}>clear the filter</button>.</p>
+              <p className="ink2">Try a job, like “animation” or “database”, or <button type="button" className="textbtn" onClick={reset}>clear the filter</button>.</p>
             </div>
           )}
           {visible.map((g) => (

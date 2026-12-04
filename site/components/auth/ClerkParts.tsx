@@ -48,7 +48,7 @@ function Star({ kind, refId, title, label }: StarProps) {
   }, [isSignedIn, m, kind, refId, already]);
   useEffect(() => { if (!kept) return; const t = setTimeout(() => setKept(false), 8000); return () => clearTimeout(t); }, [kept]);
 
-  const cls = `star${label ? " star--label" : ""}`;
+  const cls = label ? "btn btn--sm" : "star";
   if (!isLoaded || !isSignedIn) {
     const btn = (
       <button className={cls} type="button" aria-label={`Star ${title}`} title="Sign in to star" disabled={!isLoaded}>

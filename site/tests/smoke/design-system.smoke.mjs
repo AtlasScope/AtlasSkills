@@ -54,7 +54,7 @@ for (const size of SIZES) {
     for (let y = Math.max(0, from); y <= to; y += 4) {
       await page.evaluate((v) => scrollTo(0, v), y);
       await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-      const panel = await page.evaluate(pressable, ".ds-float .block__head .copy");
+      const panel = await page.evaluate(pressable, ".ds-float .block__head .btn");
       const bar = await page.evaluate(pressable, ".fcopy[data-on] .fcopy__copy");
       seenBar ||= bar;
       assert.ok(panel || bar, `at scrollY ${y} neither the panel's Copy nor the floating Copy can be pressed`);
@@ -108,7 +108,7 @@ for (const size of SIZES) {
     // Keyboard focus holds the bar up even with the panel back on screen; once focus moves on, it hides and goes inert.
     await page.locator(".fcopy__copy:not([data-copied])").waitFor();
     await away();
-    await page.locator(".ds-float .block__head .copy").evaluate((el) => el.focus({ preventScroll: true }));
+    await page.locator(".ds-float .block__head .btn").evaluate((el) => el.focus({ preventScroll: true }));
     await page.keyboard.press("Tab");
     assert.ok(await page.locator(".fcopy__copy").evaluate((el) => el === document.activeElement), "Tab reaches the bar's Copy");
     await page.evaluate(() => scrollTo(0, 0));

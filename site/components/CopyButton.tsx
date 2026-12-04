@@ -14,7 +14,7 @@ const BLOCKED = "Copy blocked: select the text";
 // (select its text, restyle) without reading the label. A press while a message shows first commits a reset to the
 // plain label (no attribute), so a repeat outcome sets its attribute afresh; FloatingCopy relies on that.
 // `name` is what a screen reader hears when the visible label alone ("Copy") would be ambiguous on the page.
-export function CopyButton({ text, label = "Copy", className = "copy", icon = false, name }: { text: string; label?: string; className?: string; icon?: boolean; name?: string }) {
+export function CopyButton({ text, label = "Copy", className = "btn btn--sm", icon = false, name }: { text: string; label?: string; className?: string; icon?: boolean; name?: string }) {
   const [state, setState] = useState(label);
   // One reset timer per button: a second press restarts it, so an earlier timer never overwrites a newer state.
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);

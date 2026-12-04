@@ -18,7 +18,7 @@ export function Star({ preview, ...props }: StarProps & { preview?: boolean }) {
   const pathname = usePathname();
   if (!authOn && !preview) return null;
   if (parts) return <parts.Star {...props} />;
-  const cls = `star${props.label ? " star--label" : ""}`;
+  const cls = props.label ? "btn btn--sm" : "star";
   const inner = <><StarIcon on={false} />{props.label && <span>Star</span>}</>;
   if (signedInHint) return <button className={cls} type="button" aria-label={`Star ${props.title}`} disabled>{inner}</button>;
   return <Link className={cls} href={signInHref(pathname)} onClick={() => saveIntent(props.kind, props.refId)} aria-label={`Star ${props.title}`} title="Sign in to star">{inner}</Link>;

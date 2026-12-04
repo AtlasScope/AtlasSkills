@@ -56,12 +56,8 @@
 .pd-text:focus-visible { outline-offset: -2px; }
 .pd-text::selection { background: var(--c-fill-2); }
 
-/* Copy. The colours come from .btn--primary. This page adds a width that holds when the label changes, and
-   "Copied" swaps the copy icon for a state dot the size of the .led primitive. On the primary button the dot takes
-   the label colour (as .copy--main does in primitives.css), since no one green reads on both ink and white. */
+/* Copy: a width that holds when the label changes to Copied. */
 .pd-copy { min-width: 9.5rem; justify-content: center; }
-.pd-copy[data-copied] .i, .pd-stepcopy[data-copied] .i { display: none; }
-.pd-copy[data-copied]::before, .pd-stepcopy[data-copied]::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--c-signal); } /* 7px: the .led primitive's size */
 .pd-stepcopy { min-width: 5.5rem; justify-content: center; }
 
 .pd-key { display: none; min-width: 22px; padding: 0 var(--space-2); border: 1px solid var(--c-edge); border-radius: var(--radius-sm); font: var(--weight-regular) var(--type-micro)/20px var(--font-mono); text-align: center; color: var(--c-fg-3); } /* 22px / 20px: same box as the header search key */

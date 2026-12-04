@@ -35,13 +35,13 @@ export function AreaFilter({ listId, options, total }: { listId: string; options
   return (
     <>
       <p className="lib__count" aria-live="polite">{pick ? `${shown} of ${total} prompts` : `${total} ${total === 1 ? "prompt" : "prompts"}`}</p>
-      <div className="afilter" role="group" aria-label="Show prompts by what they change">
-        <button type="button" className="afilter__b" aria-pressed={!pick} onClick={() => choose(null)}>
-          All <span className="afilter__n">{total}</span>
+      <div className="seg afilter" role="group" aria-label="Show prompts by what they change">
+        <button type="button" aria-pressed={!pick} onClick={() => choose(null)}>
+          All <span className="seg__n">{total}</span>
         </button>
         {options.map((o) => (
-          <button key={o.label} type="button" className="afilter__b" aria-pressed={pick === o.label} onClick={() => choose(pick === o.label ? null : o.label)}>
-            {o.label} <span className="afilter__n">{o.n}</span>
+          <button key={o.label} type="button" aria-pressed={pick === o.label} onClick={() => choose(pick === o.label ? null : o.label)}>
+            {o.label} <span className="seg__n">{o.n}</span>
           </button>
         ))}
       </div>

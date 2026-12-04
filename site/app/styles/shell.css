@@ -81,11 +81,10 @@ html:has(.sheet[open]) { overflow: hidden; }
 html[data-auth] .sheet__acct--in { display: grid; }
 .sheet[data-signed="yes"] .sheet__acct--out, .sheet[data-signed="no"] .sheet__acct--in { display: none; }
 .sheet[data-signed="yes"] .sheet__acct--in, .sheet[data-signed="no"] .sheet__acct--out { display: grid; }
-.sheet__join { width: 100%; color: var(--c-brand-ink); border-color: color-mix(in oklab, var(--c-brand) 55%, transparent); background: color-mix(in oklab, var(--c-brand) 10%, transparent); box-shadow: none; font-weight: var(--weight-semibold); }
+.sheet__join { width: 100%; }
 .sheet__signin { display: flex; align-items: center; justify-content: center; min-height: 40px; color: var(--c-fg-2); font-size: var(--type-sm); text-decoration: none; }
 @media (hover: hover) and (pointer: fine) {
   .sheet__more a:hover, .sheet__signin:hover { color: var(--c-fg); background: var(--c-fill); }
-  .sheet__join:hover { background: color-mix(in oklab, var(--c-brand) 18%, transparent); border-color: var(--c-brand-line); }
 }
 .sheet { transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out), overlay var(--dur-slow) allow-discrete, display var(--dur-slow) allow-discrete; }
 .sheet:not([open]) { opacity: 0; transform: translateX(calc(24px * var(--travel))); }

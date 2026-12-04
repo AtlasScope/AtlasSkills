@@ -107,7 +107,7 @@ for (const size of SIZES) {
     const group = page.getByRole("group", { name: "Show prompts by what they change" });
     const option = group.getByRole("button").nth(1);
     const label = (await option.textContent()).replace(/\s*\d+$/, "").trim();
-    const n = Number((await option.locator(".afilter__n").textContent()).trim());
+    const n = Number((await option.locator(".seg__n").textContent()).trim());
     await option.click();
     assert.equal(await option.getAttribute("aria-pressed"), "true");
     assert.equal(await page.locator("#area-list .prows > li:not([hidden])").count(), n);

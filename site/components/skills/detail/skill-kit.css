@@ -39,8 +39,6 @@
 .ip-copywrap { display: inline-flex; align-items: center; gap: var(--space-2); }
 .ip-copy { min-width: 7.5rem; min-height: var(--control-h-sm); } /* the lit key: .btn--brand */
 .ip-copy .i { width: 16px; height: 16px; } /* 16px: the icon's drawn size */
-.ip-copy[data-copied] .i { display: none; }
-.ip-copy[data-copied]::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--c-signal); } /* 7px: the .led size */
 .ip-key { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px; border: 1px solid var(--c-line-2); border-radius: var(--radius-xs); font: var(--weight-medium) var(--type-micro)/1 var(--font-mono); color: var(--c-fg-3); }
 @media (pointer: coarse) { .ip-key { display: none; } }
 .ip-key { visibility: hidden; }

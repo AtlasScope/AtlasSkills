@@ -109,7 +109,6 @@
 .cpanel__share, .cpanel__install { display: grid; gap: var(--space-2); max-width: 52rem; }
 .cpanel__label { color: var(--c-fg-3); font-size: var(--type-xs); }
 .cpanel__sharebtns { display: inline-flex; gap: 6px; flex: none; }
-.cpanel__sharebtns .copy { text-decoration: none; }
 .cpanel__empty { display: grid; gap: var(--space-4); justify-items: start; padding: var(--space-10) var(--space-6); border: 1px dashed var(--c-edge); border-radius: var(--radius-md); color: var(--c-fg-2); line-height: 1.5; }
 .cpanel__empty strong { color: var(--c-fg); font-weight: 600; }
 .cpanel__emptylinks { display: flex; flex-wrap: wrap; gap: var(--space-2); }

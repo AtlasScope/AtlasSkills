@@ -1,5 +1,6 @@
-/* Buttons. Hairline, 10px radius, medium weight. Primary is neutral: ink on light, white on dark. The one lit main
-   action of a page is .btn--brand, below. */
+/* Buttons. The whole set (see /design-system): .btn outlined (with --sm and --lg), --primary solid ink, --ghost,
+   --danger, and --brand, the one lit main action of a page. Then .iconbtn (shell.css), .chip, .seg and .textbtn below.
+   Pressed is the warm accent: something the visitor chose or kept. Copied swaps the icon for a green dot. */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--control-h); padding: 0 var(--space-4);
   border: 1px solid var(--c-line-2); border-radius: var(--radius-md); background: var(--c-surface); color: var(--c-fg); box-shadow: var(--shadow-1);
   font: var(--weight-medium) var(--type-sm)/1 var(--font-body); letter-spacing: -0.005em; text-decoration: none; cursor: pointer; white-space: nowrap;
@@ -11,15 +12,18 @@
 @media (pointer: coarse) { .btn--sm { position: relative; } .btn--sm::after { content: ""; position: absolute; inset: 50% 0 auto; height: max(100%, var(--tap)); transform: translateY(-50%); } }
 .btn--lg { min-height: var(--control-h-lg); padding: 0 var(--space-6); font-size: var(--type-body); }
 @media (min-width: 100rem) and (min-height: 900px) { .btn--lg { min-height: 56px; } }
-.btn--primary, .btn--solid { background: var(--c-primary); color: var(--c-on-primary); border-color: transparent; box-shadow: none; font-weight: var(--weight-semibold); }
+.btn--primary { background: var(--c-primary); color: var(--c-on-primary); border-color: transparent; box-shadow: none; font-weight: var(--weight-semibold); }
 .btn--ghost { background: transparent; border-color: transparent; box-shadow: none; }
 .btn--danger { background: var(--c-danger); color: var(--c-on-danger); border-color: transparent; box-shadow: none; }
 .btn--tint { flex: 1; }
 /* Pressed toggles are something the visitor chose: the warm accent. */
 .btn[aria-pressed="true"] { background: var(--c-warm-soft); border-color: var(--c-warm); }
+.btn[aria-pressed="true"] .i { color: var(--c-warm); }
+.btn[data-copied] .i { display: none; }
+.btn[data-copied]::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--c-signal); } /* 7px: the .led size */
 /* Quiet controls answer a hover with the brand only at their edge. */
 @media (hover: hover) and (pointer: fine) { .btn:hover { background: var(--c-raised); border-color: var(--c-brand-line); } }
-@media (hover: hover) and (pointer: fine) { .btn--primary:hover, .btn--solid:hover { background: var(--c-primary-hover); border-color: transparent; } }
+@media (hover: hover) and (pointer: fine) { .btn--primary:hover { background: var(--c-primary-hover); border-color: transparent; } }
 @media (hover: hover) and (pointer: fine) { .btn--ghost:hover { background: var(--c-fill); border-color: transparent; } }
 @media (hover: hover) and (pointer: fine) { .btn--danger:hover { background: color-mix(in oklab, var(--c-danger), #000 10%); } }
 /* Brand: the homepage's Install object, small. A cyan pill with a lit satin finish: a narrow tonal range, a soft
@@ -43,19 +47,7 @@ main:has(.lead-act) .guide-next.btn--brand { --lift: 0; border: 1px solid var(--
 /* Glass: the panel that holds what a page is for (a prompt, a command, a message), as on /install. A lit rim brighter
    above than below, a deep soft shadow and a faint cyan underglow. One or two per page. */
 .glass { border: 0; border-radius: var(--radius-xl); background: var(--glass-bg); box-shadow: var(--glass-rim), var(--glass-shadow); }
-/* Copy. Stable width so the label change never moves the row; green only once the copy worked. */
-.copy { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 0 0 auto; min-width: 4.75rem; min-height: 32px; padding: 0 var(--space-3);
-  border: 1px solid var(--c-line-2); border-radius: var(--radius-sm); background: var(--c-surface); color: var(--c-fg); font: var(--weight-medium) var(--type-xs)/1 var(--font-body); cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-base) var(--ease-out); }
-.copy[data-copied] { border-color: color-mix(in oklab, var(--c-signal) 55%, transparent); color: var(--c-fg); }
-.copy[data-copied]::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--c-signal); }
-[data-copied]:not(.btn--solid):not(.btn--primary) .i { color: var(--c-signal); }
 .i--warm { color: var(--c-warm); }
-.copy--main, .block .copy.copy--main { background: var(--c-primary); color: var(--c-on-primary); border-color: transparent; font-weight: var(--weight-semibold); }
-.copy--main[data-copied]::before { background: currentColor; }
-@media (hover: hover) and (pointer: fine) { .copy:hover { background: var(--c-raised); border-color: var(--c-brand-line); } }
-@media (hover: hover) and (pointer: fine) { .copy--main:hover, .block .copy.copy--main:hover { background: var(--c-primary-hover); } }
-@media (pointer: coarse) { .copy { min-height: 40px; } }
 /* Fields */
 .input { min-width: 0; min-height: var(--control-h); padding: 0 var(--space-3); border: 1px solid var(--c-edge); border-radius: var(--radius-md); background: var(--c-surface); color: var(--c-fg);
   font: inherit; font-size: var(--type-sm); transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
@@ -69,14 +61,29 @@ main:has(.lead-act) .guide-next.btn--brand { --lift: 0; border: 1px solid var(--
 .form-err:empty { position: absolute; }
 /* Chips: pills that link or filter. Tags: static labels. Kbd: a key. */
 .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 var(--space-3); border: 1px solid var(--c-line-2); border-radius: var(--radius-pill); background: var(--c-surface);
-  font-size: var(--type-xs); font-weight: var(--weight-medium); color: var(--c-fg-2); text-decoration: none; transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out); }
+.chip { display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: var(--control-h-sm); padding: 0 var(--space-3); border: 1px solid var(--c-line-2); border-radius: var(--radius-pill);
+  background: none; color: var(--c-fg-2); font: var(--weight-medium) var(--type-xs)/1 var(--font-body); text-decoration: none; white-space: nowrap; cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
 .chip code { font-size: var(--type-xs); color: var(--c-fg); }
 .chip__n { font: 400 var(--type-micro)/1 var(--font-mono); color: var(--c-fg-3); }
-.chip[aria-pressed="true"], .chip[aria-current="page"], .chip[aria-selected="true"] { background: var(--c-fg); border-color: var(--c-fg); color: var(--c-canvas); }
-.chip[aria-pressed="true"] .chip__n, .chip[aria-current="page"] .chip__n { color: inherit; opacity: .7; }
-@media (hover: hover) and (pointer: fine) { .chip:hover { background: var(--c-raised); border-color: var(--c-brand-line); color: var(--c-fg); } }
+.chip__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--f, var(--c-fg-3)); }
+/* Chosen: tinted with its family colour (--f) where it has one, ink otherwise. */
+.chip:is([aria-pressed="true"], [aria-current="page"], [aria-selected="true"]) { border-color: var(--f, var(--c-fg)); background: color-mix(in oklab, var(--f, var(--c-fg)) 14%, transparent); color: var(--c-fg); }
+@media (hover: hover) and (pointer: fine) { .chip:hover { border-color: var(--c-edge); color: var(--c-fg); } }
 @media (pointer: coarse) { .chip { min-height: 40px; padding: 0 var(--space-4); } }
+/* Segmented switch: one choice of a few, on a sunk track; the chosen one is raised. Scrolls sideways when narrow. */
+.seg { display: inline-flex; gap: 2px; max-width: 100%; padding: 3px; overflow-x: auto; scrollbar-width: none; border-radius: var(--radius-md); background: var(--c-fill); }
+.seg::-webkit-scrollbar { display: none; }
+.seg > button { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 6px; min-height: calc(var(--control-h) - 6px); padding: 0 var(--space-3);
+  border: 0; border-radius: var(--radius-sm); background: none; color: var(--c-fg-3); font: var(--weight-medium) var(--type-xs)/1 var(--font-body); white-space: nowrap; cursor: pointer;
+  transition: background-color var(--dur-instant) var(--ease-out), color var(--dur-instant) var(--ease-out); }
+.seg > button[aria-pressed="true"] { background: var(--c-surface); box-shadow: var(--shadow-1); color: var(--c-fg); }
+.seg__n { font: var(--weight-regular) var(--type-micro)/1 var(--font-mono); color: var(--c-fg-3); }
+@media (hover: hover) and (pointer: fine) { .seg > button:hover { color: var(--c-fg); } }
+@media (pointer: coarse) { .seg > button { min-height: 44px; } }
+/* Text button: an action that reads as a link, such as Clear. */
+.textbtn { padding: 0; border: 0; background: none; color: var(--c-fg); font: inherit; font-weight: var(--weight-medium); text-decoration: underline; text-decoration-color: var(--c-edge); text-underline-offset: .2em; cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .textbtn:hover { text-decoration-color: currentColor; } }
 .tag { display: inline-flex; align-items: center; gap: 6px; min-height: 22px; padding: 0 8px; border-radius: var(--radius-xs); background: var(--c-fill); color: var(--c-fg-2);
   font: var(--weight-medium) var(--type-micro)/1 var(--font-body); white-space: nowrap; }
 .tag--signal::before, .tag--warn::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--c-signal); }
@@ -98,24 +105,19 @@ main:has(.lead-act) .guide-next.btn--brand { --lift: 0; border: 1px solid var(--
 .menu { position: relative; }
 .menu__pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 10; min-width: 240px; display: grid; gap: 2px; padding: 6px;
   border: 1px solid var(--c-line-2); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow-3); }
-.menu__pop button, .menu__pop a { display: flex; justify-content: space-between; gap: var(--space-3); padding: 8px 10px; border: 0; border-radius: var(--radius-sm); background: none;
+.menu__pop :is(button, a):not(.btn) { display: flex; justify-content: space-between; gap: var(--space-3); padding: 8px 10px; border: 0; border-radius: var(--radius-sm); background: none;
   color: var(--c-fg-2); font: inherit; font-size: var(--type-xs); text-align: left; cursor: pointer; text-decoration: none; }
 .menu__pop .is-saved { color: var(--c-warm); }
-@media (hover: hover) and (pointer: fine) { .menu__pop button:hover, .menu__pop a:hover { background: var(--c-fill); color: var(--c-fg); } }
+@media (hover: hover) and (pointer: fine) { .menu__pop :is(button, a):not(.btn):hover { background: var(--c-fill); color: var(--c-fg); } }
 /* New collection, named in place inside the Save to menu. */
 .menu__new { display: flex; gap: 6px; padding: 4px; }
 .menu__new .input { flex: 1; min-height: 34px; font-size: var(--type-xs); }
-.menu__pop .menu__new .btn { display: inline-flex; align-items: center; justify-content: center; padding: 0 var(--space-3); border: 1px solid transparent; border-radius: var(--radius-md);
-  background: var(--c-primary); color: var(--c-on-primary); font-weight: var(--weight-semibold); }
 /* Stars: keep something. Amber when kept. */
 .star { position: relative; z-index: 1; display: inline-grid; place-items: center; grid-auto-flow: column; gap: 6px; flex: none; min-width: 32px; min-height: 32px; padding: 0 6px;
   border: 0; border-radius: var(--radius-sm); background: none; color: var(--c-fg-3); font: var(--weight-medium) var(--type-sm)/1 var(--font-body); text-decoration: none; cursor: pointer;
   transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }
 .star .i { width: 18px; height: 18px; }
 .star[aria-pressed="true"] { color: var(--c-warm); }
-.star--label { min-height: var(--control-h-sm); padding: 0 12px; border: 1px solid var(--c-line-2); background: var(--c-surface); color: var(--c-fg); }
-.star--label[aria-pressed="true"] { background: var(--c-warm-soft); border-color: var(--c-warm); color: var(--c-fg); }
-.star--label[aria-pressed="true"] .i { color: var(--c-warm); }
 .star-wrap { display: contents; }
 .star-kept a { color: var(--c-fg); text-decoration: underline; text-underline-offset: .2em; }
 @media (hover: hover) and (pointer: fine) { .star:hover { color: var(--c-fg); background: var(--c-fill); } }
@@ -172,8 +174,6 @@ main:has(.lead-act) .guide-next.btn--brand { --lift: 0; border: 1px solid var(--
 .fcopy__detail { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--type-micro); color: var(--c-fg-3); }
 .fcopy__copy { flex: none; min-width: 6.5rem; }
 .fcopy__copy .i { width: 16px; height: 16px; }
-.fcopy__copy[data-copied] .i { display: none; }
-.fcopy__copy[data-copied]::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--c-signal); }
 @media (max-width: 40rem) {
   .fcopy { top: auto; left: 0; right: 0; bottom: 0; max-width: none; border: 0; border-top: 1px solid var(--c-line); border-radius: 0; box-shadow: var(--shadow-3);
     padding: var(--space-2) max(var(--gutter), env(safe-area-inset-right)) calc(var(--space-2) + env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));

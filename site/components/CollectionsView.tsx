@@ -52,7 +52,7 @@ export function CollectionsView({ cols, actions, sharedHref = (id) => `/collecti
           <ActionForm action={actions.create} className="col__popform" reset>
             <label className="col__poplabel" htmlFor="new-col">Name the collection</label>
             <input id="new-col" className="input" name="name" placeholder="For example, Design reviews" maxLength={80} autoComplete="off" required autoFocus />
-            <Submit className="btn btn--sm btn--solid" busy="Creating…">Create</Submit>
+            <Submit className="btn btn--sm btn--primary" busy="Creating…">Create</Submit>
           </ActionForm>
         </Pop>
       }
@@ -89,7 +89,7 @@ function CollectionPanel({ c, items, actions, sharedHref }: { c: CollectionData;
                 <input type="hidden" name="id" value={c.id} />
                 <label className="col__poplabel" htmlFor={`rn-${c.id}`}>New name</label>
                 <input id={`rn-${c.id}`} className="input" name="name" defaultValue={c.name} maxLength={80} autoComplete="off" required />
-                <Submit className="btn btn--sm btn--solid" busy="Saving…">Save name</Submit>
+                <Submit className="btn btn--sm btn--primary" busy="Saving…">Save name</Submit>
               </ActionForm>
             </Pop>
             <Pop summary="Delete" label={`Delete ${c.name}`}>
@@ -106,7 +106,7 @@ function CollectionPanel({ c, items, actions, sharedHref }: { c: CollectionData;
       {c.is_public && (
         <div className="cpanel__share">
           <p className="cpanel__label">Anyone with this link can open it</p>
-          <div className="cmdline"><code translate="no">{url.replace(/^https?:\/\//, "")}</code><span className="cpanel__sharebtns"><Link className="copy" href={sharedHref}>Open page</Link><CopyButton text={url} label="Copy link" name={`Copy the link to ${c.name}`} /></span></div>
+          <div className="cmdline"><code translate="no">{url.replace(/^https?:\/\//, "")}</code><span className="cpanel__sharebtns"><Link className="btn btn--sm" href={sharedHref}>Open page</Link><CopyButton text={url} label="Copy link" name={`Copy the link to ${c.name}`} /></span></div>
         </div>
       )}
 
