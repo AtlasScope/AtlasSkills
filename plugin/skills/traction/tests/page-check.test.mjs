@@ -237,3 +237,10 @@ test('a page whose only actions are links is a thing to check, not a page with n
   assert.ok(!ids(r, 'problem').includes('no-action'));
   assert.ok(ids(checkPage(page('<main><h1>Nothing to press</h1><p>Just words.</p></main>')), 'problem').includes('no-action'));
 });
+
+test('the ways to sign in on one card are one action; a different ask beside them is not', () => {
+  const card = '<main><h1>Sign in</h1><a class="btn" href="/auth/a">Continue with Google</a><a class="btn" href="/auth/b">Discord</a><form><input type="email"><button>Send code</button><button type="button">Use a password</button></form>';
+  assert.ok(ids(checkPage(page(`${card}</main>`)), 'ok').includes('one-action'));
+  const withDemo = checkPage(page(`${card}<a class="btn" href="/demo">Book a demo</a></main>`));
+  assert.ok(ids(withDemo, 'check').includes('two-actions'));
+});

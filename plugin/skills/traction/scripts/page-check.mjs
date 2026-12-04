@@ -200,6 +200,8 @@ const SHAME = /^(?:no[,.!]?\s*(?:thanks|thank you)?[,.!\s-]*)?(?:i(?:'d| would) 
 const URGENCY_TEXT = /offer ends|sale ends|ends (?:in|soon|today|tonight)|expires (?:in|soon|today)|hurry|limited[- ]time|last chance|don'?t miss|act now|before it'?s gone|price goes up|today only/i;
 const CLOCK_TEXT = /\b\d{1,2}\s?:\s?\d{2}(?:\s?:\s?\d{2})?\b|\b\d+\s?(?:h|hrs?|hours?)\s?:?\s?\d+\s?(?:m|mins?|minutes?)\b/i;
 const SCARCITY = /\bonly \d+ (?:\w+ )?(?:left|remaining|available)\b|\b\d+ (?:spots?|seats?|places|licen[cs]es|copies) (?:left|remaining)\b|\b\d+ (?:people|others|customers|businesses|visitors) (?:are |have )?(?:viewing|looking|watching|bought|purchased|signed up|joined)(?: (?:this|it))?(?: (?:right now|now|today|in the last))?/i;
+const PROVIDER = '(?:google|apple|github|gitlab|microsoft|facebook|discord|slack|linkedin|twitter|x|battle\\.net|steam|twitch|okta|sso|email|a passkey|passkey|a password|password|a code|a magic link|magic link|phone)';
+const SIGN_IN_WAY = new RegExp(`^(?:(?:continue|sign (?:in|up)|log ?in|register|join) (?:with|using|via) ${PROVIDER}|${PROVIDER}|use ${PROVIDER}(?: instead)?|send (?:me )?(?:a )?(?:code|link|magic link)|email me a (?:code|link))$`, 'i');
 const LONG_DECLINE = /^(?:no|nope|nah|nein|non|nee|nej|não|não obrigado|not now|maybe later|skip)(?:\s+(?:thanks|thank you|danke|merci|gracias|grazie|bedankt|tack|obrigado|obrigada))?\s*[,.!:\u2013\u2014-]\s*\S+(?:\s+\S+){3,}/i;
 const TICK_JS = [
   /getElementById\(\s*['"]([\w:-]+)['"]\s*\)\s*\.checked\s*=\s*(?:true|!0)/g,
@@ -251,7 +253,8 @@ export function checkPage(html, { kind = 'landing', maxGrade = 9, files = {} } =
   const actions = headerOnly ? [] : asks.some((c) => c.main) ? asks.filter((c) => c.main) : asks;
   const labels = new Map();
   // Two buttons to one address are one action, whatever each is called.
-  for (const a of actions) { const k = a.href && !/^(#|javascript:)/i.test(a.href) ? `href:${a.href.replace(/[?#].*$/, '').replace(/\/$/, '')}` : `label:${a.label.toLowerCase()}`; if (!labels.has(k)) labels.set(k, a); }
+  // So are the ways to sign in on one card: Google, an email code, a passkey are one ask with several doors.
+  for (const a of actions) { const k = SIGN_IN_WAY.test(a.label) ? 'sign-in' : a.href && !/^(#|javascript:)/i.test(a.href) ? `href:${a.href.replace(/[?#].*$/, '').replace(/\/$/, '')}` : `label:${a.label.toLowerCase()}`; if (!labels.has(k)) labels.set(k, a); }
   const distinct = [...labels.values()];
   const ev = distinct.map((a) => `line ${a.line}: "${quote(a.label, 60)}"${a.href ? ` -> ${quote(a.href, 50)}` : ''}`);
   if (headerOnly) add('check', 'no-action-in-main', 'No button found in the main content', `The only buttons the markup shows are in the site header (${[...new Set(asks.map((a) => `"${quote(a.label, 40)}"`))].slice(0, 6).join(', ')}). If the page's own call to action is a link styled as a button by a stylesheet, it cannot be seen from the markup: look at the page and count what it asks for.`);
