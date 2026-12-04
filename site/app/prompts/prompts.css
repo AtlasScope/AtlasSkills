@@ -51,16 +51,15 @@
 .lbar { position: sticky; top: var(--header-h); z-index: 5; display: grid; gap: var(--space-3); margin-inline: calc(-1 * var(--gutter)); padding: var(--space-3) var(--gutter);
   border-block: 1px solid var(--c-line); background: var(--c-overlay); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); scroll-margin-top: var(--header-h); }
 .lbar__anchor { position: absolute; top: 0; scroll-margin-top: var(--header-h); }
-.lbar__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.lbar__search { display: flex; flex: 1 1 260px; align-items: center; gap: var(--space-2); height: var(--control-h); padding: 0 var(--space-3);
+.lbar__search { display: flex; max-width: 40rem; align-items: center; gap: var(--space-2); height: var(--control-h); padding: 0 var(--space-3);
   border-radius: var(--radius-md); background: var(--c-fill); box-shadow: inset 0 0 0 1px var(--c-line); color: var(--c-fg-3); }
 .lbar__search:focus-within { box-shadow: inset 0 0 0 1px var(--c-edge); background: var(--c-surface); }
 .lbar__search input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: var(--c-fg); font: inherit; font-size: var(--type-body); outline: none; }
 .lbar__search input::placeholder { color: var(--c-fg-4); }
 .lbar__dot { width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--c-edge); }
 .chip[aria-pressed="true"] .lbar__dot { background: var(--c-fg); box-shadow: none; }
-.lbar__chips { display: flex; gap: var(--space-2); margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); overflow-x: auto; scrollbar-width: none; }
-.lbar__chips::-webkit-scrollbar { display: none; }
+.lbar__chips, .lbar__fams { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.lbar__sep { width: 1px; height: 20px; margin-inline: var(--space-1); background: var(--c-line-2); }
 .lbar__count { display: flex; align-items: center; gap: var(--space-3); margin: 0; color: var(--c-fg-3); font: var(--weight-regular) var(--type-xs)/1 var(--font-mono); font-variant-numeric: tabular-nums; }
 
 /* The cards, grouped by problem. */
@@ -78,24 +77,32 @@
 @media (hover: hover) and (pointer: fine) { .fsec__areas a:hover { color: var(--c-fg); text-decoration-color: currentColor; } }
 
 
-/* Narrower screens: tiles in two columns, then a row that scrolls sideways on a phone. */
+/* Narrower screens: Start here in two columns. */
 @media (max-width: 70rem) { .starts2__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 60rem) { .fams { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Phones: a list, not a gallery. The problem tiles go (the bar's chips do their job), Start here becomes four flat
+   rows with Copy at the right, and the bar is search over one sideways row of choices. */
 @media (max-width: 40rem) {
   .plib { gap: var(--space-6); }
-  .fams { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 74%; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter);
-    overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
-  .fams::-webkit-scrollbar { display: none; }
-  /* A scrolling row clips what leaves it, so give the hover lift and its shadow room above and below. */
-  .fams, .starts2__list { padding-block: var(--space-2) var(--space-6); margin-block: calc(-1 * var(--space-2)) calc(-1 * var(--space-6)); }
-  .fam { min-height: 140px; scroll-snap-align: start; }
-  .starts2__list { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 82%; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter);
-    overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
-  .starts2__list::-webkit-scrollbar { display: none; }
-  .st { scroll-snap-align: start; }
-  /* Four rows of controls would cover half a phone screen, so here the bar scrolls with the page. */
-  .lbar { position: static; }
-  .lbar__search { flex-basis: 100%; }
-  .lbar .seg { flex: 1 0 auto; }
-  .lbar .seg > button { flex: 1; padding: 0 var(--space-2); }
-    }
+  .plib__lead { font-size: var(--type-body); line-height: var(--lh-body); }
+  .fams, .st__when { display: none; }
+  .starts2 { gap: var(--space-2); }
+  .starts2__list { grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid var(--c-line); }
+  .st { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "i job copy" "i pick copy"; column-gap: var(--space-3); row-gap: 2px;
+    align-items: center; padding: var(--space-3) 0; border-bottom: 1px solid var(--c-line); border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+  .st::before { content: none; }
+  .st__i { grid-area: i; } .st__job { grid-area: job; font-size: var(--type-body); line-height: 1.3; } .st__pick { grid-area: pick; font-size: var(--type-xs); }
+  .st__copy { grid-area: copy; margin: 0; }
+  .lbar { position: static; gap: var(--space-2); padding-block: var(--space-3) var(--space-2); }
+  .lbar__search { max-width: none; }
+  .lbar__chips { flex-wrap: nowrap; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); overflow-x: auto; scrollbar-width: none; }
+  .lbar__chips::-webkit-scrollbar { display: none; }
+  .lbar__fams { flex-wrap: nowrap; }
+  .lbar .seg { flex: none; max-width: none; }
+  .lres { gap: var(--space-10); }
+  .fsec { gap: var(--space-2); }
+  .fsec__ask { display: none; }
+  .fsec__areas { flex-wrap: nowrap; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
+  .fsec__areas::-webkit-scrollbar { display: none; }
+}

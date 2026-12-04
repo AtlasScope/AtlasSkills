@@ -49,7 +49,12 @@
 @media (hover: hover) and (pointer: fine) { .others a:hover { color: var(--c-fg); } }
 
 @media (max-width: 40rem) {
-  .fix-steps .prow { grid-template-columns: minmax(0, 1fr); grid-template-areas: "m" "t" "d" "a"; padding-left: 2.75rem; }
-  .fix-steps .prow__a { justify-content: flex-start; padding-top: var(--space-2); }
+  .symptoms { gap: var(--space-10); }
+  .symptoms li a { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; min-height: 0; }
+  .symptom__t { grid-column: 1; }
+  .symptom__n, .symptom__go { align-self: center; }
+  .fix-steps .prow { column-gap: var(--space-3); padding-block: var(--space-5); padding-left: 2.75rem; }
+  .fix-steps .prow__n { top: var(--space-5); }
+  .fix-steps .prow__a { align-self: start; }
   .fix-steps .prow__n::before { font-size: var(--type-h3); }
 }

@@ -13,9 +13,9 @@ const GitHubLink = () => (
   </a>
 );
 
-// One bar everywhere, always with Sign in (or the account) and Install. Wider than 1248px (78rem) it also holds the
+// One bar: brand, Sign in (or the account) and Install, then search and the menu. Wider than 1248px (78rem) it also holds the
 // links and search; up to 1248px the links move into the menu and GitHub shrinks to its mark; up to 640px search
-// collapses to a button, Collections to its star, and GitHub moves into the menu. app/styles/shell.css holds the
+// collapses to a button, Collections to its star, and Sign in, Install and GitHub move into the menu. app/styles/shell.css holds the
 // switch points. Install is hidden on Home and /install, which carry their own.
 export function Nav() {
   return (

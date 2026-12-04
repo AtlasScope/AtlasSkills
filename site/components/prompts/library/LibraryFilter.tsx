@@ -10,9 +10,9 @@ const KINDS: [Kind, string][] = [["", "All"], ["prompt", "Prompts"], ["command",
 // Old section anchors (/prompts#ecmd and friends, linked from area pages and redirects) open the matching kind.
 const HASH_KIND: Record<string, Kind> = { ecmd: "command", plan: "recipe", recipe: "recipe", work: "prompt", inv: "prompt" };
 
-// The Prompts library's controls: six problem tiles, then a bar that stays under the header with search, the six
-// problems as chips, the kind and "Changes nothing". The cards themselves are server-rendered children; this hides
-// the ones that don't match (by their data-* attributes) and keeps the choice in the address, so a view can be shared.
+// The Prompts library's controls: six problem tiles (wider screens only), then a bar that stays under the header with
+// search and one row of choices: the kind, "Changes nothing" and the six problems. The cards themselves are
+// server-rendered children; this hides the ones that don't match (by their data-* attributes) and keeps the choice in the address, so a view can be shared.
 // Without JavaScript every card shows, grouped by problem.
 export function LibraryFilter({ tiles, total, between, children }: { tiles: FamilyTile[]; total: number; between?: ReactNode; children: ReactNode }) {
   const [fam, setFam] = useState("");
@@ -102,12 +102,13 @@ export function LibraryFilter({ tiles, total, between, children }: { tiles: Fami
       <div className="lbar" ref={bar} id="browse">
         <span id="ecmd" className="lbar__anchor" /><span id="plan" className="lbar__anchor" /><span id="recipe" className="lbar__anchor" />
         <span id="work" className="lbar__anchor" /><span id="inv" className="lbar__anchor" />
-        <div className="lbar__row">
-          <label className="lbar__search">
-            <svg className="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
-            <span className="sr">Filter prompts</span>
-            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Filter ${total} prompts`} autoComplete="off" spellCheck={false} />
-          </label>
+        <label className="lbar__search">
+          <svg className="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
+          <span className="sr">Filter prompts</span>
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Filter ${total} prompts`} autoComplete="off" spellCheck={false} />
+        </label>
+        {/* One row of choices: kind, "Changes nothing", then the problems. It wraps on a wide screen and scrolls sideways on a phone. */}
+        <div className="lbar__chips">
           <div className="seg" role="group" aria-label="Kind">
             {KINDS.map(([v, label]) => (
               <button key={label} type="button" aria-pressed={kind === v} onClick={() => setKind(v)}>{label}</button>
@@ -116,14 +117,15 @@ export function LibraryFilter({ tiles, total, between, children }: { tiles: Fami
           <button type="button" className="chip" aria-pressed={reads} onClick={() => setReads((r) => !r)}>
             <span className="lbar__dot" aria-hidden="true" />Changes nothing
           </button>
-        </div>
-        <div className="lbar__chips" role="group" aria-label="Problem">
-          <button type="button" className="chip" aria-pressed={!fam} onClick={() => setFam("")}>All problems</button>
-          {tiles.map((t) => (
-            <button key={t.key} type="button" className="chip" data-fam={t.key} aria-pressed={fam === t.key} onClick={() => setFam(fam === t.key ? "" : t.key)}>
-              <span className="chip__dot" aria-hidden="true" />{t.title}
-            </button>
-          ))}
+          <span className="lbar__sep" aria-hidden="true" />
+          <div className="lbar__fams" role="group" aria-label="Problem">
+            <button type="button" className="chip" aria-pressed={!fam} onClick={() => setFam("")}>All problems</button>
+            {tiles.map((t) => (
+              <button key={t.key} type="button" className="chip" data-fam={t.key} aria-pressed={fam === t.key} onClick={() => setFam(fam === t.key ? "" : t.key)}>
+                <span className="chip__dot" aria-hidden="true" />{t.title}
+              </button>
+            ))}
+          </div>
         </div>
         <p className="lbar__count" aria-live="polite">
           {shown === total ? `${total} prompts` : `${shown} of ${total}`}
