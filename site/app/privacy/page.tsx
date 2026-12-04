@@ -16,7 +16,7 @@ export default function Privacy() {
       path="/privacy"
       title="Privacy"
       lead="You can read and copy everything on this site without an account. This page lists what is stored when you do more than that, and where."
-      notice={<><strong>Draft, 10 Nov 2026.</strong> Written from what the site stores today. It has not been reviewed yet, so don’t rely on it as a final policy.</>}
+      notice={<><strong>10 Nov 2026.</strong> Written from what the site stores today. Not reviewed yet, so don’t rely on it as a final policy.</>}
       sections={[
         {
           id: "reading", title: "Reading the site",
