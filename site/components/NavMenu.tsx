@@ -84,7 +84,6 @@ export function NavMenu({ account }: { account: boolean }) {
             ))}
           </ul>
           <ul className="sheet__more">
-            <li><Link href="/learn">Learn</Link></li>
             <li><Link href="/mcp-setup">Connect your agent</Link></li>
             <li><a href={SITE.repo}>GitHub</a></li>
             <li><Link href="/about">About</Link></li>

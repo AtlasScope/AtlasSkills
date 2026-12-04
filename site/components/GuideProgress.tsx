@@ -27,80 +27,47 @@ function useProgress(store: string) {
 
 const Check = () => <svg className="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
 
-// "3 of 8 done" and a Continue link, shown beside a hub section's heading once the reader has started.
-// With `lead` it is the page's one lit action and always shows: Start (the first item) for a new reader, Continue
-// with the count once they have begun, and the count with `after` (where to go next) once everything is done. Until
-// this browser's record is read it keeps its place but stays hidden, so it never shows Start to someone who has begun.
-// Use `lead` only on a page with no other lit action.
+// The hub's lit action: Start (the first item) for a new reader, Continue with the count once they have begun, and
+// `after` once everything is done. Until this browser's record is read it keeps its place but stays hidden, so it never
+// shows Start to someone who has begun. Without `lead` it is a quiet Continue, shown only once the reader has begun.
 export function GuideResume({ items, base, store, lead, after }: { items: Item[]; base: string; store: string; lead?: boolean; after?: [string, string] }) {
   const { done, loaded } = useProgress(store);
   const next = items.find((s) => !done.includes(s.slug));
   const n = items.filter((s) => done.includes(s.slug)).length;
-  if (!lead) {
-    if (!n || !next) return null;
-    return (
-      <p className="guide-resume">
-        <span><i className="led is-on" aria-hidden="true" />{n} of {items.length} done</span>
-        <Link className="btn btn--sm" href={`${base}/${next.slug}`}>Continue: {next.title}</Link>
-      </p>
-    );
-  }
   const go: [string, string] | undefined = next ? [`${n ? "Continue" : "Start"}: ${next.title}`, `${base}/${next.slug}`] : after;
+  if (!lead && (!n || !next)) return null;
   return (
     <p className="guide-resume" data-pending={loaded ? undefined : ""}>
+      {go && <Link className={lead ? "btn btn--brand" : "btn btn--sm"} href={go[1]} tabIndex={loaded ? undefined : -1}>{go[0]}</Link>}
       {n > 0 && <span><i className="led is-on" aria-hidden="true" />{n} of {items.length} done</span>}
-      {go && <Link className="btn btn--brand" href={go[1]} tabIndex={loaded ? undefined : -1}>{go[0]}</Link>}
     </p>
   );
 }
 
-// The numbered list on a hub page, with a mark on each finished step.
-export function GuideList({ items, base, store }: { items: Item[]; base: string; store: string }) {
+// The steps or lessons on the hub, as numbered cards; a finished one shows a tick.
+export function GuideCards({ items, base, store, label }: { items: Item[]; base: string; store: string; label: string }) {
   const done = useDone(store);
   return (
-    <>
-      <ol className={`guide-list${items.length > 5 ? " guide-list--two" : ""}`} style={{ "--rows": Math.ceil(items.length / 2) } as React.CSSProperties}>
-        {items.map((s, i) => {
-          const d = done.includes(s.slug);
-          return (
-            <li key={s.slug} className={d ? "is-done" : undefined}>
-              <Link href={`${base}/${s.slug}`}>
-                <span className="guide-list__n" aria-hidden="true">{d ? <Check /> : i + 1}</span>
-                <span className="guide-list__t"><strong>{s.title}</strong>{s.goal && <span>{s.goal}</span>}</span>
-                {d && <span className="sr"> (done)</span>}
-              </Link>
-            </li>
-          );
-        })}
-      </ol>
-    </>
-  );
-}
-
-// The side list on a step or lesson page: every item, this one marked, finished ones ticked.
-export function GuideRail({ items, base, store, current, label }: { items: Item[]; base: string; store: string; current: string; label: string }) {
-  const done = useDone(store);
-  return (
-    <nav className="guide-rail" aria-label={label}>
-      <ol>
-        {items.map((s, i) => {
-          const d = done.includes(s.slug), here = s.slug === current;
-          return (
-            <li key={s.slug} className={[here && "is-here", d && "is-done"].filter(Boolean).join(" ") || undefined}>
-              <Link href={`${base}/${s.slug}`} aria-current={here ? "step" : undefined}>
-                <span className="guide-rail__n" aria-hidden="true">{d && !here ? <Check /> : i + 1}</span>
-                <span>{s.title}</span>
-              </Link>
-            </li>
-          );
-        })}
-      </ol>
-    </nav>
+    <ol className="gcards" aria-label={label}>
+      {items.map((s, i) => {
+        const d = done.includes(s.slug);
+        return (
+          <li key={s.slug} className={d ? "is-done" : undefined}>
+            <Link href={`${base}/${s.slug}`}>
+              <span className="gcards__n" aria-hidden="true">{d ? <Check /> : i + 1}</span>
+              <strong>{s.title}</strong>
+              {s.goal && <span className="gcards__d">{s.goal}</span>}
+              {d && <span className="sr"> (done)</span>}
+            </Link>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
 // The progress meter under a step or lesson title: one segment per item, finished ones lit, this one solid.
-// Each segment is a link, so the meter doubles as a jump bar on phones where the side list sits below the page.
+// Each segment is a link, so the meter doubles as a jump bar.
 export function StepMeter({ items, base, store, current, noun }: { items: Item[]; base: string; store: string; current: string; noun: string }) {
   const done = useDone(store);
   const here = items.findIndex((s) => s.slug === current);

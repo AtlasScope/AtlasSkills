@@ -7,9 +7,8 @@ import { smokeTarget } from "./run.mjs";
 import { createRequire } from "node:module";
 import { chromium } from "playwright";
 import { AGENTS, INSTALL_MESSAGE } from "../../lib/site.ts";
-import { STEPS, REQUEST } from "../../lib/start.ts";
+import { STEPS, LESSONS, REQUEST } from "../../lib/start.ts";
 import { STARTS } from "../../lib/starts.ts";
-import { LESSONS } from "../../lib/lessons.ts";
 
 const require = createRequire(import.meta.url);
 const data = require("../../content/generated.json");
@@ -255,7 +254,7 @@ for (const size of SIZES) {
   test(`${size.name}: the first-app guide walks every step and copies the request`, async () => {
     const { page, ctx, errors } = await open(size, "/start");
     await noSideScroll(page, "/start");
-    await page.getByRole("link", { name: /haven.t installed an agent/ }).click();
+    await page.getByRole("link", { name: `Start: ${STEPS[0].title}` }).click();
     for (let i = 0; i < STEPS.length; i++) {
       await page.waitForURL(new RegExp(`/start/${STEPS[i].slug}$`));
       await noSideScroll(page, `/start/${STEPS[i].slug}`);
@@ -267,13 +266,14 @@ for (const size of SIZES) {
       if (i < STEPS.length - 1) await page.getByRole("link", { name: `Next: ${STEPS[i + 1].title}` }).click();
     }
     // The guide hands off to the lessons, and each lesson copies its action.
-    await page.getByRole("link", { name: "Next: five short lessons" }).click();
-    await page.waitForURL(/\/learn$/);
+    await page.getByRole("link", { name: `Next: ${LESSONS[0].title}` }).click();
+    await page.waitForURL(new RegExp(`/learn/${LESSONS[0].slug}$`));
     for (const l of LESSONS) {
       await page.goto(`${base}/learn/${l.slug}`);
       await noSideScroll(page, `/learn/${l.slug}`);
-      await page.getByRole("button", { name: l.action.label }).click();
-      assert.equal(await clipboard(page), l.action.text, `${l.slug} copies its action`);
+      const [a] = l.actions;
+      await page.getByRole("button", { name: a.label }).click();
+      assert.equal(await clipboard(page), a.text, `${l.slug} copies its action`);
     }
     assert.deepEqual(errors, []);
     await ctx.close();

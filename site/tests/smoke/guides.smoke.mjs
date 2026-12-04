@@ -1,4 +1,4 @@
-// Start, Learn and Fix journeys against a production build, at desktop and phone sizes.
+// Start (steps and lessons) and Fix journeys against a production build, at desktop and phone sizes.
 //   npm run build && npm run smoke
 // Set SMOKE_URL to test a running site instead of starting `next start` here.
 import { test, before, after } from "node:test";
@@ -6,8 +6,7 @@ import assert from "node:assert/strict";
 import { smokeTarget } from "./run.mjs";
 import { createRequire } from "node:module";
 import { chromium } from "playwright";
-import { STEPS } from "../../lib/start.ts";
-import { LESSONS } from "../../lib/lessons.ts";
+import { STEPS, LESSONS } from "../../lib/start.ts";
 
 const require = createRequire(import.meta.url);
 const data = require("../../content/generated.json");
@@ -44,7 +43,7 @@ const noSideScroll = async (page, path) => {
 };
 
 for (const size of SIZES) {
-  test(`${size.name}: progress is kept in the browser and shown on the meter, rail and hub`, async () => {
+  test(`${size.name}: progress is kept in the browser and shown on the meter and hub`, async () => {
     const { page, ctx, errors } = await open(size, `/start/${STEPS[0].slug}`);
     // The meter names where you are and links every step.
     const meter = page.getByRole("navigation", { name: `Step 1 of ${STEPS.length}` });
@@ -57,13 +56,10 @@ for (const size of SIZES) {
     await page.waitForURL(new RegExp(`/start/${STEPS[2].slug}$`));
     await page.getByText(`2 of ${STEPS.length} done`).first().waitFor();
     assert.equal(await page.locator(".meter .is-done").count(), 2);
-    const rail = page.getByRole("navigation", { name: "All guide steps" });
-    await rail.scrollIntoViewIfNeeded();
-    assert.ok(await rail.getByRole("link", { name: /Pick your agent/ }).isVisible(), "the rail lists every step");
-    assert.equal(await rail.locator(".is-done").count(), 2);
     // The hub offers to continue from the first unfinished step.
     await page.goto(`${base}/start`, { waitUntil: "networkidle" });
     await noSideScroll(page, "/start");
+    assert.equal(await page.getByRole("list", { name: "Steps" }).locator(".is-done").count(), 2, "the hub cards mark finished steps");
     await page.getByRole("link", { name: `Continue: ${STEPS[2].title}` }).click();
     await page.waitForURL(new RegExp(`/start/${STEPS[2].slug}$`));
     // Back goes back.
@@ -73,15 +69,14 @@ for (const size of SIZES) {
     await ctx.close();
   });
 
-  test(`${size.name}: the three routes link to each other and the learn hub lists every lesson`, async () => {
+  test(`${size.name}: /learn lands on the lessons in the Start hub, and the last lesson leads to Fix`, async () => {
     const { page, ctx, errors } = await open(size, "/learn");
-    await noSideScroll(page, "/learn");
-    const routes = page.getByRole("navigation", { name: "Guided routes" });
-    assert.equal(await routes.locator('[aria-current="page"]').getAttribute("href"), "/learn");
-    for (const l of LESSONS) assert.ok(await page.getByRole("link", { name: new RegExp(l.title) }).first().isVisible());
-    // A new reader gets the page's one lit action: Start, on the first lesson.
-    const start = page.getByRole("link", { name: `Start: ${LESSONS[0].title}` });
-    assert.equal(await start.getAttribute("href"), `/learn/${LESSONS[0].slug}`);
+    await page.waitForURL(/\/start#lessons$/);
+    const lessons = page.getByRole("list", { name: "Lessons" });
+    for (const l of LESSONS) assert.equal(await lessons.getByRole("link", { name: new RegExp(l.title) }).getAttribute("href"), `/learn/${l.slug}`);
+    // A new reader gets the page's one lit action: Start, on the first step.
+    const start = page.getByRole("link", { name: `Start: ${STEPS[0].title}` });
+    assert.equal(await start.getAttribute("href"), `/start/${STEPS[0].slug}`);
     assert.ok(await start.isVisible());
     await page.goto(`${base}/learn/${LESSONS.at(-1).slug}`, { waitUntil: "networkidle" });
     await page.getByRole("link", { name: "Fix a real problem" }).click();
