@@ -1,6 +1,6 @@
 # Evidence standard and report conventions
 
-Diagnose, Rethink and Verify report findings the same way. Read this once per session before writing a report.
+Diagnose, Rethink and Verify report findings the same way. Walkthrough keeps its own observation records and follows this file for where output goes, the boundaries and how to talk to the owner. Read this once per session before writing a report.
 
 ## Three levels of claim
 
@@ -54,7 +54,7 @@ Write to `.experience-architecture/<YYYY-MM-DD>-<slug>/` (the user's local date:
 
 Name files for what they hold: `report.md`, `model.json` (from `ea map`), `journeys.json`, `journey-log.json`, `transitions.md`, `sitemap-current.mmd`, `sitemap-proposed-<option>.mmd`, `consolidation.md`, `prototype.html`, `migration.md`.
 
-## Boundaries that hold in every skill
+## Boundaries that hold in every job
 
 - Analysis is read-only. Do not edit application code, config, routes or tests, and do not commit, unless the owner explicitly asks for implementation: after seeing the recommendation, or at the outset as part of an assignment carried through under `assignment.md`, which says when to show the recommendation and when to wait. Finding a better structure is never a reason to start changing the app.
 - Do not run destructive app actions in the browser: no deletes, payments, sending messages, or account changes. The crawler and journey runner block write requests (POST, PUT, PATCH, DELETE) unless a spec allows them, and the crawler skips logout/delete-style URLs. Use test accounts the user gives you or the project's seed data; never real credentials.
@@ -67,7 +67,7 @@ Name files for what they hold: `report.md`, `model.json` (from `ea map`), `journ
 
 Wrong details cost trust even when the conclusion is right, and a coding agent will act on a wrong line number. Before you present a report:
 
-1. Run `ea refs <report.md> --root <app>`. Fix or remove every reference it marks wrong; recheck the doubtful ones. Cite only lines you have read in this session.
+1. Run `ea refs <report.md> --root <app>`. Fix or remove every reference it marks wrong; recheck the doubtful ones. Write a reference as the path from the app root, a colon and the line (`components/App.tsx:12`). Cite only lines you have read in this session.
 2. Back every claim about how much or how many ("used on four pages", "all ten sections are reachable", "nothing links to it", "every list") with a search you ran, and say what you searched. If you did not search, drop the count or mark the claim discovered.
 3. Name components, files and routes only as they appear in the code. When unsure of a name, describe the thing instead.
 

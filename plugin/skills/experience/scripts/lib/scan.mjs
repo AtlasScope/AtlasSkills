@@ -111,6 +111,33 @@ export function scanFile(file) {
     else { const endIdx = after.search(/\n\}/); body = after.slice(0, endIdx > 0 ? endIdx : 800); lits = [...body.matchAll(/return\s+([^;\n]+)/g)].flatMap((r) => pathLits(r[1])); }
     if (lits.length) urlHelpers[name] = { templates: [...new Set(lits)], line: lineOf(text, m.index), unencoded: lits.some((t) => t.includes('?') || t.includes('=')) && /=\$\{|\$\{[^}]*join\(/.test(body) && !/encodeURIComponent|URLSearchParams|qs\.stringify|querystring|\.toString\(\)/.test(body) };
   }
+  // An object of route builders, called as routes.about() or routes.team(id):
+  //   export const routes = { about: () => "/about", team: (id) => `/team/${id}` }
+  // Each member is read like a helper. One that calls another function (settings: (c) => settingsHref(c)) stays unread.
+  const urlObjects = {};
+  for (const m of text.matchAll(/(?:export\s+)?const\s+([A-Za-z_$][\w$]*)\s*(?::[^=]+)?=\s*\{/g)) {
+    let depth = 0; let i = m.index + m[0].length - 1;
+    for (; i < text.length; i++) { const c = text[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (!depth) break; } }
+    const start = m.index + m[0].length;
+    const body = text.slice(start, i);
+    const members = [...body.matchAll(/(?:^|[,\n])\s*([A-Za-z_$][\w$]*)\s*:\s*(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*(?::\s*[\w<>[\]| ]+)?=>/g)];
+    if (members.length < 2) continue;
+    const found = {};
+    members.forEach((mm, k) => {
+      const from = mm.index + mm[0].length;
+      const expr = body.slice(from, k + 1 < members.length ? members[k + 1].index : body.length);
+      const lits = /^\s*[`'"]/.test(expr) || /^\s*\(?\s*[\w.]+\s*\?/.test(expr) ? pathLits(expr) : [];
+      // a plain path before one with a query: routes.login() is /login, whatever it adds when given somewhere to return to
+      if (lits.length) found[mm[1]] = { templates: [...new Set(lits)].sort((a, b) => a.includes('?') - b.includes('?')), line: lineOf(text, start + mm.index + mm[0].indexOf(mm[1])) };
+    });
+    if (Object.keys(found).length) urlObjects[m[1]] = found;
+  }
+  // A list of places that is not exported but is read through an exported function (sectionFor(pathname) returning
+  // one entry of SECTIONS) is that function's list as far as the component rendering it is concerned.
+  for (const [arr, items] of Object.entries(navArrays)) {
+    if (new RegExp(`export\\s+const\\s+${arr}\\b`).test(text)) continue;
+    for (const m of text.matchAll(/export\s+(?:const|function)\s+([a-z]\w*)\b([^\n]*(?:\n(?!\S)[^\n]*)*)/g)) if (!navArrays[m[1]] && new RegExp(`\\b${arr}\\b`).test(m[2])) navArrays[m[1]] = items;
+  }
 
   // ---- state / ownership signals ----
   const useStates = [...text.matchAll(/const\s*\[\s*(\w+)\s*,\s*set\w*\s*\]\s*=\s*(?:React\.)?useState\b/g)].map((m) => ({ name: m[1], line: lineOf(text, m.index) }));
@@ -125,6 +152,7 @@ export function scanFile(file) {
     refs,
     navArrays,
     urlHelpers,
+    urlObjects,
     client: /^\s*['"]use client['"]/.test(text),
     useStates,
     queryKeysRead: [...new Set([...queryKeysRead, ...destructuredQuery])],

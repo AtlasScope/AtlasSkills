@@ -4,6 +4,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { RETURN_PARAM } from './transitions.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PROBE = fs.readFileSync(path.join(HERE, 'probe.js'), 'utf8');
@@ -21,7 +22,7 @@ const hasBrowser = (pw) => { try { const p = pw.chromium.executablePath(); retur
 
 // Finds a Playwright that can actually launch a browser. A project often has Playwright installed without its
 // browser downloaded (or for another version); that copy is skipped rather than reported as a reason to install
-// anything into the project. Order: this project, $EA_PLAYWRIGHT_DIR, the plugin's own runtime folder.
+// anything into the project. Order: this project, $EA_PLAYWRIGHT_DIR, the toolkit's own runtime folder.
 export async function loadPlaywright() {
   const bases = [process.cwd(), process.env.EA_PLAYWRIGHT_DIR, RUNTIME_DIR].filter(Boolean);
   const browserless = [];
@@ -41,9 +42,9 @@ export async function loadPlaywright() {
   }
   const chrome = CHROME.find((c) => fs.existsSync(c));
   if (browserless.length && chrome) { LAUNCH = { executablePath: chrome }; return browserless[0][0]; }
-  const err = new Error(`${browserless.length ? `Playwright was found (${browserless.map((x) => x[1]).join(', ')}) but has no browser downloaded, and Google Chrome is not installed. Do not install anything into the user's project.` : 'Playwright not found.'} Options:
+  const err = new Error(`${browserless.length ? `Playwright was found (${browserless.map((x) => x[1]).join(', ')}) but has no browser downloaded, and Google Chrome is not installed. Do not install anything into the user's project.` : 'Playwright not found from this folder (${process.cwd()}). If the app has Playwright, run this command from the app root.'} Options:
   1. Use your agent's browser tools with the probe script ("ea probe") and save snapshots as a journey log, then run "ea transitions <log.json>".
-  2. With the user's OK, install it once in the plugin's own folder, outside their project:
+  2. With the user's OK, install it once in the toolkit's own folder, outside their project:
        mkdir -p "${RUNTIME_DIR}" && cd "${RUNTIME_DIR}" && npm init -y >/dev/null && npm i playwright && npx playwright install chromium
   3. Point EA_PLAYWRIGHT_DIR at any folder whose node_modules has playwright with its browser.`);
   err.code = 'NO_PLAYWRIGHT';
@@ -246,10 +247,10 @@ export function crawlFindings(pages, viewport, mobileMenu, sitemap) {
   for (const p of ok) {
     if ((p.status && p.status >= 400) || p.snapshot.notFound) F.push({ type: 'dead-page', severity: 'defect', url: p.requested, status: p.status, linkedFrom: (inbound.get(p.requested) || []).slice(0, 8) });
     if (p.redirects.length > 1) F.push({ type: 'redirect-chain', severity: 'likely', url: p.requested, chain: [...p.redirects, p.final] });
-    if (p.redirects.length && /login|signin|sign-in|auth/i.test(p.final) && !/[?&](next|from|redirect|returnTo|returnUrl|callbackUrl)=/i.test(p.final)) F.push({ type: 'deep-link-loss', severity: 'defect', url: p.requested, final: p.final });
+    if (p.redirects.length && /login|signin|sign-in|auth/i.test(p.final) && !RETURN_PARAM.test(p.final)) F.push({ type: 'deep-link-loss', severity: 'defect', url: p.requested, final: p.final });
     // conflicting current markers between regions
     const visRegions = (p.snapshot.regions || []).filter((x) => !x.hidden);
-    const cur = visRegions.map((r) => ({ region: r.region, current: r.links.filter((l) => l.current).map((l) => l.href) })).filter((r) => !/tablist|breadcrumb/i.test(r.region));
+    const cur = visRegions.map((r) => ({ region: r.region, current: r.links.filter((l) => l.current).map((l) => l.href) })).filter((r) => !/tablist|breadcrumb|footer/i.test(r.region)); // a footer rarely marks the current page
     const navs = cur.filter((r) => (visRegions.find((x) => x.region === r.region)?.links.length || 0) >= 3);
     const marked = navs.filter((r) => r.current.length);
     const unmarked = navs.filter((r) => !r.current.length && (visRegions.find((x) => x.region === r.region).links.some((l) => l.href && l.href !== '/' && p.final.startsWith(l.href.split('?')[0]))));
@@ -260,7 +261,7 @@ export function crawlFindings(pages, viewport, mobileMenu, sitemap) {
   const dupRegions = new Map();
   for (const p of ok) {
     const where = new Map();
-    for (const r of (p.snapshot.regions || []).filter((x) => !x.hidden && !/breadcrumb|tablist/i.test(x.region))) for (const l of r.links) if (l.href?.startsWith('/')) where.set(l.href, (where.get(l.href) || new Set()).add(r.region.split('#')[0]));
+    for (const r of (p.snapshot.regions || []).filter((x) => !x.hidden && !/breadcrumb|tablist|footer/i.test(x.region))) for (const l of r.links) if (l.href?.startsWith('/')) where.set(l.href, (where.get(l.href) || new Set()).add(r.region.split('#')[0]));
     for (const [h, rs] of where) if (rs.size > 1) dupRegions.set(h, [...rs]);
   }
   if (dupRegions.size) F.push({ type: 'duplicate-nav', severity: 'judgment', destinations: [...dupRegions.entries()].map(([href, regions]) => ({ href, regions })) });
@@ -295,7 +296,8 @@ export function crawlFindings(pages, viewport, mobileMenu, sitemap) {
   const byPath = new Map(ok.flatMap((p) => [[p.requested.split('?')[0], p], [p.final?.split('?')[0], p]]));
   const mism = new Map();
   for (const p of ok) for (const r of (p.snapshot.regions || []).filter((x) => !x.hidden && x.links.length >= 3 && !/breadcrumb|tablist|footer/i.test(x.region))) for (const l of r.links) {
-    const dest = l.href && byPath.get(l.href.split('#')[0].split('?')[0]);
+    if (l.href?.includes('#')) continue; // a link to a section of a page is named after the section, not the page
+    const dest = l.href && byPath.get(l.href.split('?')[0]);
     if (!dest || !dest.snapshot || dest.snapshot.notFound || !l.text) continue;
     const head = [dest.snapshot.h1, dest.snapshot.title].filter(Boolean).join(' ');
     const lw = words(l.text); const hw = words(head);

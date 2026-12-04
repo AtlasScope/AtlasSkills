@@ -82,8 +82,8 @@ Input: a saved HTML file. A URL is refused unless `--allow-network` is given. Fo
 Output: a count line, then findings in four groups.
 
 - **Deceptive patterns (remove)**: a countdown that starts from page load or a fixed number of minutes; consent, marketing or add-on boxes ticked in advance; decline wording that shames; a fee or billing term only in small print.
-- **Problems (fix)**: three or more competing actions; first call to action more than 100 words in; no call to action; price only in small print, or missing or late on a pricing page; superlatives with no number or source in the same sentence; reading grade above `--max-grade`.
-- **Check by hand**: countdowns it cannot judge, urgency wording, stock and "people viewing" claims, other pre-ticked boxes, a late price on a landing page, two different actions.
+- **Problems (fix)**: three or more competing actions in the page's main content (two buttons to one address count once; menu, search, close and tab controls, anything in a closed dialog, and the site header are left out when the page marks a `main` area); first call to action more than 100 words in; no call to action; price only in small print, or missing or late on a pricing page; superlatives with no number or source in the same sentence; reading grade above `--max-grade`.
+- **Check by hand**: countdowns it cannot judge, urgency wording, stock and "people viewing" claims, other pre-ticked boxes, a late price on a landing page, two different actions, a main area with no button the markup can identify.
 - **Fine**.
 
 Limits, to pass on every time: it reads markup, so it cannot see layout, size, colour or contrast, anything a script adds after load, later checkout steps, how hard cancelling is, or whether any claim, review or number is true. Buttons styled only by a stylesheet (no `button` element, no `btn`, `button` or `cta` class, no `role="button"`) are not seen as actions. The reading grade is the Flesch-Kincaid formula with an approximate syllable counter and is English only. A clean report means these checks found nothing.

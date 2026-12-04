@@ -37,7 +37,7 @@ Steps (one action key each):
 | `back` · `forward` · `reload` | browser history and refresh |
 | `scroll` y or `"bottom"` · `wait` ms · `waitFor` selector | position and timing |
 | `setCookie` {name, value} · `clearCookies` · `setViewport` name or `WxH` | session and layout |
-| `coldOpen` true or a path, with `as` | open the current URL (or the path) in a new browser with no history, the way a recipient of a shared link would. `as`: `"signed-out"` (default, no cookies or storage), `"same"` (a copy of the current session), or a profile name. Compared with the page it came from. Add `"continue": true` to carry on in the new browser |
+| `coldOpen` true or a path, with `as` | open the current URL (or the path) in a new browser with no history, the way a recipient of a shared link would. `as`: `"signed-out"` (default, no cookies or storage), `"same"` (a copy of the current session), or a profile name. With `true`, or the path of the page the journey is on, the new browser's view is compared with the one it came from. With the path of another page there is nothing to compare, so the check is only that the page opens: no dead page, no sign-in that loses the address. Add `"continue": true` to carry on in the new browser |
 | `openInNewTab` selector | Cmd/Ctrl-click the control. Reports when it is not a link, when it navigates this tab instead, or when the new tab is a dead end. `"continue": true` carries on in the new tab |
 | `expect` {...} | check the current state |
 

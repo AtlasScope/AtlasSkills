@@ -280,7 +280,8 @@ export function redirectsAndGuards(root, files) {
     const base = path.basename(f);
     const text = read(f);
     if (/^next\.config\./.test(base)) {
-      const re = /source\s*:\s*['"`]([^'"`]+)['"`][\s\S]*?destination\s*:\s*['"`]([^'"`]+)['"`]([\s\S]*?)(?=source\s*:|$)/g;
+      // a headers() rule has a source and no destination: never pair one rule's source with a later rule's destination
+      const re = /source\s*:\s*['"`]([^'"`]+)['"`](?:(?!source\s*:)[\s\S])*?destination\s*:\s*['"`]([^'"`]+)['"`]([\s\S]*?)(?=source\s*:|$)/g;
       for (const m of text.matchAll(re)) {
         const permanent = /permanent\s*:\s*true/.test(m[3].split('}')[0]);
         const kind = text.slice(0, m.index).lastIndexOf('rewrites') > text.slice(0, m.index).lastIndexOf('redirects') ? 'rewrite' : 'redirect';
@@ -291,7 +292,7 @@ export function redirectsAndGuards(root, files) {
       const isMw = /^(middleware|proxy)\.[jt]s$/.test(base);
       for (const m of text.matchAll(/NextResponse\.(redirect|rewrite)\(\s*new URL\(\s*['"`]([^'"`]+)['"`]/g)) {
         const window = text.slice(Math.max(0, m.index - 600), m.index + 300);
-        const preserves = /(searchParams\.set|callbackUrl|returnTo|redirectTo|[?&](next|from|redirect|returnUrl)=|pathname\s*\+|encodeURIComponent\(\s*(pathname|request\.url|req\.url))/.test(window);
+        const preserves = /(searchParams\.set|callbackUrl|returnTo|redirectTo|[?&](next|from|continue|destination|(redirect|return|callback)(_?(to|url|uri|path))?)=|pathname\s*\+|encodeURIComponent\(\s*(pathname|request\.url|req\.url))/.test(window);
         guards.push({ kind: m[1], to: m[2], file: rel(root, f), line: lineOf(text, m.index), middleware: isMw, preservesDestination: preserves });
       }
       if (!isMw) {
@@ -299,7 +300,7 @@ export function redirectsAndGuards(root, files) {
           const before = text.slice(Math.max(0, m.index - 300), m.index);
           if (!/if\s*\(\s*!|\?\s*$|!\s*\w*(session|user|auth|token)|==\s*null|isAuthenticated\s*\)?\s*$/i.test(before)) continue;
           const window = text.slice(Math.max(0, m.index - 400), m.index + 300);
-          const preserves = /(searchParams\.set|callbackUrl|returnTo|redirectTo|[?&](next|from|redirect|returnUrl)=|state\s*[:=]\s*\{\s*from|location\.pathname|encodeURIComponent)/.test(window);
+          const preserves = /(searchParams\.set|callbackUrl|returnTo|redirectTo|[?&](next|from|continue|destination|(redirect|return|callback)(_?(to|url|uri|path))?)=|state\s*[:=]\s*\{\s*from|location\.pathname|encodeURIComponent)/.test(window);
           guards.push({ kind: 'redirect', to: m[1] || m[2], file: rel(root, f), line: lineOf(text, m.index), middleware: false, preservesDestination: preserves });
         }
         for (const m of text.matchAll(/(?:^|[^.\w])(redirect|permanentRedirect)\(\s*['"`]([^'"`]+)['"`]/g)) {

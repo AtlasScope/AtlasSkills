@@ -4,6 +4,8 @@
 // Works on logs produced by `ea journey` or assembled by hand from `ea probe` snapshots.
 
 const ID_SEG = /^(\d+|[0-9a-f]{8,}|[0-9a-f-]{36}|[A-Z0-9]{6,}|[a-z]+[-_]\d+)$/;
+// A sign-in address that says where to go back to: ?next=, ?from=, ?redirect_url= (Clerk), ?returnTo=, ?callbackUrl= (Auth.js) and their spellings.
+export const RETURN_PARAM = /[?&](next|from|continue|destination|(redirect|return|callback)(_?(to|url|uri|path))?)=/i;
 export const shape = (p) => (p || '').split('/').map((s) => (ID_SEG.test(s) ? ':id' : s)).join('/') || '/';
 const qkeys = (search) => [...new URLSearchParams(search || '').keys()].sort();
 const viewKey = (s) => s && JSON.stringify({ h1: s.h1, dialogs: s.dialogs, tabs: s.tabs, pressed: s.pressed, fields: (s.fields || []).filter((f) => f.value && f.value !== 'false') });
@@ -98,7 +100,7 @@ export function analyzeLog(log, { accept = log.accept || [] } = {}) {
       }
       if (step.type === 'goto' && step.requested) {
         const req = step.requested.split('#')[0];
-        if (s.url.split('#')[0] !== req && /login|signin|sign-in|auth/i.test(s.path) && !/[?&](next|from|redirect|returnTo|returnUrl|callbackUrl)=/i.test(s.search)) A(step, 'deep-link-loss', 'defect', `the sign-in page remembers ${req}`, `redirected to ${s.url} with no return address`, null, s, { requested: req });
+        if (s.url.split('#')[0] !== req && /login|signin|sign-in|auth/i.test(s.path) && !RETURN_PARAM.test(s.search)) A(step, 'deep-link-loss', 'defect', `the sign-in page remembers ${req}`, `redirected to ${s.url} with no return address`, null, s, { requested: req });
         if ((step.redirects || []).length > 1) A(step, 'redirect-chain', 'likely', 'one redirect at most', [...step.redirects, s.url].join(' → '), null, s);
       }
       if (s.notFound) A(step, 'dead-end', 'defect', 'a page', `not-found at ${s.url}`, before, s);
@@ -107,7 +109,7 @@ export function analyzeLog(log, { accept = log.accept || [] } = {}) {
       const marked = regs.filter((r) => r.links.some((l) => l.current));
       const missing = regs.filter((r) => !r.links.some((l) => l.current) && r.links.some((l) => l.href && l.href.split('?')[0] !== '/' && s.path.startsWith(l.href.split('?')[0])));
       if (marked.length && missing.length) A(step, 'active-state-mismatch', 'defect', `every nav system marks the section for ${s.path}`, `${marked.map((r) => r.region + ' marks ' + r.links.filter((l) => l.current).map((l) => l.text).join('/')).join('; ')}; ${missing.map((r) => r.region).join(', ')} marks nothing`, before, s);
-      if (run.viewport && /mobile|^3\d\dx/.test(run.viewport) && (!s.contentType || /html/.test(s.contentType)) && !s.navVisible) A(step, 'no-visible-nav', 'defect', 'a way to reach other sections', 'no visible navigation region', before, s);
+      if (run.viewport && /mobile|^3\d\dx/.test(run.viewport) && (!s.contentType || /html/.test(s.contentType)) && !s.navVisible && !s.navToggle) A(step, 'no-visible-nav', 'defect', 'a way to reach other sections', 'no visible navigation region', before, s);
 
       if (pos >= 0) { views.length = Math.min(views.length, entries.length); views[pos] = s; }
       transitions.push({ journey: run.journey, viewport: run.viewport, from: before ? stateId(before) : 'entry', to: stateId(s), action: step.desc, type: step.type, op });
@@ -169,11 +171,13 @@ function otherTab(step, s, A, labelled) {
     const req = (step.target || '').split('#')[0];
     const onLogin = /login|signin|sign-in|auth/i.test(s.path) && !/login|signin|sign-in|auth/i.test(ref?.path || '');
     if (onLogin) {
-      if (!/[?&](next|from|redirect|returnTo|returnUrl|callbackUrl)=/i.test(s.search)) A(step, 'deep-link-loss', 'defect', `the sign-in page remembers ${req}`, `a ${step.as} recipient was sent to ${s.url} with no return address`, ref, s, { requested: req });
+      if (!RETURN_PARAM.test(s.search)) A(step, 'deep-link-loss', 'defect', `the sign-in page remembers ${req}`, `a ${step.as} recipient was sent to ${s.url} with no return address`, ref, s, { requested: req });
     } else if (s.notFound || step.status >= 400) {
       A(step, 'cold-open-dead', 'defect', `a ${step.as} browser opening ${req} sees the page`, `${step.status || ''} ${s.notFound ? 'not-found page' : ''} at ${s.url}`.trim(), ref, s);
     } else if (ref) {
-      const d = diffView(ref, s).filter((x) => !String(x.what).startsWith('field'));
+      // "coldOpen": "/other-page" opens a page the journey was not on, so there is no sender's view to compare with
+      const samePage = req.split('?')[0] === ref.path;
+      const d = samePage ? diffView(ref, s).filter((x) => !String(x.what).startsWith('field')) : [];
       const urlMoved = s.url.split('#')[0] !== req && s.path !== ref.path;
       if (urlMoved || d.length) A(step, 'cold-open-differs', urlMoved ? 'defect' : 'likely', `a ${step.as} browser opening ${req} sees what the sender saw`, [urlMoved ? `landed on ${s.url}` : null, ...d.map((x) => `${x.what}: ${JSON.stringify(x.before)} → ${JSON.stringify(x.after)}`)].filter(Boolean).join('; '), ref, s, { diff: d });
     }

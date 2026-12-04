@@ -51,6 +51,8 @@ export function checkRefs(text, root) {
   text.split('\n').forEach((reportLine, idx) => {
     for (const m of reportLine.matchAll(REF)) {
       const [raw] = m; let file = m[1];
+      // "(components/App.tsx:12)" is a reference in brackets; "app/(shop)/page.tsx" is a route group. Drop only an opening bracket its own segment never closes.
+      file = file.replace(/^[(\[]+(?![^/]*[)\]])/, '');
       const absolute = reportLine[m.index - 1] === '/' && !/[\w.]/.test(reportLine[m.index - 2] || ' ');
       if (absolute) file = '/' + file;
       if (/^https?:/.test(reportLine.slice(Math.max(0, m.index - 8), m.index + 1)) || /^(e\.g|i\.e)\./.test(file)) continue;

@@ -47,7 +47,7 @@ Keep the before map: `ea map . --out <out>/before` on the old revision, before t
 
 ## What the scan cannot see
 
-- Links whose destination is built while the app runs (menus from data, search results, `href={item.url}`). They are listed with file and line. The scan does resolve URL helper functions, nav arrays, a prefix a caller passes to a component (`base="/learn"`), and a name given one path in the same file.
+- Links whose destination is built while the app runs (menus from data, search results, `href={item.url}`). They are listed with file and line. The scan does resolve URL helper functions, an object of route builders (`routes.about()`), nav arrays, a prefix a caller passes to a component (`base="/learn"`), and a name given one path in the same file. A builder that calls another function, or a link whose address is a property of an item (`href: item.href` in a list built in code), stays unread.
 - Whether a shared component is rendered. A link in a file is counted on every page that imports that file, directly or through other files.
 - Links shown only to some roles or in some states, and where a form goes when submitted.
 - Pages that take a value in the URL are one shape each. Whether every record is linked is not known.
@@ -55,3 +55,5 @@ Keep the before map: `ea map . --out <out>/before` on the old revision, before t
 - Menus, dialogs and steps inside one page.
 
 When a number will carry a decision, confirm it in the running app: `ea crawl` for reach, a journey for a task path.
+
+When the unread links outnumber the pages, or a large share of the pages come back "not reached", the app builds its links in code the scan cannot follow. Depth and reach are then too low to quote, even as a floor worth reporting: say so, and use `ea crawl` (with `--crawl` on `ea reach`) or the code for the pages that matter.

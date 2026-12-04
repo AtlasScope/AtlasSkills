@@ -148,3 +148,43 @@ test('line numbers stay right on a long page', () => {
   const page = readPage(html);
   assert.equal(page.clickables.at(-1).line, 4001);
 });
+
+// From runs on real sites: site chrome and code samples are not the page's pitch.
+const SHELL = (main) => page(`<header><a href="/">Acme</a><button aria-label="Search">s</button><a class="btn" href="/install">Install</a><button aria-label="Menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="m">m</button></header>
+<dialog id="m" aria-label="Menu"><button aria-label="Close menu">x</button><a class="btn" href="/install">Install Acme</a><a class="btn" href="/sign-in">Sign in</a></dialog>
+<main>${main}</main>`);
+
+test('menu buttons, closed dialogs and the site header are not competing calls to action', () => {
+  const r = checkPage(SHELL('<h1>Better instructions</h1><p>Short pitch.</p><a class="btn" href="/install">Install Acme</a>'));
+  assert.deepEqual(ids(r, 'problem'), []);
+  const one = r.findings.find((f) => f.id === 'one-action');
+  assert.ok(one, JSON.stringify(r.findings.map((f) => f.id)));
+  assert.match(one.detail, /Install Acme/);
+  assert.match(r.findings.find((f) => f.id === 'first-action').detail, /Install Acme/);
+});
+
+test('tabs and other view switches are not asks, and two buttons to one address are one action', () => {
+  const r = checkPage(SHELL('<h1>Install</h1><div role="tablist"><button role="tab" aria-selected="true">Claude Code</button><button role="tab" aria-selected="false">Codex</button><button role="tab" aria-selected="false">Cursor</button></div><a class="btn" href="/start">Start the guide</a><p>Some words.</p><a class="btn" href="/start">Begin</a>'));
+  assert.ok(r.findings.some((f) => f.id === 'one-action'), JSON.stringify(r.findings.map((f) => f.id)));
+});
+
+test('several real asks inside the page still compete', () => {
+  const r = checkPage(SHELL('<a class="btn" href="/a">Start free</a><a class="btn" href="/b">Book a demo</a><a class="btn" href="/c">Watch the video</a><button>Subscribe</button>'));
+  assert.ok(r.findings.some((f) => f.id === 'many-actions'));
+});
+
+test('commands in a code block are not graded as prose', () => {
+  const cmds = '<pre><code>claude plugin marketplace add Acme/agent-kit</code>\n<code>claude plugin install design-kit@agent-kit</code>\n<code>claude plugin install motion-kit@agent-kit</code>\n<code>claude plugin install engineering-kit@agent-kit</code></pre>';
+  const withCode = checkPage(page(`<h1>Install</h1>${PROSE}${cmds}<a class="btn" href="/x">Go</a>`));
+  const without = checkPage(page(`<h1>Install</h1>${PROSE}<a class="btn" href="/x">Go</a>`));
+  assert.equal(withCode.readability.words, without.readability.words);
+  assert.equal(withCode.readability.grade, without.readability.grade);
+});
+
+test('a main area whose button the markup cannot identify is a thing to check, not a crowd of header buttons', () => {
+  const r = checkPage(SHELL('<h1>Better instructions</h1><a class="launch" href="/install">Install Acme</a>').replace('<a href="/">Acme</a>', '<a href="/">Acme</a><a class="btn" href="/sign-in">Sign in</a><a class="btn" href="https://example.com/repo">GitHub</a>'));
+  assert.deepEqual(ids(r, 'problem'), []);
+  const f = r.findings.find((x) => x.id === 'no-action-in-main');
+  assert.equal(f?.level, 'check');
+  assert.ok(!r.findings.some((x) => x.id === 'first-action'));
+});
