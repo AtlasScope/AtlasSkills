@@ -76,7 +76,7 @@
 .sd-prose li + li { margin-top: 0.35em; }
 .sd-prose li::marker { color: var(--c-fg-4); }
 .sd-prose strong { font-weight: var(--weight-semibold); color: var(--c-fg); }
-.sd-prose :not(pre) > code { padding: 0.1em 0.35em; border-radius: var(--radius-xs); background: var(--c-sunken); font-size: 0.84em; color: var(--c-fg); overflow-wrap: anywhere; }
+.sd-prose :not(pre) > code { padding: 0.1em 0.35em; border-radius: var(--radius-xs); background: var(--c-sunken); font-size: 0.875em; color: var(--c-fg); overflow-wrap: anywhere; }
 .sd-prose pre { margin: 1.2em 0; padding: var(--space-4) var(--space-5); border: 1px solid var(--c-line); border-radius: var(--radius-md); background: var(--c-surface); font-size: var(--type-xs); line-height: 1.6; }
 .sd-prose pre code { font-size: inherit; }
 .sd-prose table { margin: 1.2em 0; font-size: var(--type-xs); line-height: 1.5; }

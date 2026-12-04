@@ -2,7 +2,7 @@
    action of a page is .btn--brand, below. */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--control-h); padding: 0 var(--space-4);
   border: 1px solid var(--c-line-2); border-radius: var(--radius-md); background: var(--c-surface); color: var(--c-fg); box-shadow: var(--shadow-1);
-  font: var(--weight-medium) .875rem/1 var(--font-body); letter-spacing: -0.005em; text-decoration: none; cursor: pointer; white-space: nowrap;
+  font: var(--weight-medium) var(--type-sm)/1 var(--font-body); letter-spacing: -0.005em; text-decoration: none; cursor: pointer; white-space: nowrap;
   transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-instant) var(--ease-out); }
 .btn:active { transform: translateY(calc(1px * var(--travel))) scale(.985); }
 .btn:disabled, .btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
@@ -109,7 +109,7 @@ main:has(.lead-act) .guide-next.btn--brand { --lift: 0; border: 1px solid var(--
   background: var(--c-primary); color: var(--c-on-primary); font-weight: var(--weight-semibold); }
 /* Stars: keep something. Amber when kept. */
 .star { position: relative; z-index: 1; display: inline-grid; place-items: center; grid-auto-flow: column; gap: 6px; flex: none; min-width: 32px; min-height: 32px; padding: 0 6px;
-  border: 0; border-radius: var(--radius-sm); background: none; color: var(--c-fg-3); font: var(--weight-medium) .875rem/1 var(--font-body); text-decoration: none; cursor: pointer;
+  border: 0; border-radius: var(--radius-sm); background: none; color: var(--c-fg-3); font: var(--weight-medium) var(--type-sm)/1 var(--font-body); text-decoration: none; cursor: pointer;
   transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }
 .star .i { width: 18px; height: 18px; }
 .star[aria-pressed="true"] { color: var(--c-warm); }

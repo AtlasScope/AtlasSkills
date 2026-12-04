@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { Fragment } from "react";
 import Link from "next/link";
+import { Crumbs } from "@/components/Crumbs";
 
 // Experimental: what the horizon view is made of, for the discreet "About this view" link under it. The wording has
 // to stay true to components/horizon/PRODUCTION.md: nothing here is live, and the page says which parts are measured.
@@ -16,30 +18,30 @@ const ROWS: [string, string, string][] = [
 ];
 
 export default function Page() {
-  const cell = { padding: "10px 12px 10px 0", verticalAlign: "top", borderTop: "1px solid var(--color-line, rgba(127,127,127,.25))", lineHeight: 1.5 } as const;
   return (
-    <main className="doc" style={{ maxWidth: "46rem", marginInline: "auto", padding: "64px 0 96px" }}>
-      <h1 style={{ fontSize: "2rem", letterSpacing: "-0.03em", margin: "0 0 12px" }}>About this view</h1>
-      <p style={{ margin: "0 0 12px", lineHeight: 1.55 }}>
-        Horizon is an artistic orbital reconstruction using historical satellite imagery, simulated atmospheric movement and computational lighting.
-      </p>
-      <p style={{ color: "var(--color-muted)", margin: "0 0 28px", lineHeight: 1.55 }}>
-        It is not a live picture of the planet and not a photograph. The weather is that of one past day, and the way it moves on the page is a simulation.
-      </p>
-      <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.9375rem" }}>
-        <thead>
-          <tr style={{ textAlign: "left" }}><th style={{ padding: "0 12px 8px 0" }}>Part</th><th style={{ padding: "0 12px 8px 0" }}>What it is</th><th style={{ padding: "0 0 8px" }}>Source</th></tr>
-        </thead>
-        <tbody>
+    <main className="page docpage">
+      <div className="page-head">
+        <Crumbs items={[["About this view", "/horizon/about"]]} />
+        <h1>About this view</h1>
+        <p className="lead ink2">
+          Horizon is an artistic orbital reconstruction using historical satellite imagery, simulated atmospheric movement and computational lighting.
+        </p>
+      </div>
+      <div className="doc__pre doc__text">
+        <p>It is not a live picture of the planet and not a photograph. The weather is that of one past day, and the way it moves on the page is a simulation.</p>
+        <dl className="doc__terms">
           {ROWS.map(([part, kind, source]) => (
-            <tr key={part}><td style={{ ...cell, fontWeight: 600 }}>{part}</td><td style={cell}>{kind}</td><td style={{ ...cell, paddingRight: 0, color: "var(--color-muted)" }}>{source}</td></tr>
+            <Fragment key={part}>
+              <dt>{part}</dt>
+              <dd><strong>{kind}.</strong> {source}</dd>
+            </Fragment>
           ))}
-        </tbody>
-      </table>
-      <p style={{ color: "var(--color-muted)", margin: "28px 0 0", lineHeight: 1.55 }}>
-        We acknowledge the use of imagery provided by services from NASA&rsquo;s Global Imagery Browse Services (GIBS), part of NASA&rsquo;s Earth Science Data and Information System (ESDIS). Blue Marble and Black Marble imagery by NASA Earth Observatory. NASA does not endorse Agent Kit.
-      </p>
-      <p style={{ margin: "20px 0 0" }}><Link href="/horizon">All the experimental views</Link></p>
+        </dl>
+        <p>
+          We acknowledge the use of imagery provided by services from NASA&rsquo;s Global Imagery Browse Services (GIBS), part of NASA&rsquo;s Earth Science Data and Information System (ESDIS). Blue Marble and Black Marble imagery by NASA Earth Observatory. NASA does not endorse Agent Kit.
+        </p>
+        <p><Link href="/horizon">All the experimental views</Link></p>
+      </div>
     </main>
   );
 }

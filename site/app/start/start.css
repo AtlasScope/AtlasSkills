@@ -10,7 +10,7 @@
 .way { display: grid; grid-template-rows: auto 1fr auto; gap: 4px; padding: var(--space-4) var(--space-4) var(--space-3); border: 1px solid var(--c-edge); border-radius: var(--radius-lg); background: var(--c-surface); color: var(--c-fg); text-decoration: none; transition: border-color var(--dur-fast) var(--ease-out); }
 .way__t { font-weight: var(--weight-semibold); letter-spacing: -0.01em; }
 .way__d { color: var(--c-fg-3); font-size: var(--type-xs); line-height: 1.5; }
-.way__go { justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; margin-top: var(--space-2); padding: 0 var(--space-3); border: 1px solid var(--c-edge); border-radius: var(--radius-sm); font: 600 0.8125rem/1 var(--font-body); }
+.way__go { justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; margin-top: var(--space-2); padding: 0 var(--space-3); border: 1px solid var(--c-edge); border-radius: var(--radius-sm); font: 600 var(--type-xs)/1 var(--font-body); }
 .way--lead { border-color: var(--c-fg); }
 .way__go.btn--brand { border: 0; border-radius: var(--radius-pill); padding: 0 var(--space-3); }
 .way__go .i { width: 14px; height: 14px; transition: transform var(--dur-fast) var(--ease-out); }
@@ -21,7 +21,7 @@
 
 .need { display: grid; gap: var(--space-3); padding: var(--space-6); border: 1px solid var(--c-line); border-radius: var(--radius-lg); }
 .need h2 { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); margin: 0; font: var(--weight-semibold) var(--type-h3)/var(--lh-h3) var(--font-body); letter-spacing: var(--tr-h3); }
-.need h2 span { color: var(--c-fg-3); font: 400 0.75rem/1 var(--font-mono); letter-spacing: 0; }
+.need h2 span { color: var(--c-fg-3); font: 400 var(--type-micro)/1 var(--font-mono); letter-spacing: 0; }
 .need ul { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
 .need li { padding: var(--space-3) 0; border-top: 1px solid var(--c-line); color: var(--c-fg-3); font-size: var(--type-xs); line-height: 1.5; }
 .need strong { display: block; color: var(--c-fg); font-weight: var(--weight-semibold); }

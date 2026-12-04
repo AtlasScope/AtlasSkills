@@ -8,7 +8,7 @@
 @media (hover: hover) and (pointer: fine) { .iconbtn:hover { background: var(--c-fill); } }
 @media (pointer: coarse) { .iconbtn { width: 44px; height: 44px; } }
 .kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border: 1px solid var(--c-line-2); border-bottom-width: 2px; border-radius: var(--radius-xs);
-  background: var(--c-surface); color: var(--c-fg-3); font: 500 11px/1 var(--font-mono); }
+  background: var(--c-surface); color: var(--c-fg-3); font: 500 var(--type-micro)/1 var(--font-mono); }
 /* Header */
 .top { position: sticky; top: 0; z-index: 30; color: var(--c-fg); background: var(--c-canvas); border-bottom: 1px solid var(--c-line); }
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
@@ -27,7 +27,7 @@
 @media (resolution: 1.25dppx) { .aslogo__sym--x125 { display: inline; } }
 .wordmark .wordmark__sep { width: 1px; height: 18px; margin-inline: 14px; background: var(--c-line-2); }
 /* Sits on the logo's baseline (20px down the 32px svg). */
-.wordmark .wordmark__name { padding-bottom: 3px; color: var(--c-fg-2); font: var(--weight-medium) .9375rem/1 var(--font-body); letter-spacing: -0.01em; }
+.wordmark .wordmark__name { padding-bottom: 3px; color: var(--c-fg-2); font: var(--weight-medium) var(--type-sm)/1 var(--font-body); letter-spacing: -0.01em; }
 @media (max-width: 720px) { .aslogo--full { display: none; } }
 @media (max-width: 720px) { .aslogo--mark { display: block; } }
 @media (max-width: 720px) { .wordmark .wordmark__sep { margin-inline: 10px; } }
@@ -42,7 +42,7 @@
   background: radial-gradient(circle at 35% 35%, #fff 0 12%, var(--c-brand-glow) 46%, var(--c-brand-lo));
   box-shadow: 0 0 0 1px color-mix(in oklab, var(--c-brand-glow) 45%, transparent), 0 0 6px var(--c-brand-glow), 0 0 14px color-mix(in oklab, var(--c-brand-glow) 45%, transparent); }
 /* Section links. The current section is a quiet neutral pill; the text never moves. */
-.links { display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; font-size: .875rem; }
+.links { display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; font-size: var(--type-sm); }
 .links a { display: inline-flex; align-items: center; min-height: 34px; padding: 0 11px; border-radius: var(--radius-sm); color: var(--c-fg-3); font-weight: var(--weight-medium);
   text-decoration: none; white-space: nowrap; transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }
 /* Current: the neutral pill, with a short line of the brand's light under the word. */
@@ -62,7 +62,7 @@ body:has(main.home, .inst) .nav__install { display: none; }
 /* Menu: a side panel over the dimmed page, the same glass and list as the install page's Explore drawer. It follows
    the light and dark themes of the page it opens on. */
 .sheet { position: fixed; inset: 10px 10px 10px auto; width: min(380px, 100vw - 20px); max-width: none; height: auto; max-height: none; margin: 0; padding: 0;
-  display: none; flex-direction: column; border: 0; border-radius: 24px; color: var(--c-fg); overflow-y: auto; overscroll-behavior: contain;
+  display: none; flex-direction: column; border: 0; border-radius: var(--radius-xl); color: var(--c-fg); overflow-y: auto; overscroll-behavior: contain;
   background: color-mix(in oklab, var(--c-surface) 90%, transparent); -webkit-backdrop-filter: blur(28px) saturate(1.4); backdrop-filter: blur(28px) saturate(1.4);
   box-shadow: var(--glass-rim), var(--shadow-3), 0 0 60px -30px color-mix(in oklab, var(--c-brand-glow) 45%, transparent); }
 .sheet[open] { display: flex; }
@@ -70,10 +70,10 @@ body:has(main.home, .inst) .nav__install { display: none; }
 /* The page behind the open menu stays put (Safari otherwise scrolls it). */
 html:has(.sheet[open]) { overflow: hidden; }
 .sheet__top { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 14px 12px 6px 22px; }
-.sheet__title { outline: none; font: 600 1.25rem/1.2 var(--font-body); letter-spacing: -0.02em; color: var(--c-fg); }
+.sheet__title { outline: none; font: 600 var(--type-h3)/1.2 var(--font-body); letter-spacing: -0.02em; color: var(--c-fg); }
 .sheet nav { padding: 4px 16px 0 18px; }
 .sheet__more { display: flex; flex-wrap: wrap; gap: 0 4px; margin: 10px 0 0 -8px; padding: 0; list-style: none; }
-.sheet__more a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 8px; border-radius: 10px; color: var(--c-fg-3); font-size: var(--type-xs); text-decoration: none; }
+.sheet__more a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 8px; border-radius: var(--radius-md); color: var(--c-fg-3); font-size: var(--type-xs); text-decoration: none; }
 .sheet__act { display: grid; gap: 10px; margin-top: auto; padding: 22px 18px max(18px, env(safe-area-inset-bottom)); }
 .sheet__act > .btn { width: 100%; }
 .sheet__acct { display: grid; gap: 2px; }
@@ -97,8 +97,8 @@ html[data-auth] .sheet__acct--in { display: grid; }
    faint cyan wash that reaches a little past the text on both sides. */
 .places { display: grid; margin: 0; padding: 0; list-style: none; }
 .places li + li { border-top: 1px solid var(--c-line); }
-.places a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 14px; align-items: center; min-height: 54px; margin-inline: -10px; padding: 0 10px; border-radius: 12px;
-  color: var(--c-fg); font: 600 1rem/1.3 var(--font-body); letter-spacing: -0.01em; text-decoration: none; transition: background-color var(--dur-fast) var(--ease-out); }
+.places a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 14px; align-items: center; min-height: 54px; margin-inline: -10px; padding: 0 10px; border-radius: var(--radius-md);
+  color: var(--c-fg); font: 600 var(--type-body)/1.3 var(--font-body); letter-spacing: -0.01em; text-decoration: none; transition: background-color var(--dur-fast) var(--ease-out); }
 .places__i { width: 22px; height: 22px; color: var(--c-brand-ink); }
 .places__go { width: 16px; height: 16px; color: var(--c-fg-3); transition: transform var(--dur-slow) var(--ease-out), color var(--dur-fast) var(--ease-out); }
 .places a[aria-current="page"] { background: color-mix(in oklab, var(--c-brand) 7%, transparent); }
@@ -127,11 +127,11 @@ html[data-auth] .sheet__acct--in { display: grid; }
 @media (pointer: coarse) { .nav__end .btn--sm, .nav__end .btn--ghost { min-width: 44px; min-height: 44px; } }
 /* Footer: lockup and license line, then three groups of links. A hairline above, nothing else. */
 .foot { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: var(--space-10); margin-top: var(--space-8);
-  padding-block: var(--space-12) max(var(--space-16), env(safe-area-inset-bottom)); border-top: 1px solid var(--c-line); color: var(--c-fg-3); font-size: .875rem; }
+  padding-block: var(--space-12) max(var(--space-16), env(safe-area-inset-bottom)); border-top: 1px solid var(--c-line); color: var(--c-fg-3); font-size: var(--type-sm); }
 .foot__brand { display: grid; gap: var(--space-4); align-content: start; }
 .foot__logo { display: inline-flex; align-items: center; width: max-content; color: var(--c-fg); }
 .foot__brand p { max-width: 36ch; line-height: 1.55; text-wrap: pretty; }
-.foot__group h2 { margin: 0 0 var(--space-3); color: var(--c-fg); font: var(--weight-semibold) .8125rem/1.3 var(--font-body); letter-spacing: 0; }
+.foot__group h2 { margin: 0 0 var(--space-3); color: var(--c-fg); font: var(--weight-semibold) var(--type-xs)/1.3 var(--font-body); letter-spacing: 0; }
 .foot__group ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .foot__group a { display: inline-flex; align-items: center; min-height: 30px; color: var(--c-fg-3); text-decoration: none; transition: color var(--dur-fast) var(--ease-out); }
 @media (hover: hover) and (pointer: fine) { .foot__group a:hover, .foot__logo:hover { color: var(--c-fg); } }
@@ -146,7 +146,7 @@ html[data-auth] .sheet__acct--in { display: grid; }
 body:has(main.home) .foot { display: none; }
 /* The old one-line footer, kept for any page that still renders it. */
 .footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-4) var(--space-10); padding-block: var(--space-10) max(var(--space-10), env(safe-area-inset-bottom));
-  border-top: 1px solid var(--c-line); color: var(--c-fg-3); font-size: .875rem; }
+  border-top: 1px solid var(--c-line); color: var(--c-fg-3); font-size: var(--type-sm); }
 .footer nav { display: flex; flex-wrap: wrap; gap: var(--space-6); }
 .footer a { display: inline-flex; align-items: center; min-height: 24px; text-decoration: none; }
 @media (hover: hover) and (pointer: fine) { .footer a:hover { color: var(--c-fg); } }
