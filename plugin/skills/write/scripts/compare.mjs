@@ -7,6 +7,10 @@
 // numbers, dates, money, percentages, URLs, code, proper nouns and quoted strings.
 // Every one found in the before is looked for in the after. Exit 0 when nothing was
 // lost or altered and the edit added no findings, 1 otherwise, 2 on a usage error.
+//
+// --tighten adds one gate, Shape: the same headings, lists, bold labels and code blocks. Length,
+// long sentences, notes left in prose, added linking phrases and grown list items are listed
+// "to look at": places to read again, never failures.
 
 import { splitSentences as _split } from './lib/readability.mjs';
 import { STOPWORDS as _STOP } from './lib/tables.mjs';
@@ -171,11 +175,11 @@ export function droppedSentences(beforeText, afterText) {
   return out;
 }
 
-// The checks a `tighten` must clear. Each one is an outcome a reader can see, measured on the text:
-// the edit is no longer than the original, it kept the original's shape, and no sentence is still too
-// dense to read in one pass. Linking words and persons the original did not use are listed to be checked.
+// The checks for a `tighten`. Only Shape is a gate: the edit kept the original's headings, lists, bold
+// labels and code blocks. Everything else is measured and listed to look at, because a script cannot
+// tell a padded sentence from one that finished a note.
 const LONG = 30;
-const GROWTH = 1.1; // completing clipped notes costs words; more than a tenth is padding
+const GROWTH = 1.1; // completing clipped notes costs words; more than a tenth is worth a look
 const VERBS = 'add allow appear apply approve ask become borrow break bring build buy cache call carry change check cite close come contain cost count cover create cut decide delete depend differ do drop edit end exist explain fail fall feel fetch find fit fix follow get give go grow handle happen have help hide hold include join keep know label land lead leave lend let link list live load look lose make mark match mean measure meet move need offer open own pass pay point publish put reach read record remain remove render replace report require rest return rise run save say see seem sell send serve set ship show sit skip split stand start stay stop support take tell test try turn update use wait want work write invent attribute respect preserve state name credit avoid ensure describe enter sign treat expect prefer store sync lock unlock wrap copy paste install tap click play win compare rank rate score rely agree confirm verify prove review flag raise lower limit block share track watch draw pick choose select plan pull push merge deploy log sum equal exceed fund hire trade earn spend'.split(' ');
 const VERB_FORMS = new Set(['is', 'are', 'was', 'were', 'be', 'been', 'being', 'am', 'has', 'had', 'does', 'did', 'done', 'can', 'could', 'will', 'would', 'should', 'must', 'may', 'might', 'shall', 'cannot', 'went', 'gone', 'made', 'kept', 'ran', 'got', 'gave', 'took', 'came', 'saw', 'knew', 'held', 'left', 'lost', 'met', 'paid', 'read', 'said', 'sent', 'sold', 'stood', 'told', 'wrote', 'written', 'built', 'bought', 'brought', 'found', 'fell', 'grew', 'led', 'lent', 'meant', 'rose', 'sat', 'shown', 'broke', 'hid']);
 for (const v of VERBS) { VERB_FORMS.add(v); VERB_FORMS.add(`${v}s`); VERB_FORMS.add(v.endsWith('s') || v.endsWith('h') || v.endsWith('x') ? `${v}es` : v.endsWith('y') && !/[aeiou]y$/.test(v) ? `${v.slice(0, -1)}ies` : `${v}s`); }
@@ -200,7 +204,7 @@ function sections(doc) {
   return out.filter((s, i) => i > 0 || s.words > 0);
 }
 
-/** The checks for a tightening edit. Returns { ok, length, shape, density, check }. */
+/** The checks for a tightening edit. Returns { ok, length, shape, density, notes, filler, check }; ok follows shape only. */
 export function tightenGates(beforeText, afterText) {
   const a = buildDoc(beforeText);
   const b = buildDoc(afterText);
@@ -223,6 +227,7 @@ export function tightenGates(beforeText, afterText) {
   if (labB < labA) shape.push({ what: 'bold labels', before: labA, after: labB, text: 'Bold labels the reader scans for were dropped. Put them back.' });
   if (b.stats.codeBlocks !== a.stats.codeBlocks) shape.push({ what: 'code blocks', before: a.stats.codeBlocks, after: b.stats.codeBlocks, text: 'Code blocks must be kept exactly.' });
   const stems = (u) => new Set(contentStems(u.text));
+  const grewItems = [];
   const afterItems = lb.map((u) => ({ u, set: stems(u), words: _count(u.text) }));
   for (const u of la) {
     const mine = [...stems(u)];
@@ -233,7 +238,7 @@ export function tightenGates(beforeText, afterText) {
       if (share >= 0.6 && (!best || share > best.share)) best = { ...c, share };
     }
     const words = _count(u.text);
-    if (best && best.words > words + 2 && best.words > words * 1.1) shape.push({ what: 'list item grew', before: words, after: best.words, text: clip(best.u.text) });
+    if (best && best.words > words + 2 && best.words > words * 1.1) grewItems.push({ before: words, after: best.words, text: clip(best.u.text) });
   }
 
   const density = [];
@@ -265,30 +270,37 @@ export function tightenGates(beforeText, afterText) {
   const same = a.sentences.filter((s) => s.words >= 4 && afterFlat.includes(flat(s.text))).length;
   const total = a.sentences.filter((s) => s.words >= 4).length;
   const filler = fresh(FILLER, false);
-  const check = { links: fresh(LINKS.filter((w) => !FILLER.includes(w)), false), persons: fresh(PERSONS, true), untouched, openers, unchanged: { same, total } };
+  const check = { grewItems, links: fresh(LINKS.filter((w) => !FILLER.includes(w)), false), persons: fresh(PERSONS, true), untouched, openers, unchanged: { same, total } };
   const notesGate = { before: notesA.length, after: notesB.length, left: clippedLeft, ok: !clippedLeft.some((c) => !c.inList) };
 
-  return { ok: length.ok && !shape.length && !density.length && notesGate.ok && !filler.length, length, shape, density, notes: notesGate, filler, check };
+  return { ok: !shape.length, length, shape, density, notes: notesGate, filler, check };
 }
 
 export function renderGates(g) {
   const out = ['', `  Tighten checks: ${g.ok ? 'all clear' : 'NOT CLEAR. Fix the edit and run this again.'}`];
-  out.push(g.length.ok
-    ? `  Length   clear   ${g.length.before} -> ${g.length.after} words${g.length.longer ? '. Longer than the original: every added word must finish a clipped note. Cut the rest.' : ''}`
-    : `  Length   FAIL    ${g.length.before} -> ${g.length.after} words, more than a tenth longer. The edit added padding. Cut ${g.length.after - Math.round(g.length.before * GROWTH)} words or more.`);
-  for (const s of g.length.grew) out.push(`             grew: "${clip(s.section, 50)}" ${s.before} -> ${s.after} words`);
   out.push(`  Shape    ${g.shape.length ? 'FAIL' : 'clear'}`);
   for (const s of g.shape) out.push(`             ${s.what}: ${s.before} -> ${s.after}. ${s.text}`);
-  out.push(`  Density  ${g.density.length ? `FAIL    ${g.density.length} sentence${g.density.length === 1 ? '' : 's'} over ${LONG} words, chained with semicolons or running a list of items inline. Split each or make it a list, or say why it stays.` : 'clear'}`);
-  for (const s of g.density) out.push(`             line ${s.line}, ${s.words} words${s.semicolons >= 2 ? `, ${s.semicolons} semicolons` : ''}${s.run ? `, ${s.run} commas: a run of items, make it a list` : ''}: "${s.text}"`);
-  out.push(`  Notes    ${g.notes.ok ? 'clear' : 'FAIL'}   ${g.notes.before} -> ${g.notes.after} clipped notes (no verb, or a slash pair)${g.notes.ok ? '' : '. In running prose, write each as the sentence a person would say, or say why it stays.'}`);
-  for (const c of g.notes.left.slice(0, 12)) out.push(`             line ${c.line}${c.inList ? ' (list item: finish it only if a reader would stumble)' : ''}: "${c.text}"`);
-  out.push(`  Filler   ${g.filler.length ? `FAIL    the edit added ${g.filler.map((x) => `"${x.word}" (${x.before} -> ${x.after})`).join(', ')}. The original did without. Take each out or join the sentences.` : 'clear'}`);
-  const { links, persons, untouched, openers, unchanged } = g.check;
-  out.push('  To check (not failures)');
+  const { grewItems, links, persons, untouched, openers, unchanged } = g.check;
+  out.push('  To look at (not failures)');
+  const over = g.length.after > Math.round(g.length.before * GROWTH);
+  out.push(`             length: ${g.length.before} -> ${g.length.after} words${over ? '. More than a tenth longer: find what was added beyond turning notes into sentences.' : ''}`);
+  for (const s of g.length.grew) out.push(`               grew: "${clip(s.section, 50)}" ${s.before} -> ${s.after} words`);
   out.push(`             ${unchanged.same} of ${unchanged.total} sentences are word for word as the original.${unchanged.total && unchanged.same / unchanged.total > 0.6 ? ' That is a light edit: make sure nothing a reader trips on was left.' : ''}`);
+  if (g.density.length) {
+    out.push(`             long sentences (${g.density.length}): read each; split the ones you trip on.`);
+    for (const s of g.density) out.push(`               line ${s.line}, ${s.words} words${s.semicolons >= 2 ? `, ${s.semicolons} semicolons` : ''}${s.run ? `, ${s.run} commas` : ''}: "${s.text}"`);
+  }
+  if (g.notes.left.length) {
+    out.push(`             notes left in prose (${g.notes.before} -> ${g.notes.after}): say each as a sentence if a reader would stumble.`);
+    for (const c of g.notes.left.slice(0, 12)) out.push(`               line ${c.line}${c.inList ? ' (list item)' : ''}: "${c.text}"`);
+  }
+  if (g.filler.length) out.push(`             added linking phrases: ${g.filler.map((x) => `"${x.word}" (${x.before} -> ${x.after})`).join(', ')}. The original did without; keep only a link the original states.`);
+  if (grewItems.length) {
+    out.push('             list items that grew: fine when a note became a sentence.');
+    for (const s of grewItems) out.push(`               ${s.before} -> ${s.after} words: "${s.text}"`);
+  }
   if (openers.length) out.push(`             sentences that open like the one before (choppy): ${openers.map((o) => `line ${o.line} "${o.text}"`).join('; ')}`);
-  if (links.length) out.push(`             linking words the edit added: ${links.map((x) => `${x.word} (${x.before} -> ${x.after})`).join(', ')}. Each must state a link the original states, and earn its place.`);
+  if (links.length) out.push(`             linking words added: ${links.map((x) => `${x.word} (${x.before} -> ${x.after})`).join(', ')}. Keep only a link the original states.`);
   if (persons.length) out.push(`             persons the original never used: ${persons.map((x) => x.word).join(', ')}. Take them out unless the original names that actor.`);
   if (untouched.length) {
     out.push('             long sentences left word for word. Read each aloud; if you trip, it needs the edit:');
@@ -373,12 +385,13 @@ Shows words, sentence length, reading grade, score and each rule's count before 
 lists findings the edit added, and checks that every number, date, money amount, percentage,
 URL, code span, proper noun and quoted string in the before is still in the after.
 
---tighten adds the checks a tightening edit must clear: no longer than the original, the same
-headings, lists and labels, no more than a tenth longer, no sentence over 30 words or chained with
-semicolons, and no clipped notes left in running prose. Give the
-original as both files to list what the original itself fails.
+--tighten adds one check an edit must clear: Shape, the same headings, lists, bold labels and code
+blocks. It also lists, under "To look at (not failures)", the change in length, sentences over 30
+words, clipped notes left in prose, linking phrases the edit added and list items that grew. Those
+are places to read again, not failures. Give the original as both files to list what it has itself.
 
 Exit codes: 0 nothing lost, altered or added   1 something to check   2 usage error
+With --tighten, a long sentence the edit added is listed to look at and does not change the exit code.
 `;
 
 export function run(argv, { cwd = process.cwd() } = {}) {
@@ -405,7 +418,9 @@ export function run(argv, { cwd = process.cwd() } = {}) {
     return { code: 2, stdout: '', stderr: `${err.message}\n` };
   }
   const result = compare(before, after, { terms, tighten });
-  const code = result.facts.lost.length || result.facts.altered.length || result.added.length || (result.gates && !result.gates.ok) ? 1 : 0;
+  // Under --tighten a long sentence is something to look at, not a failure, so it does not set the exit code.
+  const blocking = result.added.filter((f) => !(tighten && f.rule === 'long-sentence'));
+  const code = result.facts.lost.length || result.facts.altered.length || blocking.length || (result.gates && !result.gates.ok) ? 1 : 0;
   return { code, stdout: `${json ? JSON.stringify(result, null, 2) : renderCompare(result, paths)}\n`, stderr: '' };
 }
 
