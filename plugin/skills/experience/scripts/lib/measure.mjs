@@ -73,6 +73,9 @@ export function reach(model, { entries = ['/'], crawl = null } = {}) {
   }
 
   const routeTo = (p) => { const steps = []; for (let c = p; parent.has(c); c = parent.get(c).from) steps.unshift(parent.get(c)); return steps; };
+  // A depth is a ceiling, not a count, when a page on the way there has links the scan could not read (one of them
+  // may lead straight to this page), or when the app builds so many links in code that most of the map is a guess.
+  const unreadOn = (p) => routeTo(p).map((s) => s.from).filter((from) => g.unread.get(from)?.length);
   const reached = g.pages.filter((p) => depth.has(p)).map((p) => {
     const via = parent.get(p);
     return { path: p, depth: depth.get(p), from: via?.from ?? null, via: via ? { kind: via.via, at: at(via), label: via.label } : null };
@@ -107,10 +110,16 @@ export function reach(model, { entries = ['/'], crawl = null } = {}) {
     const sources = [...new Set(ins.map((l) => l.from))];
     if (sources.length === 1) { const l = ins.sort((a, b) => rank(a.via) - rank(b.via))[0]; oneWay.push({ path: p, onlyFrom: l.from, at: at(l), label: l.label, links: ins.length, mayAlsoBeReachedBy: hint(p) }); }
   }
+  // Links built in code outnumber the pages, or half the pages are not reached: what is reached is a floor.
+  const builtInCode = allUnread.length > g.pages.length || (g.pages.length >= 4 && notReached.length * 2 >= g.pages.length);
+  for (const r of reached) {
+    const on = r.depth ? [...new Set(unreadOn(r.path))] : [];
+    if (r.depth && (on.length || builtInCode)) { r.atMost = true; if (on.length) r.unreadOn = on; }
+  }
   const depths = reached.map((r) => r.depth);
   return {
     entries: roots,
-    counts: { pages: g.pages.length, reached: reached.length, unreachable: unreachable.length, outside: outside.length, deadEnds: deadEnds.length, oneWay: oneWay.length, deepest: depths.length ? Math.max(...depths) : 0, meanDepth: depths.length ? +(depths.reduce((a, b) => a + b, 0) / depths.length).toFixed(2) : 0 },
+    counts: { pages: g.pages.length, reached: reached.length, unreachable: unreachable.length, outside: outside.length, deadEnds: deadEnds.length, oneWay: oneWay.length, deepest: depths.length ? Math.max(...depths) : 0, depthsAreCeilings: reached.some((r) => r.atMost), meanDepth: depths.length ? +(depths.reduce((a, b) => a + b, 0) / depths.length).toFixed(2) : 0 },
     reached, unreachable, outside, deadEnds, oneWay,
     couldNotSee: {
       unreadLinks: allUnread.map((u) => ({ at: at(u), expr: u.expr })),
@@ -139,10 +148,12 @@ function crawlPages(model, crawl) {
 export function reachText(r) {
   const L = [];
   const c = r.counts; const blind = r.couldNotSee.unreadLinks.length;
-  L.push(`Reach from ${r.entries.join(', ')}: ${c.reached} of ${c.pages} pages reached by links in the source, deepest ${c.deepest} click(s), mean ${c.meanDepth}.`);
+  const ceil = r.reached.some((p) => p.atMost);
+  L.push(`Reach from ${r.entries.join(', ')}: ${c.reached} of ${c.pages} pages reached by links in the source, deepest ${ceil ? 'at most ' : ''}${c.deepest} click(s), mean ${ceil ? 'at most ' : ''}${c.meanDepth}.`);
   L.push(`${c.unreachable} not reached, ${c.deadEnds} dead end(s), ${c.oneWay} page(s) with a single way in.${blind ? ` ${blind} link(s) could not be read, so "not reached" is unconfirmed.` : ''}`);
   L.push('', 'Depth (clicks from the entry point; the link that first reaches each page)');
-  for (const p of r.reached) L.push(`  ${String(p.depth).padStart(2)}  ${p.path}${p.via ? `   from ${p.from} ${p.via.label ? `"${p.via.label}" ` : ''}${p.via.at}${p.via.kind === 'own' ? '' : ` (${p.via.kind === 'nav' ? 'persistent navigation' : p.via.kind === 'guard' ? 'sign-in guard' : 'shared component'})`}` : '   entry point'}`);
+  if (ceil) L.push('  "at most N": a page on the way to it has links the scan could not read, or the app builds most of its links in code, so a shorter route may exist.');
+  for (const p of r.reached) L.push(`  ${p.atMost ? 'at most ' + p.depth : String(p.depth).padStart(2)}  ${p.path}${p.via ? `   from ${p.from} ${p.via.label ? `"${p.via.label}" ` : ''}${p.via.at}${p.via.kind === 'own' ? '' : ` (${p.via.kind === 'nav' ? 'persistent navigation' : p.via.kind === 'guard' ? 'sign-in guard' : 'shared component'})`}` : '   entry point'}`);
   L.push('', blind ? 'Not reached by any link the scan could read' : 'Unreachable: no link, redirect or guard leads here');
   for (const u of r.unreachable) L.push(`  ${u.path}   ${u.file || ''}${'visitedInCrawl' in u ? (u.visitedInCrawl ? '   visited in the crawl, so a link exists at runtime' : '   not visited in the crawl either') : ''}${u.mayBeReachedBy.length ? `\n      may be reached by: ${u.mayBeReachedBy.join('; ')}` : ''}`);
   if (!r.unreachable.length) L.push('  none');

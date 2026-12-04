@@ -33,7 +33,9 @@ Static analysis (no browser needed)
   map [root] [--out dir]                 Route inventory, chrome, nav graph, signals -> model.json, summary.md, *.mmd
   routes [root]                          Print the route table only
   brief [root] [--area a,b] [--out dir]  Map, save artifacts, print a compact digest (used by the skills at load time)
-  sitemap <model.json|proposal.json>     Mermaid site map (current model or a proposal)
+  sitemap <model.json|proposal.json> [--out dir|file.mmd]
+                                         Mermaid site map (current model or a proposal); with --out, written as sitemap.mmd
+                                         in that folder (or to that .mmd file) instead of printed
 
 Measure (static, read-only, prints to the terminal; add --json for data; exit 2 on bad input)
   reach [root|model.json] [--entry /path] [--crawl crawl.json]
@@ -126,8 +128,16 @@ async function main() {
     case 'sitemap': {
       const { sitemapMermaid } = await import('./lib/render.mjs');
       const j = readJson(opts._[0]);
-      if (j.routes) console.log(sitemapMermaid(j.routes.filter((r) => r.kind === 'page').map((r) => ({ path: r.path, status: r.inbound?.length === 0 && r.path !== '/' ? 'orphan' : undefined }))));
-      else { const { flattenProposal } = await import('./lib/prototype.mjs'); console.log(sitemapMermaid(flattenProposal(j), { title: j.name })); }
+      let mmd;
+      if (j.routes) mmd = sitemapMermaid(j.routes.filter((r) => r.kind === 'page').map((r) => ({ path: r.path, status: r.inbound?.length === 0 && r.path !== '/' ? 'orphan' : undefined })));
+      else { const { flattenProposal } = await import('./lib/prototype.mjs'); mmd = sitemapMermaid(flattenProposal(j), { title: j.name }); }
+      if (opts.out === undefined) { console.log(mmd); break; }
+      if (opts.out === true) throw new Error('--out needs a folder or a .mmd file name');
+      // a name ending in .mmd is the file; anything else is a folder, like the other commands, and gets sitemap.mmd
+      const target = /\.mmd$/i.test(opts.out) ? path.resolve(opts.out) : path.join(outDir('.'), 'sitemap.mmd');
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, mmd + '\n');
+      console.log(`Wrote ${target}`);
       break;
     }
     case 'probe': {
