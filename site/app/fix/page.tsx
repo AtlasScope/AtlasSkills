@@ -42,7 +42,7 @@ export default function Fix() {
                     <li key={f.slug} data-fix={`${f.title} ${f.prompts.map((s) => getPrompt(s)?.t || "").join(" ")}`.toLowerCase()}>
                       <Link href={`/fix/${f.slug}`}>
                         <span className="symptom__t">{f.title}</span>
-                        <span className="symptom__n">{f.prompts.length} prompts</span>
+                        <span className="symptom__n">{f.prompts.length} {f.prompts.length === 1 ? "prompt" : "prompts"}</span>
                         <svg className="symptom__go" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
                       </Link>
                     </li>

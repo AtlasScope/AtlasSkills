@@ -41,7 +41,9 @@ export default async function SkillPage({ params }: { params: Promise<{ name: st
   const full = skillLead(s);
   const line = skillLine(s);
   const lead = line.length > 200 ? line.match(/^.{40,}?[.!?](?=\s)/)?.[0] || line : line;
-  const rest = lead !== full ? full : undefined;
+  // What the lead leaves out, without repeating it.
+  const tail = full.startsWith(lead.replace(/\.$/, "")) ? full.slice(lead.replace(/\.$/, "").length).replace(/^[\s.,;:—–-]+/, "") : full;
+  const rest = lead !== full && tail ? tail.charAt(0).toUpperCase() + tail.slice(1) : undefined;
   const { html, toc } = withAnchors(scrollersFocusable(demote(s.bodyHtml)));
   const folder = `${SITE.repo}/tree/main/${s.sourcePath}`;
   const files = ["SKILL.md", ...s.files];

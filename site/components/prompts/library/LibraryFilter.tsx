@@ -83,9 +83,10 @@ export function LibraryFilter({ tiles, total, between, children }: { tiles: Fami
 
   return (
     <>
-      {/* A link to this page with another view (the header's Prompts link, Back) changes the address without remounting. */}
+      {/* A link to this page with another view (the header's Prompts link, Back) changes the address without remounting.
+          A late delivery of an address this page wrote itself no longer matches the bar, so it is ignored. */}
       <Suspense fallback={null}>
-        <AddressWatch onChange={(search) => { if (loaded && search !== written.current) { written.current = search; apply(search); } }} />
+        <AddressWatch onChange={(search) => { if (loaded && search !== written.current && search === norm(location.search)) { written.current = search; apply(search); } }} />
       </Suspense>
       <nav className="fams" aria-label="Choose a problem">
         {tiles.map((t) => (
@@ -138,6 +139,9 @@ export function LibraryFilter({ tiles, total, between, children }: { tiles: Fami
     </>
   );
 }
+
+// The address in the form useSearchParams gives it, so the two compare equal however it was typed.
+const norm = (search: string) => { const sp = new URLSearchParams(search); return sp.size ? `?${sp}` : ""; };
 
 function AddressWatch({ onChange }: { onChange: (search: string) => void }) {
   const params = useSearchParams();

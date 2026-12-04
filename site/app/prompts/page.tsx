@@ -5,7 +5,7 @@ import { CopyButton } from "@/components/CopyButton";
 import { FamilyIcon } from "@/components/prompts/library/FamilyIcon";
 import { LibraryCard } from "@/components/prompts/library/LibraryCard";
 import { LibraryFilter, type FamilyTile } from "@/components/prompts/library/LibraryFilter";
-import { STARTS } from "@/lib/starts";
+import { STARTS, RETIRED_STARTS } from "@/lib/starts";
 import { SITE } from "@/lib/site";
 import { families, listed, counts, getPromptById, getArea, copyText, copyLabel, type Prompt } from "@/lib/content";
 import "./prompts.css";
@@ -16,16 +16,14 @@ export const metadata: Metadata = {
   alternates: { canonical: "/prompts", types: { "text/markdown": "/prompts.md" } },
 };
 
-// The four jobs most people arrive with, one per problem, each naming a single place to start.
-const START_HERE = ["fix-a-bug", "improve-a-page", "check-database-data", "plan-a-feature"];
-
 // The Prompts library, problem first: six coloured ways in, four starting points, then every prompt as a card,
 // grouped by problem and filtered in place (LibraryFilter). Area pages (/prompts/<area>) and prompt pages keep
 // their addresses; the old section anchors (#ecmd and friends) open the matching kind.
 export default function Prompts() {
   const byFam = new Map(families.map((f) => [f.key, listed.filter((p) => p.family === f.key)]));
   const tiles: FamilyTile[] = families.map((f) => ({ key: f.key, title: f.title, ask: f.ask, n: byFam.get(f.key)!.length }));
-  const starts = START_HERE.map((slug) => STARTS.find((s) => s.slug === slug)!).map((s) => ({ s, p: getPromptById(s.pick) as Prompt }));
+  // A pick that no longer resolves (or has a successor) drops out instead of breaking the page.
+  const starts = STARTS.map((s) => ({ s, p: getPromptById(s.pick) })).filter((x): x is { s: (typeof STARTS)[number]; p: Prompt } => Boolean(x.p && !x.p.replacedBy));
   const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
     { "@type": "ListItem", position: 1, name: "Agent Kit", item: `${SITE.url}/` },
     { "@type": "ListItem", position: 2, name: "Prompts", item: `${SITE.url}/prompts` },
@@ -43,11 +41,12 @@ export default function Prompts() {
         total={counts.prompts}
         between={
           <section className="starts2" aria-labelledby="h-start">
+            {RETIRED_STARTS.map((id) => <span key={id} id={id} className="lbar__anchor" />)}
             <h2 id="h-start" className="plib__h">Start here</h2>
             <ul className="starts2__list">
               {starts.map(({ s, p }) => (
-                <li key={s.slug} className="st" data-fam={p.family}>
-                  <span className="st__i"><FamilyIcon k={p.family!} /></span>
+                <li key={s.slug} id={s.slug} className="st" data-fam={p.family}>
+                  <span className="st__i"><FamilyIcon k={p.family || ""} /></span>
                   <h3 className="st__job">{s.job}</h3>
                   <p className="st__pick"><Link className="stretch" href={`/prompts/${p.slug}`} translate={p.t.startsWith("/") ? "no" : undefined}>{p.cmd || p.t}</Link></p>
                   <p className="st__when">{s.useWhen}</p>

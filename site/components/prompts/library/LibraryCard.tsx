@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { copyText, copyLabel, kindOf, whatOf, type Prompt } from "@/lib/content";
-import { CopyButton } from "@/components/CopyButton";
+import { CardActions } from "./CardActions";
 import { Star } from "@/components/Star";
 import { modeOf, marksChange } from "../browse/mode";
 import "./library-card.css";
@@ -27,12 +27,7 @@ export function LibraryCard({ p }: { p: Prompt }) {
       <h3 className="lc__t"><Link className="stretch" href={`/prompts/${p.slug}`} translate={p.t.startsWith("/") ? "no" : undefined}>{p.t}</Link></h3>
       {whatOf(p) && <p className="lc__d">{whatOf(p)}</p>}
       <div className="lc__a">
-        <details className="lc__peek">
-          <summary>Preview</summary>
-          <pre>{copyText(p)}</pre>
-        </details>
-        <Star kind="prompt" refId={p.id} title={p.t} />
-        <CopyButton className="btn btn--sm lc__copy" text={copyText(p)} label={copyLabel(p).replace(/ (prompt|command|recipe)$/, "")} name={`${copyLabel(p)}: ${p.t}`} icon />
+        <CardActions text={copyText(p)} label={copyLabel(p).replace(/ (prompt|command|recipe)$/, "")} name={`${copyLabel(p)}: ${p.t}`} star={<Star kind="prompt" refId={p.id} title={p.t} />} />
       </div>
     </li>
   );
