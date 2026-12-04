@@ -57,7 +57,7 @@ codex plugin marketplace add AtlasScope/agent-kit
 codex plugin add agent-kit@agent-kit
 ```
 
-Type `$keen`, `$engineer` and so on.
+Codex names a plugin's commands with the plugin in front: type `$agent-kit:keen`, `$agent-kit:engineer` and so on, or type `$` and pick from the list. A bare `$keen` is not loaded from a plugin.
 
 ### Cursor and any agent that reads Agent Skills
 
@@ -77,7 +77,13 @@ Before version 3.0.0, Agent Kit was five plugins: `design-kit`, `motion-kit`, `e
 | `/fix-writing` | `/write` |
 | `/design-setup`, `/engineering-setup`, automatic start, the router log | Removed. Every command runs only when you type it |
 
-WHAT_WAS_TESTED
+**What's been tested.** On 3 Dec 2026, version 3.0.0 from a clone, each in a clean configuration:
+
+- Claude Code 2.1.331: marketplace add and plugin install; all 14 skills present in the installed copy. Typing the commands in a headless session was not tested that day.
+- Codex (codex-cli 0.172.0): marketplace add and plugin add; `$agent-kit:write`, `$agent-kit:experience` and `$agent-kit:keen` each loaded and showed their menus.
+- Cursor (cursor-agent 2026.12.02) after `npx skills add -a cursor` (skills 1.10.0): all 14 skill folders copied; `/experience` showed its menu and `/write check` reviewed a sentence.
+
+Gemini CLI and GitHub Copilot are documented but untested.
 
 ### Working from a local clone
 

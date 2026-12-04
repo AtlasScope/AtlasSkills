@@ -41,7 +41,7 @@ Cursor and any other tool that reads skill folders:
 npx skills add AtlasScope/agent-kit
 ```
 
-In Claude Code the commands are also reachable as `/agent-kit:keen` and so on. In Codex, type `$keen`.
+In Claude Code the commands are also reachable as `/agent-kit:keen` and so on. In Codex, type `$agent-kit:keen`, or type `$` and pick from the list; a bare `$keen` works only when the skills were copied with `npx skills add`.
 
 ## Coming from the five kits
 
