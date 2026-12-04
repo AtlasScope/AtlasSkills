@@ -57,15 +57,15 @@ for (const size of SIZES) {
     for (const a of data.areas) assert.equal(await page.locator(`.fsec__areas a[href="/prompts/${a.slug}"]`).count(), 1, a.slug);
     const listed = await page.locator("[data-card]").count();
     assert.ok(listed > 100, "every listed prompt is a card");
-    // A problem tile filters to its family and keeps the choice in the address.
-    await page.locator('.fams .fam[data-fam="data"]').click();
+    // A problem chip filters to its family and keeps the choice in the address.
+    await page.locator('.lbar__fams .chip[data-fam="data"]').click();
     await page.waitForFunction(() => new URL(location.href).searchParams.get("for") === "data");
     assert.equal(await page.locator("[data-card]:not([hidden])").count(), await page.locator('[data-card][data-fam="data"]').count());
     await page.getByRole("button", { name: "Clear", exact: true }).click();
     await page.waitForFunction(() => !location.search);
     assert.equal(await page.locator("[data-card]:not([hidden])").count(), listed);
     // A link to the plain page (the header's Prompts link) also shows everything again.
-    await page.locator('.fams .fam[data-fam="look"]').click();
+    await page.locator('.lbar__fams .chip[data-fam="look"]').click();
     await page.waitForFunction(() => new URL(location.href).searchParams.get("for") === "look");
     await page.evaluate(() => document.querySelector('header a[href="/prompts"]').click());
     await page.waitForFunction((n) => !location.search && document.querySelectorAll("[data-card]:not([hidden])").length === n, listed);

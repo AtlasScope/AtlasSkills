@@ -115,10 +115,11 @@ html[data-auth] .sheet__acct--in { display: grid; }
 @media (max-width: 78rem) { .nav__end .btn--ghost { min-width: 36px; padding-inline: 0; } }
 @media (max-width: 78rem) { .nav__toggles { display: flex; gap: 2px; margin-right: -8px; } }
 @media (max-width: 78rem) { .nav__find { display: none; } }
-/* Phones: the Search button (.nav__find) opens the palette as a full-screen sheet; GitHub lives in the sheet. */
+/* Phones: the bar is the brand, Search and Menu. The Search button (.nav__find) opens the palette as a full-screen
+   sheet; Install, Sign in and GitHub live in the menu sheet. */
 @media (max-width: 40rem) { .nav { position: relative; gap: var(--space-2); } }
 @media (max-width: 40rem) { .nav__end { margin-left: auto; } }
-@media (max-width: 40rem) { .nav__end .auth-coll span, .nav__gh { display: none; } }
+@media (max-width: 40rem) { .nav__end .auth-coll span, .nav__gh, .nav__install, .auth-out { display: none; } }
 @media (max-width: 40rem) { .nav__find { display: inline-grid; } }
 /* Touch: 44px targets. */
 @media (pointer: coarse) { .wordmark { min-width: 44px; min-height: 44px; } }
