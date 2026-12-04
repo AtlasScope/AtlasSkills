@@ -1,0 +1,7 @@
+interface:
+  display_name: "Experience"
+  short_description: "Find why navigation, pages, links or Back feel wrong, decide the structure, prove it in a browser"
+  default_prompt: "Use $experience to look at this app and suggest the one job worth running first. Show the menu and wait for my pick."
+
+policy:
+  allow_implicit_invocation: false

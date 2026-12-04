@@ -38,10 +38,10 @@ jobs:
           all=$(has '^\.github/workflows/ci\.yml$')
           # GitHub caps the PR-files API at 3000; never silently skip checks on a huge change.
           [ "$(printf '%s\n' "$diff" | wc -l)" -ge 3000 ] && all=true
-          skillshape=$(changed_shape '^kits/[^/]+/plugins/')
-          content=$(has '^(library/(library\.json|copy\.mjs)$|CREDITS\.md$|kits/[^/]+/(THIRD_PARTY\.md$|plugins/[^/]+/(\.claude-plugin/plugin\.json$|skills/[^/]+/(SKILL\.md|LICENSE)$)))')
+          skillshape=$(changed_shape '^plugin/')
+          content=$(has '^(library/(library\.json|copy\.mjs)$|CREDITS\.md$|plugin/(\.claude-plugin/plugin\.json$|skills/[^/]+/(SKILL\.md|LICENSE)$))')
           [ "$skillshape" = true ] && content=true
-          runtime=$(has '^site/(app/|components/|lib/|public/|db/|next\.config\.ts$|proxy\.ts$|package(-lock)?\.json$|tsconfig\.json$|scripts/(build-content|design-jobs|migrate)\.mjs$)')
+          runtime=$(has '^site/(app/|components/|lib/|public/|db/|next\.config\.ts$|proxy\.ts$|package(-lock)?\.json$|tsconfig\.json$|scripts/(build-content|catalog|migrate)\.mjs$)')
           unit=$(has '^(site/tests/[^/]+|tests/library/page)\.mjs$')
           browser=$(has '^site/tests/smoke/')
           [ "$runtime" = true ] && browser=true
@@ -50,28 +50,28 @@ jobs:
           [ "$runtime" = true ] || [ "$content" = true ] && unit=true
           site=false
           [ "$build" = true ] || [ "$unit" = true ] && site=true
-          library=$(has '^(library/(library\.json|audit\.json|build\.mjs|check\.mjs|copy\.mjs|template\.html|dist/)|tests/library/(copy\.test|page)\.mjs$|kits/engineering-kit/scripts/|kits/design-kit/plugins/design-kit/skills/keen/(SKILL\.md$|jobs/)|kits/engineering-kit/plugins/engineering-kit/skills/(engineer/(SKILL\.md$|references/(start-here|investigations)\.md$)|database/references/prompts\.md$)|kits/working-style/plugins/working-style/skills/method/SKILL\.md$)')
-          routing=$(has '^(library/library\.json$|tests/routing/|kits/[^/]+/plugins/[^/]+/(\.claude-plugin/plugin\.json$|skills/[^/]+/(SKILL\.md$|agents/openai\.yaml$)))')
+          library=$(has '^(library/(library\.json|audit\.json|build\.mjs|check\.mjs|copy\.mjs|template\.html|dist/)|tests/library/(copy\.test|page)\.mjs$|scripts/build_(database_)?references\.mjs$|plugin/skills/(keen/(SKILL\.md$|jobs/)|engineer/(SKILL\.md$|references/(start-here|investigations)\.md$)|database/references/prompts\.md$|method/SKILL\.md$))')
+          routing=$(has '^(library/library\.json$|tests/routing/|plugin/(\.claude-plugin/plugin\.json$|skills/[^/]+/(SKILL\.md$|agents/openai\.yaml$)))')
           [ "$skillshape" = true ] && routing=true
-          checker=$(has '^(library/(check\.mjs|build\.mjs|template\.html)$|kits/engineering-kit/scripts/|tests/library/)')
-          public=$(has '^(kits/|library/library\.json$|scripts/check-public|[A-Z]+\.md$)')
-          catalog=$(has '^(\.claude-plugin/|\.agents/|scripts/(check-catalog|sync-page)|tests/sync-page|kits/[^/]+/plugins/[^/]+/(\.(claude|codex)-plugin/plugin\.json$|README\.md$|skills/[^/]+/(SKILL\.md|scripts/(worksheet|evidence)\.mjs|references/evidence\.md)$))')
+          checker=$(has '^(library/(check\.mjs|build\.mjs|template\.html)$|scripts/build_(database_)?references\.mjs$|tests/library/)')
+          public=$(has '^(plugin/|library/library\.json$|scripts/check-public|[A-Z]+\.md$)')
+          catalog=$(has '^(\.claude-plugin/|\.agents/|\.cursor-plugin/|scripts/(check-catalog|sync-page)|tests/sync-page|plugin/(\.(claude|codex|cursor)-plugin/plugin\.json$|README\.md$|skills/[^/]+/(SKILL\.md|agents/openai\.yaml|scripts/(worksheet|evidence)\.mjs|references/evidence\.md)$))')
           [ "$skillshape" = true ] && catalog=true
-          motion=$(has '^kits/motion-kit/plugins/motion-kit/skills/motion/(scripts|tests)/')
-          keen=$(has '^kits/design-kit/plugins/design-kit/skills/(keen/(scripts|tests)|studio/(scripts|src|tests))/')
-          engineer=$(has '^kits/engineering-kit/plugins/engineering-kit/skills/engineer/(scripts|tests)/')
-          database=$(has '^kits/engineering-kit/plugins/engineering-kit/skills/database/(scripts|tests)/')
-          shipshape=$(has '^kits/engineering-kit/plugins/engineering-kit/skills/shipshape/(scripts|tests)/')
-          method=$(has '^kits/working-style/plugins/working-style/skills/method/(scripts|tests)/')
-          traction=$(has '^kits/experience-architecture/plugins/experience-architecture/skills/traction/(scripts|tests)/')
-          ea=$(has '^kits/experience-architecture/(plugins/experience-architecture/scripts/|tests/(data/|journeys/|proposals/|[^/]+\.test\.mjs$)|fixtures/(northwind|fernway|kestrel)/|package(-lock)?\.json$)')
-          [ "$all" = true ] && site=true build=true unit=true browser=true library=true routing=true checker=true public=true catalog=true motion=true keen=true engineer=true database=true shipshape=true method=true traction=true ea=true
+          skilltests() { has "^plugin/skills/$1/(scripts|src|tests)/"; }
+          motion=$(skilltests motion)
+          keen=$(skilltests '(keen|studio)')
+          engineer=$(skilltests engineer)
+          database=$(skilltests database)
+          node_only=$(skilltests '(shipshape|method|traction|write)')
+          viewport=$(skilltests viewport-proof)
+          ea=$(has '^(plugin/(bin/|skills/experience/scripts/)|tests/experience/(tests/(data/|journeys/|proposals/|[^/]+\.test\.mjs$)|fixtures/(northwind|fernway|kestrel)/|package(-lock)?\.json$))')
+          [ "$all" = true ] && site=true build=true unit=true browser=true library=true routing=true checker=true public=true catalog=true motion=true keen=true engineer=true database=true node_only=true viewport=true ea=true
           # A required check always reports, but irrelevant changes need no checkout or install.
           checkout=false
-          for flag in "$site" "$library" "$routing" "$checker" "$public" "$catalog" "$motion" "$keen" "$engineer" "$database" "$shipshape" "$method" "$traction" "$ea"; do
+          for flag in "$site" "$library" "$routing" "$checker" "$public" "$catalog" "$motion" "$keen" "$engineer" "$database" "$node_only" "$viewport" "$ea"; do
             [ "$flag" = true ] && checkout=true
           done
-          for name in site build unit browser library routing checker public catalog motion keen engineer database shipshape method traction ea checkout; do
+          for name in site build unit browser library routing checker public catalog motion keen engineer database node_only viewport ea checkout; do
             echo "$name=${!name}" >> "$GITHUB_OUTPUT"
           done
 
@@ -115,7 +115,7 @@ jobs:
 
       # The capture tests need a browser. Playwright goes in a folder outside the checkout, because the
       # script will not load a copy from inside the project it is looking at.
-      - name: Install a browser for the motion-kit and Keen browser tests
+      - name: Install a browser for the Motion and Keen browser tests
         if: steps.changes.outputs.motion == 'true' || steps.changes.outputs.keen == 'true'
         run: |
           version="$(node -p "require('./site/package.json').devDependencies.playwright")"
@@ -123,22 +123,22 @@ jobs:
           "$RUNNER_TEMP/motion-playwright/node_modules/.bin/playwright" install --with-deps chromium
           echo "MOTION_PLAYWRIGHT_DIR=$RUNNER_TEMP/motion-playwright" >> "$GITHUB_ENV"
 
-      - name: Test the motion-kit scripts
+      - name: Test the Motion scripts
         if: steps.changes.outputs.motion == 'true'
         env:
           MOTION_REQUIRE_BROWSER: "1"
-        run: node --test "kits/motion-kit/plugins/motion-kit/skills/motion/tests/*.test.mjs"
+        run: node --test "plugin/skills/motion/tests/*.test.mjs"
 
       - name: Test the Keen scripts
         if: steps.changes.outputs.keen == 'true'
         env:
           KEEN_REQUIRE_BROWSER: "1"
-        run: node --test "kits/design-kit/plugins/design-kit/skills/keen/tests/*.test.mjs" "kits/design-kit/plugins/design-kit/skills/studio/tests/*.test.mjs"
+        run: node --test "plugin/skills/keen/tests/*.test.mjs" "plugin/skills/studio/tests/*.test.mjs"
 
       # The instruments read and clone Git repositories they make in temp folders; they need git, no browser.
       - name: Test the engineer instruments
         if: steps.changes.outputs.engineer == 'true'
-        run: node --test "kits/engineering-kit/plugins/engineering-kit/skills/engineer/tests/*.test.mjs"
+        run: node --test "plugin/skills/engineer/tests/*.test.mjs"
 
       # A real PostgreSQL and real psql: the runner has both installed with the service stopped. The tests create
       # and drop their own schema and roles, so they connect as postgres, with a password made for this run so the
@@ -155,27 +155,23 @@ jobs:
           (cd / && sudo -u postgres psql -X -q --command="ALTER ROLE postgres PASSWORD '$password'")
           psql --version
           AGENT_KIT_PG_URL="postgres://postgres:$password@127.0.0.1:5432/postgres" \
-            node --test "kits/engineering-kit/plugins/engineering-kit/skills/database/tests/*.test.mjs"
+            node --test "plugin/skills/database/tests/*.test.mjs"
 
-      # The four reports read git, lockfiles and workflow files and change nothing. The tests build throwaway
-      # repositories in temp folders with their own git identity, and stand in for gh and the network.
-      - name: Test the shipshape scripts
-        if: steps.changes.outputs.shipshape == 'true'
-        run: node --test "kits/engineering-kit/plugins/engineering-kit/skills/shipshape/tests/*.test.mjs"
+      # Shipshape, Method, Traction and Write: Node only. Their tests build throwaway repositories and files in
+      # temp folders, stand in for gh and the network, and change nothing outside them.
+      - name: Test the Shipshape, Method, Traction and Write scripts
+        if: steps.changes.outputs.node_only == 'true'
+        run: |
+          node --test "plugin/skills/shipshape/tests/*.test.mjs" "plugin/skills/method/tests/*.test.mjs" \
+            "plugin/skills/traction/tests/*.test.mjs" "plugin/skills/write/tests/*.test.mjs"
 
-      # The four checkers read one file each and the walkthrough runs in temp folders; Node only, no network.
-      - name: Test the method scripts
-        if: steps.changes.outputs.method == 'true'
-        run: node --test "kits/working-style/plugins/working-style/skills/method/tests/*.test.mjs"
+      - name: Test the viewport-proof scripts
+        if: steps.changes.outputs.viewport == 'true'
+        run: python3 -m unittest discover -s plugin/skills/viewport-proof/tests -p "test_*.py"
 
-      # The four readers take one file each and write nothing; Node only, no network.
-      - name: Test the traction scripts
-        if: steps.changes.outputs.traction == 'true'
-        run: node --test "kits/experience-architecture/plugins/experience-architecture/skills/traction/tests/*.test.mjs"
-
-      - name: Test Experience Architecture's deterministic toolkit
+      - name: Test the Experience toolkit
         if: steps.changes.outputs.ea == 'true'
-        working-directory: kits/experience-architecture
+        working-directory: tests/experience
         # The browser scenarios require a running fixture app. Keep them opt-in; do
         # not skip the static, privacy, transition and installer regressions.
         run: node --test "tests/*.test.mjs"

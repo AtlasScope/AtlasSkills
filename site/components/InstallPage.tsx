@@ -12,8 +12,8 @@ import { AGENT_KEY, COPIED_KEY, FALLBACK, FRESH_MS, OPEN, OS_SCRIPT, SHOWN, comm
 // app with the install message (INSTALL_MESSAGE, also copied by the homepage's Install button) typed in and not sent.
 // A tile that opens a website copies the message too, since it has to be pasted there. A chip above it all flashes Copied after a copy.
 // The page's heading is for screen readers. Under the panel, two small chips go back to the homepage and copy the
-// message again. Under them, one panel with two tabs: the kits it installs, and the terminal commands for each agent. The message shows,
-// selected, only when the browser blocks copying. Nothing here says the kits are installed.
+// message again. Under them, one panel with two tabs: the commands it installs, and the terminal commands for each agent. The message shows,
+// selected, only when the browser blocks copying. Nothing here says the plugin is installed.
 //
 // It shares the homepage's view from orbit (components/stage/Stage.tsx), seen from further away, and that stage plays
 // the arrival from the homepage's Install button. By then the message is on the clipboard (readHandoff,
@@ -32,17 +32,13 @@ const NOTE_MS = 6000;
 // open does not claim a clipboard it may no longer hold.
 const COPIED_MS = 120_000;
 type Note = { kind: "message" | "copied" | "blocked" | "failed"; n: number };
-export type KitLine = { name: string; line: string; type: string[] };
+export type GroupLine = { id: string; title: string; line: string; type: string[] };
 
 const Check = () => <svg className="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
 const CopyIcon = () => <svg className="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></svg>;
-const Chevron = () => <svg className="i inst__chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>;
 const BoxIcon = () => <svg className="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z" /><path d="M4 7.5 12 12l8-4.5M12 12v9" /></svg>;
 const TermIcon = () => <svg className="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="3" /><path d="m7.5 10 3 2.5-3 2.5M13 15h3.5" /></svg>;
-// What it installs shows this many kits; past that, a last card links to all of them. Nothing on the panel depends on
-// how many kits or skills there are.
-const KIT_CARDS = 6;
-// Each kit's tile takes a hue from its name, so a new kit gets its own colour without a list to keep.
+// Each group's tile takes a hue from its name, so a new group gets its own colour without a list to keep.
 const hue = (name: string) => [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
 // Firefox replaces the page with an error when no app answers an app link, so there the link opens in a hidden frame.
 const FIREFOX = () => /Firefox\//.test(navigator.userAgent);
@@ -72,13 +68,13 @@ const CopyHint = () => (
     <span className="inst__touch"> Touch and hold it, then choose Copy.</span>
   </>
 );
-const tested = (a: Agent) => a.tested ? `${a.testedScope ?? "Tested"} with ${a.tested}.` : `Not tested with ${a.label} yet.`;
+const tested = (a: Agent) => a.tested ? `${a.testedScope ?? "Tested"} with ${a.tested}.` : `Not tested with ${a.label} since Agent Kit became one plugin.`;
 const selectText = (el: Element | null) => {
   if (!el) return;
   try { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s?.removeAllRanges(); s?.addRange(r); } catch {}
 };
 
-export function InstallPage({ places, kitLines, account, children }: { places: Place[]; kitLines: KitLine[]; account: boolean; children: React.ReactNode }) {
+export function InstallPage({ places, groupLines, account, children }: { places: Place[]; groupLines: GroupLine[]; account: boolean; children: React.ReactNode }) {
   // Which agent the visitor opened: this page stays, says where it went, and the account path comes forward.
   const [opened, setOpened] = useState("");
   // Where the tiles lead (install-choice.ts); read after load, so the page renders the same for everyone.
@@ -233,8 +229,7 @@ export function InstallPage({ places, kitLines, account, children }: { places: P
             <button type="button" className="inst__pill" onClick={copyMessage} aria-label="Copy install message"><CopyIcon />Copy install</button>
           </div>
 
-          {/* What's inside: one panel, two tabs. What it installs shows the kits as cards that wrap to fit however many
-              there are; Run it yourself holds the terminal commands for each agent. */}
+          {/* What's inside: one panel, two tabs. What it installs shows the plugin's commands, a card for each group; Run it yourself holds the terminal commands for each agent. */}
           <section className="inst__inside" id="manual">
             <div className="inst__views" role="tablist" aria-label="What's inside"
               onKeyDown={(e) => {
@@ -248,19 +243,18 @@ export function InstallPage({ places, kitLines, account, children }: { places: P
             </div>
 
             <div className="inst__view inst__kits" id="iv-kits-p" role="tabpanel" aria-labelledby="iv-kits" hidden={ready && open}>
-              <p className="inst__kitnote">Each kit starts with the command shown, as typed in Claude Code.</p>
-              <ul data-cap={KIT_CARDS}>
-                {kitLines.slice(0, KIT_CARDS).map((k) => (
-                  <li key={k.name}>
-                    <Link href={`/kits/${k.name}`} style={{ "--h": hue(k.name) } as React.CSSProperties}>
-                      <span className="inst__kittile" aria-hidden="true">{k.name[0]}</span>
-                      <span className="inst__kitname">{k.name}</span>
-                      <span className="inst__kitline">{k.line}</span>
-                      <span className="inst__kittype">{k.type.map((t) => <code key={t} translate="no">{t}</code>)}</span>
+              <p className="inst__kitnote">One plugin. Each command runs when you type it, shown here as typed in Claude Code.</p>
+              <ul>
+                {groupLines.map((g) => (
+                  <li key={g.id}>
+                    <Link href={`/skills#${g.id}`} style={{ "--h": hue(g.id) } as React.CSSProperties}>
+                      <span className="inst__kittile" aria-hidden="true">{g.title[0]}</span>
+                      <span className="inst__kitname">{g.title}</span>
+                      <span className="inst__kitline">{g.line}</span>
+                      <span className="inst__kittype">{g.type.map((t) => <code key={t} translate="no">{t}</code>)}</span>
                     </Link>
                   </li>
                 ))}
-                {kitLines.length > KIT_CARDS && <li className="inst__kitall"><Link href="/kits">All kits<Chevron /></Link></li>}
               </ul>
               <p className="inst__by">{children}</p>
             </div>
@@ -304,7 +298,7 @@ export function InstallPage({ places, kitLines, account, children }: { places: P
 
               <div className="inst__tested">
                 {SHOWN.map((a) => (
-                  <p key={a.id} data-a={a.id}><i className={`led${a.tested ? " is-on" : ""}`} aria-hidden="true" /> {tested(a)}{!a.tested && <> <button type="button" onClick={() => focus(FALLBACK)}>The {FALLBACK.label} command is tested</button>.</>}</p>
+                  <p key={a.id} data-a={a.id}><i className={`led${a.tested ? " is-on" : ""}`} aria-hidden="true" /> {tested(a)}{!a.tested && FALLBACK.tested && a.id !== FALLBACK.id && <> <button type="button" onClick={() => focus(FALLBACK)}>The {FALLBACK.label} command is tested</button>.</>}</p>
                 ))}
               </div>
 

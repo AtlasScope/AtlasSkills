@@ -1,24 +1,19 @@
 import Link from "next/link";
-import { SITE } from "@/lib/site";
+import { AGENTS } from "@/lib/site";
 import { skillInstall, type Skill } from "@/lib/content";
 import { InstallPanel } from "./InstallPanel";
-import { commandFor } from "@/lib/skill-command";
 
-// Two ways in, each shown exactly as it copies. The commands come from skillInstall and SITE unchanged.
-// Each way says how the skill starts in the agent it installs into: /name in Claude Code, $name in Codex.
+// Two ways in, each shown exactly as it copies: the whole plugin (the Claude Code steps from AGENTS, unchanged), or
+// this skill's folder alone for any agent. Each says how the skill starts: /name in Claude Code, $name in Codex.
 export function SkillInstall({ s }: { s: Skill }) {
-  const i = skillInstall(s);
-  // Installed alone, a skill is a plain skill (/name); installed with its kit, it takes the kit's command form.
   const cc = <code translate="no">/{s.name}</code>, cx = <code translate="no">${s.name}</code>;
-  const kitCc = <code translate="no">{commandFor(s.kit, s.name)}</code>;
+  const run = s.typedOnly ? <>To run it, type {cc} in Claude Code or {cx} in Codex.</> : <>It starts automatically, or type {cc} in Claude Code or {cx} in Codex.</>;
   return (
     <InstallPanel id="install" title="Install" options={[
-      { id: "skill", label: "This skill", text: i.any, copyName: `Copy the command that installs ${s.name}`,
-        note: s.typedOnly
-          ? <>Any agent. Installs this skill alone. To run it, type {cc} in Claude Code or {cx} in Codex.</>
-          : <>Any agent. Installs this skill alone. It starts automatically, or type {cc} in Claude Code or {cx} in Codex.</> },
-      { id: "kit", label: "Whole kit", text: `claude plugin marketplace add ${SITE.repoSlug}\n${i.claude}`, copyName: `Copy the Claude Code commands that install ${s.kit}`,
-        note: <>Claude Code, with the rest of {s.kit}. {s.typedOnly ? <>Then type {kitCc} to run it.</> : <>It starts automatically, or type {kitCc}.</>} Codex and the paste-in message are on the <Link className="lic" href={`/kits/${s.kit}`}>{s.kit} page</Link>.</> },
+      { id: "plugin", label: "Agent Kit", text: AGENTS.find((a) => a.id === "claude")!.steps.join("\n"), copyName: "Copy the Claude Code commands that install Agent Kit",
+        note: <>Claude Code, with every other Agent Kit command. {s.typedOnly ? <>Then type {cc} to run it.</> : <>It starts automatically, or type {cc}.</>} Codex, Cursor and the paste-in message are on the <Link className="lic" href="/install">install page</Link>.</> },
+      { id: "skill", label: "This skill", text: skillInstall(s), copyName: `Copy the command that installs ${s.name}`,
+        note: <>Any agent. Installs this skill alone. {run}</> },
     ]} />
   );
 }

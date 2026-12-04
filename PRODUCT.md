@@ -20,7 +20,7 @@ Free, open, agent-agnostic and useful immediately. Keen is the flagship creative
 
 ## What It Is Today
 
-Five distributed kits (design, motion, engineering, experience architecture and working style) of original skills, a standalone prompt/recipe library, a public Next.js site, optional accounts and collections, and read-only MCP retrieval. Keen includes its creative kernel and local compare/revise/apply workspace. Actual capabilities, names, counts and versions come from manifests, skill files and library source, not this document.
+One installable plugin of original skills (design, motion, writing, product, engineering and working methods), a standalone prompt/recipe library, a public Next.js site, optional accounts and collections, and read-only MCP retrieval. Keen includes its creative kernel and local compare/revise/apply workspace. Actual capabilities, names, counts and versions come from manifests, skill files and library source, not this document.
 
 ## What's Next
 

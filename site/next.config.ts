@@ -12,24 +12,13 @@ function idRedirects() {
   return prompts.map((p) => ({ source: `/prompts/${p.id}`, destination: `/prompts/${p.slug}`, permanent: true }));
 }
 
-// Design commands used to be grouped by author; those pages now point at the design commands index.
-function retiredAreaRedirects() {
+// Pages that are gone: removed and renamed library entries, old area pages, the five kits' pages and skills that
+// no longer ship. scripts/build-content.mjs works out where each one leads.
+function goneRedirects() {
   const file = path.join(process.cwd(), "content", "generated.json");
   if (!fs.existsSync(file)) return [];
-  const { retired = [], retiredEngineering = [] } = JSON.parse(fs.readFileSync(file, "utf8")) as { retired?: string[]; retiredEngineering?: string[] };
-  return [
-    ...retired.map((slug) => ({ source: `/prompts/${slug}`, destination: "/prompts#dcmd", permanent: true })),
-    // Removed engineering commands go to the engineering commands index instead.
-    ...retiredEngineering.map((slug) => ({ source: `/prompts/${slug}`, destination: "/prompts#ecmd", permanent: true })),
-  ];
-}
-
-// The library's old groups became categories; each old group page points at its new category.
-function oldAreaRedirects() {
-  const file = path.join(process.cwd(), "content", "generated.json");
-  if (!fs.existsSync(file)) return [];
-  const { oldAreas = [] } = JSON.parse(fs.readFileSync(file, "utf8")) as { oldAreas?: { from: string; to: string }[] };
-  return oldAreas.map(({ from, to }) => ({ source: `/prompts/${from}`, destination: `/prompts/${to}`, permanent: true }));
+  const { redirects = [] } = JSON.parse(fs.readFileSync(file, "utf8")) as { redirects?: { from: string; to: string }[] };
+  return redirects.map(({ from, to }) => ({ source: from, destination: to, permanent: true }));
 }
 
 const config: NextConfig = {
@@ -40,7 +29,7 @@ const config: NextConfig = {
     const toSite = ["/sign-in/:path*", "/account", "/collections/:path*"].map((source) => ({
       source, has: vercelHost, destination: `${SITE_URL}${source}`, permanent: false,
     }));
-    return [...toSite, ...idRedirects(), ...retiredAreaRedirects(), ...oldAreaRedirects()];
+    return [...toSite, ...idRedirects(), ...goneRedirects()];
   },
   // Preview and *.vercel.app hosts serve the same pages as www.atlasscope.dev; keep them out of search results.
   async headers() {
@@ -51,8 +40,8 @@ const config: NextConfig = {
     return {
       beforeFiles: [
         { source: "/index.md", destination: "/md/index" },
-        { source: "/:section(prompts|skills|kits|fix|install).md", destination: "/md/:section" },
-        { source: "/:section(prompts|skills|kits|fix)/:slug.md", destination: "/md/:section/:slug" },
+        { source: "/:section(prompts|skills|fix|install).md", destination: "/md/:section" },
+        { source: "/:section(prompts|skills|fix)/:slug.md", destination: "/md/:section/:slug" },
       ],
     };
   },

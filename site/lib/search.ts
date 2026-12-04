@@ -1,7 +1,7 @@
 // Ranked search over prompts and skills: id or command first, then title, then other names and
 // tags, then descriptions, then the body. Pure, so tests can run it on content/generated.json.
 type SPrompt = { id: string; slug: string; t: string; line?: string; why?: string; use?: string; when?: string; aka?: string; tags?: string; cmd?: string; group: string; sub?: string; p?: string; ev?: string; skip?: string; avoid?: string; tools?: string; steps?: [string, string][]; planSteps?: { label: string; note: string }[] };
-type SSkill = { name: string; kit: string; description: string; bodyMd: string; credit: { author: string } | null };
+type SSkill = { name: string; group?: string; description: string; bodyMd: string };
 
 // What a library entry does, in one line: its `line` where the library has written one (recipes have only that),
 // otherwise `why` or `use`.
@@ -66,11 +66,11 @@ export function describe(d: string): Described {
   return { lead, more: rest.join(" "), agent: agent.join(" ") };
 }
 
-// The line that stands for a skill outside its own page: search results, the MCP server, Markdown twins, cards, kit
-// rows and saved lists. Its page shows the whole description, trigger rules included.
-export const skillLead = (s: { description: string; kit: string }) => {
+// The line that stands for a skill outside its own page: search results, the MCP server, Markdown twins, cards and
+// saved lists. Its page shows the whole description, trigger rules included.
+export const skillLead = (s: { description: string }) => {
   const x = describe(s.description);
-  return x.lead || x.fallback || `One of the ${s.kit} skills.`;
+  return x.lead || x.fallback || "One of the Agent Kit skills.";
 };
 
 const lc =(...xs: unknown[]) => xs.flat(2).filter(Boolean).join(" ").toLowerCase();
@@ -85,21 +85,21 @@ const wordRe = (w: string) => new RegExp("(^|[^a-z0-9])" + escRe(w) + END + "(?=
 // in the order listed, so a plain-language or vague query lands on the right starting point or router.
 // Checked by tests/search.test.mjs; add a benchmark query to tests/search-cases.mjs before adding a row.
 export const INTENTS: [RegExp, string[]][] = [
-  [/\b(cramped|phone|mobile|small screen)\b/, ["feels-right-on-a-phone", "impeccable-adapt"]],
+  [/\b(cramped|phone|mobile|small screen)\b/, ["feels-right-on-a-phone", "s:keen"]],
   [/\b(plan|spec)\b|\bnew feature\b/, ["spec-without-the-interview", "method"]],
-  [/\b(ai|slop|generic|ai-generated)\b/, ["it-looks-ai-generated", "s:fix-writing"]],
+  [/\b(ai|slop|generic|ai-generated)\b/, ["it-looks-ai-generated", "s:write"]],
   [/\b(doesn.?t|does not|isn.?t|won.?t) work\b|\bbroken\b|\bbug(s|gy)?\b|^fix$/, ["engineer", "a-bug-you-cant-explain"]],
   [/^(make it|improve it) better$|^improve$/, ["s:keen", "engineer", "this-page-kind-of-stinks"]],
   [/^help$|where (do|should) i start|not sure (what|where)/, ["engineer", "s:keen", "recommend"]],
   [/\bdata\b.*\b(off|wrong|weird|bad)\b|\b(off|wrong|weird|bad)\b.*\bdata\b/, ["is-the-data-actually-right-rdbr01", "find-data-that-is-internally-consistent-but-wrong"]],
-  [/\b(fast|faster|slow|slower|speed|performance|laggy)\b/, ["slowest-journeys-end-to-end", "impeccable-optimize"]],
-  [/\b(bad|ugly|stinks?|meh)\b.*\b(design|page|screen|ui)\b|\b(design|page|screen|ui)\b.*\b(bad|ugly|stinks?)\b/, ["this-page-kind-of-stinks", "s:keen", "impeccable-critique"]],
+  [/\b(fast|faster|slow|slower|speed|performance|laggy)\b/, ["slowest-journeys-end-to-end", "s:engineer"]],
+  [/\b(bad|ugly|stinks?|meh)\b.*\b(design|page|screen|ui)\b|\b(design|page|screen|ui)\b.*\b(bad|ugly|stinks?)\b/, ["this-page-kind-of-stinks", "s:keen"]],
   [/\b(alternatives?|versions|variants|side by side)\b.*\b(designs?|interfaces?|ui|pages?|screens?|layouts?)\b|\b(designs?|interfaces?|ui|pages?|screens?|layouts?)\b.*\b(alternatives?|versions|variants|side by side)\b|\blooks? (better|nicer|prettier)\b/, ["s:keen", "fix-a-screen-that-feels-off"]],
   [/\b(fonts?|typograph(y|ic)|typefaces?|text sizes?)\b/, ["s:keen", "type-and-color-system-from-scratch"]],
-  [/accessib|a11y|screen reader|contrast/, ["web-design-guidelines", "impeccable-audit"]],
-  [/\b(error messages?|wording|copy|labels?|microcopy)\b|\bbuttons?\b.*\bclear/, ["s:keen", "impeccable-clarify"]],
-  [/\b(pull request|pr|diff)\b|\breview (my|the|this) (code|change|changes)\b/, ["code-review", "differential-review-diff-review"]],
-  [/\b(change|changes|pr|diff)\b.*\b(break|breaks|affect|affects)\b|\bblast radius\b/, ["s:engineer", "who-notices-this-change", "differential-review-diff-review"]],
+  [/accessib|a11y|screen reader|contrast/, ["get-a-page-ready-for-launch", "pre-ship-check", "s:keen"]],
+  [/\b(error messages?|wording|copy|labels?|microcopy)\b|\bbuttons?\b.*\bclear/, ["s:keen", "s:write"]],
+  [/\b(pull request|pr|diff)\b|\breview (my|the|this) (code|change|changes)\b/, ["shipshape", "walk-me-through-what-changed-before-i-merge", "s:harsh-review"]],
+  [/\b(change|changes|pr|diff)\b.*\b(break|breaks|affect|affects)\b|\bblast radius\b/, ["s:engineer", "who-notices-this-change", "s:shipshape"]],
   [/\b(deploy|release|production|prod)\b.*\b(broke|broken|down|failed|failing)\b|\b(broke|broken)\b.*\b(production|prod)\b/, ["ship-or-recover-safely-rdbr05", "why-production-might-not-match-main"]],
   [/\b(complicated|complex|messy|tangled|spaghetti|hard to change)\b/, ["layers-that-dont-earn-their-keep", "s:engineer", "deepen-modules-simplify-interfaces"]],
   [/\b(database|db|postgres\w*)\b.*\b(expensive|costs?|bill)\b|\b(expensive|costs?|bill)\b.*\b(database|db|postgres\w*)\b/, ["find-the-true-sources-of-database-waste", "reduce-postgresql-resource-cost-rdbr04"]],
@@ -111,7 +111,7 @@ const BOOST = 150;
 // A searchable document. `fields` are lowercased text with a weight each; fields[0] is the id (an exact match
 // wins outright) and fields[1] the title. The command palette ships these to the browser, so ranking there
 // is the same code as /api/search and the MCP server.
-export type Kind = "prompt" | "skill" | "kit" | "fix" | "area" | "guide" | "page";
+export type Kind = "prompt" | "skill" | "fix" | "area" | "guide" | "page";
 export type Doc = { kind: Kind; ref: string; title: string; summary: string; fields: [string, number][] };
 
 // A recipe has `line` and `when` instead of `why`, so its line takes the description's weight. Every entry's line,
@@ -126,7 +126,7 @@ export const promptDoc = (e: SPrompt): Doc => ({
 // The summary is the person-facing lead; the full description, trigger rules included, stays searchable.
 export const skillDoc = (s: SSkill): Doc => ({
   kind: "skill", ref: s.name, title: s.name, summary: skillLead(s),
-  fields: [[lc(s.name), 60], [lc(s.name.replace(/-/g, " ")), 40], [lc(s.kit, s.credit?.author), 25], [lc(s.description), 10], [lc(s.bodyMd.slice(0, 1500)), 2]],
+  fields: [[lc(s.name), 60], [lc(s.name.replace(/-/g, " ")), 40], [lc(s.group), 25], [lc(s.description), 10], [lc(s.bodyMd.slice(0, 1500)), 2]],
 });
 
 // Turns a query into what rank() needs. Exported so the palette can highlight the same words it ranked on.
@@ -170,17 +170,17 @@ export function makeSearch(prompts: SPrompt[], skills: SSkill[]) {
 // lib/palette-index.ts builds the entries on the server.
 export type Entry = Doc & {
   href: string;
-  meta: string;                 // one short line under the title: kind, id, kit, version
+  meta: string;                 // one short line under the title: kind, id, group
   sec?: string;                 // prompt section, for its color
   // What Copy sends. `text` is left out of the downloaded index and fetched per entry (copyUrl); `v` versions it.
   copy?: { label: string; text?: string; done: string; v?: string };
 };
 export const copyUrl = (e: { kind: Kind; ref: string; copy?: { v?: string } }) =>
   `/search-copy/${e.kind}/${encodeURIComponent(e.ref)}${e.copy?.v ? `?v=${e.copy.v}` : ""}`;
-export type Scope = "all" | "prompt" | "skill" | "kit" | "fix";
-export const SCOPES: [Scope, string][] = [["all", "All"], ["prompt", "Prompts"], ["skill", "Skills"], ["kit", "Kits"], ["fix", "Fix"]];
-const IN_SCOPE: Record<Scope, Kind[] | null> = { all: null, prompt: ["prompt", "area"], skill: ["skill"], kit: ["kit"], fix: ["fix"] };
-export const KIND_LABEL: Record<Kind, string> = { prompt: "Prompt", skill: "Skill", kit: "Kit", fix: "Fix", area: "Group", guide: "Guide", page: "Page" };
+export type Scope = "all" | "prompt" | "skill" | "fix";
+export const SCOPES: [Scope, string][] = [["all", "All"], ["prompt", "Prompts"], ["skill", "Skills"], ["fix", "Fix"]];
+const IN_SCOPE: Record<Scope, Kind[] | null> = { all: null, prompt: ["prompt", "area"], skill: ["skill"], fix: ["fix"] };
+export const KIND_LABEL: Record<Kind, string> = { prompt: "Prompt", skill: "Skill", fix: "Fix", area: "Group", guide: "Guide", page: "Page" };
 
 export function find(entries: Entry[], q: string, scope: Scope = "all", limit = 24): Entry[] {
   const kinds = IN_SCOPE[scope];

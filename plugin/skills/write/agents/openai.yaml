@@ -1,0 +1,7 @@
+interface:
+  display_name: "Write"
+  short_description: "Check, tighten or rewrite prose, with numbers that show what changed and that every fact survived"
+  default_prompt: "Use $write check on this draft. Tell me what a reader would trip over and the three fixes worth making first."
+
+policy:
+  allow_implicit_invocation: false

@@ -20,9 +20,9 @@ for (const e of E) { if (seen.has(e.id)) fail(`Duplicate ID ${e.id}`); seen.add(
 for (const e of E) for (const r of e.rel || []) if (!BY.has(r)) fail(`${e.id} links to missing ${r}`);
 for (const [txt, ids] of [...lib.symptoms, ...(lib.dbSymptoms || [])]) for (const id of ids) if (!BY.has(id)) fail(`Symptom "${txt}" names missing ${id}`);
 
-// The page's structure: areas list each entry at most once, the front door and the "Agent Kit job"
-// names point at real things, and Keen's groups exist in Keen's own job list.
-const keenSkill = fs.readFileSync(path.join(here, "../kits/design-kit/plugins/design-kit/skills/keen/SKILL.md"), "utf8");
+// The page's structure: areas list each entry at most once, the front door points at real things,
+// and Keen's groups exist in Keen's own job list.
+const keenSkill = fs.readFileSync(path.join(here, "../plugin/skills/keen/SKILL.md"), "utf8");
 const keenJobs = new Set([...keenSkill.matchAll(/^\| `([a-z]+)` \|/gm)].map((m) => "K:" + m[1]));
 const keenGroups = new Set([...keenSkill.matchAll(/^\*\*(.+)\*\*$/gm)].map((m) => "K:" + m[1]));
 const known = (id) => BY.has(id) || keenJobs.has(id) || (lib.v3?.recipes || []).some((r) => r.id === id);
@@ -44,19 +44,22 @@ for (const [txt, ids] of lib.front || []) {
 }
 // Engineer and Method take a job after the command too. Engineer names its jobs in its Settings paragraph;
 // Method lists them in its job table, and its pressure job takes "record".
-const engineerSkill = fs.readFileSync(path.join(here, "../kits/engineering-kit/plugins/engineering-kit/skills/engineer/SKILL.md"), "utf8");
-const engineerJobs = [...(/the job you started \(([^)]*)\)/.exec(engineerSkill)?.[1] || "").matchAll(/`([a-z-]+)`/g)].map((m) => "/engineer " + m[1]);
+const engineerSkill = fs.readFileSync(path.join(here, "../plugin/skills/engineer/SKILL.md"), "utf8");
+const engineerJobs = [...(/name a job after the command \(([^)]*)\)/.exec(engineerSkill)?.[1] || "").matchAll(/`([a-z-]+)`/g)].map((m) => "/engineer " + m[1]);
 if (!engineerJobs.length) fail("No jobs found in Engineer's SKILL.md");
-const methodSkill = fs.readFileSync(path.join(here, "../kits/working-style/plugins/working-style/skills/method/SKILL.md"), "utf8");
+const methodSkill = fs.readFileSync(path.join(here, "../plugin/skills/method/SKILL.md"), "utf8");
 const methodJobs = [...methodSkill.matchAll(/^\| `([a-z]+)` \|/gm)].map((m) => "/method " + m[1]);
 if (!methodJobs.length) fail("No jobs found in Method's SKILL.md");
 if (methodJobs.includes("/method pressure") && methodSkill.includes("`/method pressure record`")) methodJobs.push("/method pressure record");
 const knownCmds = new Set([...E.map((e) => e.cmd).filter(Boolean), ...[...keenJobs].map((k) => "/keen " + k.slice(2)), "/keen", ...engineerJobs, ...methodJobs]);
-for (const [id, cmd] of Object.entries(lib.closest || {})) {
-  if (!BY.has(id)) fail(`closest names missing ${id}`);
-  if (inArea.has(id)) fail(`${id} is in an area and also names a closest Agent Kit job; only Other tools entries do`);
-  if (!knownCmds.has(cmd)) fail(`${id} names ${cmd} as its Agent Kit job, which is not a command in the library or Keen`);
+// Every command in the library is one Agent Kit ships: a skill in plugin/skills.
+const shipped = new Set(fs.readdirSync(path.join(here, "../plugin/skills")).filter((s) => fs.existsSync(path.join(here, "../plugin/skills", s, "SKILL.md"))));
+for (const e of E) if (e.sec === "ecmd" || e.sec === "dcmd") {
+  const word = String(e.cmd || "").split(/\s/)[0];
+  if (!word.startsWith("/") || !shipped.has(word.slice(1))) fail(`${e.id} is a command (${e.cmd}) that Agent Kit does not ship`);
+  if (!inArea.has(e.id) && !lib.notShown?.[e.id]) fail(`${e.id} (${e.cmd}) is in no area`);
 }
+for (const e of E) for (const k of e.kit || []) if (!shipped.has(String(k).split(/\s/)[0].slice(1))) fail(`${e.id} names ${k}, which Agent Kit does not ship`);
 // A hidden entry points at what replaces it on the page: another entry or one of the page's recipes.
 const pageRecipes = new Set((lib.v3?.recipes || []).map((r) => r.id));
 for (const [id, same] of Object.entries(lib.notShown || {})) if (!BY.has(id) || !(BY.has(same) || pageRecipes.has(same))) fail(`notShown ${id} -> ${same} names a missing entry`);

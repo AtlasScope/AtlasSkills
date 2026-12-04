@@ -20,7 +20,8 @@ export function AgentSupport({ only }: { only?: "plugin" }) {
           );
         })}
       </ul>
-      <p className="agents__key"><i className="led is-on" aria-hidden="true" /> install tested · <Link className="lic" href="/install">steps and test dates</Link></p>
+      {/* The key explains a lit LED, so it shows only while one is lit. */}
+      <p className="agents__key">{list.some((a) => a.tested) ? <><i className="led is-on" aria-hidden="true" /> install tested · <Link className="lic" href="/install">steps and test dates</Link></> : <>Not tested since Agent Kit became one plugin · <Link className="lic" href="/install">steps</Link></>}</p>
     </div>
   );
 }

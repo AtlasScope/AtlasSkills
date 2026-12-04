@@ -1,8 +1,8 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { listed, skills, kits, fixes, areas, copyText, copyLabel, kindLabel, skillInstall } from "./content";
+import { listed, skills, fixes, areas, getGroup, copyText, copyLabel, kindLabel, skillInstall } from "./content";
 import { promptDoc, skillDoc } from "./search";
-import { INSTALL_MESSAGE, kitInstallMessage, authEnabled } from "./site";
+import { INSTALL_MESSAGE, authEnabled } from "./site";
 import { STEPS } from "./start";
 import { LESSONS } from "./lessons";
 import type { Entry } from "./search";
@@ -15,17 +15,16 @@ const PAGES: { ref: string; title: string; href: string; summary: string; aka: s
   { ref: "start", title: "Start", href: "/start", summary: "A step-by-step first project with a coding agent, from nothing to a working app.", aka: "beginner tutorial guide new first time onboarding" },
   { ref: "learn", title: "Learn", href: "/learn", summary: "Short lessons on asking a coding agent for good work.", aka: "lessons tutorial guide course" },
   { ref: "prompts", title: "Prompts", href: "/prompts", summary: "The prompt library: commands, investigations, recipes and ways of working.", aka: "library browse all" },
-  { ref: "skills", title: "Skills", href: "/skills", summary: "Every skill, grouped by kit, with its source and license.", aka: "library browse all" },
-  { ref: "kits", title: "Kits", href: "/kits", summary: "The plugins that bundle the skills, each installable on its own.", aka: "plugins bundles packages" },
+  { ref: "skills", title: "Skills", href: "/skills", summary: "Every command in the plugin, grouped by what it is for.", aka: "library browse all commands plugin kits" },
   { ref: "fix", title: "Fix a problem", href: "/fix", summary: "Pick the symptom you see and get the prompts to try first, in order.", aka: "symptom broken debug troubleshoot" },
   // Saved lists live on the account page, which exists only when sign-in is configured (see the filter below).
   { ref: "collections", title: "Collections", href: "/account", summary: "Prompts and skills you saved, in your own lists.", aka: "saved starred favorites bookmarks account" },
   { ref: "mcp-setup", title: "Use the library from your agent", href: "/mcp-setup", summary: "Connect the MCP server so your agent can search and fetch prompts itself.", aka: "mcp server connect" },
-  { ref: "about", title: "About", href: "/about", summary: "Who makes Agent Kit, where the skills come from, and the credits.", aka: "credits authors license atlasscope" },
+  { ref: "about", title: "About", href: "/about", summary: "Who makes Agent Kit and how it is licensed.", aka: "credits authors license atlasscope" },
 ];
 
-// Pages, then kits and fixes, then prompts and skills: on a tie the earlier entry wins, so a query that is
-// exactly a page's name ("install", "kits") lands on the page. Each entry carries its full Copy text here; the
+// Pages, then fixes, then prompts and skills: on a tie the earlier entry wins, so a query that is
+// exactly a page's name ("install", "skills") lands on the page. Each entry carries its full Copy text here; the
 // index the browser downloads leaves the text out (paletteIndex), and each text is served on its own at
 // /search-copy/<kind>/<ref> (paletteCopy), so a phone pays for one prompt's text only when it previews or copies it.
 let built: Entry[] | null = null;
@@ -37,12 +36,6 @@ function entries(): Entry[] {
     kind: "page", ref: p.ref, title: p.title, summary: p.summary, href: p.href, meta: "Page",
     fields: [[lc(p.ref), 60], [lc(p.title), 40], [lc(p.aka), 25], [lc(p.summary), 10]],
     ...(p.ref === "install" ? { copy: { label: "Copy install message", text: INSTALL_MESSAGE, done: "Install message copied" } } : {}),
-  });
-  for (const k of kits) out.push({
-    kind: "kit", ref: k.name, title: k.title, summary: k.description, href: `/kits/${k.name}`,
-    meta: `Kit · v${k.version} · ${k.skills.length} ${k.skills.length === 1 ? "skill" : "skills"}`,
-    fields: [[lc(k.name), 60], [lc(k.name.replace(/-/g, " ")), 40], [lc("kit plugin"), 25], [lc(k.description), 10], [lc(k.skills), 3]],
-    copy: { label: "Copy install message", text: kitInstallMessage(k.name), done: `${k.name} install message copied` },
   });
   for (const f of fixes) out.push({
     kind: "fix", ref: f.slug, title: f.title, summary: `${f.prompts.length} prompts to try, in order.`, href: `/fix/${f.slug}`,
@@ -68,8 +61,8 @@ function entries(): Entry[] {
     copy: { label: copyLabel(p), text: copyText(p), done: `${copyLabel(p).replace(/^Copy /, "")[0].toUpperCase()}${copyLabel(p).replace(/^Copy /, "").slice(1)} copied` },
   });
   for (const s of skills) out.push({
-    ...skillDoc(s), href: `/skills/${s.name}`, meta: `Skill · ${s.kit}${s.credit ? ` · by ${s.credit.author}` : ""}`,
-    copy: { label: "Copy install command", text: skillInstall(s).any, done: "Install command copied" },
+    ...skillDoc(s), href: `/skills/${s.name}`, meta: `Skill · ${getGroup(s.group)!.title}`,
+    copy: { label: "Copy install command", text: skillInstall(s), done: "Install command copied" },
   });
   return (built = out);
 }

@@ -5,64 +5,16 @@
   },
   "plugins": [
     {
-      "name": "design-kit",
+      "name": "agent-kit",
       "source": {
         "source": "local",
-        "path": "./kits/design-kit/plugins/design-kit"
-      },
-      "policy": {
-        "installation": "AVAILABLE",
-        "authentication": "ON_INSTALL"
-      },
-      "category": "Design"
-    },
-    {
-      "name": "motion-kit",
-      "source": {
-        "source": "local",
-        "path": "./kits/motion-kit/plugins/motion-kit"
-      },
-      "policy": {
-        "installation": "AVAILABLE",
-        "authentication": "ON_INSTALL"
-      },
-      "category": "Design"
-    },
-    {
-      "name": "engineering-kit",
-      "source": {
-        "source": "local",
-        "path": "./kits/engineering-kit/plugins/engineering-kit"
+        "path": "./plugin"
       },
       "policy": {
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"
       },
       "category": "Engineering"
-    },
-    {
-      "name": "experience-architecture",
-      "source": {
-        "source": "local",
-        "path": "./kits/experience-architecture/plugins/experience-architecture"
-      },
-      "policy": {
-        "installation": "AVAILABLE",
-        "authentication": "ON_INSTALL"
-      },
-      "category": "Engineering"
-    },
-    {
-      "name": "working-style",
-      "source": {
-        "source": "local",
-        "path": "./kits/working-style/plugins/working-style"
-      },
-      "policy": {
-        "installation": "AVAILABLE",
-        "authentication": "ON_INSTALL"
-      },
-      "category": "Productivity"
     }
   ]
 }

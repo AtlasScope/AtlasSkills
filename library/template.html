@@ -172,7 +172,6 @@ pre.text { margin: 0; padding: 14px 16px; border-radius: 10px; background: var(-
 .facts dt { color: var(--ink-3); padding-right: 14px; }
 .facts dd { color: var(--ink-2); overflow-wrap: anywhere; }
 .facts code { font-family: var(--mono); font-size: 13px; }
-.closest { margin: 8px 0 0; font-size: 14px; color: var(--ink-2); }
 ol.steps { margin: 12px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; counter-reset: s; }
 ol.steps li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; align-items: start; font-size: 14px; color: var(--ink-2); }
 ol.steps li::before { counter-increment: s; content: counter(s); font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--c); width: 24px; height: 24px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--c) 45%, var(--line)); display: grid; place-items: center; }
@@ -245,7 +244,6 @@ const E = [...LIB.entries, ...(LIB.keen || []), ...V.recipes.map(r => ({ ...r, s
 const BY = Object.fromEntries(E.map(e => [e.id, e]));
 // An old link to a hidden entry opens what replaced it (an entry or a page recipe).
 const replacement = id => { for (let i = 0; i < 5 && !BY[id] && NOT_SHOWN[id] && typeof NOT_SHOWN[id] === "string"; i++) id = NOT_SHOWN[id]; return BY[id] ? id : null; };
-const CLOSEST = LIB.closest || {};
 function norm(s) { return s.toLowerCase().split("<")[0].replace(/,.*$/, "").replace(/\s+/g, " ").trim(); }
 const CMDIDX = {};
 E.forEach(e => { if (e.cmd) { const k = norm(e.cmd); if (!CMDIDX[k]) CMDIDX[k] = e.id; } });
@@ -258,8 +256,6 @@ V.promptCats.forEach(c => c.ids.forEach(id => { HOME[id] = ["prompt", c.key]; })
 const keenGroups = [...new Set((LIB.keen || []).map(k => k.group))];
 (LIB.keen || []).forEach(k => { HOME[k.id] = ["skill", "design"]; });
 V.skillGroups.forEach(g => g.ids.forEach(id => { HOME[id] = ["skill", g.key]; }));
-const OTHER_SKILLS = E.filter(e => (e.sec === "ecmd" || e.sec === "dcmd") && !HOME[e.id]);
-OTHER_SKILLS.forEach(e => { HOME[e.id] = ["skill", "other"]; });
 V.recipeGroups.forEach(g => g.ids.forEach(id => { HOME[id] = ["recipe", g.key]; }));
 const OLD_RECIPES = E.filter(e => e.sec === "recipe" && !HOME[e.id]);
 OLD_RECIPES.forEach(e => { HOME[e.id] = ["recipe", "older"]; });
@@ -339,17 +335,7 @@ function tried(e) {
   if (e.reviewed) return "Run on a real project, " + e.reviewed + ".";
   return null;
 }
-function needs(e) {
-  if (e.sec === "keen") return "The design-kit plugin.";
-  const b = e.badge || "";
-  if (/built into Claude Code/i.test(b)) return "Nothing. It's built into Claude Code.";
-  if (e.group === "Engineering kit") return "The engineering-kit plugin.";
-  if (/design-kit/.test(b)) return "The design-kit plugin.";
-  if (/motion-kit/.test(b)) return "The motion-kit plugin.";
-  if (/working-style/.test(b)) return "The working-style plugin.";
-  if (e.group === "Experience architecture") return "The experience-architecture plugin.";
-  return e.group + (b ? " (" + b + ")" : "") + ".";
-}
+const needs = () => "The Agent Kit plugin.";
 
 // Copy hands the agent everything it needs: the prompt, what it may change, what to bring back, when to stop.
 // library/build.mjs composes it with library/copy.mjs, the same code the website and its MCP server use, so the
@@ -392,8 +378,8 @@ window.addEventListener("popstate", fromHash);
 const SAYS = {};
 (LIB.front || []).forEach(([txt, ids]) => ids.forEach(id => { (SAYS[id] = SAYS[id] || []).push(txt); }));
 const lc = (...xs) => xs.flat().filter(Boolean).join(" ").toLowerCase();
-const FIELDS = e => [[lc(e.id), 60], [lc(e.t, e.cmd), 40], [lc(SAYS[e.id], whenOf(e)), 30], [lc(e.aka, e.tags, CLOSEST[e.id]), 22], [lc(whatOf(e), e.why, e.group), 10], [lc(e.p, e.ev, e.skip, (e.steps || []).map(s => s.join(" "))), 3]];
-const SEARCHABLE = E.filter(e => HOME[e.id] && HOME[e.id][1] !== "other");
+const FIELDS = e => [[lc(e.id), 60], [lc(e.t, e.cmd), 40], [lc(SAYS[e.id], whenOf(e)), 30], [lc(e.aka, e.tags), 22], [lc(whatOf(e), e.why, e.group), 10], [lc(e.p, e.ev, e.skip, (e.steps || []).map(s => s.join(" "))), 3]];
+const SEARCHABLE = E.filter(e => HOME[e.id]);
 const IDX = Object.fromEntries(SEARCHABLE.map(e => [e.id, FIELDS(e)]));
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const stem = w => w.length > 4 ? w.replace(/(ing|ed|es|s)$/, "") : w;
@@ -413,7 +399,7 @@ function searchList() {
     // A problem picked from the home page puts its own picks first, best first.
     if (frontRow && frontRow[1].includes(e.id)) { s += 500 - frontRow[1].indexOf(e.id) * 20; hit = words.length; return { e, i, s, hit }; }
     for (const [w, start] of words) { let best = 0; for (const [txt, wt] of f) if (txt.includes(w)) best = Math.max(best, start.test(txt) ? wt * 1.5 : wt); if (best) { hit++; s += best; } }
-    if (hit && HOME[e.id][1] !== "other") s += 15;
+    if (hit) s += 15;
     return { e, i, s, hit };
   }).filter(x => x.hit);
   const full = scored.filter(x => x.hit === words.length);
@@ -444,14 +430,9 @@ function item(e, opts = {}) {
     whenOf(e) ? h("p", { class: "it-when" }, h("b", {}, "Use it when: "), whenOf(e).replace(/^Use it (when )?/i, "").replace(/^./, c => c.toUpperCase()).replace(/([^.!?])$/, "$1.")) : null,
     e.steps && e.sec === "recipe2" && isSplit(e) && !e.copy ? h("p", { class: "how" }, "Run one step per message. Start a fresh chat for each investigation, and read the result before the next step.") : null,
     e.steps ? stepsList(e) : null,
-    CLOSEST[e.id] ? h("p", { class: "closest" }, "Agent Kit skill for the same job: ", cmdLink(CLOSEST[e.id])) : null,
     meta);
   if (open) node.append(more(e));
   return node;
-}
-function cmdLink(c) {
-  const id = findCmd(c);
-  return id && HOME[id] ? h("button", { type: "button", class: "linkbtn code", onclick: () => openItem(id) }, c) : h("code", {}, c);
 }
 function stepsList(r) {
   return h("ol", { class: "steps" }, r.steps.map(([ref, note]) => {
@@ -481,7 +462,7 @@ function more(e) {
 function whereName(e) {
   const [k, g] = HOME[e.id] || [];
   if (k === "prompt") return V.promptCats.find(c => c.key === g)?.title || "";
-  if (k === "skill") return g === "other" ? "Other people's skills" : V.skillGroups.find(x => x.key === g)?.title || "";
+  if (k === "skill") return V.skillGroups.find(x => x.key === g)?.title || "";
   return g === "older" ? "More design recipes" : V.recipeGroups.find(x => x.key === g)?.title || "";
 }
 const list = items => h("div", { class: "list" }, items.map(e => item(e)));
@@ -534,20 +515,13 @@ function renderPrompts(app) {
 
 function renderSkills(app) {
   const groups = V.skillGroups;
-  const railSecs = [["Agent Kit", groups.map(g => [g.key, g.title, skillGroupItems(g).length])], ["Other authors", [["other", "Other people's skills", OTHER_SKILLS.length]]]];
+  const railSecs = [["Agent Kit", groups.map(g => [g.key, g.title, skillGroupItems(g).length])]];
   if (!S.group) {
     return overview(app, "skill", "Skills", V.ledes?.skills || "", null,
-      [["Agent Kit", "Written for this kit, for people who direct the work and judge the result.", groups.map(g => [g.key, g.title, g.blurb, skillGroupItems(g).length])],
-       ["Other authors", "Skills by other people, in separate plugins you install yourself.", [["other", "Other people's skills", "Commands by other authors. Each names the Agent Kit skill for the same job, where there is one.", OTHER_SKILLS.length, true]]]]);
-  }
-  if (S.group === "other") {
-    const by = {}; OTHER_SKILLS.forEach(e => (by[e.group] = by[e.group] || []).push(e));
-    const order = Object.entries(by).sort((a, b) => b[1].filter(e => CLOSEST[e.id]).length - a[1].filter(e => CLOSEST[e.id]).length);
-    return page(app, "skill", railSecs, h("div", { class: "cathead" }, kicker("skill", "Other authors"), h("h1", {}, "Other people's skills"), h("p", {}, "These come from other authors. Agent Kit does not ship them; they are separate plugins and work if you have them installed. Where Agent Kit has its own skill for the same job, the item names it.")),
-      h("div", {}, order.map(([g, items]) => [h("h2", { class: "sub" }, g + " · " + items.length), list(items)])));
+      [["Agent Kit", "One plugin, every skill written for it, for people who direct the work and judge the result.", groups.map(g => [g.key, g.title, g.blurb, skillGroupItems(g).length])]]);
   }
   const g = groups.find(x => x.key === S.group); if (!g) return go("skills", null, false);
-  const head = h("div", { class: "cathead" }, kicker("skill", g.plugin ? g.plugin + " plugin" : "Nothing to install"), h("h1", {}, g.title), h("p", {}, g.blurb),
+  const head = h("div", { class: "cathead" }, kicker("skill", "Agent Kit plugin"), h("h1", {}, g.title), h("p", {}, g.blurb),
     g.head ? h("p", { class: "how" }, "Start with", copyBtn(g.head, g.head, g.head, "cmdchip"), "and say what you want.") : null);
   const body = g.keen ? h("div", {}, keenGroups.map(kg => [h("h2", { class: "sub" }, kg), list((LIB.keen || []).filter(x => x.group === kg))]), g.ids.length ? [h("h2", { class: "sub" }, g.idsTitle || "More"), list(listOf(g.ids))] : null) : list(listOf(g.ids));
   page(app, "skill", railSecs, head, body);

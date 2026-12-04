@@ -27,8 +27,7 @@ export function routeSample(data) {
   const prompt = pick(data.prompts, (p) => p.id === "PG01");
   const recipe = pick(data.prompts, (p) => p.steps && !p.replacedBy);
   const command = pick(data.prompts, (p) => p.sec === "ecmd" && !p.replacedBy);
-  const skill = pick(data.skills, (s) => s.name === "design");
-  const kit = pick(data.kits, (k) => k.name === "design-kit");
+  const skill = pick(data.skills, (s) => s.name === "keen");
   const fix = data.fixes?.[0];
   const step = STEPS[0], lesson = LESSONS[0];
   return [
@@ -46,9 +45,7 @@ export function routeSample(data) {
     recipe && { path: `/prompts/${recipe.slug}`, family: "prompt-detail", owner: "Prompt detail" },
     command && { path: `/prompts/${command.slug}`, family: "prompt-detail", owner: "Prompt detail" },
     { path: "/skills", family: "skills-browse", owner: "Skills" },
-    { path: "/kits", family: "skills-browse", owner: "Skills" },
     { path: `/skills/${skill.name}`, family: "skill-detail", owner: "Skill detail" },
-    { path: `/kits/${kit.name}`, family: "skill-detail", owner: "Skill detail" },
     { path: "/mcp-setup", family: "utility", owner: "Utility" },
     { path: "/about", family: "utility", owner: "Utility" },
     { path: "/privacy", family: "utility", owner: "Utility" },

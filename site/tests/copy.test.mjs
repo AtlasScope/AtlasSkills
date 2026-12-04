@@ -43,5 +43,6 @@ test("the portable page, its cheat sheet and the site give the same text and per
       compared++;
     }
   }
-  assert.ok(compared > 450, `only ${compared} comparisons`);
+  // More comparisons than prompts means both surfaces took part, however many entries the library has.
+  assert.ok(compared > data.prompts.length, `only ${compared} comparisons for ${data.prompts.length} prompts`);
 });

@@ -12,6 +12,6 @@ Examples of what to report:
 
 ## What a skill can and can't do
 
-A skill is written instructions. It runs with whatever permissions you've already given your coding agent: if your agent can edit files or run commands, a skill can ask it to. Most commands wait to be typed (unless you opt into automatic start for `/keen`, `/engineer`, or `/database` in Claude Code; `experience-architecture` and `fix-writing` can also be chosen by the agent), and the database prompts default to read-only, but your agent's permission settings are what actually enforce that. Review what an agent proposes before approving changes to production systems.
+A skill is written instructions. It runs with whatever permissions you've already given your coding agent: if your agent can edit files or run commands, a skill can ask it to. Every command waits to be typed, the plugin ships no hooks, and the database prompts default to read-only, but your agent's permission settings are what actually enforce that. Review what an agent proposes before approving changes to production systems.
 
 Every skill Agent Kit ships was written for it. None is copied from another author's repository, and none updates on its own.

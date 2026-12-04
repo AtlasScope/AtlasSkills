@@ -45,7 +45,7 @@ const handler = createMcpHandler(
 
     server.registerTool("get_skill", {
       title: "Get a skill",
-      description: "Return a skill's full SKILL.md with its author credit, license and install commands.",
+      description: "Return a skill's full SKILL.md with its group, license and install command.",
       inputSchema: z.object({ name: z.string().min(1).max(120) }),
       annotations: READ,
     }, async ({ name }) => {
@@ -98,7 +98,7 @@ const handler = createMcpHandler(
       const p = getPrompt(id) || getPromptById(id);
       if (!p) return text(`No recipe called "${id}". Use find_recipes to list them.`);
       if (!isRecipe(p)) return text(`"${id}" is not a recipe. Use get_prompt for it.`);
-      return text(recipeDetailMd(p, { promptMd, copyText, copyLabel, getPrompt, getSkill, skillLead, skillInstall: (n) => skillInstall(getSkill(n)!).any, siteUrl: SITE.url }));
+      return text(recipeDetailMd(p, { promptMd, copyText, copyLabel, getPrompt, getSkill, skillLead, skillInstall: (n) => skillInstall(getSkill(n)!), siteUrl: SITE.url }));
     });
   },
   {

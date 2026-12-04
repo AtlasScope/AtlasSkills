@@ -19,7 +19,7 @@ export default function Terms() {
       sections={[
         {
           id: "as-is", title: "Provided as is",
-          body: <p>The site, the kits, the skills and the prompts are provided as they are, without any warranty. We work to keep them accurate, but we can’t promise that an agent following them will produce a correct or safe result.</p>,
+          body: <p>The site, the plugin, its skills and the prompts are provided as they are, without any warranty. We work to keep them accurate, but we can’t promise that an agent following them will produce a correct or safe result.</p>,
         },
         {
           id: "licenses", title: "Licenses",

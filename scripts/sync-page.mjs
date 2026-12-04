@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// The AtlasScope page and its evidence contract live in Keen. Kits install separately, so a skill in another
-// kit that publishes to the page carries its own copy of these files rather than importing across plugins.
+// The AtlasScope page and its evidence contract live in Keen. A skill can be installed on its own, so another
+// skill that publishes to the page carries its own copy of these files rather than importing from Keen.
 //
 //   node scripts/sync-page.mjs <skill-dir>    copy Keen's page files into that skill (scripts/ and references/)
 //
@@ -10,7 +10,8 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-export const KEEN = "kits/design-kit/plugins/design-kit/skills/keen";
+export const SKILLS = "plugin/skills";
+export const KEEN = `${SKILLS}/keen`;
 export const FILES = ["scripts/worksheet.mjs", "scripts/evidence.mjs", "references/evidence.md"];
 
 /** Copy Keen's page files into a skill folder. Returns the files written, relative to the skill. */
@@ -28,11 +29,13 @@ export function syncPage(skillDir, root = repo) {
 /** Every copy of a page file outside Keen that differs from Keen's, with the command that fixes it. */
 export function drift(root = repo) {
   const out = [];
-  const kits = path.join(root, "kits");
+  const skills = path.join(root, SKILLS);
   const dirs = (p) => (fs.existsSync(p) ? fs.readdirSync(p, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name) : []);
-  for (const kit of dirs(kits)) for (const plugin of dirs(path.join(kits, kit, "plugins"))) for (const skill of dirs(path.join(kits, kit, "plugins", plugin, "skills"))) {
-    const rel = ["kits", kit, "plugins", plugin, "skills", skill].join("/");
+  for (const skill of dirs(skills)) {
+    const rel = `${SKILLS}/${skill}`;
     if (rel === KEEN) continue;
+    // Only a skill that carries the page program is a copy; another skill may have its own references/evidence.md.
+    if (!fs.existsSync(path.join(root, rel, "scripts/evidence.mjs"))) continue;
     for (const file of FILES) {
       const copy = path.join(root, rel, file);
       if (fs.existsSync(copy) && !fs.readFileSync(copy).equals(fs.readFileSync(path.join(root, KEEN, file)))) out.push(`${rel}/${file} differs from Keen's copy. Run: node scripts/sync-page.mjs ${rel}`);

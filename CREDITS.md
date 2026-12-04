@@ -1,10 +1,10 @@
 # Credits
 
-Agent Kit wrote all 17 of the skills it ships. It no longer ships skills by other authors; the people whose skills it used to carry are credited under "Inspired by" below.
+Agent Kit wrote all 14 of the skills it ships, and none of them calls or recommends another author's plugin. It no longer ships skills by other authors; the people whose skills it used to carry are credited under "Inspired by" below.
 
 ## Skills written for Agent Kit
 
-`/keen`, `/studio`, `/fix-writing`, `/design-setup`, `/motion`, `/engineer`, `/database`, `/engineering-setup`, the four experience-architecture skills (`diagnose`, `rethink`, `verify`, `walkthrough`), and the five working-style skills (`ceo`, `harsh-review`, `method`, `recommend`, `viewport-proof`). MIT, © AtlasScope.
+`/keen`, `/studio`, `/motion`, `/write`, `/experience`, `/traction`, `/engineer`, `/database`, `/shipshape`, `/ceo`, `/recommend`, `/harsh-review`, `/viewport-proof` and `/method`. MIT, © AtlasScope.
 
 ## Inspired by
 
@@ -22,7 +22,7 @@ Until version 2.0.0 the design kit shipped 35 skills by the authors below. They 
 | Paul Hudson | `swiftui-pro` | [twostraws/SwiftUI-Agent-Skill](https://github.com/twostraws/SwiftUI-Agent-Skill) |
 | Christopher Greer | `ux-writing` | [content-designer/ux-writing-skill](https://github.com/content-designer/ux-writing-skill) |
 
-Until version 2.0.0 the engineering kit shipped 14 skills by Matt Pocock, copied from his repository under the MIT license. They no longer ship with Agent Kit, and none of their text is in it. They showed what an engineering kit should cover, and they are worth installing from him. [What replaced what](kits/engineering-kit/README.md#what-replaced-what) lists the Agent Kit command for each.
+Until version 2.0.0 the engineering kit shipped 14 skills by Matt Pocock, copied from his repository under the MIT license. They no longer ship with Agent Kit, and none of their text is in it. They showed what an engineering kit should cover, and they are worth installing from him. [What replaced what](plugin/README.md#what-replaced-what) lists the Agent Kit command for each.
 
 | Author | Skills the engineering kit used to ship | Source |
 |---|---|---|
@@ -34,7 +34,7 @@ The view from orbit behind the homepage is computed in the browser from NASA ima
 
 ## Plugins by other authors
 
-Agent Kit does not ship these. `/keen` and `/studio` never call them. `/fix-writing` uses Humanizer, Sepia and slop-guard when they are installed, and the prompt library lists the others' commands for people who have them. Install them from their authors.
+Agent Kit does not ship these, and since version 3.0.0 nothing in it calls or recommends them. Before that, `/fix-writing` used Humanizer, Sepia and slop-guard when they were installed, and the prompt library listed the others' commands. They are credited here for what they showed was worth covering. Install them from their authors.
 
 | Plugin | Author | Source |
 |---|---|---|
@@ -47,4 +47,4 @@ Agent Kit does not ship these. `/keen` and `/studio` never call them. `/fix-writ
 | Vale | errata-ai | [errata-ai/vale](https://github.com/errata-ai/vale) |
 | slop-guard | Eric Tramel | [eric-tramel/slop-guard](https://github.com/eric-tramel/slop-guard) |
 
-engineering-kit's README also recommends [Trail of Bits' security skills](https://github.com/trailofbits/skills).
+The engineering kit's README and field guide also recommended [Trail of Bits' security skills](https://github.com/trailofbits/skills).

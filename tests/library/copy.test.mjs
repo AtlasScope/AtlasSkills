@@ -18,14 +18,18 @@ test("the portable page and its cheat sheet copy exactly what the library compos
   const copy = makeCopy(lib, page.data.keen);
   const items = new Map([...lib.entries, ...page.data.keen, ...lib.v3.recipes].map((e) => [e.id, e]));
   const shown = page.run("E.map((e) => [e.id, copyText(e)])");
-  assert.ok(shown.length > 200, `the page lists only ${shown.length} items`);
+  // Everything the library lists is on the page: its entries and recipes that are not hidden, and Keen's jobs.
+  const listed = [...lib.entries, ...lib.v3.recipes].filter((e) => !lib.notShown?.[e.id]);
+  assert.equal(shown.length, listed.length + page.data.keen.length, "the page lists a different number of items than the library");
   for (const [id, text] of shown) assert.equal(text, copy.text(items.get(id)), `the page's Copy for ${id} differs from library/copy.mjs`);
   // Each step of a recipe, copied on its own.
   const steps = page.run("V.recipes.flatMap((r) => r.steps.map(([ref]) => { const e = stepEntry(ref); return [r.id, ref, e ? stepText(e) : null]; }))");
   for (const [id, ref, text] of steps) if (text !== null) assert.equal(text, copy.step(ref), `${id} step ${ref}`);
   const md = fs.readFileSync(path.join(root, "library/dist/prompt-library.md"), "utf8");
   const blocks = [...md.matchAll(/^\*\*([A-Z]+\d+) · [^\n]*\n\n```text\n([\s\S]*?)\n```$/gm)];
-  assert.ok(blocks.length > 200, `the cheat sheet has only ${blocks.length} copy blocks`);
+  const inSheet = new Set(blocks.map(([, id]) => id));
+  const missing = lib.entries.filter((e) => !lib.notShown?.[e.id] && !inSheet.has(e.id)).map((e) => e.id);
+  assert.deepEqual(missing, [], "listed entries with no copy block in the cheat sheet");
   for (const [, id, text] of blocks) assert.equal(text, copy.text(items.get(id)), `the cheat sheet's text for ${id} differs from library/copy.mjs`);
 });
 
@@ -69,7 +73,7 @@ test("each kind of item copies its own format", () => {
   const composer = lib.composer;
   const one = (e) => makeCopy({ entries: [e], composer }).text(e);
   assert.equal(one({ id: "C", sec: "ecmd", t: "Engineer", cmd: "/engineer", p: "/engineer the login is slow" }), "/engineer");
-  assert.equal(one({ id: "D", sec: "dcmd", t: "Shape", cmd: "/impeccable shape", p: "/impeccable shape the billing page" }), "/impeccable shape the billing page");
+  assert.equal(one({ id: "D", sec: "dcmd", t: "Shape", cmd: "/studio", p: "/studio our colours and type" }), "/studio our colours and type");
   assert.equal(one({ id: "W", sec: "think", t: "Wait", p: "What would have to be true for this to fail?", ev: "ignored", mode: "read" }), "What would have to be true for this to fail?");
   const r = one({ id: "R", sec: "recipe", t: "Page", p: "Run these in order:\n1. /impeccable init", steps: [["/impeccable init", ""]] });
   assert.equal(r, `Run these in order:\n1. /impeccable init\n\n${RECIPE_FALLBACK}`);

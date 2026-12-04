@@ -83,7 +83,7 @@ for (const size of SIZES) {
     await explore(page).click();
     const drawer = page.getByRole("dialog", { name: "Explore Agent Kit" });
     await drawer.waitFor();
-    for (const name of ["Prompts", "Skills", "Kits", "Fix a problem", "New to coding agents?"]) assert.equal(await drawer.getByRole("link", { name: new RegExp(`^${name.replace("?", "\\?")}`) }).count(), 1, name);
+    for (const name of ["Prompts", "Skills", "Fix a problem", "New to coding agents?"]) assert.equal(await drawer.getByRole("link", { name: new RegExp(`^${name.replace("?", "\\?")}`) }).count(), 1, name);
     // An account entry at its foot for someone signed out.
     assert.equal(await drawer.getByRole("link", { name: "Create a free account" }).getAttribute("href"), "/sign-in?redirect_url=%2Finstall");
     await page.keyboard.press("Escape");

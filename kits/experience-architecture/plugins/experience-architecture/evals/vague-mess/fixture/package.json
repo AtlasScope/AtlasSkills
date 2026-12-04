@@ -1,6 +1,0 @@
-{
-  "name": "northwind-ops-fixture",
-  "private": true,
-  "scripts": { "dev": "next dev -p 3100", "build": "next build", "start": "next start -p 3100" },
-  "dependencies": { "next": "15.5.29", "react": "19.1.0", "react-dom": "19.1.0" }
-}

@@ -5,12 +5,12 @@ import { createRequire } from "node:module";
 import { demote, withAnchors, isReserved } from "../components/skills/detail/prose.ts";
 import { describe, sentences, isAgentSentence } from "../lib/search.ts";
 
-const { skills, kits } = createRequire(import.meta.url)("../content/generated.json");
+const { skills } = createRequire(import.meta.url)("../content/generated.json");
 
 test("describing a description keeps every sentence intact, and no lead is a trigger rule", () => {
   // lead, more and agent split the description's sentences between them: each sentence once, unchanged.
   const parts = (t) => sentences(t.trim()).filter(Boolean).sort();
-  for (const x of [...skills, ...kits]) {
+  for (const x of skills) {
     const { lead, more, agent } = describe(x.description);
     assert.deepEqual([lead, more, agent].flatMap(parts).sort(), parts(x.description), x.name);
     assert.ok(!lead || !isAgentSentence(lead), `${x.name}: lead is a trigger rule`);

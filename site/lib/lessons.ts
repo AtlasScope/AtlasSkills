@@ -12,11 +12,10 @@ export type Lesson = {
 };
 
 export const STARTER = {
-  kit: "design-kit",
   skills: [
     ["keen", "Describe what you want changed on a page in plain words. It picks the job that fits, says why, and checks the result in a browser."],
     ["studio", "Opens a page where you choose colours, type and buttons by looking at real options before anything changes."],
-    ["fix-writing", "Rewrites text that reads stiff, wordy or machine-written."],
+    ["write", "Checks, tightens or rewrites text that reads stiff, wordy or machine-written."],
   ] as [string, string][],
 };
 
@@ -83,17 +82,17 @@ export const LESSONS: Lesson[] = [
     title: "When a skill helps",
     idea: [
       "A skill is a set of instructions the agent loads for one kind of job, written by someone who does that job well. You call it by name, like /keen, and it brings checks and habits you’d otherwise have to type every time.",
-      "A plugin, which Agent Kit calls a kit, is a group of skills you install together. Start with design-kit and the three skills below. The rest of the catalog is there when you need it, not before.",
+      "A plugin is a group of skills you install together. Agent Kit is one plugin. Start with the three skills below. The rest are there when you need them, not before.",
       "A skill helps when the job has known pitfalls. Writing an empty-state message sounds simple, but good ones tell people what to do next, and /keen has a job for exactly that, called words. A one-line text change doesn’t need a skill.",
     ],
     terms: [
       ["Skill", "Reusable instructions for one kind of job. You call it with a slash, like /keen."],
-      ["Kit or plugin", "A group of skills you install in one step."],
+      ["Plugin", "A group of skills you install in one step."],
     ],
     action: {
       label: "Copy the request",
       text: "/keen write a friendlier message for when the reading list has no books yet",
-      note: "Needs design-kit, which step 4 of the guide installs.",
+      note: "Needs Agent Kit, which step 4 of the guide installs.",
     },
     expect: "The first line names the job /keen picked (likely words) and why. Delete every book and the new message shows, with a hint about what to do first.",
     wrong: ["/keen isn’t recognized.", "Start a new session in the project folder. Skills load when a session starts."],

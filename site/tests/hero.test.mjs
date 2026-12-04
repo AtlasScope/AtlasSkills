@@ -18,7 +18,7 @@ test("the homepage example is a routing case with the same first pick", () => {
 });
 
 test("the job the homepage names is in Keen's job table", () => {
-  const rows = read("kits/design-kit/plugins/design-kit/skills/keen/SKILL.md").split("\n");
+  const rows = read("plugin/skills/keen/SKILL.md").split("\n");
   const [skill, job] = HERO.example.pick.split(" ");
   assert.equal(skill, "keen");
   assert.ok(rows.some((l) => l.split("|")[1]?.trim() === `\`${job}\``), `Keen's job table has ${job}`);
