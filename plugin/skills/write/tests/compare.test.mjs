@@ -241,3 +241,15 @@ test('tighten checks: added filler is listed, not failed; a long inline run of i
   const run = 'These pages render per request: the home page, the news index, each news post, the roadmap, the class hub, and the patch notes for the current season.\n';
   assert.equal(tightenGates(run, run).density.length, 1);
 });
+
+test('command line: with --tighten a new long sentence is listed but does not fail the run', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'compare-test-'));
+  writeFileSync(join(dir, 'a.md'), 'The importer reads the file each night. It skips any row that has no date in it. It writes a line to the log for each row that it had to skip over.');
+  writeFileSync(join(dir, 'b.md'), 'The importer reads the file each night, skips any row that has no date in it, and writes a line to the log for each one of the rows that it had to skip over.');
+  const plain = run(['a.md', 'b.md'], { cwd: dir });
+  const tight = run(['a.md', 'b.md', '--tighten'], { cwd: dir });
+  assert.ok(JSON.parse(run(['a.md', 'b.md', '--json'], { cwd: dir }).stdout).added.some((f) => f.rule === 'long-sentence'));
+  assert.equal(plain.code, 1);
+  assert.equal(tight.code, 0);
+  assert.match(tight.stdout, /Tighten checks: all clear/);
+});

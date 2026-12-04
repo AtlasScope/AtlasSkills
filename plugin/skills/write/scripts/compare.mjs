@@ -391,6 +391,7 @@ words, clipped notes left in prose, linking phrases the edit added and list item
 are places to read again, not failures. Give the original as both files to list what it has itself.
 
 Exit codes: 0 nothing lost, altered or added   1 something to check   2 usage error
+With --tighten, a long sentence the edit added is listed to look at and does not change the exit code.
 `;
 
 export function run(argv, { cwd = process.cwd() } = {}) {
@@ -417,7 +418,9 @@ export function run(argv, { cwd = process.cwd() } = {}) {
     return { code: 2, stdout: '', stderr: `${err.message}\n` };
   }
   const result = compare(before, after, { terms, tighten });
-  const code = result.facts.lost.length || result.facts.altered.length || result.added.length || (result.gates && !result.gates.ok) ? 1 : 0;
+  // Under --tighten a long sentence is something to look at, not a failure, so it does not set the exit code.
+  const blocking = result.added.filter((f) => !(tighten && f.rule === 'long-sentence'));
+  const code = result.facts.lost.length || result.facts.altered.length || blocking.length || (result.gates && !result.gates.ok) ? 1 : 0;
   return { code, stdout: `${json ? JSON.stringify(result, null, 2) : renderCompare(result, paths)}\n`, stderr: '' };
 }
 
