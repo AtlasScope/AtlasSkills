@@ -5,8 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { analyse } from '../scripts/prose.mjs';
 import { compare } from '../scripts/compare.mjs';
 
-// The deliberately formulaic samples in validation/writing and their clean rewrites.
-const read = (name) => readFileSync(fileURLToPath(new URL(`../../../validation/writing/${name}`, import.meta.url)), 'utf8');
+// Deliberately formulaic samples and their clean rewrites, kept beside the tests so the skill folder is self-contained.
+const read = (name) => readFileSync(fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url)), 'utf8');
 const EXPECT = {
   'release-note': ['sales-language', 'staged-opener', 'bold-label-list', 'summary-closer', 'denied-contrast', 'emoji-heading', 'vague-attribution'],
   explainer: ['denied-contrast', 'reflexive-triad', 'colon-reveal', 'question-then-answer', 'signposting', 'stacked-hedge', 'title-case-heading'],

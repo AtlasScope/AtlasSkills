@@ -35,8 +35,12 @@ export function cleanInline(line) {
     return URL + (tail ? tail[0] : '');
   });
   s = s.replace(/\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b/g, URL);
-  s = s.replace(/<!--.*?-->/g, '');
-  s = s.replace(/<\/?[A-Za-z][^<>]*>/g, '');
+  // This strips markup so prose can be measured; it is not a sanitiser and its result is never rendered.
+  // Repeat until nothing changes, so removing one tag cannot leave another assembled from its neighbours.
+  for (let before = null; before !== s;) {
+    before = s;
+    s = s.replace(/<!--[\s\S]*?--!?>/g, '').replace(/<\/?[A-Za-z][^<>]*>/g, '');
+  }
   s = s.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&(?:[a-z]+|#\d+);/gi, ' ');
   s = s.replace(/(\*\*|__)(?=\S)(.+?)(?<=\S)\1/g, '$2');
   s = s.replace(/(?<![\w*])\*(?=\S)([^*]+?)(?<=\S)\*(?![\w*])/g, '$1');
@@ -146,9 +150,9 @@ export function parseMarkdown(source) {
       i = j;
       continue;
     }
-    if (/^\s*<!--/.test(raw) && !/-->/.test(raw)) {
+    if (/^\s*<!--/.test(raw) && !/--!?>/.test(raw)) {
       flush();
-      while (i < rows.length && !/-->/.test(rows[i])) i++;
+      while (i < rows.length && !/--!?>/.test(rows[i])) i++;
       skipped.htmlBlocks++;
       continue;
     }
