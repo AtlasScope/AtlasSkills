@@ -1,3 +1,4 @@
+import { Ticks } from "@/components/ui/Ticks";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { getPrompt, getSkill, getGroup, commandOf, copyText, copyLabel, kindOf, whatOf, type Prompt, type Skill } from "@/lib/content";
@@ -31,7 +32,7 @@ export function PromptRow({ p, n, best, action, as: H = "h3" }: { p: Prompt; n?:
         {p.fresh && <span className="best">New</span>}
       </p>
       <H className="prow__t"><Link className="stretch" href={`/prompts/${p.slug}`} translate={p.t.startsWith("/") ? "no" : undefined}>{p.t}</Link></H>
-      {whatOf(p) && <p className="prow__d">{whatOf(p)}</p>}
+      {whatOf(p) && <p className="prow__d"><Ticks text={whatOf(p)!} /></p>}
       <div className="prow__a">
         <Star kind="prompt" refId={p.id} title={p.t} />
         <CopyButton className={best ? "btn btn--sm card-copy card-copy--best" : "btn btn--sm card-copy"} text={copyText(p)} label={copyLabel(p).replace(/ (prompt|command|recipe)$/, "")} name={`${copyLabel(p)}: ${p.t}`} icon />
