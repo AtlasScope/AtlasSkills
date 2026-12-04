@@ -84,16 +84,43 @@ export function buildModel(root, { maxFiles } = {}) {
     if (imports.has(pf) && (r.componentFile || !r.source.startsWith('react-router'))) for (const f of closure(pf)) addTo(ownerOf, f, r.path);
   }
 
+  // A list that pulls in lists from other files (export const nav = [...base, ...admin]) takes their items, and what
+  // they could not read. A name still not found after that comes from outside the project or the call, and stays unread.
+  const listOf = (f, name, seen = new Set()) => {
+    const s = scans.get(f); const m = s?.navMeta?.[name];
+    const out = { items: [...(s?.navArrays?.[name] || [])], unread: [...(m?.unread || [])], pending: [], line: m?.line };
+    seen.add(f + '\0' + name);
+    for (const p of m?.pending || []) {
+      const b = bindings.get(f)?.get(p);
+      const t = b && b.file !== f ? scans.get(b.file) : null;
+      if (!t || !(t.navArrays[b.imported] || t.navMeta?.[b.imported]) || seen.has(b.file + '\0' + b.imported)) { out.pending.push(p); continue; }
+      const r = listOf(b.file, b.imported, seen);
+      for (const it of r.items) if (!out.items.some((d) => d.target === it.target && d.label === it.label)) out.items.push(it);
+      out.unread.push(...r.unread); out.pending.push(...r.pending);
+    }
+    return out;
+  };
   // nav config arrays imported by a component become that component's links; URL helpers resolve dynamic targets
   for (const [f, s] of scans) {
     for (const [local, b] of bindings.get(f) || []) {
-      const items = scans.get(b.file)?.navArrays?.[b.imported];
+      if (!scans.get(b.file)?.navArrays?.[b.imported] && !scans.get(b.file)?.navMeta?.[b.imported]) continue;
+      const nm = listOf(b.file, b.imported);
+      const items = nm.items.length ? nm.items : null;
+      const unreadWhy = [...nm.unread.map((u) => u.expr), ...nm.pending.map((p) => `...${p}`)];
+      if (!items && !unreadWhy.length) continue;
       const src = readSafe(f);
-      if (items && new RegExp(`\\b${local}\\b[\\s\\S]*?(href|to)\\s*=\\s*\\{`).test(src)) {
+      const hrefs = new RegExp(`\\b${local}\\b[\\s\\S]*?(href|to)\\s*=\\s*\\{`).test(src);
+      const use = src.match(new RegExp(`^(?!\\s*import\\b).*\\b${local}\\b`, 'm'));
+      // a list the file imports and uses without writing a link from it: the links are made somewhere this scan did not follow
+      if (!hrefs && b.file !== f && use && /<[A-Za-z]/.test(src) && !items) s.refs.push({ kind: 'nav-item', tag: null, target: null, expr: `${b.imported}: ${unreadWhy[0]}`.slice(0, 80), label: null, line: lineOf(src, use.index), via: `${rel(root, b.file)}:${nm.line || 1} (${b.imported})` });
+      if (hrefs) {
         // the importer may build each item's URL under a prefix: href={`/w/${ws}${item.path}`}
         const pm = src.match(/`((?:[^`$]|\$\{[^}]*\})*?)\$\{\s*\w+\.(?:path|href|to|url)\s*\}/);
         const prefix = pm ? pm[1].replace(/\$\{[^}]*\}/g, ':param').replace(/\/+$/, '') : '';
-        for (const it of items) s.refs.push({ kind: 'nav-item', tag: null, target: prefix && it.target?.startsWith('/') ? prefix + it.target : it.target, label: it.label, line: it.line, via: `${rel(root, b.file)}:${it.line} (${b.imported})` });
+        for (const it of items || []) s.refs.push({ kind: 'nav-item', tag: null, target: prefix && it.target?.startsWith('/') ? prefix + it.target : it.target, label: it.label, line: it.line, via: `${rel(root, b.file)}:${it.line} (${b.imported})` });
+        // part of the list is not written as a place: say so on the page that shows it, even when the links it does
+        // show are all read, so the page is not taken for shallower or deeper than the scan can know
+        if (unreadWhy.length) s.refs.push({ kind: 'nav-item', tag: null, target: null, expr: `${b.imported}: ${unreadWhy[0]}`.slice(0, 80), label: null, line: use ? lineOf(src, use.index) : 1, via: `${rel(root, b.file)}:${nm.line || 1} (${b.imported})` });
       }
     }
     for (const ref of s.refs) {

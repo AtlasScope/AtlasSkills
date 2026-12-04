@@ -17,6 +17,36 @@ function firstArg(text, start) {
   return { arg: text.slice(start, i).trim(), end: i };
 }
 
+const ITEM_RE = /\{[^{}]*?\b(href|to|path|url|pathname)\s*:\s*(['"`])(\/[^'"`]*)\2[^{}]*\}/g;
+
+// Index of the bracket that closes the one at `open`, skipping strings; the end of the text when it never closes.
+function closer(text, open) {
+  const pairs = { '[': ']', '(': ')', '{': '}' };
+  let depth = 0; let q = null;
+  for (let i = open; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '\\') i++; else if (c === q) q = null; continue; }
+    if (c === '"' || c === "'" || c === '`') { q = c; continue; }
+    if (pairs[c]) depth++;
+    else if (c === ']' || c === ')' || c === '}') { depth--; if (!depth) return i; }
+  }
+  return text.length;
+}
+
+// The statement that starts at `from`: up to a ; or a line break at the top level.
+function statementAt(text, from) {
+  let depth = 0; let q = null;
+  for (let i = from; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '\\') i++; else if (c === q) q = null; continue; }
+    if (c === '"' || c === "'" || c === '`') { q = c; continue; }
+    if ('([{'.includes(c)) depth++;
+    else if (')]}'.includes(c)) { if (!depth) return text.slice(from, i); depth--; }
+    else if (!depth && (c === ';' || (c === '\n' && !/^\s*[.?:+\-*&|]/.test(text.slice(i + 1, i + 40))))) return text.slice(from, i);
+  }
+  return text.slice(from);
+}
+
 function tagBefore(text, idx) {
   const lt = text.lastIndexOf('<', idx);
   const m = text.slice(lt, idx).match(/^<\s*([A-Za-z][\w.]*)/);
@@ -88,17 +118,76 @@ export function scanFile(file) {
   }
   for (const m of text.matchAll(/(?:window\.)?location\.href\s*=\s*([^;\n]+)/g)) add({ at: m.index, kind: 'location-assign', target: lit(m[1]), expr: lit(m[1]) ? null : m[1].trim().slice(0, 80) });
 
-  // exported/local arrays of nav items: const primaryNav = [{ label, to }, ...]
-  const navArrays = {};
+  // Lists of places: const primaryNav = [{ label, to }, ...], a function that builds or returns one, and a list put
+  // together from others (spread, concat). Each name gets the items written in it, then the items of every list it
+  // pulls in. What cannot be read (an item whose address is computed, a list passed in or imported) is kept in navMeta.
+  const ownItems = {}; const meta = {};
+  const itemsIn = (body, at) => [...body.matchAll(ITEM_RE)].map((x) => {
+    const lab = x[0].match(/\b(label|title|name|text)\s*:\s*['"`]([^'"`]+)['"`]/);
+    return { target: x[3], label: lab ? lab[2] : null, line: lineOf(text, at + x.index) };
+  });
+  const note = (name, body, at) => {
+    const m = meta[name] || (meta[name] = { spreads: [], unread: [], line: lineOf(text, at) });
+    for (const x of body.matchAll(/\.\.\.\s*([A-Za-z_$][\w$]*)\s*(?:\()?/g)) m.spreads.push(x[1]);
+    for (const x of body.matchAll(/(?:\b([A-Za-z_$][\w$]*)\s*|\])\.concat\(([^)]*)\)/g)) m.spreads.push(...(x[1] ? [x[1]] : []), ...x[2].split(',').map((a) => a.trim()).filter((a) => /^[A-Za-z_$][\w$]*(?:\(\))?$/.test(a)).map((a) => a.replace('()', '')));
+    for (const x of body.matchAll(/\b(?:href|to)\s*:\s*([^,}\n]+)/g)) {
+      const v = x[1].trim();
+      if (/^['"`]\//.test(v) || /^['"`](?:https?:|mailto:|tel:|#)/.test(v) || /^(?:string|number|boolean|null|undefined)\b/.test(v) || v === '') continue;
+      m.unread.push({ expr: `${x[0].split(':')[0].trim()}: ${v}`.slice(0, 60), line: lineOf(text, at + x.index) });
+    }
+    m.spreads = [...new Set(m.spreads.filter((n) => n !== name))];
+  };
   for (const m of text.matchAll(/(?:export\s+)?const\s+(\w+)\s*(?::[^=]+)?=\s*\[/g)) {
-    let depth = 0; let i = m.index + m[0].length - 1;
-    for (; i < text.length; i++) { const c = text[i]; if (c === '[') depth++; else if (c === ']') { depth--; if (!depth) break; } }
-    const body = text.slice(m.index, i);
-    const items = [...body.matchAll(/\{[^{}]*?\b(href|to|path|url|pathname)\s*:\s*(['"`])(\/[^'"`]*)\2[^{}]*\}/g)].map((x) => {
-      const lab = x[0].match(/\b(label|title|name|text)\s*:\s*['"`]([^'"`]+)['"`]/);
-      return { target: x[3], label: lab ? lab[2] : null, line: lineOf(text, m.index + x.index) };
-    });
-    if (items.length) navArrays[m[1]] = items;
+    const end = closer(text, m.index + m[0].length - 1);
+    const body = text.slice(m.index, end);
+    const items = itemsIn(body, m.index);
+    if (items.length) ownItems[m[1]] = items;
+    note(m[1], body, m.index);
+  }
+  // const joined = base.concat(extra)
+  for (const m of text.matchAll(/(?:export\s+)?const\s+(\w+)\s*(?::[^=]+)?=\s*(?=[A-Za-z_$][\w$]*\s*\.concat\(|\[\s*\]\s*\.concat\()/g)) note(m[1], statementAt(text, m.index + m[0].length), m.index + m[0].length);
+  // functions: function buildNav(role) { return [...] }, const getNav = () => [...], const getNav = (r) => { ... }
+  for (const m of text.matchAll(/(?:export\s+(?:default\s+)?)?(?:async\s+)?function\s+([a-z_$][\w$]*)\s*(?:<[^>(]*>)?\s*\(|(?:export\s+)?const\s+([a-z_$][\w$]*)\s*(?::[^=\n]*(?:=>[^=\n]*)?)?=\s*(?:async\s*)?(?=\(|[A-Za-z_$][\w$]*\s*=>)/g)) {
+    const name = m[1] || m[2];
+    let i = m.index + m[0].length;
+    let open = -1;
+    if (m[1]) {
+      i = closer(text, i - 1) + 1;
+      for (let j = i; j < text.length && j < i + 400; j++) {
+        if (text[j] !== '{') continue;
+        const prev = text.slice(i, j).trimEnd().slice(-1);
+        if (/[:<,|&(]/.test(prev)) { j = closer(text, j); continue; }
+        open = j; break;
+      }
+    } else {
+      if (text[i] === '(') i = closer(text, i) + 1; else i = Math.max(text.indexOf('=>', i), 0);
+      const arrow = text.slice(i).match(/^\s*(?::[^={;]*)?=>\s*/);
+      if (!arrow) continue;
+      open = i + arrow[0].length;
+    }
+    if (open < 0) continue;
+    const body = /[\[({]/.test(text[open]) ? text.slice(open, closer(text, open) + 1) : statementAt(text, open);
+    const items = itemsIn(body, open);
+    if (items.length) ownItems[name] = items;
+    if (items.length || /\b(?:href|to)\s*:|\.\.\.\s*[A-Za-z_$]|\.concat\(/.test(body)) note(name, body, open);
+  }
+  const navArrays = {}; const navMeta = {};
+  const expand = (name, seen) => {
+    const out = { items: [...(ownItems[name] || [])], unread: [...(meta[name]?.unread || [])], pending: [] };
+    seen.add(name);
+    for (const sp of meta[name]?.spreads || []) {
+      if (seen.has(sp)) continue;
+      if (ownItems[sp] || meta[sp]) { const r = expand(sp, seen); for (const it of r.items) if (!out.items.some((d) => d.target === it.target && d.label === it.label)) out.items.push(it); out.unread.push(...r.unread); out.pending.push(...r.pending); }
+      else out.pending.push(sp);
+    }
+    return out;
+  };
+  for (const name of new Set([...Object.keys(ownItems), ...Object.keys(meta)])) {
+    const r = expand(name, new Set());
+    // a list that pulls in others is only a menu when something in it is a place
+    if (!r.items.length && !r.unread.length) continue;
+    if (r.items.length) navArrays[name] = r.items;
+    navMeta[name] = { unread: r.unread, pending: [...new Set(r.pending)], line: meta[name]?.line };
   }
   // URL helper functions (lower-case names that return a path): export const ticketUrl = (id) => `/tickets/${id}`
   const urlHelpers = {};
@@ -136,7 +225,7 @@ export function scanFile(file) {
   // one entry of SECTIONS) is that function's list as far as the component rendering it is concerned.
   for (const [arr, items] of Object.entries(navArrays)) {
     if (new RegExp(`export\\s+const\\s+${arr}\\b`).test(text)) continue;
-    for (const m of text.matchAll(/export\s+(?:const|function)\s+([a-z]\w*)\b([^\n]*(?:\n(?!\S)[^\n]*)*)/g)) if (!navArrays[m[1]] && new RegExp(`\\b${arr}\\b`).test(m[2])) navArrays[m[1]] = items;
+    for (const m of text.matchAll(/export\s+(?:const|function)\s+([a-z]\w*)\b([^\n]*(?:\n(?!\S)[^\n]*)*)/g)) if (!navArrays[m[1]] && new RegExp(`\\b${arr}\\b`).test(m[2])) { navArrays[m[1]] = items; if (navMeta[arr]) navMeta[m[1]] = navMeta[arr]; }
   }
 
   // ---- state / ownership signals ----
@@ -151,6 +240,7 @@ export function scanFile(file) {
   return {
     refs,
     navArrays,
+    navMeta,
     urlHelpers,
     urlObjects,
     client: /^\s*['"]use client['"]/.test(text),
