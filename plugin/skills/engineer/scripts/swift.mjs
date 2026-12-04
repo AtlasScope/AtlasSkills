@@ -6,8 +6,9 @@
 //     that is not private or fileprivate can be named from other files
 //   - by a file in the same module, or by a file that imports that module (an internal declaration only through
 //     `@testable import`)
-// A module is known only from the Swift Package Manager layout (Sources/<Module>/ and Tests/<Module>/). Files in
-// an Xcode target folder have no module this can see; they are linked by name alone and the link says so.
+// A module is known from an Xcode project's target membership (xcode.mjs reads project.pbxproj; a file in two
+// targets is in both modules), else from the Swift Package Manager layout (Sources/<Module>/ and Tests/<Module>/).
+// A file neither places is linked by name alone, and the link says so.
 //   - a member declared directly inside an `extension` block links the files that call it as `.name`, but only when
 //     no other file in the repository declares a member of that name in any type, so the name alone settles it
 // Not seen: other members reached through a value (`client.fetch()` says nothing about the file that declares
@@ -19,8 +20,8 @@ export const SWIFT = /\.swift$/;
 const DECL = new Set(["class", "struct", "enum", "actor", "protocol", "typealias", "func", "macro", "extension"]);
 const KEYWORDS = new Set("associatedtype class deinit enum extension fileprivate func import init inout internal let open operator private precedencegroup protocol public rethrows static struct subscript typealias var break case catch continue default defer do else fallthrough for guard if in repeat return throw switch where while Any as await false is nil self Self super throws true try actor async some any final lazy weak unowned mutating nonmutating override required convenience dynamic indirect isolated nonisolated consuming borrowing package macro get set willSet didSet".split(" "));
 
-/** Swift source with comments and string contents blanked out, line for line. Nested block comments, multi-line and raw strings are handled; interpolated code inside a string is blanked with it. */
-export function swiftCode(src) {
+/** Swift source with comments and string contents blanked out, line for line. Nested block comments, multi-line and raw strings are handled; interpolated code inside a string is blanked with it. With keepStrings, string literals stay as they are and only comments are blanked. */
+export function swiftCode(src, { keepStrings = false } = {}) {
   let out = "", i = 0;
   const n = src.length;
   const blank = (s) => s.replace(/[^\n]/g, " ");
@@ -44,7 +45,7 @@ export function swiftCode(src) {
         if (!multi && src[j] === "\n") break; // an unterminated literal: stop at the line end
         j++;
       }
-      out += blank(src.slice(i, j)); i = j; continue;
+      out += keepStrings ? src.slice(i, j) : blank(src.slice(i, j)); i = j; continue;
     }
     out += c; i++;
   }
@@ -109,11 +110,18 @@ export function swiftModule(file) {
   return m ? m[1] : null;
 }
 
+/** The modules a file is compiled into: its Xcode targets (modules: Map from xcode.mjs xcodeModules), else the package layout; null when neither says. */
+export function modulesOf(file, modules = null) {
+  return modules?.get(file) || (swiftModule(file) ? [swiftModule(file)] : null);
+}
+
 /**
  * "uses" edges between Swift files: { kind, from: the declaring file, to: the file that names it, line, basis, names }.
  * scans: Map<file, swiftScan result>.
  */
-export function swiftEdges(scans) {
+export function swiftEdges(scans, { modules = null } = {}) {
+  const modsOf = (f) => modulesOf(f, modules);
+  const label = (list) => list.join("/");
   const byName = new Map();
   for (const [file, s] of scans) for (const d of s.decls) { if (!byName.has(d.name)) byName.set(d.name, []); byName.get(d.name).push({ file, ...d }); }
   // a member name one file declares in an extension and no other file declares as a member of anything
@@ -121,20 +129,20 @@ export function swiftEdges(scans) {
   for (const [file, s] of scans) for (const m of s.members || []) memberHome.set(m.name, (memberHome.has(m.name) && memberHome.get(m.name) !== file) || !m.extension || m.name.length < 6 ? null : file);
   const edges = [];
   for (const [user, s] of scans) {
-    const mine = swiftModule(user), imported = new Map(s.imports.map((x) => [x.module, x]));
+    const mine = modsOf(user), imported = new Map(s.imports.map((x) => [x.module, x]));
     const found = new Map();
     for (const [name, line] of s.names) {
       for (const d of byName.get(name) || []) {
         if (d.file === user) continue;
         // a function is used where it is called; its name alone is as likely an argument label
         if ((d.kind === "func" || d.kind === "macro") && !s.calls?.has(name)) continue;
-        const theirs = swiftModule(d.file);
+        const theirs = modsOf(d.file), shared = theirs && mine ? theirs.filter((m) => mine.includes(m)) : [];
         let basis;
-        if (theirs && mine !== theirs) {
-          const imp = imported.get(theirs);
+        if (theirs && !shared.length) {
+          const via = theirs.find((m) => imported.has(m)), imp = via && imported.get(via);
           if (!imp || (!imp.testable && !["public", "open", "package"].includes(d.access))) continue;
-          basis = `${imp.testable ? "@testable import" : "import"} ${theirs}`;
-        } else if (theirs) basis = `same module ${mine}`;
+          basis = `${imp.testable ? "@testable import" : "import"} ${via}`;
+        } else if (theirs) basis = `same module ${label(shared)}`;
         else if (!mine || P.dirname(user) === P.dirname(d.file)) basis = "matched by name; the module is not known from the layout";
         else continue;
         if (!found.has(d.file)) found.set(d.file, { kind: "uses", from: d.file, to: user, line, basis, names: [] });
@@ -146,11 +154,90 @@ export function swiftEdges(scans) {
     for (const [name, line] of s.memberUses || []) {
       const home = memberHome.get(name);
       if (!home || home === user || found.has(home)) continue;
-      const theirs = swiftModule(home);
-      if (theirs && mine !== theirs && !imported.has(theirs)) continue;
+      const theirs = modsOf(home);
+      if (theirs && !(mine && theirs.some((m) => mine.includes(m))) && !theirs.some((m) => imported.has(m))) continue;
       found.set(home, { kind: "uses", from: home, to: user, line, basis: "a member only that file declares", names: [{ imported: `.${name}`, local: name, line }] });
     }
     for (const e of found.values()) { e.basis = `names ${e.names.slice(0, 3).map((x) => x.imported).join(", ")}${e.names.length > 3 ? ` and ${e.names.length - 3} more` : ""}; ${e.basis}`; edges.push(e); }
   }
   return edges;
+}
+
+// ------------------------------------------------------------------------------- bodies, for survey.mjs
+
+const TOKEN = /#*"""[\s\S]*?"""#*|#*"(?:[^"\\\n]|\\.)*"#*|[A-Za-z_]\w*|\d[\w.]*|->|\S/g;
+const STOP = new Set(["func", "var", "let", "case", "init", "deinit", "subscript", "struct", "class", "enum", "actor", "protocol", "extension", "typealias", "}"]);
+const TYPE = new Set(["class", "struct", "enum", "actor", "extension", "protocol"]);
+
+/** Swift tokens with line numbers: identifiers, numbers, whole string literals and single punctuation. Comments are gone. */
+export function swiftTokens(src) {
+  const code = swiftCode(src, { keepStrings: true }), toks = [];
+  let line = 1, last = 0;
+  for (const m of code.matchAll(TOKEN)) {
+    for (let k = last; k < m.index; k++) if (code[k] === "\n") line++;
+    toks.push({ v: m[0], line });
+    for (const ch of m[0]) if (ch === "\n") line++;
+    last = m.index + m[0].length;
+  }
+  return toks;
+}
+
+/**
+ * Functions and initializers with a body, each with: name, line, endLine, the enclosing type (top-level class,
+ * struct, enum, actor or extension), its access, the body's tokens joined (for comparing copies), its size, and
+ * `forwards`: the receiver when the whole body is one call on it (`return try await inner.load(id)`), else null.
+ */
+export function swiftFunctions(src) {
+  const toks = swiftTokens(src), out = [];
+  const close = (k) => { let d = 0; for (let j = k; j < toks.length; j++) { const v = toks[j].v; if (v === "{" || v === "(" || v === "[") d++; else if (v === "}" || v === ")" || v === "]") { d--; if (!d) return j; } } return toks.length - 1; };
+  // the top-level types, by token range
+  const types = [];
+  for (let k = 0, depth = 0; k < toks.length; k++) {
+    const v = toks[k].v;
+    if (v === "{") { depth++; continue; }
+    if (v === "}") { depth--; continue; }
+    if (depth === 0 && TYPE.has(v) && toks[k + 1] && /^[A-Za-z_]/.test(toks[k + 1].v)) {
+      let j = k + 1;
+      while (j < toks.length && toks[j].v !== "{" && !(STOP.has(toks[j].v) && j > k + 1)) j++;
+      if (toks[j]?.v === "{") { const end = close(j); types.push({ kind: v, name: toks[k + 1].v, line: toks[k].line, from: j, to: end }); k = end; }
+    }
+  }
+  const typeAt = (k) => types.find((t) => k > t.from && k < t.to) || null;
+  for (let k = 0; k < toks.length; k++) {
+    const v = toks[k].v;
+    if (v !== "func" && v !== "init") continue;
+    if (v === "init" && toks[k - 1]?.v === ".") continue;
+    const name = v === "func" ? toks[k + 1]?.v : "init";
+    // the body is the first brace outside parentheses, unless the declaration ends first (a protocol requirement)
+    let j = k + 1, paren = 0;
+    for (; j < toks.length; j++) {
+      const t = toks[j].v;
+      if (t === "(" || t === "[") paren++;
+      else if (t === ")" || t === "]") paren--;
+      else if (!paren && t === "{") break;
+      else if (!paren && j > k + 1 && (STOP.has(t) || t === "@")) { j = -1; break; }
+    }
+    if (j < 0 || j >= toks.length) continue;
+    const end = close(j), body = toks.slice(j + 1, end).map((t) => t.v);
+    let access = "internal";
+    for (let b = k - 1; b >= 0 && b >= k - 6 && toks[b].line === toks[k].line; b--) { const t = toks[b].v; if (["private", "fileprivate", "internal", "package", "public", "open"].includes(t)) { access = t; break; } if (t === "}" || t === "{" || t === ";") break; }
+    // one call on a receiver: [return] [try[?!]] [await] [self .] recv . member ( ... )
+    let forwards = null, b = 0;
+    if (body[b] === "return") b++;
+    if (body[b] === "try") { b++; if (body[b] === "?" || body[b] === "!") b++; }
+    if (body[b] === "await") b++;
+    if (body[b] === "self" && body[b + 1] === ".") b += 2;
+    if (/^[a-z_]\w*$/.test(body[b] || "") && body[b + 1] === "." && /^\w+$/.test(body[b + 2] || "")) {
+      let c = b + 3;
+      while (body[c] === "." && /^\w+$/.test(body[c + 1] || "")) c += 2;
+      if (body[c] === "(") {
+        let d = 0, e = c;
+        for (; e < body.length; e++) { if (body[e] === "(") d++; else if (body[e] === ")") { d--; if (!d) break; } }
+        if (e === body.length - 1) forwards = body[b];
+      }
+    }
+    const type = typeAt(k);
+    out.push({ name, line: toks[k].line, endLine: toks[end].line, type: type ? { kind: type.kind, name: type.name, line: type.line } : null, access, body: body.join("\u0001"), size: body.length, forwards });
+  }
+  return out;
 }
