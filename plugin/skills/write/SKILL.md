@@ -56,25 +56,26 @@ Read `references/editing.md` before `tighten`, `references/plain-language.md` be
 
 ## How to edit
 
-The instrument finds patterns and measures outcomes. It cannot tell what a sentence is for, so an edit works
-unit by unit, in three passes. `references/editing.md` has the method, the order of work and worked examples.
+The instrument checks facts and shape; it cannot hear a sentence. So an edit runs in three passes: the rewrite
+is free to sound like a person and the check is strict about what was said. Method: `references/editing.md`.
 
 1. Ledger. Read for the point; if you cannot state it in one sentence, say so (for `check` that is the first
    finding; for an edit, ask). Then take each sentence, list item and heading in turn, note what it asserts and
    why, and mark it: says something, says it again, or says nothing. The ledger is private. Nothing from it
    appears in the rewrite or the reply.
-2. Rewrite. Cut what says nothing and the words that carry nothing. Split every sentence over 30 words or
-   chained on semicolons. Write clipped notes in running prose as the sentences a person would say, with the
-   fewest words. Say stiff phrases plainly. Leave the shape: headings, lists, bold labels and compact reference
-   items. Leave a sentence that already reads well in the writer's words.
+2. Rewrite. Work a paragraph or a list at a time, from what the block means, and write it as a careful
+   colleague would say it: subject first, the whole before its parts, one idea to a sentence, notes said as
+   sentences, plain words. Do not walk the original changing words. No "However" or "Therefore" at a join, no
+   inversions, no person the writer did not use. Keep headings, lists, code, links and bold labels; a bold
+   label before a dash fragment can become the subject of a real sentence.
 3. Check. Walk the ledger against the rewrite: every unit that said something is still there with the same
-   scope, strength, time, actor and reason, and nothing was added. Then run `compare` and clear what it reports.
+   scope, strength, time, actor, mood and reason, and nothing was added. Repair a slip by restoring the exact
+   word, not the whole sentence. Read it as if aloud and rebuild what you stumble on. Then run `compare`.
 
-A `tighten` must clear the checks `compare --tighten` reports: every fact kept; no more than a tenth longer,
-and longer only to finish clipped notes; the same headings, lists and labels with no list item grown; no
-sentence over 30 words; no clipped note left in running prose. Fix the edit and run it again until it says "all
-clear", three runs at most. Whatever still fails is named in the reply with the reason. Clearing the checks is
-not the job: an edit that leaves awkward text much as it was has failed too.
+`compare --tighten` has two checks an edit must clear: every fact kept, and the same headings, lists and bold
+labels. The rest it lists to look at: length, long sentences, notes left in prose, added linking phrases. Read
+each and fix what a reader would trip on; never bend a clear sentence to quiet one. Three runs at most, and
+the reply names what still fails. An edit that leaves awkward text much as it was has failed regardless.
 
 ## Run it
 
@@ -104,7 +105,7 @@ Plain English first, proof they can see, and one approval at most.
   Offer `tighten` or `plain` as the next step. Details (every finding by rule) go underneath.
 - `tighten`, `plain`, `voice`: what changed in two or three sentences. Then the table from `compare`: words,
   grade, longest sentence, score, before and after. Then "Facts: all N kept" or the list of what was lost, and
-  for `tighten` the checks: clear, or what still fails and why. Then anything the person must decide, batched.
+  for `tighten` the checks: clear, or what still fails, and anything listed to look at that you left, with why. Then anything the person must decide, batched.
   The rewritten text or the file path comes last, with nothing after it.
 
 Naming the job is the approval. Ask a question first only when the answer changes the edit: who the reader is for
