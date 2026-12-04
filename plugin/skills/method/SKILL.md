@@ -32,8 +32,6 @@ If the request names a job or clearly fits one row, run it straight through. If 
 ## Rules for every job
 
 - **Look before asking.** Anything the repository, its documents, its history or a public page can answer, look up. Ask the user only for what lives in their head: goals, preferences, limits, facts about their business. When you looked something up, say what you found in one line so they can correct it.
-- **One question at a time, with your answer attached.** Each question says what it decides, gives the answer you would pick and why in a sentence, and names the realistic alternative. The user should be able to reply "yes". Never send a list of questions in `pressure`; lists belong in the `ask` file meant for someone else.
-- **Earlier decisions first.** If the answer to one question would change or remove another, ask that one first.
 - **Plain English, point first.** Everything shown to the user leads with the conclusion and what it means for users, money, time or risk. File names, commands and line numbers go underneath, in a section they can skip.
 - **Say what you could not check.** A source you could not open, a claim you inferred, a step you could not verify: each is named as such. Do not round up.
 - **Files go where the repository already keeps that kind of file.** Look for an existing home (a research, decisions, docs or handoffs folder) and follow the target repo's `AGENTS.md` or `CLAUDE.md`. The reference files give a fallback path for when there is none.
@@ -42,25 +40,13 @@ If the request names a job or clearly fits one row, run it straight through. If 
 
 ## Instruments
 
-Four scripts do the mechanical checking. They need Node and nothing else, read only the file they are given, work offline, and exit 1 when they find problems. Run them from this skill's folder and fix what they report before handing anything back. Each prints its own usage when run with no arguments.
-
-| Script | Used by | What it catches |
-|---|---|---|
-| `scripts/check-questionnaire.mjs <file.md>` | `ask` | Two questions in one, leading wording, choices with no "Don't know" or "Other", overlapping ranges, questions that lean on context the reader lacks, no owner, no dated deadline |
-| `scripts/check-research.mjs <file.md> [--online]` | `research` | Claims with no source, citations of sources that are not listed, the same page counted twice, sources nobody can open, no primary source; tallies source types. `--online` also asks each link whether it still answers |
-| `scripts/make-walkthrough.mjs <steps.json> [--out <file.sh>] [--lint]` | `walk` | Builds the guided script. Refuses steps files that would print a secret, contain a pasted key, or save outside their own folder |
-| `scripts/check-agent-doc.mjs <file.md> [--root <dir>] [--max-lines <n>]` | `docs`, `retro` | Paths, scripts and commands that do not exist, rules that contradict or repeat each other, vague words with no test, length |
-
-The scripts find what can be counted. They cannot tell whether a source really says what the claim says, whether a question is worth asking, or whether two rules clash in different words. That reading is still yours, and each reference file lists what to check by eye.
+Run the checker your job's reference names, from this skill's folder, and fix what it reports before handing anything back. The scripts find what can be counted. They cannot tell whether a source really says what the claim says, whether a question is worth asking, or whether two rules clash in different words. That reading is still yours, and each reference file lists what to check by eye.
 
 ## Harness notes
 
 | Need | Claude Code | Codex | Cursor |
 |---|---|---|---|
 | One question with choices | The question tool, recommended answer listed first | A plain message ending in the single question | A plain message ending in the single question |
-| Opening web sources | Web fetch and search tools | The built-in web tool | The built-in web tool |
-| No web access | Say so before starting `research`, work from what is in the repository, and mark every outside claim `(unverified)` | Same | Same |
-| Running the walkthrough | Give the one command to paste into the user's terminal; you cannot type their passwords for them | Same | Same |
 
 ## Handing back
 

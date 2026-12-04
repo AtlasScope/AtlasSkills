@@ -66,6 +66,11 @@ State the conversion rate before with its range. Run `experiment.mjs plan` for t
 
 Removing a deceptive pattern may lower the measured rate. Report that as the true rate becoming visible, and look at refunds, cancellations and complaints alongside it.
 
+## Traps
+
+- The reading-level grade and the page checker see markup and word length. They cannot see layout or truth. A clean report is not a certificate.
+- Loss framing, social proof and defaults move behaviour less reliably than their reputations suggest, and each has replication caveats recorded in the sources below. Treat them as hypotheses to test on this product.
+
 ## Sources
 
 - Gourville, J. T. (2006). Eager sellers and stony buyers: Understanding the psychology of new-product adoption. *Harvard Business Review*, 84(6), 98-106. Why people overvalue what they have and sellers overvalue what they offer.

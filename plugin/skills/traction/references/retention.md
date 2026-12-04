@@ -59,6 +59,11 @@ Retention that depends on any of these is counted as a problem to fix. Report it
 
 The claim that small retention gains produce large profit gains comes from Reichheld and Sasser's 1990 article, widely quoted as a 5% cut in customer defections raising profits by 25% to 85%. The figures were modelled from a handful of service industries, and the 5% is five percentage points (for example, defections falling from 10% to 5%, a halving). Later work found long-standing customers are not reliably more profitable, and that Net Promoter Score, from the same author, did not predict growth better than other satisfaction measures. Use the direction (kept customers compound) and compute the value for this product from its own margin and churn. Do not quote the 25% to 85% range as a forecast.
 
+## Traps
+
+- Averages across all users hide retention. One blended "monthly active" number can rise while every cohort decays. Use cohorts.
+- New cohorts have few finished periods. Reading their unfinished weeks as drop-off invents a decline.
+
 ## Sources
 
 - Fader, P. S., & Hardie, B. G. S. (2007). How to project customer retention. *Journal of Interactive Marketing*, 21(1), 76-90. https://doi.org/10.1002/dir.20074
