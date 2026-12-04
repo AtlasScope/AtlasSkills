@@ -14,7 +14,7 @@ The change is on the branch releases come from.
 
 The release reached the place users use.
 
-- Evidence: the host's own deployment record for production naming this commit, with a finished state. Use the host's command-line tool or connector; a preview or staging deployment does not count.
+- Evidence: the host's own deployment record for production naming this commit, with a finished state. Use the host's command-line tool or connector; a preview or staging deployment does not count. When neither is reachable, the host often reports back to GitHub: read the merged commit's statuses and check runs (`gh api repos/OWNER/REPO/commits/SHA/status` and `.../check-runs`), since a host's status links its own deployment record even when the repository's deployments list is empty. Say that this is the host's report to GitHub, not its production list.
 - Where the product exposes its own version (a version endpoint, a build id in a page or header, a release tag), read it from the live address and compare it with the merged commit.
 - Check everything the release needed besides code: migrations applied, new settings present in production, background workers and scheduled jobs restarted on the new version, cached pages refreshed.
 - A deploy that is queued, building, cancelled, or finished for a different commit is not live. Say which.

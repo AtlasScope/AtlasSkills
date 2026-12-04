@@ -223,10 +223,11 @@ async function main(argv) {
   const envHere = existsSync(join(repo, '.env')) && !trackedSet.has('.env');
   const usesEnv = envHere || tracked.some((p) => /(^|\/)\.env\.[^/]+$/.test(p)) || ENV_READERS.some((d) => allDeps.has(d));
   if (usesEnv) wanted.push('.env');
-  if (pkgPaths.length) wanted.push('node_modules/x');
+  // Beside each package.json, where an install would put it: a web app in a subfolder has its own ignore file.
+  for (const p of pkgPaths) wanted.push(`${p.slice(0, -'package.json'.length)}node_modules/x`);
   if (tracked.some((p) => p.endsWith('.py'))) wanted.push('__pycache__/x.pyc');
   if (trackedSet.has('Cargo.toml')) wanted.push('target/x');
-  const unignored = wanted.filter((p) => !gitOk(repo, ['check-ignore', '-q', '--no-index', p])).map((p) => p.replace(/\/x.*$/, '/'));
+  const unignored = wanted.filter((p) => !gitOk(repo, ['check-ignore', '-q', '--no-index', p])).map((p) => p.replace(/\/x[^/]*$/, '/'));
   if (unignored.length) add(envHere && unignored.includes('.env') ? 'high' : 'medium', 'ignore-rules-missing', `Not ignored: ${unignored.join(', ')}`,
     envHere && unignored.includes('.env') ? 'A .env file is sitting in this folder and one `git add .` would commit it.' : 'Checked by asking git whether a file at each path would be ignored.');
   const licence = rootNames.find((n) => /^(licen[cs]e|copying|unlicense)(\.|-|$)/i.test(n));

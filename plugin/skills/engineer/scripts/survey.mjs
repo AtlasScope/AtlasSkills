@@ -251,7 +251,18 @@ export function measure(history, g, { paths = [], top = 10, maxCommitFiles = 40,
   const tested = new Set();
   for (const e of g.edges) if (isTest(e.to) && !isTest(e.from)) tested.add(e.from);
   const testStems = new Set([...history.tree].filter(isTest).map(stem));
-  const hasTest = (p) => tested.has(p) || testStems.has(stem(p));
+  // Python is outside the import graph: a test that imports a module by name refers to it.
+  const pyTested = new Set();
+  for (const t of history.tree) {
+    if (!/\.py$/i.test(t) || !isTest(t)) continue;
+    for (const m of (repo.read(t) || "").matchAll(/^[ \t]*(?:from[ \t]+([\w.]+)[ \t]+import[ \t]+([^\n#]+)|import[ \t]+([^\n#]+))/gm)) {
+      for (const name of `${m[1] || ""},${m[2] || ""},${m[3] || ""}`.split(",")) {
+        const mod = name.trim().split(/\s+as\s+/)[0].replace(/[()]/g, "").split(".").pop();
+        if (mod) pyTested.add(mod.toLowerCase());
+      }
+    }
+  }
+  const hasTest = (p) => tested.has(p) || testStems.has(stem(p)) || (/\.py$/i.test(p) && pyTested.has(P.basename(p).replace(/\.py$/i, "").toLowerCase()));
 
   // Measure 1: hotspots. How often it changes, times how much there is to understand.
   const weight = (f) => f.lines * (1 + f.meanDepth);
@@ -463,7 +474,7 @@ export function measure(history, g, { paths = [], top = 10, maxCommitFiles = 40,
   const dates = history.commits.map((c) => c.date).sort();
   return {
     scope: paths,
-    window: { since: history.since, commits: history.commits.length, counted: N, authors: allAuthors.size, oldest: dates[0] ?? null, newest: dates.at(-1) ?? null, excluded: excluded.map((c) => ({ sha: c.sha, files: c.files.length, subject: c.subject })) },
+    window: { since: history.since, commits: history.commits.length, counted: N, unsurveyedOnly: eligible.length - N, authors: allAuthors.size, oldest: dates[0] ?? null, newest: dates.at(-1) ?? null, excluded: excluded.map((c) => ({ sha: c.sha, files: c.files.length, subject: c.subject })) },
     files: { surveyed: files.size, changed: changed.length, skipped },
     options: { top, maxCommitFiles, minShared, minFanIn },
     lookFirst,
@@ -492,7 +503,7 @@ export function report(root, history, m, g) {
     `${m.window.excluded.length} commit(s) touching more than ${m.options.maxCommitFiles} files were left out of every count.`,
     `${m.files.surveyed} files surveyed${skipped ? `; not surveyed: ${skipped}` : ""}.`,
     moved ? "File sizes and the import graph come from the checkout, which differs from the surveyed revision (another commit, or uncommitted edits)." : "File sizes and the import graph come from the checkout, which matches the surveyed revision.",
-    "Each commit is one observed change set; squash merges hide the steps inside a pull request, and renames are not followed. Intricacy is indentation depth, which misreads dense one-line code as simple. Pass-through modules and duplicated names are heuristics: candidates to open, not verdicts.",
+    "Each commit is one observed change set; squash merges hide the steps inside a pull request, and renames are not followed. Line counts leave out blank lines, so they run a little under what a line counter reports. Intricacy is indentation depth, which misreads dense one-line code as simple. Pass-through modules and duplicated names are heuristics: candidates to open, not verdicts.",
     CANNOT_SEE,
   ].filter(Boolean).join(" ");
   const subjects = new Map();
@@ -530,7 +541,7 @@ export function toText(r) {
   const shown = (list, total) => (total > list.length ? `top ${list.length} of ${total}` : `${total}`);
   const w = r.window;
   out.push(`Survey of ${r.targets.join(", ")} · ${r.repository} at ${short(r.revision)} (first parent, since ${w.since}${w.oldest ? `: ${w.oldest.slice(0, 10)} to ${w.newest.slice(0, 10)}` : ""})`);
-  out.push(`${w.counted} of ${w.commits} commits counted${w.excluded.length ? ` (${w.excluded.length} touched more than ${r.options.maxCommitFiles} files and were left out: ${w.excluded.slice(0, 6).map((c) => short(c.sha)).join(", ")}${w.excluded.length > 6 ? ", ..." : ""})` : ""}; ${num(r.files.surveyed)} files surveyed, ${num(r.files.changed)} of them changed in the window.`);
+  out.push(`${w.counted} of ${w.commits} commits counted${w.unsurveyedOnly ? ` (${w.unsurveyedOnly} touched only files that are not surveyed, such as documents, images and lockfiles)` : ""}${w.excluded.length ? ` (${w.excluded.length} touched more than ${r.options.maxCommitFiles} files and were left out: ${w.excluded.slice(0, 6).map((c) => short(c.sha)).join(", ")}${w.excluded.length > 6 ? ", ..." : ""})` : ""}; ${num(r.files.surveyed)} files surveyed, ${num(r.files.changed)} of them changed in the window.`);
   out.push("", "Where to look first (ordered by how often the area changes times how tangled it is; the number only orders the list)");
   if (!r.lookFirst.length) out.push("  Nothing stands out in this window. Widen --since, or lower --min-shared for a young repository.");
   for (const e of r.lookFirst) {

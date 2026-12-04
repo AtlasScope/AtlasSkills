@@ -20,7 +20,7 @@ The user types `/engineer` and what is going on, in their own words. They may kn
 | Understand, map, or what would this change break | Trace the real path; say what a change would reach, what could break and what is unknown. | Nothing |
 | A symptom, a worry: why is it broken, slow, flaky | Reproduce or measure, weigh the explanations, find the cause. | Nothing in the project; experiments in throwaway copies |
 | A bug that keeps coming back, comes and goes, or "used to work" | The full hunt in `references/hunt.md`: make it fail on demand, shrink it, find the boundary, intervene. | Nothing in the project; experiments in throwaway copies |
-| Fix it | Diagnose as far as the fix needs, make the change, verify it. A bug fix starts with a test that fails for the right reason. | In-scope edits |
+| Fix it | Diagnose as far as the fix needs, make the change, verify it. A bug fix starts with a test that fails for the right reason; before calling the fix tested, run `scripts/redgreen.mjs` so the old code is seen failing it and the change passing it. | In-scope edits |
 | Build it test-first | One behavior at a time: a failing test, the plainest code that passes, tidy (`references/test-first.md`). | In-scope edits |
 | Improve: simplify, refactor, speed up | Find the friction in one real change, make the smallest improvement that removes it, keep behavior identical. | In-scope edits |
 | Where should we refactor, or untangle the whole codebase | Survey for where change is costly, list the problems, group them under the few fixes that remove them, and do the ones they choose (`references/restructure.md`). | Nothing until they choose; then in-scope edits |
@@ -63,6 +63,8 @@ Seven scripts, Node only: run `node <skill-dir>/scripts/<script>` from inside th
 - `bisect.mjs --good <rev> --bad <rev> --run "<cmd>"`: the first commit where the command starts failing, found in a throwaway clone. Checks that good passes and bad fails before it starts, skips commits that cannot be tested, and names the candidates when it cannot narrow to one.
 - `redgreen.mjs --run "<test cmd>"`: runs the changed tests on the old code, where they must fail, and on the change, where they must pass. Says when a test passes without the change, and when the failure was not an assertion.
 - `survey.mjs [path...]`: the whole repository ranked by where change is expensive: files that change often and are intricate, files that change together with nothing connecting them, import cycles, shaky foundations, pass-through modules, duplicates. Ends with where to look first. Reads only.
+
+The copies `case.mjs`, `repeat.mjs`, `bisect.mjs` and `redgreen.mjs` make hold tracked files only. When the command needs installed dependencies, pass `--link node_modules` (or the project's virtual environment; `"link"` in a case file), and call the test runner the project installed, since a launcher such as `npx` downloads one when it finds none.
 
 The scripts that run commands withhold environment variables with credential-like names (tokens, keys, passwords, database addresses) and take credentials out of reported output. Pass `--with-secrets` (or `"env": "inherit"` in a case file) only when the command needs them and the person has agreed.
 

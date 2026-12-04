@@ -110,3 +110,16 @@ test("test files are recognised by name, and load failures by their messages, ac
   assert.deepEqual(parseArgs(["--tests", "a.test.js", "b.test.js", "--base", "main", "--run", "npm test"]), { link: [], copy: [], tests: ["a.test.js", "b.test.js"], base: "main", run: "npm test" });
   assert.throws(() => parseArgs(["--tests", "--run", "x"]), /at least one path/);
 });
+
+test("a green run that never reached a check is reported as could not run, with the way to bring dependencies in", () => {
+  // What a JavaScript project prints when the throwaway copy has no node_modules: both runs stop before any test.
+  const missing = { exit: 1, stdout: "", stderr: "Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'vitest' imported from /copy/vitest.config.mts" };
+  const r = classify(missing, missing);
+  assert.equal(r.outcome, "green-not-evidence");
+  assert.equal(r.proved, false);
+  assert.match(r.text, /could not run/);
+  assert.match(r.text, /--link node_modules/);
+  assert.doesNotMatch(r.text, /does not make it pass yet/);
+  // a real failed check with the change is still "fails with the change"
+  assert.equal(classify({ exit: 0 }, { exit: 1, stderr: "AssertionError: 1 !== 2" }).outcome, "fails-with-change");
+});

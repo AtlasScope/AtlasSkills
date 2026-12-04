@@ -5,7 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { tokenize, importsOf, buildGraph, query, report, relations } from "../scripts/structure.mjs";
+import { tokenize, importsOf, buildGraph, query, report, relations, toText, entryOf } from "../scripts/structure.mjs";
 import { assemble } from "../scripts/bundle.mjs";
 
 const git = (dir, ...args) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", ...args], { cwd: dir, encoding: "utf8" });
@@ -207,4 +207,32 @@ test("--symbol finds CommonJS consumers by the name require() is bound to, and C
   assert.deepEqual(uses("wrap.cjs", "wrap"), [["uses-wrap.cjs", [2]]]);
   assert.deepEqual(uses("wrap.cjs", "trim"), [["uses-wrap.cjs", [2]]]);
   assert.deepEqual(uses("whole.cjs", "pad"), [["uses-whole.cjs", [2]]]);
+});
+
+test("the consumers heading counts files apart from references, so a file that refers twice is one consumer", (t) => {
+  const dir = fixture({
+    "lib/routes.ts": "export const routes = { home: () => '/' };\nexport function parse() {}\n",
+    "a.ts": 'import { routes } from "./lib/routes";\nimport { parse } from "./lib/routes";\nexport const a = [routes, parse];\n',
+    "b.ts": 'import { routes } from "./lib/routes";\nexport const b = routes;\n',
+  });
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const g = buildGraph(dir);
+  const r = report(g, query(g, ["lib/routes.ts"]));
+  assert.equal(r.consumers.length, 3);
+  assert.match(toText(r), /Consumers: who depends on it \(2 files, 3 references\)/);
+  assert.match(toText(report(g, query(g, ["b.ts"]))), /Dependencies: what it depends on \(1\)/);
+});
+
+test("a Next.js route under src/app is an entry point when next.config sits beside src, in the root or in a subfolder", (t) => {
+  const dir = fixture({
+    "web/next.config.ts": "export default {};\n",
+    "web/src/app/(account)/members/page.tsx": "export const metadata = { title: 'Members' };\nexport default function Page() { return null; }\n",
+    "web/src/lib/app/page.tsx": "export const x = 1;\n",
+    "other/src/app/page.tsx": "export default function Page() { return null; }\n",
+  });
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const g = buildGraph(dir);
+  assert.deepEqual(entryOf(g.repo, "web/src/app/(account)/members/page.tsx"), { framework: "Next.js App Router", kind: "page", route: "/members" });
+  assert.equal(entryOf(g.repo, "other/src/app/page.tsx"), null, "no next.config for that folder");
+  assert.equal(entryOf(g.repo, "web/src/lib/app/page.tsx"), null, "an app folder that is not the router root");
 });

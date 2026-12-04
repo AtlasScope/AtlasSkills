@@ -78,6 +78,8 @@ export function notACheck({ exit, error, stdout = "", stderr = "" }) {
 export function classify(red, green) {
   const passed = (r) => r.exit === 0 && !r.error;
   const ended = (r) => r.error ?? (r.signal ? `stopped by ${r.signal}` : `exit ${r.exit}`);
+  const stuck = passed(green) ? null : notACheck(green);
+  if (stuck) return { outcome: "green-not-evidence", proved: false, why: stuck, text: `Not proved: the run with the change could not run as far as a check (${ended(green)}). It looks like ${stuck.reason}${stuck.line ? `: "${stuck.line}"` : ""}. The copies hold tracked files only, so installed dependencies are missing unless they are brought in: run it again with --link node_modules (or the ignored folder the tests need, such as a virtual environment), and call the test runner from there rather than through a launcher that would download one.` };
   if (!passed(green)) return { outcome: "fails-with-change", proved: false, text: `Not proved: the test fails with the change (${ended(green)}), so the change does not make it pass yet.${passed(red) ? " It passes without the change, so the change may be what breaks it." : ""}` };
   if (passed(red)) return { outcome: "passes-without-change", proved: false, text: "Not proved: the test passes without the change, so it does not test it. It would stay green if the change were reverted." };
   const why = notACheck(red);

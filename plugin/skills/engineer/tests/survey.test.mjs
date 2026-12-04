@@ -169,3 +169,35 @@ test("the command: stable JSON, a readable report with its limits, and evidence 
   const b = assemble([{ file: path.join(dir, "survey.json"), text: one, base: dir }], { title: "survey", now: new Date("2026-12-01T00:00:00Z") });
   assert.ok(b.observations.some((o) => o.id === "survey.h1"));
 });
+
+test("the heading accounts for every commit read: counted, too broad, and touching only files that are not surveyed", () => {
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "engineer-survey-count-")));
+  try {
+    run(dir, "dana", "init", "-q", "-b", "main");
+    commit(dir, "dana", "start", { "src/a.js": "export const a = 1;\n", "README.md": "# one\n" });
+    commit(dir, "dana", "code", { "src/a.js": "export const a = 2;\n" });
+    commit(dir, "dana", "words only", { "README.md": "# two\n" });
+    commit(dir, "dana", "words again", { "README.md": "# three\n" });
+    const r = survey(dir, { since: "5 years" });
+    assert.equal(r.window.commits, 4);
+    assert.equal(r.window.counted, 2);
+    assert.equal(r.window.unsurveyedOnly, 2);
+    const head = toText(r).split("\n")[1];
+    assert.match(head, /^2 of 4 commits counted \(2 touched only files that are not surveyed, such as documents, images and lockfiles\)/);
+    assert.match(toText(r), /Line counts leave out blank lines/);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("a Python module that a test imports by name is not reported as having no test", () => {
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "engineer-survey-py-")));
+  try {
+    run(dir, "dana", "init", "-q", "-b", "main");
+    const body = (n) => ["def read(rows):", ...Array.from({ length: 30 }, (_, i) => `${"    ".repeat(1 + (i % 5))}if rows > ${i + n}: rows -= ${i}`), "    return rows", ""].join("\n");
+    commit(dir, "dana", "start", { "scripts/load/holdings_read.py": body(0), "scripts/load/orphan_read.py": body(0), "tests/test_layouts.py": "from datetime import date\nimport holdings_read as hr\n\ndef test_it():\n    assert hr.read(1) == 1\n" });
+    for (let i = 1; i <= 3; i++) commit(dir, "dana", `change ${i}`, { "scripts/load/holdings_read.py": body(i), "scripts/load/orphan_read.py": body(i) });
+    const r = survey(dir, { since: "5 years" });
+    const spot = (p) => r.hotspots.find((h) => h.path === p);
+    assert.equal(spot("scripts/load/holdings_read.py").tested, true);
+    assert.equal(spot("scripts/load/orphan_read.py").tested, false);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

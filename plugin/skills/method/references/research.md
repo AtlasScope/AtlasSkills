@@ -47,6 +47,7 @@ Date: <YYYY-MM-DD>
 - <A claim supported twice.> [S2] [S3]
 - (inference) <Something you concluded that no source states outright, and what it follows from.>
 - (unverified) <Something plausible you could not confirm.>
+- (observed) <Something you read in the project's own files or ran here, with the file or command. A project file is not a source a reader can open, so it gets this mark instead of an `[S#]`.>
 
 ## Disagreements
 
@@ -62,7 +63,7 @@ Date: <YYYY-MM-DD>
 - [S2] secondary | <...>
 ```
 
-Rules the checker enforces: every line under Answer and Findings carries at least one `[S#]` or starts with `(inference)`, `(assumption)` or `(unverified)`; every `[S#]` is listed under Sources; every source has a full link, a DOI or an ISBN; no page is listed twice; at least one source is primary.
+Rules the checker enforces: every line under Answer and Findings carries at least one `[S#]` or starts with `(inference)`, `(assumption)`, `(unverified)` or `(observed)`; every `[S#]` is listed under Sources; every source has a full link, a DOI or an ISBN; no page is listed twice; at least one source is primary.
 
 ## Check it
 

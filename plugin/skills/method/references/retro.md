@@ -34,7 +34,7 @@ The user invokes this after a session that cost more than it should have: repeat
 
    Reject any change that amounts to "remember to". If a problem has no change worth making, say so; not every problem earns one.
 6. **Write each change so it can be applied.** The file, the exact text or code, who applies it, and how to tell it worked (ideally by replaying the failing moment).
-7. After the user says yes, make the changes. Run `node scripts/check-agent-doc.mjs <file>` on any agent document you edited, and confirm you did not introduce a contradiction or a dead path.
+7. After the user says yes, make the changes. Run `node scripts/check-agent-doc.mjs <file>` on any agent document you edited, and confirm you did not introduce a contradiction or a dead path. The checker resolves links and paths from the file's own folder, so run it on the file where it lives: a copy checked from a temporary folder reports paths as missing that are fine. Before the yes, a proposed edit is read by eye; say the checker has not run on it yet.
 
 ## What comes back
 

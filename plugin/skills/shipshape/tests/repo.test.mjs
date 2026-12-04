@@ -174,3 +174,18 @@ test('a branch whose merge commit carries its own change is not called equivalen
   const eq = get(r, 'branches-equivalent');
   assert.ok(!eq || !eq.items.some((i) => /feature\/merge-only/.test(i)));
 });
+
+test('node_modules is checked beside each package.json, not at a top level that has none', () => {
+  // A Python project with its web app in a subfolder: web/.gitignore covers web/node_modules and there is no root package.json.
+  const nested = makeRepo(`${tempDir()}/nested`);
+  nested.write('.gitignore', '__pycache__/\n');
+  nested.write('app.py', 'print(1)\n');
+  nested.write('web/package.json', '{"name":"web","private":true}\n');
+  nested.write('web/.gitignore', 'node_modules/\n');
+  nested.commit('start');
+  assert.equal(get(runJson('repo.mjs', ['--repo', nested.dir, '--no-history']), 'ignore-rules-missing'), undefined);
+  // The same layout with nothing ignoring it names the folder that is exposed.
+  nested.write('web/.gitignore', 'dist/\n');
+  nested.commit('drop the rule');
+  assert.match(get(runJson('repo.mjs', ['--repo', nested.dir, '--no-history']), 'ignore-rules-missing').title, /Not ignored: web\/node_modules\/$/);
+});

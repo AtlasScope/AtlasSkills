@@ -990,8 +990,9 @@ export function entryOf(repo, file) {
   if (!m) return null;
   for (let i = parts.length - 2; i >= 0; i--) {
     if (parts[i] !== "app") continue;
-    const base = parts.slice(0, i).join("/");
-    const hasNext = repo.files.some((f) => f.startsWith(base ? base + "/" : "") && /^next\.config\.[mc]?[jt]s$/.test(f.slice(base ? base.length + 1 : 0)));
+    // the router root is <project>/app or <project>/src/app; next.config sits in <project>
+    const project = parts.slice(0, parts[i - 1] === "src" ? i - 1 : i).join("/");
+    const hasNext = repo.files.some((f) => f.startsWith(project ? project + "/" : "") && /^next\.config\.[mc]?[jt]s$/.test(f.slice(project ? project.length + 1 : 0)));
     if (!hasNext) continue;
     const route = "/" + parts.slice(i + 1, -1).filter((s) => !/^\(.*\)$/.test(s) && !s.startsWith("@")).join("/");
     return { framework: "Next.js App Router", kind: m[1], route };
@@ -1154,8 +1155,10 @@ export function toText(r) {
   out.push(`Structure of ${r.targets.join(", ")}${r.symbol ? ` · symbol ${r.symbol} (defined at ${r.defined.join(", ")})` : ""} · ${r.repository} at ${head}`);
   const plain = (x) => (x.kind === "generates" ? `${x.from} generates ${x.to}` : `${x.to} ${KIND_WORDS[x.kind]} ${x.from}`);
   const row = (x) => `  [${x.id}] ${x.kind.padEnd(10)} ${plain(x)}  · ${loc(x)}${x.basis ? `  (${x.basis})` : ""}${x.uses?.length ? `  used on line ${x.uses.join(", ")}` : ""}`;
-  const section = (title, list) => {
-    out.push("", `${title} (${list.length})`);
+  const section = (title, list, other) => {
+    // one file can refer several times; say how many files, so the number is not read as a file count
+    const files = new Set(list.map(other)).size;
+    out.push("", `${title} (${files === list.length ? list.length : `${files} file${files === 1 ? "" : "s"}, ${list.length} references`})`);
     if (!list.length) { out.push("  none found"); return; }
     // one row per file pair for mentions: a test that names a path eight times is one relationship
     const more = new Map(), shown = [];
@@ -1170,8 +1173,8 @@ export function toText(r) {
     if (sorted.length > lim) out.push(`  ... ${sorted.length - lim} more (--limit or --json)`);
   };
   for (const x of r.entries || []) out.push(`Entry point: ${x.framework} serves ${x.path} as its ${x.kind} for ${x.route}. The framework calls it, so files rarely import it.`);
-  section("Consumers: who depends on it", r.consumers);
-  section("Dependencies: what it depends on", r.dependencies);
+  section("Consumers: who depends on it", r.consumers, (x) => (x.kind === "generates" ? x.from : x.to));
+  section("Dependencies: what it depends on", r.dependencies, (x) => (x.kind === "generates" ? x.to : x.from));
   out.push("", `Side effects when it runs (${r.effects.length})`);
   if (!r.effects.length) out.push("  none found in JS/TS code");
   for (const x of r.effects.slice(0, lim)) out.push(`  ${x.kind.padEnd(8)} ${x.path}:${x.line}${x.target ? ` -> ${x.target}` : ""}${x.detail ? ` (${x.detail})` : ""}  ${x.text}`);

@@ -87,3 +87,10 @@ test('CLI: exit codes, summary lines and JSON', () => {
   assert.equal(spawnSync('node', [script, '--nope']).status, 2);
   assert.equal(JSON.parse(spawnSync('node', [script, path.join(dir, 'good.md'), '--json'], { encoding: 'utf8' }).stdout).sources, 2);
 });
+
+test('a fact read in the project itself is marked (observed) with its file, and counts as marked, not unsupported', async () => {
+  const r = await checkLedger(HEAD + '## Findings\n\n- A record has a title and a decision. [S1]\n- (observed) docs/decisions/0001.md has no status line.\n' + SOURCES);
+  assert.equal(r.findings.filter((f) => f.level === 'problem').length, 0);
+  assert.deepEqual([r.claims, r.supported, r.marked], [2, 1, 1]);
+  assert.match(r.findings.find((f) => f.kind === 'marked').message, /^\(observed\)/);
+});
