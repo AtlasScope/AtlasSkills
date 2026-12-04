@@ -96,6 +96,15 @@ export default function DesignSystem() {
           <CopyButton text="Copied from the design-system page" />
         </div>
         <div className="ds-row">
+          <button className="iconbtn" type="button" aria-label="Close"><svg className="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+          <div className="seg" role="group" aria-label="Kind">
+            <button type="button" aria-pressed="true">All <span className="seg__n">412</span></button>
+            <button type="button" aria-pressed="false">Prompts</button>
+            <button type="button" aria-pressed="false">Skills</button>
+          </div>
+          <button className="textbtn" type="button">Clear</button>
+        </div>
+        <div className="ds-row">
           <label className="field"><span>Collection name</span><input placeholder="Reviews" /></label>
           <input className="input" aria-label="Plain input" placeholder="Plain input" />
         </div>

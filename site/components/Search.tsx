@@ -324,14 +324,16 @@ export function Search() {
             placeholder="Search prompts, skills and fixes" aria-label="Search the library"
             role="combobox" aria-expanded={items.length > 0} aria-controls="search-results" aria-autocomplete="list"
             aria-activedescendant={active ? optId(active) : undefined} aria-describedby="cmdk-keys" />
-          <button type="button" className="cmdk__cancel" onClick={hide}>Cancel</button>
+          <button type="button" className="btn btn--ghost cmdk__cancel" onClick={hide}>Cancel</button>
           <kbd className="cmdk__esc" aria-hidden="true">esc</kbd>
         </div>
-        <div className="cmdk__scopes" role="toolbar" aria-label="Search in">
-          {SCOPES.map(([s, label]) => (
-            <button key={s} type="button" className="cmdk__scope" aria-pressed={scope === s}
-              onClick={() => { setScope(s); input.current?.focus({ preventScroll: true }); }}>{label}</button>
-          ))}
+        <div className="cmdk__scopes">
+          <div className="seg" role="toolbar" aria-label="Search in">
+            {SCOPES.map(([s, label]) => (
+              <button key={s} type="button" aria-pressed={scope === s}
+                onClick={() => { setScope(s); input.current?.focus({ preventScroll: true }); }}>{label}</button>
+            ))}
+          </div>
         </div>
         <div className="cmdk__body">
           <div className="cmdk__list" ref={list} id="search-results" role="listbox" aria-label="Results">
@@ -357,8 +359,8 @@ export function Search() {
                 <p>Nothing matches “{term}”{scope !== "all" ? ` in ${SCOPES.find(([s]) => s === scope)![1]}` : ""}.</p>
                 {status === "error" && <p>Only prompts and skills can be searched right now; fixes and guides didn’t load.</p>}
                 {scoped
-                  ? <button type="button" className="cmdk__link" onClick={() => { setScope("all"); input.current?.focus(); }}>Search everything instead</button>
-                  : <p>Describe the symptom in plain words, or <a className="cmdk__link" href="/fix" onClick={(ev) => { ev.preventDefault(); hide(); router.push("/fix"); }}>pick it from Fix a problem</a>.</p>}
+                  ? <button type="button" className="textbtn" onClick={() => { setScope("all"); input.current?.focus(); }}>Search everything instead</button>
+                  : <p>Describe the symptom in plain words, or <a className="textbtn" href="/fix" onClick={(ev) => { ev.preventDefault(); hide(); router.push("/fix"); }}>pick it from Fix a problem</a>.</p>}
               </div>
             )}
             {!term && status === "error" && <p className="cmdk__note">Type to search. Recent items and shortcuts couldn’t load.</p>}
@@ -372,8 +374,8 @@ export function Search() {
               {active.copy && !shown && waiting && <p className="cmdk__ps">Loading the text…</p>}
               <p className="cmdk__ps cmdk__pnote">{active.copy && shown?.text === null ? ("gone" in shown && shown.gone ? CHANGED : "The text didn’t load. Copy will try again.") : ""}</p>
               <div className="cmdk__actions">
-                <button type="button" className="cmdk__btn cmdk__btn--main" onClick={() => go(active)}>Open<kbd aria-hidden="true">↵</kbd></button>
-                {active.copy && <button type="button" className="cmdk__btn" onClick={() => copy(active)}>{active.copy.label}<kbd aria-hidden="true">{mod}↵</kbd></button>}
+                <button type="button" className="btn btn--sm btn--primary" onClick={() => go(active)}>Open<kbd aria-hidden="true">↵</kbd></button>
+                {active.copy && <button type="button" className="btn btn--sm" onClick={() => copy(active)}>{active.copy.label}<kbd aria-hidden="true">{mod}↵</kbd></button>}
               </div>
             </aside>
           )}

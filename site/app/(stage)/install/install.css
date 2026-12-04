@@ -129,12 +129,8 @@
 .inst pre.inst__say { margin: 0; padding: 22px 22px 4px; white-space: pre-wrap; overflow-wrap: anywhere; font: 400 1.0625rem/1.62 var(--font-body); letter-spacing: -0.008em; color: oklch(96% .004 250); -webkit-user-select: all; user-select: all; }
 .inst pre.inst__say::selection, .inst pre code ::selection { background: color-mix(in oklab, var(--c-brand) 32%, transparent); }
 
-/* The terminal's Copy: a quiet outline. */
-.inst__copy { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 88px; min-height: 36px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--panel-2);
-  color: var(--t1); font: 550 0.8125rem/1 var(--font-body); cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out), transform 220ms var(--ease-out); }
-.inst__copy .i { width: 15px; height: 15px; }
-.inst__copy:active { transform: translateY(calc(1px * var(--travel))) scale(.97); transition-duration: 70ms; }
+/* The terminal's Copy: the shared small button, with a width that holds when the label changes. */
+.inst__copy { min-width: 88px; }
 
 /* ---- Two ways on: one glass bar, as wide as the panel, split into two halves. The account half is a raised key lit
    cyan; Explore is the flat half, white with a cyan compass. Without accounts, Explore is the key and takes the bar. ---- */
@@ -175,8 +171,6 @@ html[data-auth] .inst__paths:not([data-signed="no"]) .inst__row--in, .inst__path
 .inst__drawerhead { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 .inst__drawerhead h2:focus { outline: none; }
 .inst__drawerhead h2 { margin: 0; font: 600 1.375rem/1.2 var(--font-body); letter-spacing: -0.025em; color: #fff; }
-.inst__close { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 12px; background: none; color: var(--t2); cursor: pointer; }
-.inst__close .i { width: 18px; height: 18px; }
 .inst__dsearch { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 14px; border: 0; border-radius: 14px; cursor: pointer; color: var(--t2); font: 400 .9375rem/1 var(--font-body); text-align: left;
   background: oklch(100% 0 0 / .05); box-shadow: inset 0 0 0 1px var(--line-2); }
 .inst__dsearch .i { width: 16px; height: 16px; color: var(--t3); }
@@ -197,14 +191,12 @@ html[data-auth] .inst__paths:not([data-signed="no"]) .inst__dacct, .inst__paths[
 @media (hover: hover) and (pointer: fine) {
   .inst__agent:hover { --charge: 1; }
   .inst__pill:hover { color: var(--t1); background: oklch(100% 0 0 / .09); }
-  .inst__copy:hover { background: oklch(100% 0 0 / .1); }
   .inst__row:hover { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--c-brand-hi) 85%, transparent), inset 0 1px 0 var(--c-brand-hi), 0 0 44px -10px var(--c-brand-glow), 0 24px 50px -30px oklch(0% 0 0 / .95); }
-  .inst__close:hover { color: #fff; background: oklch(100% 0 0 / .07); }
   .inst__dsearch:hover { color: var(--t1); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--c-brand) 45%, transparent); }
   .inst__djoin:hover { color: #fff; box-shadow: inset 0 0 0 1px var(--c-brand-hi), inset 0 1px 0 var(--c-brand-hi), 0 0 30px -8px var(--c-brand-glow); }
 }
-.inst :is(.inst__row, .places a, .inst__djoin, .inst__dsearch, .inst__close):focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
-@media (pointer: coarse) { .inst__copy, .inst__pill { min-height: 44px; } }
+.inst :is(.inst__row, .places a, .inst__djoin, .inst__dsearch):focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+@media (pointer: coarse) { .inst__pill { min-height: 44px; } }
 
 /* Phones: the three tiles stay side by side, smaller; the drawer rises from the bottom. */
 @media (max-width: 640px) {
@@ -320,7 +312,6 @@ html:not([data-os="mac"], [data-os="linux"]) .inst__keys [data-os="other"], html
 .inst__by a { color: var(--t2); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: .2em; }
 
 @media (hover: hover) and (pointer: fine) {
-  .inst__copy:hover { background: rgba(255,255,255,.1); }
   .inst__tabs button:hover, .inst__views button:hover { color: #fff; }
   .inst__kits li > a:hover { background: oklch(100% 0 0 / .05); box-shadow: inset 0 0 0 1px oklch(70% .12 var(--h, 220) / .3); }
   .inst__by a:hover { color: var(--t1); }
@@ -331,7 +322,7 @@ html:not([data-os="mac"], [data-os="linux"]) .inst__keys [data-os="other"], html
 
 /* Touch screens: 44px for the things people tap. */
 @media (pointer: coarse) {
-  .inst__tabs button, .inst__views button, .inst__copy { min-height: 44px; }
+  .inst__tabs button, .inst__views button { min-height: 44px; }
   .inst__tested button { padding-block: 12px; }
   .inst__by { line-height: 2.2; }
 }

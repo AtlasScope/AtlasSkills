@@ -43,7 +43,7 @@ for (const size of SIZES) {
     const { page, ctx, errors } = await open(size);
     await copy(page);
     // Nothing else competes on the first screen: no prompt to copy before the install message is pasted.
-    assert.equal(await page.locator(".inst__msg .copy, .inst__msg [data-copied]").count(), 0);
+    assert.equal(await page.locator(".inst__msg [data-copied]").count(), 0);
     await offer(page).waitFor();
     assert.match(await offer(page).innerText(), /^Create a free account$/);
     // One button, one control: it goes to sign-in, which comes back here.

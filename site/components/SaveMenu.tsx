@@ -64,7 +64,7 @@ function SaveTo({ kind, refId, title }: Props) {
                 setNaming(false);
               }}>
                 <input className="input" name="name" placeholder="Name it" aria-label="New collection name" maxLength={80} autoComplete="off" autoFocus required disabled={busy} />
-                <button className="btn btn--sm btn--solid" type="submit" disabled={busy}>Create</button>
+                <button className="btn btn--sm btn--primary" type="submit" disabled={busy}>Create</button>
               </form>
             ) : (
               <button type="button" disabled={busy} onClick={() => setNaming(true)}>New collection…</button>

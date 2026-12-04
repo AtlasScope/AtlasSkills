@@ -42,17 +42,10 @@
   border-radius: var(--radius-xs); background: var(--c-canvas); color: var(--c-fg-3); font: 500 var(--type-micro)/1 var(--font-body);
 }
 .cmdk__esc { flex: none; }
-.cmdk__cancel { display: none; }
+.cmdk .cmdk__cancel { display: none; }
 
-.cmdk__scopes { display: flex; gap: 4px; padding: 8px 12px; border-bottom: 1px solid var(--c-line); overflow-x: auto; scrollbar-width: none; }
-.cmdk__scopes::-webkit-scrollbar { display: none; }
-.cmdk__scope {
-  flex: none; min-height: 28px; padding: 0 10px; border: 1px solid transparent; border-radius: var(--radius-pill); background: none;
-  color: var(--c-fg-3); font: inherit; font-size: var(--type-xs); font-weight: 500; cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
-}
-@media (hover: hover) and (pointer: fine) { .cmdk__scope:hover { color: var(--c-fg); } }
-.cmdk__scope[aria-pressed="true"] { background: var(--c-fill); border-color: var(--c-line); color: var(--c-fg); }
+.cmdk__scopes { padding: 8px 12px; border-bottom: 1px solid var(--c-line); }
+.cmdk__scopes .seg { display: flex; width: fit-content; }
 .cmdk button:focus-visible, .cmdk a:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 
 .cmdk__body { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; flex: 1; }
@@ -78,7 +71,6 @@
 
 .cmdk__note { margin: 0; padding: 18px 12px; color: var(--c-fg-3); font-size: var(--type-sm); }
 .cmdk__note p { margin: 0 0 6px; }
-.cmdk__link { padding: 0; border: 0; background: none; color: var(--c-fg); font: inherit; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
 
 .cmdk__preview { display: none; }
 .cmdk__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; padding: 0 14px; border-top: 1px solid var(--c-line); font-size: var(--type-micro); color: var(--c-fg-3); }
@@ -112,17 +104,7 @@
     -webkit-mask-image: linear-gradient(#000 calc(100% - 40px), transparent); mask-image: linear-gradient(#000 calc(100% - 40px), transparent);
   }
   .cmdk__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 4px; }
-  .cmdk__btn {
-    display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 8px 0 12px; border: 1px solid var(--c-line-2);
-    border-radius: var(--radius-md); background: var(--c-surface); color: var(--c-fg); font: inherit; font-size: var(--type-xs); font-weight: 500; cursor: pointer;
-    transition: background-color var(--dur-fast) var(--ease-out);
-  }
-  .cmdk__btn--main { background: var(--c-primary); border-color: var(--c-primary); color: var(--c-on-primary); }
-  .cmdk__btn--main kbd { background: transparent; border-color: color-mix(in oklab, var(--c-on-primary) 35%, transparent); color: inherit; }
-  @media (hover: hover) and (pointer: fine) {
-    .cmdk__btn:hover { background: var(--c-fill); }
-    .cmdk__btn--main:hover { background: var(--c-primary-hover); }
-  }
+  .cmdk .btn--primary kbd { background: transparent; border-color: color-mix(in oklab, var(--c-on-primary) 35%, transparent); color: inherit; }
 }
 
 /* Phones and touch-first tablets: a full-screen sheet with Cancel, sized to the visible viewport so results stay
@@ -137,8 +119,7 @@
   .cmdk__bar { padding: 0 6px 0 16px; }
   .cmdk__input { height: 52px; font-size: var(--type-body); }
   .cmdk .cmdk__esc, .cmdk__foot .cmdk__keys { display: none; }
-  .cmdk__cancel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--c-fg); font: inherit; font-weight: 500; cursor: pointer; }
-  .cmdk__scope { min-height: 44px; padding: 0 14px; }
+  .cmdk .cmdk__cancel { display: inline-flex; }
   .cmdk__scopes { padding: 4px 12px; }
   .cmdk__opt { padding: 11px 10px; }
   .cmdk__d { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }

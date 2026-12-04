@@ -57,25 +57,11 @@
 .lbar__search:focus-within { box-shadow: inset 0 0 0 1px var(--c-edge); background: var(--c-surface); }
 .lbar__search input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: var(--c-fg); font: inherit; font-size: var(--type-body); outline: none; }
 .lbar__search input::placeholder { color: var(--c-fg-4); }
-.lbar__kinds { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--radius-md); background: var(--c-fill); }
-.lbar__kinds button, .lbar__reads, .lbar__clear, .chip { font: inherit; cursor: pointer; }
-.lbar__kinds button { min-height: calc(var(--control-h) - 6px); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm); background: none; color: var(--c-fg-3); font-size: var(--type-xs); font-weight: var(--weight-medium); }
-.lbar__kinds button[aria-pressed="true"] { background: var(--c-surface); box-shadow: var(--shadow-1); color: var(--c-fg); }
-.lbar__reads { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--control-h); padding: 0 var(--space-3); border: 1px solid var(--c-line-2);
-  border-radius: var(--radius-md); background: none; color: var(--c-fg-3); font-size: var(--type-xs); font-weight: var(--weight-medium); }
 .lbar__dot { width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--c-edge); }
-.lbar__reads[aria-pressed="true"] { border-color: var(--c-edge); color: var(--c-fg); }
-.lbar__reads[aria-pressed="true"] .lbar__dot { background: var(--c-fg); box-shadow: none; }
+.chip[aria-pressed="true"] .lbar__dot { background: var(--c-fg); box-shadow: none; }
 .lbar__chips { display: flex; gap: var(--space-2); margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); overflow-x: auto; scrollbar-width: none; }
 .lbar__chips::-webkit-scrollbar { display: none; }
-.chip { display: inline-flex; flex: none; align-items: center; gap: var(--space-2); min-height: var(--control-h-sm); padding: 0 var(--space-3);
-  border: 1px solid var(--c-line-2); border-radius: var(--radius-pill); background: none; color: var(--c-fg-2); font-size: var(--type-xs); font-weight: var(--weight-medium); white-space: nowrap;
-  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out); }
-.chip__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--f); }
-.chip[aria-pressed="true"] { border-color: var(--f, var(--c-fg)); background: color-mix(in oklab, var(--f, var(--c-fg)) 14%, transparent); color: var(--c-fg); }
-@media (hover: hover) and (pointer: fine) { .chip:hover, .lbar__reads:hover { border-color: var(--c-edge); color: var(--c-fg); } .lbar__kinds button:hover { color: var(--c-fg); } }
 .lbar__count { display: flex; align-items: center; gap: var(--space-3); margin: 0; color: var(--c-fg-3); font: var(--weight-regular) var(--type-xs)/1 var(--font-mono); font-variant-numeric: tabular-nums; }
-.lbar__clear { padding: 0; border: 0; background: none; color: var(--c-fg); font-size: var(--type-xs); text-decoration: underline; text-underline-offset: .2em; text-decoration-color: var(--c-edge); }
 
 /* The cards, grouped by problem. */
 .lres { display: grid; gap: var(--space-12); }
@@ -110,6 +96,6 @@
   /* Four rows of controls would cover half a phone screen, so here the bar scrolls with the page. */
   .lbar { position: static; }
   .lbar__search { flex-basis: 100%; }
-  .lbar__kinds { flex: 1; }
-  .lbar__kinds button { flex: 1; padding: 0 var(--space-2); }
-}
+  .lbar .seg { flex: 1 0 auto; }
+  .lbar .seg > button { flex: 1; padding: 0 var(--space-2); }
+    }

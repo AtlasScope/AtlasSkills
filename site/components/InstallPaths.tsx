@@ -64,7 +64,7 @@ export function InstallPaths({ account, places, nudge }: { account: boolean; pla
         <div className="inst__drawerin">
           <div className="inst__drawerhead">
             <h2 id="drawer-h" tabIndex={-1} autoFocus>Explore Agent Kit</h2>
-            <button type="button" className="inst__close" onClick={close} aria-label="Close"><Close /></button>
+            <button type="button" className="iconbtn" onClick={close} aria-label="Close"><Close /></button>
           </div>
           <button type="button" className="inst__dsearch" onClick={search}>
             <svg className="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>

@@ -277,7 +277,7 @@ export function InstallPage({ places, groupLines, account, children }: { places:
               <div className={`inst__term${copied ? " is-copied" : ""}`} id="inst-cmd" role="tabpanel" aria-labelledby={`it-${agent.id}`}>
                 <div className="inst__bar">
                   <span className="inst__label"><i className={`led${copied ? " is-on" : ever ? " is-on is-dim" : ""}`} aria-hidden="true" />{copied ? "Copied" : "Terminal"}</span>
-                  <button type="button" className="inst__copy" onClick={copy} aria-label={copied ? "Copied. Copy again" : `Copy ${many ? "all lines" : "the command"}`}>
+                  <button type="button" className="btn btn--sm inst__copy" onClick={copy} aria-label={copied ? "Copied. Copy again" : `Copy ${many ? "all lines" : "the command"}`}>
                     {copied ? <><Check />Copied</> : <><CopyIcon />{many ? "Copy all" : "Copy"}</>}
                   </button>
                 </div>
