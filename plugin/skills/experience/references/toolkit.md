@@ -59,6 +59,6 @@ In this mode the probe leaves page text out and fingerprints typed values, so sn
 
 ## Design and migration
 
-- `ea sitemap <model.json | proposal.json>` prints a Mermaid site map. For proposals, merged nodes, new nodes and retired URLs are coloured.
+- `ea sitemap <model.json | proposal.json> [--out dir | file.mmd]` prints a Mermaid site map, or with `--out` writes it as `sitemap.mmd` in that folder (or to that `.mmd` file). For proposals, merged nodes, new nodes and retired URLs are coloured.
 - `ea prototype <a.json> [b.json ...] --out prototype.html` builds one self-contained, clickable HTML prototype of one or more proposals (switcher in the header): real hash URLs, the proposal's chrome, breadcrumbs from the hierarchy, tabs and views with the history semantics the proposal declares, a responsive mobile bar, and a live log of push/replace/pop operations. Use it to test whether a structure holds up before anyone writes code.
 - `ea migrate <model.json> <mapping.json> --out <dir>` checks that every current page has a decision (move, retire, keep), flags dropped params, chains, missing targets and stale existing redirects, lists every in-code link that should be updated rather than left to a redirect, emits framework redirect config, and writes `regression-journeys.json`: one journey per moved URL asserting it lands correctly and that Back does not bounce.

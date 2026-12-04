@@ -25,6 +25,8 @@ Fetch before the repository check. `--online` on any script reads from outside s
 7. **Hollow checks and flaky runs**: failures recorded as passes, tests that pass on a re-run.
 8. **Everything that is only untidy**: merged branches, missing worktree folders, tracked junk, dead configuration, slow jobs, duplicate versions.
 
+Untidy does not mean left out. Report every CI finding, including a missing job timeout, no cancellation of superseded runs (concurrency) and no dependency cache, in one line each under a lower heading of the answer. They do not change the verdict.
+
 ## Reading the repository report
 
 - **Branches with nothing the default branch lacks** and **branches whose every commit has a matching change** can go. **Merged through a pull request at exactly this commit** (needs `--online`) can go.

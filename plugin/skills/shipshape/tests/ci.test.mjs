@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, chmodSync } from 'node:fs';
 import { join } from 'node:path';
 import { run, runJson, ids, get, fixtures, fakeGh, snapshot } from './helpers.mjs';
 import { checkWorkflow, analyseRuns } from '../scripts/ci.mjs';
@@ -106,17 +106,63 @@ test('analyseRuns: a single failure on a feature branch is not a main-branch fai
   assert.equal(more.stats[0].judged, 9);
 });
 
-test('--online asks gh for runs once, read-only; failure is reported and exit stays 0', () => {
+test('--online asks gh per workflow on the default branch, read-only; failure is reported and exit stays 0', () => {
   const { planted } = fixtures();
-  const gh = fakeGh({ 'run list': plantedRuns() });
+  const gh = fakeGh({ 'run list': plantedRuns(), 'repo view': { defaultBranchRef: { name: 'main' } } });
   const r = runJson('ci.mjs', [planted.dir, '--online', '--limit', '50'], { env: gh.env });
   assert.ok(ids(r).includes('failing-on-main'));
   const calls = readFileSync(gh.calls, 'utf8').trim().split('\n');
-  assert.equal(calls.length, 1);
-  assert.match(calls[0], /^run list --limit 50 --json attempt,conclusion/);
-  const bad = fakeGh({ 'run list': 'FAIL' });
+  assert.match(calls[0], /^repo view --json defaultBranchRef/);
+  assert.ok(calls.length > 1);
+  for (const c of calls.slice(1)) assert.match(c, /^run list --workflow \S+\.ya?ml --branch main --limit \d+ --json attempt,conclusion/);
+  for (const c of calls) assert.doesNotMatch(c, /\b(rerun|cancel|delete|edit|workflow run)\b/);
+  const bad = fakeGh({ 'run list': 'FAIL', 'repo view': 'FAIL' });
   const r2 = runJson('ci.mjs', [planted.dir, '--online'], { env: bad.env });
-  assert.ok(r2.notChecked.some((n) => /Recent runs: gh failed \(gh: not logged in\)/.test(n)));
+  assert.ok(r2.notChecked.some((n) => /Recent runs for .*gh failed \(gh: not logged in\)/.test(n)));
+});
+
+// A gh that serves a long history for one workflow, newest first, honouring --limit.
+function streakGh(conclusions) {
+  const dir = tempDir('shipshape-gh-');
+  const rows = conclusions.map((c, i) => ({ attempt: 1, conclusion: c, createdAt: new Date(Date.UTC(2026, 0, 1) - i * 3600000).toISOString(), event: 'push', headBranch: 'trunk', headSha: String(i).padStart(40, '0'), startedAt: new Date(Date.UTC(2026, 0, 1) - i * 3600000).toISOString(), status: 'completed', updatedAt: new Date(Date.UTC(2026, 0, 1) - i * 3600000 + 60000).toISOString(), workflowName: 'Build' }));
+  writeFileSync(join(dir, 'rows.json'), JSON.stringify(rows));
+  writeFileSync(join(dir, 'gh'), `#!/usr/bin/env node
+const a = process.argv.slice(2); const fs = require('fs');
+fs.appendFileSync(${JSON.stringify(join(dir, 'calls.log'))}, a.join(' ') + '\\n');
+if (a[0] === 'repo') { process.stdout.write(JSON.stringify({ defaultBranchRef: { name: 'trunk' } })); process.exit(0); }
+const arg = (k) => a[a.indexOf(k) + 1];
+if (arg('--branch') !== 'trunk' || arg('--workflow') !== 'build.yml') { process.stdout.write('[]'); process.exit(0); }
+process.stdout.write(JSON.stringify(JSON.parse(fs.readFileSync(${JSON.stringify(join(dir, 'rows.json'))}, 'utf8')).slice(0, Number(arg('--limit')))));
+`);
+  chmodSync(join(dir, 'gh'), 0o755);
+  return { env: { ...process.env, PATH: `${dir}:${process.env.PATH}` }, calls: join(dir, 'calls.log') };
+}
+function workflowDir() {
+  const d = tempDir('shipshape-wf-');
+  mkdirSync(join(d, '.github', 'workflows'), { recursive: true });
+  writeFileSync(join(d, '.github', 'workflows', 'build.yml'), 'name: Build\non: push\npermissions: read-all\njobs:\n  a:\n    runs-on: x\n    timeout-minutes: 5\n    steps:\n      - run: npm test\n');
+  return d;
+}
+
+test('--online counts a streak on the default branch past the first page, back to the last pass', () => {
+  // 24 failures after 6 earlier passes and 3 older failures; other branches do not enter it.
+  const gh = streakGh([...Array(24).fill('failure'), ...Array(6).fill('success'), ...Array(3).fill('failure')]);
+  const r = runJson('ci.mjs', [workflowDir(), '--online'], { env: gh.env });
+  assert.ok(has(get(r, 'failing-on-main'), /"Build": failing 24 runs in a row on trunk/));
+  assert.ok(!has(get(r, 'failing-on-main'), /at least/));
+  const calls = readFileSync(gh.calls, 'utf8').trim().split('\n');
+  assert.ok(calls.every((c) => c.startsWith('repo view') || /--workflow build\.yml --branch trunk/.test(c)));
+});
+
+test('--online says "at least" when the window ends with the streak still going', () => {
+  const gh = streakGh(Array(80).fill('failure'));
+  const r = runJson('ci.mjs', [workflowDir(), '--online', '--limit', '50'], { env: gh.env });
+  assert.ok(has(get(r, 'failing-on-main'), /"Build": failing at least 50 runs in a row on trunk/));
+  // A history that really is all failures, shorter than the cap, is exact.
+  const short = streakGh(Array(7).fill('failure'));
+  const r2 = runJson('ci.mjs', [workflowDir(), '--online'], { env: short.env });
+  assert.ok(has(get(r2, 'failing-on-main'), /failing 7 runs in a row on trunk/));
+  assert.ok(!has(get(r2, 'failing-on-main'), /at least/));
 });
 
 test('offline by default: gh is not called', () => {

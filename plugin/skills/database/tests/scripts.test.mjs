@@ -1,5 +1,5 @@
 // Behavior that needs no database: quoting, the read-only script, output parsing, the bridge and the evidence
-// builder. Run: node --test "kits/engineering-kit/plugins/engineering-kit/skills/database/tests/*.test.mjs"
+// builder. Run: node --test "plugin/skills/database/tests/*.test.mjs"
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";

@@ -150,3 +150,195 @@ test('a command this copy of the toolkit does not have says so, instead of print
   assert.match(r.stderr, /unknown command "nosuchcommand"/);
   assert.equal(r.stdout, '');
 });
+
+// ---- menus built or returned by a function, or put together from other lists ----
+const MEASURE = '../../../plugin/skills/experience/scripts/lib/measure.mjs';
+const MODEL = '../../../plugin/skills/experience/scripts/lib/model.mjs';
+const PKG_NEXT = '{"dependencies":{"next":"16.0.0"}}';
+const stub = (name) => `export default function ${name}() { return <h1>${name}</h1>; }`;
+const shell = (menu) => ({
+  'package.json': PKG_NEXT,
+  'app/layout.tsx': 'import { Sidebar } from "../components/Sidebar";\nexport default function Layout({ children }) { return <html><body><Sidebar role="admin" />{children}</body></html>; }',
+  'app/page.tsx': stub('Home'),
+  ...menu,
+});
+const measure = async (dir) => {
+  const { buildModel } = await import(MODEL);
+  const { reach, reachText } = await import(MEASURE);
+  const r = reach(buildModel(dir));
+  return { r, text: reachText(r), depth: Object.fromEntries(r.reached.map((p) => [p.path, p.depth])) };
+};
+
+test('a menu returned by a function is read, so the pages it links to are one click away', async () => {
+  const dir = app(shell({
+    'lib/nav.ts': `export function buildNav(role: string): NavItem[] {
+  const items = [{ href: '/reports', label: 'Reports' }];
+  if (role === 'admin') items.push({ href: '/audit', label: 'Audit' });
+  return items;
+}
+export const getBilling = (): NavItem[] => {
+  return [{ href: '/billing', label: 'Billing' }];
+};
+export const getHelp = () => [{ href: '/help', label: 'Help' }];
+`,
+    'components/Sidebar.tsx': `import Link from "next/link";
+import { buildNav, getBilling, getHelp } from "../lib/nav";
+export function Sidebar({ role }) {
+  const a = buildNav(role); const b = getBilling(); const c = getHelp();
+  return <nav>{[...a, ...b, ...c].map((i) => <Link key={i.href} href={i.href}>{i.label}</Link>)}</nav>;
+}`,
+    'app/reports/page.tsx': stub('Reports'), 'app/audit/page.tsx': stub('Audit'), 'app/billing/page.tsx': stub('Billing'), 'app/help/page.tsx': stub('Help'),
+  }));
+  const { depth, r } = await measure(dir);
+  assert.deepEqual(depth, { '/': 0, '/reports': 1, '/audit': 1, '/billing': 1, '/help': 1 });
+  assert.deepEqual(r.unreachable, []);
+});
+
+test('a menu put together from other lists, in one file or several, is read', async () => {
+  const dir = app(shell({
+    'lib/base.ts': `export const base = [{ href: '/reports', label: 'Reports' }];
+export const admin = [{ href: '/audit', label: 'Audit' }];
+export const everyone = [...base, ...admin];
+export const joined = base.concat(admin);
+`,
+    'lib/more.ts': `import { everyone } from "./base";
+import { getHelp } from "./help";
+export const everything = [...everyone, ...getHelp(), { href: '/billing', label: 'Billing' }];
+`,
+    'lib/help.ts': `export function getHelp() { return [{ href: '/help', label: 'Help' }]; }`,
+    'components/Sidebar.tsx': `import Link from "next/link";
+import { everything } from "../lib/more";
+export function Sidebar() { return <nav>{everything.map((i) => <Link key={i.href} href={i.href}>{i.label}</Link>)}</nav>; }`,
+    'app/reports/page.tsx': stub('Reports'), 'app/audit/page.tsx': stub('Audit'), 'app/billing/page.tsx': stub('Billing'), 'app/help/page.tsx': stub('Help'),
+  }));
+  const { depth } = await measure(dir);
+  assert.deepEqual(depth, { '/': 0, '/reports': 1, '/audit': 1, '/billing': 1, '/help': 1 });
+  // a list joined with concat is read the same way
+  const dir2 = app(shell({
+    'lib/base.ts': `const a = [{ href: '/reports', label: 'Reports' }];
+const b = [{ href: '/audit', label: 'Audit' }];
+export const joined = a.concat(b);`,
+    'components/Sidebar.tsx': `import Link from "next/link";
+import { joined } from "../lib/base";
+export function Sidebar() { return <nav>{joined.map((i) => <Link key={i.href} href={i.href}>{i.label}</Link>)}</nav>; }`,
+    'app/reports/page.tsx': stub('Reports'), 'app/audit/page.tsx': stub('Audit'),
+  }));
+  assert.deepEqual((await measure(dir2)).depth, { '/': 0, '/reports': 1, '/audit': 1 });
+});
+
+test('a menu the scan cannot fully read says so, on the page that shows it', async () => {
+  const dir = app(shell({
+    'lib/nav.ts': `export function buildNav(extra: NavItem[]) {
+  return [{ href: '/reports', label: 'Reports' }, ...extra, ...fetchItems()];
+}
+export const fromData = (rows) => rows.map((r) => ({ href: r.path, label: r.name }));
+`,
+    'components/Sidebar.tsx': `import Link from "next/link";
+import { buildNav, fromData } from "../lib/nav";
+export function Sidebar({ rows }) {
+  const items = [...buildNav([]), ...fromData(rows)];
+  return <nav>{items.map((i) => <Link key={i.href} href={i.href}>{i.label}</Link>)}</nav>;
+}`,
+    'app/reports/page.tsx': stub('Reports'),
+  }));
+  const { buildModel } = await import(MODEL);
+  const m = buildModel(dir);
+  const unread = m.edges.filter((e) => e.status === 'dynamic').map((e) => e.expr);
+  assert.ok(unread.some((x) => /buildNav: \.\.\.extra/.test(x)), unread.join(' | '));
+  assert.ok(unread.some((x) => /fromData: href: r\.path/.test(x)), unread.join(' | '));
+  const { r, text } = await measure(dir);
+  assert.equal(r.reached.find((p) => p.path === '/reports').depth, 1);
+  assert.ok(r.couldNotSee.unreadLinks.length >= 2);
+  assert.match(text, /at most 1 {2}\/reports/);
+});
+
+test('a menu list used without a link written from it is recorded as unread, not dropped', async () => {
+  const dir = app(shell({
+    'lib/nav.ts': `export const fromData = (rows) => rows.map((r) => ({ href: r.path, label: r.name }));`,
+    'components/Sidebar.tsx': `import { fromData } from "../lib/nav";
+import { NavList } from "./NavList";
+export function Sidebar({ rows }) { return <nav><NavList items={fromData(rows)} /></nav>; }`,
+    'components/NavList.tsx': 'export function NavList({ items }) { return <ul>{items.length}</ul>; }',
+  }));
+  const { buildModel } = await import(MODEL);
+  assert.ok(buildModel(dir).edges.some((e) => e.status === 'dynamic' && /fromData/.test(e.expr || '')));
+});
+
+test('reach prints "at most N" when a page on the way has unread links, and only then', async () => {
+  const { buildModel } = await import(MODEL);
+  const { reach, reachText } = await import(MEASURE);
+  const files = (home) => ({
+    'package.json': PKG_NEXT,
+    'app/page.tsx': `import Link from "next/link";\nexport default function Home({ slug }) { return <main>${home}<Link href="/a">A</Link></main>; }`,
+    'app/a/page.tsx': 'import Link from "next/link";\nexport default function A() { return <Link href="/a/b">B</Link>; }',
+    'app/a/b/page.tsx': stub('B'),
+  });
+  const clean = reachText(reach(buildModel(app(files(''))))); // nothing unread anywhere
+  assert.doesNotMatch(clean, /at most/);
+  assert.match(clean, /\n {2} 2 {2}\/a\/b/);
+  const blind = reach(buildModel(app(files('<Link href={`/${slug}`}>Pick</Link>'))));
+  const text = reachText(blind);
+  assert.match(text, /at most 1 {2}\/a /);
+  assert.match(text, /at most 2 {2}\/a\/b/);
+  assert.match(text, /deepest at most 2/);
+  assert.equal(blind.reached.find((p) => p.path === '/').atMost, undefined, 'the entry point is not a ceiling');
+  // unread links on a page that is not on the way there do not turn its depth into a ceiling
+  const off = reach(buildModel(app({
+    ...files(''),
+    'app/a/b/page.tsx': 'import Link from "next/link";\nexport default function B({ slug }) { return <Link href={`/${slug}`}>x</Link>; }',
+  })));
+  assert.equal(off.reached.find((p) => p.path === '/a/b').atMost, undefined);
+});
+
+test('an app that builds most of its links in code reports every depth as a ceiling', async () => {
+  const { buildModel } = await import(MODEL);
+  const { reach, reachText } = await import(MEASURE);
+  const dir = app({
+    'package.json': PKG_NEXT,
+    'app/page.tsx': 'import Link from "next/link";\nexport default function Home() { return <Link href="/a">A</Link>; }',
+    'app/a/page.tsx': 'import Link from "next/link";\nexport default function A({ xs }) { return <div>{xs.map((x) => <Link key={x.id} href={x.url}>{x.id}</Link>)}<Link href="/b">b</Link>{xs.map((x) => <Link key={x.id} href={x.next}>{x.id}</Link>)}</div>; }',
+    'app/b/page.tsx': stub('B'), 'app/e/page.tsx': stub('E'), 'app/f/page.tsx': stub('F'), 'app/g/page.tsx': stub('G'),
+  });
+  const r = reach(buildModel(dir));
+  assert.ok(r.counts.unreachable >= 3);
+  assert.ok(r.reached.filter((p) => p.depth).every((p) => p.atMost));
+  assert.match(reachText(r), /at most 1 {2}\/a /);
+});
+
+// ---- ea sitemap --out ----
+test('ea sitemap writes where --out says, like the other commands', () => {
+  const dir = app({ 'package.json': PKG_NEXT, 'app/page.tsx': stub('Home'), 'app/about/page.tsx': stub('About') });
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'ea-sitemap-'));
+  const run = (...a) => spawnSync(process.execPath, [EA, ...a], { encoding: 'utf8' });
+  assert.equal(run('map', dir, '--out', path.join(out, 'map')).status, 0);
+  const model = path.join(out, 'map', 'model.json');
+  const plain = run('sitemap', model);
+  assert.match(plain.stdout, /flowchart|graph/, 'without --out it still prints');
+  const folder = run('sitemap', model, '--out', path.join(out, 'maps', 'new'));
+  assert.equal(folder.status, 0, folder.stderr);
+  assert.equal(folder.stdout.includes('/about'), false, 'nothing is printed when it is written');
+  assert.equal(fs.readFileSync(path.join(out, 'maps', 'new', 'sitemap.mmd'), 'utf8').trim(), plain.stdout.trim());
+  const file = path.join(out, 'one.mmd');
+  assert.equal(run('sitemap', model, '--out', file).status, 0);
+  assert.equal(fs.readFileSync(file, 'utf8').trim(), plain.stdout.trim());
+  assert.notEqual(run('sitemap', model, '--out').status, 0, '--out with no value is an error');
+});
+
+// ---- route handlers under an examples folder ----
+test('a route handler in a folder called examples is mapped when it is inside the route tree, and one outside it is not', async () => {
+  const { buildModel } = await import(MODEL);
+  const dir = app({
+    'package.json': PKG_NEXT,
+    'app/page.tsx': stub('Home'),
+    'app/examples/page.tsx': stub('Examples'),
+    'app/examples/hello/route.ts': 'export function GET() { return new Response("hi"); }',
+    'app/api/examples/[id]/route.ts': 'export function GET() { return new Response("hi"); }',
+    'pages/api/examples/list.js': 'export default function handler() {}',
+    'examples/starter/app/page.tsx': stub('Starter'),
+    'examples/starter/app/demo/route.ts': 'export function GET() { return new Response("hi"); }',
+  });
+  const m = buildModel(dir);
+  const seen = m.routes.map((r) => `${r.kind} ${r.path}`);
+  for (const want of ['api /examples/hello', 'api /api/examples/:id', 'api /api/examples/list', 'page /examples']) assert.ok(seen.includes(want), `${want} in ${seen}`);
+  assert.ok(!m.routes.some((r) => r.file.startsWith('examples/')), 'a sample app beside the real one is not part of it');
+});

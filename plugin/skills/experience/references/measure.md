@@ -47,7 +47,7 @@ Keep the before map: `ea map . --out <out>/before` on the old revision, before t
 
 ## What the scan cannot see
 
-- Links whose destination is built while the app runs (menus from data, search results, `href={item.url}`). They are listed with file and line. The scan does resolve URL helper functions, an object of route builders (`routes.about()`), nav arrays, a prefix a caller passes to a component (`base="/learn"`), and a name given one path in the same file. A builder that calls another function, or a link whose address is a property of an item (`href: item.href` in a list built in code), stays unread.
+- Links whose destination is built while the app runs (menus from data, search results, `href={item.url}`). They are listed with file and line. The scan does resolve URL helper functions, an object of route builders (`routes.about()`), nav arrays (including a list a function returns or builds, and one put together from other lists with a spread or concat), a prefix a caller passes to a component (`base="/learn"`), and a name given one path in the same file. A builder that calls another function, or a link whose address is a property of an item (`href: item.href` in a list built in code), stays unread. A menu with such a part is listed under Could not see on every page that shows it, and a depth behind it is printed as "at most N".
 - Whether a shared component is rendered. A link in a file is counted on every page that imports that file, directly or through other files.
 - Links shown only to some roles or in some states, and where a form goes when submitted.
 - Pages that take a value in the URL are one shape each. Whether every record is linked is not known.

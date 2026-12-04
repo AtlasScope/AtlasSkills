@@ -66,6 +66,10 @@ Offer one recommended version. Give an alternative only if it reflects a differe
 
 Positioning is a bet until customers respond. Cheap checks, weakest to strongest: read it to five target customers and ask them to say back what the product is and whether it is for them; put the headline on the page and watch the start rate (`experiments.md` for whether traffic can support a test); try to sell with it. If they say it back wrong, the positioning or the words are wrong, and the customers are not.
 
+## Traps
+
+- Survey and interview answers about future behaviour ("would you pay?") overstate what people do. Ask what they did last time.
+
 ## Sources
 
 - Dunford, A. (2019). *Obviously Awesome: How to Nail Product Positioning so Customers Get It, Buy It, Love It*. Ambient Press. The order of the five decisions, starting from the competitive alternative.

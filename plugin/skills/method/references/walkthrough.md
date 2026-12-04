@@ -48,7 +48,7 @@ node scripts/make-walkthrough.mjs <folder>/<name>.steps.json --lint   # check on
 node scripts/make-walkthrough.mjs <folder>/<name>.steps.json          # writes <folder>/<name>.sh
 ```
 
-Then give the user one line to paste into their own terminal: `bash <folder>/<name>.sh`. You do not run it for them, because the prompts are theirs to answer.
+Then give the user one line to paste into their own terminal: `bash <folder>/<name>.sh`. You do not run it for them, because the prompts are theirs to answer, and you cannot type their passwords for them.
 
 | The user or you run | What happens |
 |---|---|

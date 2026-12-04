@@ -83,7 +83,9 @@ Before version 3.0.0, Agent Kit was five plugins: `design-kit`, `motion-kit`, `e
 - Codex (codex-cli 0.172.0): marketplace add and plugin add; `$agent-kit:write`, `$agent-kit:experience` and `$agent-kit:keen` each loaded and showed their menus.
 - Cursor (cursor-agent 2026.12.02) after `npx skills add -a cursor` (skills 1.10.0): all 14 skill folders copied; `/experience` showed its menu and `/write check` reviewed a sentence.
 
-Gemini CLI and GitHub Copilot are documented but untested.
+On 4 Dec 2026, version 3.1.0 from a clone, in headless Claude Code sessions: `/agent-kit:keen audit` on a static page read its page and measuring references when it reached them, measured the page and published its live page; `/agent-kit:engineer hunt` found and fixed a planted bug with tests; `/agent-kit:method ask` wrote a questionnaire and passed its checker.
+
+Installing straight from GitHub on a machine that has never had Agent Kit, Gemini CLI and GitHub Copilot are documented but untested.
 
 ### Working from a local clone
 

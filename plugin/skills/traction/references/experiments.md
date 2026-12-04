@@ -82,6 +82,11 @@ One test tests one population in one period. It does not show the effect lasts (
 
 Sean Ellis's survey asks existing users "How would you feel if you could no longer use this product?" and treats 40% or more answering "very disappointed" as a sign of fit. Useful as one cheap reading and for finding who the very-disappointed users are and what they have in common. Limits: the 40% line is a rule of thumb its author describes as approximate; it was drawn from a set of startups he had seen, with no published study behind it; it only reaches people still using the product, who are the survivors; and small samples swing widely (put the count through `funnel.mjs` to see the range: 12 of 30 is 40% with a likely range from about 25% to 58%). Do not use it as a pass mark. A retention curve that flattens is stronger evidence of the same thing.
 
+## Traps
+
+- "Statistically significant" at a small sample with a large lift is more often a tracking fault than a discovery.
+- Survey and interview answers about future behaviour ("would you pay?") overstate what people do. Ask what they did last time.
+
 ## Sources
 
 - Ries, E. (2011). *The Lean Startup*. Crown Business. Build-measure-learn, the minimum viable product, and leap-of-faith assumptions.

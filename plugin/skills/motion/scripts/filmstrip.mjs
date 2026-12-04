@@ -98,9 +98,15 @@ async function loadPlaywright() {
       if (pw?.chromium) return pw;
     } catch { /* try the next one */ }
   }
-  fail(`No Playwright was loaded, so no frames were captured.${skipped ? `
-This project has its own copy, which was not used: loading it runs the project's code in this process.
-If the user owns or trusts this project, run again with --project-playwright.` : ""}
+  const where = (v) => (v ? v : "not set");
+  fail(`No Playwright was loaded, so no frames were captured.
+Looked for ${NAMES.join(", ")} in:
+  - the working folder's own node_modules (${cwd}), only with --project-playwright${trustProject ? " (passed)" : " (not passed)"}
+  - MOTION_PLAYWRIGHT_DIR (${where(process.env.MOTION_PLAYWRIGHT_DIR)})
+  - NODE_PATH (${where(process.env.NODE_PATH)})
+  - Node's own global modules (${path.resolve(process.execPath, "../../lib/node_modules")})
+The project is the folder this command runs from, so run it from inside the project and pass --project-playwright if the user owns or trusts it.${skipped ? `
+A copy of Playwright inside the project was found and not used: loading it runs the project's code in this process.` : ""}
 Do not install anything into the user's project. Otherwise:
   1. use the agent's own browser tools and follow references/proof.md ("Without the script"), or
   2. point MOTION_PLAYWRIGHT_DIR at a folder outside the project whose node_modules has playwright and its browser.`, 3);

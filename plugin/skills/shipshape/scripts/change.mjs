@@ -4,7 +4,7 @@
 import { statSync } from 'node:fs';
 import { join } from 'node:path';
 import { UsageError, parseArgs, runCli, finding, plural, bytes, daysAgo, age } from './lib/cli.mjs';
-import { git, gitLine, resolveRepo, defaultBranch, sha, DiffWalker } from './lib/git.mjs';
+import { git, gitLine, resolveRepo, defaultBranchInfo, sha, DiffWalker } from './lib/git.mjs';
 import { findSecrets, fingerprint } from './lib/secrets.mjs';
 
 const USAGE = `Usage: node change.mjs [--repo DIR] [--base REF] [--head REF] [--worktree]
@@ -121,7 +121,8 @@ async function main(argv) {
   const headRef = opt.head || 'HEAD';
   const headSha = sha(repo, headRef);
   if (!headSha) throw new UsageError(`Cannot find the commit "${headRef}". The repository may have no commits yet.`);
-  const baseRef = opt.base || defaultBranch(repo);
+  const found = opt.base ? { ref: opt.base, note: null } : defaultBranchInfo(repo);
+  const baseRef = found.ref;
   if (!baseRef) throw new UsageError('Cannot tell which branch this merges into. Pass --base, for example --base main.');
   const baseSha = sha(repo, baseRef);
   if (!baseSha) throw new UsageError(`Cannot find the base "${baseRef}".`);
@@ -286,7 +287,7 @@ async function main(argv) {
   for (const f of files) for (const a of f.areas) areaCounts[a] = (areaCounts[a] || 0) + 1;
   const baseDate = Number(gitLine(repo, ['log', '-1', '--format=%ct', baseSha]) || 0);
   const summary = [
-    `Comparing ${opt.worktree ? 'the working tree' : headRef} with ${baseRef} from the point they split (${mergeBase.slice(0, 9)}).`,
+    `Comparing ${opt.worktree ? 'the working tree' : headRef} with ${baseRef} from the point they split (${mergeBase.slice(0, 9)}).${found.note ? ` Base: ${found.note}.` : ''}`,
     `${plural(totals.files, 'file')} changed, +${totals.added} -${totals.deleted}; outside generated files: ${plural(totals.filesOutsideGenerated, 'file')}, +${totals.addedOutsideGenerated} -${totals.deletedOutsideGenerated}. ${plural(commits.length, 'commit')}.`,
     `Source files changed: ${code.length}. Test files changed: ${tests.length} (+${testAdded} -${testDeleted}).`,
   ];
