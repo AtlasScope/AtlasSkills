@@ -8,9 +8,12 @@
 // Every one found in the before is looked for in the after. Exit 0 when nothing was
 // lost or altered and the edit added no findings, 1 otherwise, 2 on a usage error.
 //
-// --tighten adds one gate, Shape: the same headings, lists, bold labels and code blocks. Length,
-// long sentences, notes left in prose, added linking phrases and grown list items are listed
-// "to look at": places to read again, never failures.
+// --tighten adds one gate, Shape, and it only fails when something is lost: a heading dropped, list
+// items fewer, a code block changed, or a bold label whose words no longer appear anywhere. Adding
+// headings or lists is allowed, and a label turned into a heading or lead-in passes. Length, long
+// sentences, notes left in prose, added linking phrases, grown list items, sentences that end on a
+// trailing "-ing" clause and labels that are no longer bold are listed "to look at": places to read
+// again, never failures.
 
 import { splitSentences as _split } from './lib/readability.mjs';
 import { STOPWORDS as _STOP } from './lib/tables.mjs';
@@ -48,6 +51,14 @@ export function extractFacts(source) {
     const url = (target || m).replace(/[.,;:!?]+$/, '');
     add(facts.url, url);
     return target !== undefined ? ']' : ' \uE003 ';
+  });
+  // A bare enumeration marker is list structure, not a fact: "(1)", "(a)", "(iv)", "2)", or a number and
+  // a full stop or bracket that opens a list item.
+  text = text.replace(/(?<![\w)\]])\(\s*(?:\d{1,2}|[ivx]{1,4}|[a-z])\s*\)/gi, ' ');
+  text = text.replace(/^([ \t]*(?:[-*+>][ \t]+)?)\d{1,2}[.)](?=[ \t])/gm, '$1');
+  text = text.replace(/(?<=^|[\s])\d{1,2}\)(?=\s)/g, (m, off, whole) => {
+    const before = whole.slice(whole.lastIndexOf('\n', off) + 1, off);
+    return (before.match(/\(/g) || []).length > (before.match(/\)/g) || []).length ? m : ' ';
   });
   for (const m of text.matchAll(QUOTED)) add(facts.quote, norm(m[1] || m[2]).toLowerCase(), norm(m[1] || m[2]));
 
@@ -175,8 +186,8 @@ export function droppedSentences(beforeText, afterText) {
   return out;
 }
 
-// The checks for a `tighten`. Only Shape is a gate: the edit kept the original's headings, lists, bold
-// labels and code blocks. Everything else is measured and listed to look at, because a script cannot
+// The checks for a `tighten`. Only Shape is a gate: the edit lost none of the original's headings, list
+// items, label words or code blocks. Everything else is measured and listed to look at, because a script cannot
 // tell a padded sentence from one that finished a note.
 const LONG = 30;
 const GROWTH = 1.1; // completing clipped notes costs words; more than a tenth is worth a look
@@ -204,6 +215,31 @@ function sections(doc) {
   return out.filter((s, i) => i > 0 || s.words > 0);
 }
 
+const BOLD_LABEL = /^\s*(?:[-*+]\s+|\d+[.)]\s+)?(\*\*|__)([^*_\n]{1,80})\1/gm;
+/** Bold labels at the start of a line or list item, markers and trailing punctuation stripped. */
+const labels = (text) => [...text.replace(/^(?:`{3,}|~{3,})[^\n]*\n[\s\S]*?^(?:`{3,}|~{3,})\s*$/gm, '').matchAll(BOLD_LABEL)]
+  .map((m) => m[2].replace(/[\s.:\u2014\u2013-]+$/, '').trim()).filter(Boolean);
+/** The words of a label that must survive: all of them if it is one word, else its longest word of four or more letters. */
+const labelKey = (label) => {
+  const words = (label.toLowerCase().match(/[a-z0-9][a-z0-9'\u2019-]*/g) || []).map((w) => w.replace(/[-'\u2019]+$/, ''));
+  if (words.length <= 1) return words;
+  const long = words.filter((w) => w.length >= 4).sort((x, y) => y.length - x.length);
+  return long.length ? [long[0]] : words;
+};
+const hasWord = (lower, word) => {
+  const stem = word.length > 4 ? word.replace(/s$/, '') : word;
+  return new RegExp(`(?<![a-z0-9])${stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(lower);
+};
+const ING_STOP = new Set(['including', 'during', 'according', 'regarding', 'concerning', 'following', 'something', 'anything', 'nothing', 'everything', 'morning', 'evening', 'string', 'thing', 'king', 'ring', 'bring', 'spring']);
+/** Sentences that run on into a trailing participial clause: ", making it...", ", allowing...". */
+const trailingIng = (doc) => doc.sentences.filter((s) => {
+  for (const m of s.text.matchAll(/,\s+([A-Za-z]+ing)\s/g)) {
+    if (ING_STOP.has(m[1].toLowerCase())) continue;
+    if (s.text.slice(0, m.index).split(/\s+/).filter(Boolean).length >= 4) return true;
+  }
+  return false;
+}).map((s) => s.text.replace(/\s+/g, ' ').trim());
+
 /** The checks for a tightening edit. Returns { ok, length, shape, density, notes, filler, check }; ok follows shape only. */
 export function tightenGates(beforeText, afterText) {
   const a = buildDoc(beforeText);
@@ -217,14 +253,23 @@ export function tightenGates(beforeText, afterText) {
   const length = { before: a.stats.words, after: b.stats.words, ok: b.stats.words <= Math.round(a.stats.words * GROWTH), longer: b.stats.words > a.stats.words, grew };
 
   const kind = (doc, type) => doc.units.filter((u) => u.type === type);
+  // Shape only fails when something the reader scans by is lost. Adding headings or lists is allowed.
   const shape = [];
   const ha = kind(a, 'heading').length; const hb = kind(b, 'heading').length;
-  if (hb !== ha) shape.push({ what: 'headings', before: ha, after: hb, text: hb > ha ? 'The edit added headings the original did not have.' : 'The edit dropped headings.' });
+  if (hb < ha) shape.push({ what: 'headings', before: ha, after: hb, text: 'The edit dropped headings. Put them back.' });
   const la = kind(a, 'list'); const lb = kind(b, 'list');
   if (lb.length < la.length) shape.push({ what: 'list items', before: la.length, after: lb.length, text: 'A list became prose, or items were merged. Put the list back.' });
-  const labels = (text) => (text.replace(/^(?:`{3,}|~{3,})[^\n]*\n[\s\S]*?^(?:`{3,}|~{3,})\s*$/gm, '').match(/^\s*(?:[-*+]\s+|\d+[.)]\s+)?(?:\*\*|__)[^*_\n]{1,80}(?:\*\*|__)/gm) || []).length;
-  const labA = labels(beforeText); const labB = labels(afterText);
-  if (labB < labA) shape.push({ what: 'bold labels', before: labA, after: labB, text: 'Bold labels the reader scans for were dropped. Put them back.' });
+  const lost = []; let unbolded = 0;
+  const editLower = afterText.toLowerCase();
+  const boldSpans = [...afterText.matchAll(/(\*\*|__)([^*_\n]+?)\1/g)].map((m) => m[2].toLowerCase());
+  const labelList = labels(beforeText);
+  for (const label of labelList) {
+    const key = labelKey(label);
+    if (!key.length) continue;
+    if (!key.every((w) => hasWord(editLower, w))) { lost.push(label); continue; }
+    if (!boldSpans.some((span) => key.every((w) => hasWord(span, w)))) unbolded++;
+  }
+  if (lost.length) shape.push({ what: 'label words', before: labelList.length, after: labelList.length - lost.length, text: `Labels whose words are gone: ${lost.map((l) => `"${l}"`).join(', ')}. A label may be reworded or made a heading, but its key word stays.` });
   if (b.stats.codeBlocks !== a.stats.codeBlocks) shape.push({ what: 'code blocks', before: a.stats.codeBlocks, after: b.stats.codeBlocks, text: 'Code blocks must be kept exactly.' });
   const stems = (u) => new Set(contentStems(u.text));
   const grewItems = [];
@@ -270,7 +315,9 @@ export function tightenGates(beforeText, afterText) {
   const same = a.sentences.filter((s) => s.words >= 4 && afterFlat.includes(flat(s.text))).length;
   const total = a.sentences.filter((s) => s.words >= 4).length;
   const filler = fresh(FILLER, false);
-  const check = { grewItems, links: fresh(LINKS.filter((w) => !FILLER.includes(w)), false), persons: fresh(PERSONS, true), untouched, openers, unchanged: { same, total } };
+  const ingA = trailingIng(a); const ingB = trailingIng(b);
+  const ingAdded = ingB.length > ingA.length ? ingB.filter((t) => !ingA.includes(t)).slice(0, 5).map((t) => clip(t, 80)) : [];
+  const check = { unbolded, trailingIng: { before: ingA.length, after: ingB.length, added: ingAdded }, grewItems, links: fresh(LINKS.filter((w) => !FILLER.includes(w)), false), persons: fresh(PERSONS, true), untouched, openers, unchanged: { same, total } };
   const notesGate = { before: notesA.length, after: notesB.length, left: clippedLeft, ok: !clippedLeft.some((c) => !c.inList) };
 
   return { ok: !shape.length, length, shape, density, notes: notesGate, filler, check };
@@ -280,7 +327,7 @@ export function renderGates(g) {
   const out = ['', `  Tighten checks: ${g.ok ? 'all clear' : 'NOT CLEAR. Fix the edit and run this again.'}`];
   out.push(`  Shape    ${g.shape.length ? 'FAIL' : 'clear'}`);
   for (const s of g.shape) out.push(`             ${s.what}: ${s.before} -> ${s.after}. ${s.text}`);
-  const { grewItems, links, persons, untouched, openers, unchanged } = g.check;
+  const { grewItems, links, persons, untouched, openers, unchanged, unbolded, trailingIng: ing } = g.check;
   out.push('  To look at (not failures)');
   const over = g.length.after > Math.round(g.length.before * GROWTH);
   out.push(`             length: ${g.length.before} -> ${g.length.after} words${over ? '. More than a tenth longer: find what was added beyond turning notes into sentences.' : ''}`);
@@ -293,6 +340,11 @@ export function renderGates(g) {
   if (g.notes.left.length) {
     out.push(`             notes left in prose (${g.notes.before} -> ${g.notes.after}): say each as a sentence if a reader would stumble.`);
     for (const c of g.notes.left.slice(0, 12)) out.push(`               line ${c.line}${c.inList ? ' (list item)' : ''}: "${c.text}"`);
+  }
+  if (unbolded) out.push(`             bold labels no longer bold: ${unbolded}. Fine when the label became a heading or a lead-in.`);
+  if (ing.added.length) {
+    out.push(`             sentences that end on a trailing "-ing" clause (${ing.before} -> ${ing.after}): a second sentence or "and" is often plainer.`);
+    for (const t of ing.added) out.push(`               "${t}"`);
   }
   if (g.filler.length) out.push(`             added linking phrases: ${g.filler.map((x) => `"${x.word}" (${x.before} -> ${x.after})`).join(', ')}. The original did without; keep only a link the original states.`);
   if (grewItems.length) {
@@ -385,10 +437,13 @@ Shows words, sentence length, reading grade, score and each rule's count before 
 lists findings the edit added, and checks that every number, date, money amount, percentage,
 URL, code span, proper noun and quoted string in the before is still in the after.
 
---tighten adds one check an edit must clear: Shape, the same headings, lists, bold labels and code
-blocks. It also lists, under "To look at (not failures)", the change in length, sentences over 30
-words, clipped notes left in prose, linking phrases the edit added and list items that grew. Those
-are places to read again, not failures. Give the original as both files to list what it has itself.
+--tighten adds one check an edit must clear: Shape, which fails only when something is lost: a
+heading dropped, fewer list items, a code block changed, or a bold label whose words (its longest
+word, if it has several) no longer appear anywhere. Adding headings or lists is allowed, and a label
+made into a heading or lead-in passes. It also lists, under "To look at (not failures)", the change
+in length, sentences over 30 words, clipped notes left in prose, linking phrases the edit added,
+list items that grew, labels that are no longer bold and sentences the edit ended on a trailing
+"-ing" clause. Those are places to read again, not failures. Give the original as both files to list what it has itself.
 
 Exit codes: 0 nothing lost, altered or added   1 something to check   2 usage error
 With --tighten, a long sentence the edit added is listed to look at and does not change the exit code.

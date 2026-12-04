@@ -168,7 +168,8 @@ test('tighten checks: a dropped bold label makes ok false', () => {
   const after = '- Imports run in the background.\n';
   const g = tightenGates(before, after);
   assert.equal(g.ok, false);
-  assert.deepEqual(g.shape.map((s) => s.what), ['bold labels']);
+  assert.deepEqual(g.shape.map((s) => s.what), ['label words']);
+  assert.match(g.shape[0].text, /Speed/);
   assert.match(renderGates(g), /NOT CLEAR/);
 });
 
@@ -183,7 +184,7 @@ test('tighten checks: a split that keeps the shape and adds no words is clear', 
   assert.equal(g.ok, true);
 });
 
-test('tighten checks: a list turned into prose, a dropped label and an added heading fail the shape check', () => {
+test('tighten checks: a list turned into prose and a vanished label fail the shape check; an added heading does not', () => {
   const after = `# Sync notes
 
 ## What changed
@@ -194,9 +195,9 @@ The panel shows the owner and the date it was last synced. The map command count
 `;
   const g = tightenGates(DENSE, after);
   const whats = g.shape.map((s) => s.what);
-  assert.ok(whats.includes('headings'));
+  assert.ok(!whats.includes('headings'));
   assert.ok(whats.includes('list items'));
-  assert.ok(whats.includes('bold labels'));
+  assert.ok(whats.includes('label words'));
 });
 
 test('tighten checks: added linking words and a new person are listed to check, not failed', () => {
@@ -252,4 +253,64 @@ test('command line: with --tighten a new long sentence is listed but does not fa
   assert.equal(plain.code, 1);
   assert.equal(tight.code, 0);
   assert.match(tight.stdout, /Tighten checks: all clear/);
+});
+
+test('tighten checks: added headings pass; dropped headings fail', () => {
+  const before = '# Notes\n\nImports run at night.\n';
+  assert.equal(tightenGates(before, '# Notes\n\n## Imports\n\nImports run at night.\n').ok, true);
+  const g = tightenGates(before, 'Imports run at night.\n');
+  assert.equal(g.ok, false);
+  assert.deepEqual(g.shape.map((s) => s.what), ['headings']);
+});
+
+test('tighten checks: a bold label turned into a heading passes and is listed as no longer bold', () => {
+  const before = '## Guide\n\n**Limits.** Uploads stop at 2 GB.\n\n**Billing.** Invoices go out monthly.\n';
+  const after = '## Guide\n\n### Limits\n\nUploads stop at 2 GB.\n\n### Billing\n\nInvoices go out monthly.\n';
+  const g = tightenGates(before, after);
+  assert.equal(g.ok, true);
+  assert.equal(g.check.unbolded, 2);
+  assert.match(renderGates(g), /bold labels no longer bold: 2/);
+  const kept = tightenGates(before, before);
+  assert.equal(kept.check.unbolded, 0);
+});
+
+test('tighten checks: a reworded label passes on its longest word; a label whose words vanished fails', () => {
+  const before = '- **Delivery schedule.** Orders ship on Fridays.\n- **Refunds.** Paid back in five days.\n';
+  const reworded = 'Each delivery goes out on Fridays, and a refund is paid back in five days.\n- Item\n- Item\n';
+  assert.equal(tightenGates(before, reworded).shape.some((s) => s.what === 'label words'), false);
+  const gone = tightenGates(before, '- Orders ship on Fridays.\n- Paid back in five days.\n');
+  assert.equal(gone.ok, false);
+  const s = gone.shape.find((x) => x.what === 'label words');
+  assert.match(s.text, /Delivery schedule/);
+  assert.match(s.text, /Refunds/);
+});
+
+test('tighten checks: fewer list items still fails', () => {
+  const g = tightenGates('- One thing.\n- Another thing.\n- A third.\n', '- One thing and another thing.\n- A third.\n');
+  assert.equal(g.ok, false);
+  assert.deepEqual(g.shape.map((s) => s.what), ['list items']);
+});
+
+test('tighten checks: an added trailing "-ing" clause is listed and does not change the exit code', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'write-ing-'));
+  writeFileSync(join(dir, 'a.md'), 'The importer reads each file at night. It logs every row it skips.\n');
+  writeFileSync(join(dir, 'b.md'), 'The importer reads each file at night, making the morning totals right. It logs every row it skips, including the blank ones.\n');
+  const g = tightenGates('The importer reads each file at night.\n', 'The importer reads each file at night, making the totals right.\n');
+  assert.equal(g.check.trailingIng.added.length, 1);
+  assert.match(renderGates(g), /trailing "-ing" clause \(0 -> 1\)/);
+  assert.match(renderGates(g), /making the totals right/);
+  const res = run(['a.md', 'b.md', '--tighten'], { cwd: dir });
+  assert.match(res.stdout, /trailing "-ing" clause/);
+  assert.doesNotMatch(res.stdout, /including the blank/);
+  assert.equal(res.code, 0);
+  assert.equal(tightenGates('Reads, making it fast.\n', 'Reads, making it fast.\n').check.trailingIng.added.length, 0);
+});
+
+test('facts: a bare enumeration marker is list structure, not a number', () => {
+  const f = extractFacts('Checks: (1) the file exists, (2) the date parses, (3) the total matches.\n\n1. Open it.\n2) Run it.\n- 3. Then (a) wait and (iv) go.\n');
+  assert.deepEqual([...f.number.keys()], []);
+  const real = extractFacts('1. Wait 30 seconds, then retry (2 times) as in f(2).\n');
+  assert.deepEqual([...real.number.keys()].sort(), ['2', '30']);
+  const { lost } = compareFacts('The job does three things: (1) it reads the file, (2) it checks the dates, (3) it writes the totals.\n', 'The job does three things. First, it reads the file. Second, it checks the dates. Third, it writes the totals.\n');
+  assert.deepEqual(lost, []);
 });
