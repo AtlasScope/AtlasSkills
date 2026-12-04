@@ -8,8 +8,8 @@
 //                     [--root <repo>] [--keep] [--with-secrets] [--json] (--run "<command>" | -- <program> [args...])
 //
 //   --tests     the test files (or folders) that were added or changed. Without it: every file that differs from
-//               the base or is untracked, and looks like a test: *.test.*, *.spec.*, *_test.*, test_*.py, or
-//               anything under test/, tests/, __tests__/ or spec/
+//               the base or is untracked, and looks like a test: *.test.*, *.spec.*, *_test.*, test_*.py,
+//               *Tests.swift, or anything under test/, tests/, __tests__/, spec/, Tests/ or a folder named *Tests
 //   --base      the revision without the change (default HEAD, so the change is what is uncommitted). For a
 //               change that is already committed, name the commit before it, such as main
 //   --run       the command that runs those tests, as a command line for the shell; after -- the program and
@@ -22,7 +22,7 @@
 //   0  proved: red without the change, green with it
 //   1  not proved: the test passes without the change (it does not test it); or the test fails with the change
 //      (not fixed); or the red run failed for a reason other than a failed check, such as a new file it could not
-//      import, so its red is not evidence yet
+//      import, so its red is not evidence yet; or a run ended well while saying that no test ran
 //   2  it could not run
 // Telling a failed check from a run that never got as far as checking is a heuristic: it looks in the output
 // for import, module-not-found, compile and syntax errors as Node, Python, Go, Rust, Java and Swift print them.
@@ -45,8 +45,16 @@ const USAGE = 'Usage: node redgreen.mjs [--tests <path>...] [--base <rev>] [--ti
 /** Does a repository path look like a test file, by the common naming patterns? */
 export function isTestPath(p) {
   const parts = p.split("/"), name = parts.at(-1);
-  return /\.(test|spec)\.[^.]+/.test(name) || /_test\.[^.]+$/.test(name) || /^test_.*\.py$/.test(name) || parts.slice(0, -1).some((d) => ["test", "tests", "__tests__", "spec"].includes(d));
+  return /\.(test|spec)\.[^.]+/.test(name) || /_test\.[^.]+$/.test(name) || /^test_.*\.py$/.test(name) || parts.slice(0, -1).some((d) => ["test", "tests", "__tests__", "spec"].includes(d))
+    // Swift: Tests/ in a package, an Xcode target folder named FooTests or FooUITests, a file named FooTests.swift
+    || /[a-z0-9]Tests?\.swift$/.test(name) || parts.slice(0, -1).some((d) => /^(\w*[a-z0-9](UI)?)?Tests$/.test(d));
 }
+
+// Output that says no test ran at all. Swift's runners say so and still exit 0 when a filter matches nothing.
+const NO_TEST = /no tests? (ran|found|to run)|No tests found|collected 0 items|\[no test files\]|0 tests? (ran|executed)|No matching test cases were run|Executed 0 tests|Test run with 0 tests/i;
+const ANSI = /\x1b\[[0-9;?]*[ -/]*[@-~]/g;
+/** Did a run that ended well say it ran no tests? */
+export const ranNothing = ({ stdout = "", stderr = "" }) => NO_TEST.test(`${stderr}\n${stdout}`.replace(ANSI, ""));
 
 // Output that says the run stopped before any check could fail: [pattern, what it means].
 const NOT_A_CHECK = [
@@ -56,15 +64,16 @@ const NOT_A_CHECK = [
   [/\[build failed\]|\[setup failed\]|cannot find package|no required module provides package|^\S+\.go:\d+:\d+: undefined: /m, "the Go code did not build"],
   [/error\[E\d{4}\]|could not compile|unresolved import|error: cannot find (macro|function|value|type|struct|trait)/, "the Rust code did not compile"],
   [/error: cannot find symbol|error: package \S+ does not exist|COMPILATION ERROR|Compilation failed|ClassNotFoundException|NoClassDefFoundError/, "the Java code did not compile or load"],
-  [/error: no such module|error: cannot find '[^']+' in scope|error: cannot find type|error: value of type .* has no member/, "the Swift code did not compile"],
+  [/error: no such module|error: cannot find '[^']+' in scope|error: cannot find type|error: value of type .* has no member|^error: Build failed|error: emit-module command failed|\*\* (TEST )?BUILD FAILED \*\*|Testing cancelled because the build failed|error: Unable to find a (destination|device) matching/, "the Swift code did not compile, or xcodebuild could not start the tests"],
   [/command not found|is not recognized as an internal or external command/, "a command it needs is missing"],
-  [/no tests? (ran|found|to run)|No tests found|collected 0 items|\[no test files\]|0 tests? (ran|executed)/i, "no test ran"],
+  [NO_TEST, "no test ran"],
 ];
 
 /** Why a failed run is not evidence of a failed check, or null when nothing in it says so. A heuristic. */
 export function notACheck({ exit, error, stdout = "", stderr = "" }) {
   if (error) return { reason: error, line: null };
-  const lines = `${stderr}\n${stdout}`.split("\n").map((l) => l.trim());
+  // compilers colour their diagnostics even into a pipe; the colour codes sit between "error:" and the message
+  const lines = `${stderr}\n${stdout}`.replace(ANSI, "").split("\n").map((l) => l.trim());
   for (const [re, reason] of NOT_A_CHECK) {
     const hits = lines.filter((l) => re.test(l));
     // the line that states the error, before the source line or stack frame that only repeats its name
@@ -81,6 +90,8 @@ export function classify(red, green) {
   const stuck = passed(green) ? null : notACheck(green);
   if (stuck) return { outcome: "green-not-evidence", proved: false, why: stuck, text: `Not proved: the run with the change could not run as far as a check (${ended(green)}). It looks like ${stuck.reason}${stuck.line ? `: "${stuck.line}"` : ""}. The copies hold tracked files only, so installed dependencies are missing unless they are brought in: run it again with --link node_modules (or the ignored folder the tests need, such as a virtual environment), and call the test runner from there rather than through a launcher that would download one.` };
   if (!passed(green)) return { outcome: "fails-with-change", proved: false, text: `Not proved: the test fails with the change (${ended(green)}), so the change does not make it pass yet.${passed(red) ? " It passes without the change, so the change may be what breaks it." : ""}` };
+  if (ranNothing(green)) return { outcome: "no-test-ran", proved: false, text: "Not proved: with the change the command ended well but its output says no test ran (a filter that matches nothing, or a test the runner did not pick up). Fix the command so it runs the test, then run this again." };
+  if (passed(red) && ranNothing(red)) return { outcome: "no-test-ran", proved: false, text: "Not proved: without the change the command ended well but its output says no test ran, so that run says nothing about the test. Check that the test files reached the red copy (--tests) and that the command selects them." };
   if (passed(red)) return { outcome: "passes-without-change", proved: false, text: "Not proved: the test passes without the change, so it does not test it. It would stay green if the change were reverted." };
   const why = notACheck(red);
   if (why) return { outcome: "red-not-evidence", proved: false, why, text: `Not proved yet: without the change the run failed (${ended(red)}), but not because a check failed. It looks like ${why.reason}${why.line ? `: "${why.line}"` : ""}. A test that cannot load fails whatever the change does, so this red is not evidence. Make the test load without the change (name its helpers in --tests, or have it reach the new code in a way that can fail a check), then run this again. This reading of the output is a heuristic.` };

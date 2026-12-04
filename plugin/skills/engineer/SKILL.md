@@ -55,7 +55,7 @@ Some work has its own skill. Send PostgreSQL problems to `/database`, how an int
 
 Seven scripts, Node only: run `node <skill-dir>/scripts/<script>` from inside the repository. Each prints a readable report, or JSON with `--json`. Reach for one when it can change the conclusion; reading the code settles most questions.
 
-- `structure.mjs <path>... [--symbol <name>] [--root <checkout>]`: who depends on a file or export, what it depends on, what generates and runs it, and what it does when it runs, each with file:line; also files that define the same name or repeat its text. Reads only.
+- `structure.mjs <path>... [--symbol <name>] [--root <checkout>]`: who depends on a file or export, what it depends on, what generates and runs it, and what it does when it runs, each with file:line; also files that define the same name or repeat its text. Imports are worked out for JavaScript and TypeScript; Swift files are linked by the declarations they name, read from the text. Reads only.
 - `history.mjs <path>...`: how often the paths changed in pinned first-parent history, which files changed with them against how often those change anyway, and whether the current structure explains each pairing. Reads Git objects only.
 - `case.mjs <case.json>`: the same steps against a baseline and a candidate (a revision or the working tree), each in a temporary clone, recording exit codes, output, and every project file written, changed, added or deleted. The format is at the top of the script. It isolates files; commands keep the network and the environment.
 
@@ -82,6 +82,7 @@ Load the one the job needs:
 - `references/decisions.md`: decision records and a shared vocabulary.
 - `references/contracts.md`: several implementations that must mean the same thing; watching a real run.
 - `references/verification.md`: showing a fix or change works, and checking the checks.
+- `references/swift.md`: only when the code is Swift or SwiftUI. Testing from the command line, concurrency, SwiftUI state and identity, memory, crashes, performance, build and package failures, and what a change reaches, each as symptom, proof, usual causes and fix.
 - `references/evidence.md`: evidence on the AtlasScope page. It and `scripts/worksheet.mjs` and `scripts/evidence.mjs` are copies of Keen's, kept in step by `node scripts/sync-page.mjs` in the Agent Kit repository.
 - `references/start-here.md` and `references/investigations.md`: the field guide, generated from `library/library.json` by `node scripts/build_references.mjs` (land a rebuild through a pull request).
 

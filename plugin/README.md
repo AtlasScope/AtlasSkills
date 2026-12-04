@@ -11,7 +11,7 @@ One plugin with every Agent Kit skill. AtlasScope wrote all of them; none is bor
 | `/experience` | Why navigation, links, Back or page structure feel wrong (`diagnose`), whether the structure should change (`rethink`), browser proof (`verify`), and a newcomer's walk through the product (`walkthrough`) |
 | `/traction` | Whether people start, reach the product's value, come back and pay: funnels, retention, A/B tests, landing and pricing pages |
 | `/engineer` | Understand, diagnose and fix difficult code with evidence: what a change reaches, what Git history shows, before-and-after runs |
-| `/database` | PostgreSQL investigations, read-only, from wrong numbers to risky migrations |
+| `/database` | PostgreSQL investigations, read-only, from wrong numbers to risky migrations, and a review of migration files before they run |
 | `/shipshape` | Whether a change is ready, whether a release is live, how to undo it, and a project health check |
 | `/ceo`, `/recommend`, `/harsh-review` | Explain in plain English, make the call, give direct critique with bounded fixes |
 | `/viewport-proof` | Judge a screen across sizes with a proof sheet |
