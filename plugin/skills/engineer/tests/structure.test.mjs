@@ -1,4 +1,4 @@
-// Run: node --test "kits/engineering-kit/plugins/engineering-kit/skills/engineer/tests/*.test.mjs"
+// Run: node --test "plugin/skills/engineer/tests/*.test.mjs"
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";

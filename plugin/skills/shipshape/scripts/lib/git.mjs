@@ -79,15 +79,29 @@ export function resolveRepo(dir) {
   return top.trim();
 }
 
-// The branch other work is measured against: what origin says is its default, then the usual names.
-export function defaultBranch(repo) {
+// The branch other work is measured against, and how it was found. `note` is set when the usual
+// answer (origin/HEAD) could not be used, so reports can say which fallback was taken.
+// origin/HEAD is only a record made at clone time: it goes stale after a default-branch rename, and
+// for a clone of a local folder it names whatever that folder had checked out.
+export function defaultBranchInfo(repo) {
+  const exists = (ref) => gitOk(repo, ['rev-parse', '-q', '--verify', `${ref}^{commit}`]);
+  const url = gitLine(repo, ['remote', 'get-url', 'origin']) || '';
+  const localOrigin = Boolean(url) && !/^[a-z][a-z0-9+.-]*:\/\/|^[^/\\\s]+@[^/\\\s]+:/i.test(url);
   const head = gitLine(repo, ['symbolic-ref', '-q', '--short', 'refs/remotes/origin/HEAD']);
-  if (head) return head;
-  for (const ref of ['origin/main', 'origin/master', 'main', 'master']) {
-    if (gitOk(repo, ['rev-parse', '-q', '--verify', `${ref}^{commit}`])) return ref;
-  }
-  return null;
+  const headOk = Boolean(head) && exists(head);
+  if (headOk && !localOrigin) return { ref: head, note: null };
+  const named = ['origin/main', 'origin/master'].find(exists);
+  if (headOk && localOrigin && (!named || head === named)) return { ref: head, note: null };
+  const why = !head ? 'origin/HEAD is not set' : !headOk ? `origin/HEAD names ${head}, which does not exist` : 'origin is a local folder, so its HEAD says little';
+  if (named) return { ref: named, note: `${why}, so ${named} was used as the default branch` };
+  if (headOk) return { ref: head, note: null };
+  const local = ['main', 'master'].find(exists);
+  if (local) return { ref: local, note: `${why} and there is no origin/main or origin/master, so local ${local} was used as the default branch` };
+  const current = gitLine(repo, ['symbolic-ref', '-q', '--short', 'HEAD']);
+  if (current && exists(current)) return { ref: current, note: `${why} and there is no main or master, so the current branch ${current} was used as the default branch` };
+  return { ref: null, note: null };
 }
+export const defaultBranch = (repo) => defaultBranchInfo(repo).ref;
 
 export const sha = (repo, ref) => gitLine(repo, ['rev-parse', '-q', '--verify', `${ref}^{commit}`]);
 

@@ -6,7 +6,7 @@ import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'n
 import { spawnSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { UsageError, parseArgs, runCli, finding, plural, bytes, daysAgo, age } from './lib/cli.mjs';
-import { git, gitLine, gitLines, gitOk, resolveRepo, defaultBranch, DiffWalker } from './lib/git.mjs';
+import { git, gitLine, gitLines, gitOk, resolveRepo, defaultBranchInfo, DiffWalker } from './lib/git.mjs';
 import { findSecrets, fingerprint } from './lib/secrets.mjs';
 import { classify } from './change.mjs';
 
@@ -115,7 +115,7 @@ async function main(argv) {
   const add = (...a) => finding(findings, ...a);
 
   if (!gitOk(repo, ['rev-parse', '-q', '--verify', 'HEAD^{commit}'])) throw new UsageError('This repository has no commits yet, so there is nothing to report on.');
-  const base = defaultBranch(repo);
+  const { ref: base, note: baseNote } = defaultBranchInfo(repo);
   const baseName = base ? base.replace(/^origin\//, '') : null;
   const current = gitLine(repo, ['symbolic-ref', '-q', '--short', 'HEAD']);
   const commonDir = resolve(repo, gitLine(repo, ['rev-parse', '--git-common-dir']));
@@ -314,11 +314,11 @@ async function main(argv) {
   const tag = base ? gitLine(repo, ['describe', '--tags', '--abbrev=0', base]) : null;
   const sinceTag = tag ? Number(gitLine(repo, ['rev-list', '--count', `${tag}..${base}`]) || 0) : null;
   const summary = [
-    `Default branch: ${base || 'not found'}. On: ${current || 'no branch (detached)'}. ${plural(branches.length, 'local branch', 'local branches')}, ${plural(worktrees.length, 'worktree')}, ${plural(stashes.length, 'stash', 'stashes')}.`,
+    `Default branch: ${base || 'not found'}${baseNote ? ` (${baseNote})` : ''}. On: ${current || 'no branch (detached)'}. ${plural(branches.length, 'local branch', 'local branches')}, ${plural(worktrees.length, 'worktree')}, ${plural(stashes.length, 'stash', 'stashes')}.`,
     `${plural(tracked.length, 'tracked file')}. History on disk: ${bytes(packKb * 1024)}.${tag ? ` Latest tag on ${base}: ${tag}, ${plural(sinceTag, 'commit')} since.` : ''}`,
     hasRemote ? `Last fetch: ${fetchDays === null ? 'none recorded' : age(fetchDays)}.` : 'No remote named origin.',
   ];
-  return { tool: 'Repository health', target: repo, summary, findings, facts: { defaultBranch: base, currentBranch: current, branches, worktrees: worktrees.length, stashes: stashes.length, trackedFiles: tracked.length, historyBytes: packKb * 1024, lastFetchDays: fetchDays, latestTag: tag, commitsSinceTag: sinceTag, online: Boolean(opt.online) }, notChecked };
+  return { tool: 'Repository health', target: repo, summary, findings, facts: { defaultBranch: base, defaultBranchNote: baseNote, currentBranch: current, branches, worktrees: worktrees.length, stashes: stashes.length, trackedFiles: tracked.length, historyBytes: packKb * 1024, lastFetchDays: fetchDays, latestTag: tag, commitsSinceTag: sinceTag, online: Boolean(opt.online) }, notChecked };
 }
 
 if (process.argv[1]?.endsWith('repo.mjs')) runCli(main, USAGE);

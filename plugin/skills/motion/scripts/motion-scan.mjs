@@ -44,7 +44,7 @@ const libraries = new Map();   // library -> files importing it
 const stateDurations = new Set(); // durations of things that happen once; loops (spinners, tickers) are left out
 const springs = [];            // { file, line, text }
 const findings = [];
-const totals = { transitions: 0, animations: 0, keyframes: 0, literalDurations: 0, tokenDurations: 0, noEasing: 0, infinite: 0 };
+const totals = { transitions: 0, animations: 0, keyframes: 0, literalDurations: 0, tokenDurations: 0, noEasing: 0, infinite: 0, handWrittenSprings: 0 };
 const reduced = { css: 0, tailwind: 0, js: 0 };
 const modern = { viewTransitions: 0, scrollDriven: 0, startingStyle: 0, linearEasing: 0 };
 
@@ -224,6 +224,15 @@ function scanText(file, src) {
     for (const m of src.matchAll(/repeat\s*:\s*(Infinity|-1)|iterations\s*:\s*Infinity/g)) { totals.infinite++; find("infinite", "check", file, lineAt(m.index), m[0], "Runs forever. It needs a reduced-motion alternative, and a pause control if it lasts over five seconds beside other content (WCAG 2.2.2)."); }
     for (const m of src.matchAll(/(?:initial|from)\s*=?\s*:?\s*\{\{?[^}]{0,80}scale\s*:\s*0\s*[,}]/g)) find("scale-from-zero", "check", file, lineAt(m.index), m[0], "Growing from nothing reads as a pop from a point. Start near full size (around 0.96) with opacity.");
   }
+  // A spring written by hand has no library syntax to match. The common shape is a loop that works out a
+  // force from stiffness and damping and folds it into a velocity. That is a guess, so it is listed to
+  // check by eye and kept out of the spring count.
+  if (isScript && !springs.some((x) => x.file === file)) {
+    const force = /\b(?:stiffness|damping)\w*\s*\*|\*\s*(?:stiffness|damping)\b/g;
+    const names = new Set([...src.matchAll(force)].map((x) => /stiffness/.test(x[0]) ? "stiffness" : "damping"));
+    const velocity = /\b(?:velocity|vel|v)\s*(?:\+|-|\*)?=(?!=)/.exec(src);
+    if (names.size === 2 && velocity) { totals.handWrittenSprings++; find("hand-written-spring", "check", file, lineAt(velocity.index), src.slice(velocity.index, velocity.index + 80).split("\n")[0], "A spring written by hand: stiffness and damping feed a velocity. Check by eye that it settles, is not left running after it rests, and honours reduced motion; this script cannot count it as a spring."); }
+  }
   reduced.js += (bare.match(/useReducedMotion|reducedMotion\s*[=:]|ReduceMotion\.|isReduceMotionEnabled|accessibilityReduceMotion/g) || []).length;
   for (const m of src.matchAll(/addEventListener\(\s*["']scroll["']/g)) find("scroll-listener", "info", file, lineAt(m.index), m[0], "Scroll handlers run on the main thread. For scroll-linked effects consider a scroll-driven animation or IntersectionObserver.");
 }
@@ -231,7 +240,7 @@ function scanText(file, src) {
 for (const f of files) { try { scanText(f, fs.readFileSync(f, "utf8")); } catch { /* skip unreadable */ } }
 
 // Whole-codebase findings.
-const hasMotion = totals.transitions + totals.animations + totals.keyframes + springs.length + durations.size + properties.size > 0;
+const hasMotion = totals.transitions + totals.animations + totals.keyframes + springs.length + totals.handWrittenSprings + durations.size + properties.size > 0;
 const reducedTotal = reduced.css + reduced.tailwind + reduced.js;
 const system = [];
 if (hasMotion && reducedTotal === 0) system.push({ rule: "no-reduced-motion", level: "fix", why: "Nothing checks prefers-reduced-motion. People who ask their system for less motion still get all of it." });
@@ -265,7 +274,7 @@ if (flag("--json")) { console.log(JSON.stringify(report, null, 1)); process.exit
 
 const out = [];
 const bar = (n, max) => "█".repeat(Math.max(1, Math.round((n / max) * 24)));
-out.push(`Motion inventory: ${root}`, `${files.length} files read. ${totals.transitions} transitions, ${totals.animations} animations, ${totals.keyframes} keyframe sets, ${springs.length} springs.`);
+out.push(`Motion inventory: ${root}`, `${files.length} files read. ${totals.transitions} transitions, ${totals.animations} animations, ${totals.keyframes} keyframe sets, ${springs.length} springs${totals.handWrittenSprings ? ` (plus ${totals.handWrittenSprings} hand-written, check by eye)` : ""}.`);
 if (!hasMotion) { out.push("", "No motion found in the code this script can read."); console.log(out.join("\n")); process.exit(0); }
 if (libraries.size) out.push(`Libraries: ${sorted(libraries).map(([l, n]) => `${l} (${n} files)`).join(", ")}`);
 out.push(`Reduced motion: ${reducedTotal ? `${reduced.css} CSS, ${reduced.tailwind} Tailwind, ${reduced.js} JavaScript checks` : "not handled anywhere"}`);

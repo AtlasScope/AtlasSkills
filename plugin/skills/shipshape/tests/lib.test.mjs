@@ -115,9 +115,9 @@ test('no script runs git or gh except through the guarded helpers and the fixed 
     if (!f.endsWith('lib/git.mjs')) assert.ok(!/spawn(Sync)?\(\s*['"]git['"]/.test(src), `${f} starts git directly`);
     assert.ok(!/\b(writeFileSync|writeFile|appendFileSync|rmSync|rmdirSync|unlinkSync|renameSync|mkdirSync|copyFileSync|createWriteStream|execSync|execFileSync)\b/.test(src), `${f} can write files or run a shell`);
     for (const m of src.matchAll(/import \{([^}]+)\} from 'node:child_process'/g)) assert.ok(m[1].split(',').every((n) => ['spawn', 'spawnSync'].includes(n.trim())), `${f} imports more than spawn`);
-    for (const m of src.matchAll(/spawnSync\('gh', \[([^\]]+)\]/g)) gh.push(m[1].split(',').slice(0, 2).map((s) => s.trim().replace(/'/g, '')).join(' '));
+    for (const m of [...src.matchAll(/spawnSync\('gh', \[([^\]]+)\]/g), ...src.matchAll(/\bgh\(\[([^\]]+)\]/g)]) gh.push(m[1].split(',').slice(0, 2).map((s) => s.trim().replace(/'/g, '')).join(' '));
   }
-  assert.deepEqual(gh.sort(), ['pr list', 'repo view', 'run list']);
+  assert.deepEqual([...new Set(gh)].sort(), ['pr list', 'repo view', 'run list']);
 });
 
 test('diff walker: content that looks like a header is still content', () => {

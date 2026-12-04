@@ -1,4 +1,4 @@
-// node --test "kits/motion-kit/plugins/motion-kit/skills/motion/tests/*.test.mjs"
+// node --test "plugin/skills/motion/tests/*.test.mjs"
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -137,4 +137,24 @@ test("durations that only loop are not counted as sprawl, and one declaration is
   assert.ok(!r.system.some((s) => s.rule === "duration-sprawl"), "three state durations and five loops are not sprawl");
   assert.equal(r.findings.filter((f) => f.rule === "long-transition").length, 1, "three properties on one line are one place to look");
   assert.equal(r.findings.filter((f) => f.rule === "infinite").length, 5);
+});
+
+test("a hand-written spring is listed to check by eye, not counted as a library spring", () => {
+  const r = scan("handwritten-spring");
+  assert.equal(r.springs.length, 0, "not a confident count");
+  assert.equal(r.totals.handWrittenSprings, 1);
+  const f = r.findings.find((x) => x.rule === "hand-written-spring");
+  assert.ok(f, "listed");
+  assert.equal(f.file, "drag.js");
+  assert.equal(f.level, "check");
+  assert.match(f.why, /Check by eye/);
+  const text = execFileSync(process.execPath, [path.join(here, "../scripts/motion-scan.mjs"), path.join(here, "fixtures", "handwritten-spring")], { encoding: "utf8" });
+  assert.match(text, /0 springs \(plus 1 hand-written, check by eye\)/);
+});
+
+test("a library spring is counted once and is not also called hand-written", () => {
+  const r = scan("library-spring");
+  assert.equal(r.springs.length, 1);
+  assert.equal(r.totals.handWrittenSprings, 0);
+  assert.ok(!rules(r).includes("hand-written-spring"));
 });

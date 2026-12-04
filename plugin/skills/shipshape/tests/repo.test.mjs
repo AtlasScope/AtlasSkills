@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { run, runJson, ids, get, fixtures, snapshot, fakeGh } from './helpers.mjs';
 import { FAKE, makeRepo, tempDir } from './fixture.mjs';
 
@@ -189,3 +190,47 @@ test('node_modules is checked beside each package.json, not at a top level that 
   nested.commit('drop the rule');
   assert.match(get(runJson('repo.mjs', ['--repo', nested.dir, '--no-history']), 'ignore-rules-missing').title, /Not ignored: web\/node_modules\/$/);
 });
+
+test('default branch: origin/HEAD is used when it resolves; fallbacks are named', async () => {
+  const { defaultBranchInfo } = await import('../scripts/lib/git.mjs');
+  const parent = tempDir('shipshape-db-');
+  const mk = (name) => { const r = makeRepo(`${parent}/${name}`); r.write('a.txt', 'a\n'); r.commit('first'); return r; };
+
+  // No remote at all: local main, then whatever is checked out.
+  const solo = mk('solo');
+  assert.deepEqual(defaultBranchInfo(solo.dir).ref, 'main');
+  assert.match(defaultBranchInfo(solo.dir).note, /origin\/HEAD is not set.*local main was used/);
+  solo.run(['branch', '-m', 'main', 'trunk']);
+  assert.deepEqual(defaultBranchInfo(solo.dir), { ref: 'trunk', note: 'origin/HEAD is not set and there is no main or master, so the current branch trunk was used as the default branch' });
+
+  // A hosted remote whose origin/HEAD points at a branch that was renamed away.
+  const hosted = mk('hosted');
+  hosted.run(['remote', 'add', 'origin', 'https://example.com/acme/thing.git']);
+  hosted.run(['update-ref', 'refs/remotes/origin/main', 'HEAD']);
+  hosted.run(['symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/old-name']);
+  const stale = defaultBranchInfo(hosted.dir);
+  assert.equal(stale.ref, 'origin/main');
+  assert.match(stale.note, /origin\/HEAD names origin\/old-name, which does not exist, so origin\/main was used/);
+  hosted.run(['symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/main']);
+  assert.deepEqual(defaultBranchInfo(hosted.dir), { ref: 'origin/main', note: null });
+
+  // A clone of a local folder: origin/HEAD is whatever that folder had checked out.
+  const source = mk('source');
+  source.run(['branch', 'feature/x']);
+  source.run(['checkout', '-q', 'feature/x']);
+  source.run(['clone', '-q', source.dir, `${parent}/copy`], { cwd: parent });
+  const copy = `${parent}/copy`;
+  assert.equal(gitHead(copy), 'origin/feature/x');
+  const local = defaultBranchInfo(copy);
+  assert.equal(local.ref, 'origin/main');
+  assert.match(local.note, /origin is a local folder.*origin\/main was used/);
+
+  // It is said in the report, and a change summary names it too.
+  const out = JSON.parse(run('repo.mjs', ['--repo', copy, '--json']).out);
+  assert.match(out.summary[0], /Default branch: origin\/main \(origin is a local folder/);
+  assert.equal(out.facts.defaultBranch, 'origin/main');
+});
+
+function gitHead(dir) {
+  return spawnSync('git', ['symbolic-ref', '--short', 'refs/remotes/origin/HEAD'], { cwd: dir, encoding: 'utf8' }).stdout.trim();
+}

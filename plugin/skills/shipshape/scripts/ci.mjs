@@ -9,13 +9,14 @@ import { UsageError, parseArgs, runCli, finding, plural } from './lib/cli.mjs';
 import { parseYaml, linesOf, YamlUnsupported } from './lib/yaml.mjs';
 import { findSecrets } from './lib/secrets.mjs';
 
-const USAGE = `Usage: node ci.mjs [DIR] [--runs FILE.json] [--online] [--limit 100] [--branch NAME]
+const USAGE = `Usage: node ci.mjs [DIR] [--runs FILE.json] [--online] [--limit 200] [--branch NAME]
                    [--slow-minutes 10] [--json]
 
   DIR              Project folder. Default: the current folder.
   --runs FILE      Read runs from a saved export of
                    gh run list --json attempt,conclusion,createdAt,event,headBranch,headSha,startedAt,status,updatedAt,workflowName
-  --online         Fetch that list now with gh (the only network use), newest --limit runs.
+  --online         Fetch runs now with gh (the only network use): for each workflow file, runs on the
+                   default branch, widening the window until a pass is found or --limit runs are read.
   --branch NAME    The branch whose latest result matters most. Default: main, or master if runs name it.
   --slow-minutes N A workflow whose typical run takes longer than this is called slow.
 Offline unless --online. Exit 0 when it ran, 2 on bad input.`;
@@ -111,7 +112,9 @@ const quantile = (a, q) => { const s = [...a].sort((x, y) => x - y); return s.le
 const mins = (ms) => (ms === null ? 'n/a' : `${(ms / 60000).toFixed(1)} min`);
 const FAILED = new Set(['failure', 'timed_out', 'startup_failure']);
 
-export function analyseRuns(runs, { branch, slowMinutes }) {
+// `open`: names of workflows whose list may continue past what was read. Left out, every list is
+// treated as possibly cut short (a saved export cannot say).
+export function analyseRuns(runs, { branch, slowMinutes, open }) {
   const issues = []; const stats = [];
   const main = branch || (runs.some((r) => r.headBranch === 'main') ? 'main' : runs.some((r) => r.headBranch === 'master') ? 'master' : 'main');
   const byWorkflow = new Map();
@@ -123,12 +126,15 @@ export function analyseRuns(runs, { branch, slowMinutes }) {
     const durations = done.filter((r) => r.conclusion === 'success' && (r.attempt || 1) === 1 && r.updatedAt && (r.startedAt || r.createdAt)).map((r) => new Date(r.updatedAt) - new Date(r.startedAt || r.createdAt)).filter((d) => d >= 0);
     const med = median(durations); const p90 = quantile(durations, 0.9);
     const latestMain = done.find((r) => r.headBranch === main && (r.conclusion === 'success' || FAILED.has(r.conclusion)));
+    let streak = 0; let streakEnded = false;
+    for (const r of done.filter((x) => x.headBranch === main && (x.conclusion === 'success' || FAILED.has(x.conclusion)))) { if (FAILED.has(r.conclusion)) streak++; else { streakEnded = true; break; } }
+    const streakAtLeast = streak > 0 && !streakEnded && (!open || open.has(name));
     const rerunPassed = done.filter((r) => (r.attempt || 1) > 1 && r.conclusion === 'success');
     const bySha = new Map();
     for (const r of judged) { if (!r.headSha) continue; const e = bySha.get(r.headSha) || { pass: 0, fail: 0 }; if (FAILED.has(r.conclusion)) e.fail++; else e.pass++; bySha.set(r.headSha, e); }
     const mixed = [...bySha.entries()].filter(([, e]) => e.pass && e.fail).map(([s]) => s.slice(0, 9));
-    stats.push({ workflow: name, runs: list.length, completed: done.length, failed: failed.length, judged: judged.length, medianMs: med, p90Ms: p90, latestOnMain: latestMain ? latestMain.conclusion : null, passedOnlyAfterRerun: rerunPassed.length, mixedResultCommits: mixed.length });
-    if (latestMain && FAILED.has(latestMain.conclusion)) issues.push({ level: 'high', id: 'failing-on-main', title: `"${name}": the latest finished run on ${main} failed (${latestMain.conclusion}, ${String(latestMain.createdAt).slice(0, 10)})`, where: name });
+    stats.push({ workflow: name, runs: list.length, completed: done.length, failed: failed.length, judged: judged.length, medianMs: med, p90Ms: p90, latestOnMain: latestMain ? latestMain.conclusion : null, failingStreak: streak, failingStreakAtLeast: streakAtLeast, passedOnlyAfterRerun: rerunPassed.length, mixedResultCommits: mixed.length });
+    if (latestMain && FAILED.has(latestMain.conclusion)) issues.push({ level: 'high', id: 'failing-on-main', title: streak > 1 || streakAtLeast ? `"${name}": failing ${streakAtLeast ? 'at least ' : ''}${streak} runs in a row on ${main} (latest ${latestMain.conclusion}, ${String(latestMain.createdAt).slice(0, 10)})` : `"${name}": the latest finished run on ${main} failed (${latestMain.conclusion}, ${String(latestMain.createdAt).slice(0, 10)})`, where: name });
     if (judged.length >= 5 && failed.length / judged.length >= 0.2 && !(latestMain && FAILED.has(latestMain.conclusion) && failed.length === 1)) issues.push({ level: 'medium', id: 'often-failing', title: `"${name}": ${failed.length} of ${judged.length} finished runs failed`, where: name });
     if (rerunPassed.length || mixed.length) issues.push({ level: 'medium', id: 'flaky', title: `"${name}" looks flaky: ${plural(rerunPassed.length, 'run')} passed only after a re-run, ${plural(mixed.length, 'commit')} got both a pass and a failure`, where: name });
     if (med !== null && durations.length >= 3 && med > slowMinutes * 60000) issues.push({ level: 'medium', id: 'slow', title: `"${name}" is slow: typical run ${mins(med)}, slowest tenth ${mins(p90)} and up, over ${durations.length} first-try passes`, where: name });
@@ -178,26 +184,52 @@ async function main(argv) {
   for (const [p, service] of OTHER_CI) if (existsSync(join(root, p))) notChecked.push(`${p} (${service}) is present. This script reads GitHub Actions only.`);
 
   let runsInfo = null;
-  let runs = null;
+  let runs = null; let openNames = null; let runsBranch = null;
   if (opt.runs) {
     let parsed;
     try { parsed = JSON.parse(readFileSync(opt.runs, 'utf8')); } catch (err) { throw new UsageError(`Cannot read runs from ${opt.runs}: ${err.code || 'not valid JSON'}.`); }
     if (!Array.isArray(parsed)) throw new UsageError(`${opt.runs} must be a JSON list, as written by gh run list --json.`);
     runs = parsed;
   } else if (opt.online) {
-    const limit = Math.max(1, Math.floor(opt.limit ?? 100));
-    const r = spawnSync('gh', ['run', 'list', '--limit', String(limit), '--json', RUN_FIELDS], { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
-    if (r.error) notChecked.push('Recent runs: gh is not installed or not on the PATH.');
-    else if (r.status !== 0) notChecked.push(`Recent runs: gh failed (${(r.stderr || '').trim().split('\n')[0] || `exit ${r.status}`}).`);
-    else { try { runs = JSON.parse(r.stdout); } catch { notChecked.push('Recent runs: gh returned something unreadable.'); } }
+    const cap = Math.max(1, Math.floor(opt.limit ?? 200));
+    const gh = (args) => spawnSync('gh', args, { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+    const fail = (r) => (r.error ? 'gh is not installed or not on the PATH.' : `gh failed (${(r.stderr || '').trim().split('\n')[0] || `exit ${r.status}`}).`);
+    if (files.length === 0) {
+      const r = gh(['run', 'list', '--limit', String(Math.min(cap, 100)), '--json', RUN_FIELDS]);
+      if (r.error || r.status !== 0) notChecked.push(`Recent runs: ${fail(r)}`);
+      else { try { runs = JSON.parse(r.stdout); } catch { notChecked.push('Recent runs: gh returned something unreadable.'); } }
+    } else {
+      // Per workflow, on the default branch only, widening the window until a pass is found or the cap is reached.
+      let branch = opt.branch;
+      if (!branch) {
+        const v = gh(['repo', 'view', '--json', 'defaultBranchRef']);
+        try { branch = JSON.parse(v.stdout).defaultBranchRef.name; } catch { branch = null; }
+        if (!branch) { branch = 'main'; notChecked.push('Recent runs: the default branch could not be read from GitHub, so "main" was assumed. Pass --branch to correct it.'); }
+      }
+      runs = []; openNames = new Set();
+      for (const f of files) {
+        let limit = Math.min(30, cap); let list = null;
+        for (;;) {
+          const r = gh(['run', 'list', '--workflow', f, '--branch', branch, '--limit', String(limit), '--json', RUN_FIELDS]);
+          if (r.error || r.status !== 0) { notChecked.push(`Recent runs for ${f}: ${fail(r)}`); list = null; break; }
+          try { list = JSON.parse(r.stdout); } catch { notChecked.push(`Recent runs for ${f}: gh returned something unreadable.`); list = null; break; }
+          const seenPass = list.some((x) => x.status === 'completed' && x.conclusion === 'success');
+          if (seenPass || list.length < limit || limit >= cap) { if (!seenPass && list.length >= limit) for (const x of list) openNames.add(x.workflowName || '(unnamed)'); break; }
+          limit = Math.min(limit < 100 ? 100 : cap, cap);
+        }
+        if (list) runs.push(...list);
+        if (list === null && /not installed/.test(notChecked[notChecked.length - 1] || '')) break;
+      }
+      runsBranch = branch;
+    }
   } else notChecked.push('Recent runs: what is failing, slow or flaky. Needs --online (asks GitHub through gh) or --runs with a saved export.');
 
   if (runs) {
     const slowMinutes = opt['slow-minutes'] ?? 10;
-    runsInfo = analyseRuns(runs, { branch: opt.branch, slowMinutes });
+    runsInfo = analyseRuns(runs, { branch: opt.branch || runsBranch, slowMinutes, open: openNames || undefined });
     const byId = new Map();
     for (const i of runsInfo.issues) { const k = `${i.level}|${i.id}`; if (!byId.has(k)) byId.set(k, []); byId.get(k).push(i.title); }
-    const RUN_TITLES = { 'failing-on-main': ['Failing on the main branch now', null], 'often-failing': ['Fails often', 'One in five finished runs or more, over at least five runs.'], flaky: ['Flaky', 'Same code, different result. People learn to press re-run, and real failures get re-run too.'], slow: [`Slower than ${slowMinutes} minutes`, 'Wall-clock time from start to last update, which includes waiting for a machine.'] };
+    const RUN_TITLES = { 'failing-on-main': ['Failing on the main branch now', 'Runs in a row counts finished runs on that branch back to the last pass. "At least" means the list read ended before one was found.'], 'often-failing': ['Fails often', 'One in five finished runs or more, over at least five runs.'], flaky: ['Flaky', 'Same code, different result. People learn to press re-run, and real failures get re-run too.'], slow: [`Slower than ${slowMinutes} minutes`, 'Wall-clock time from start to last update, which includes waiting for a machine.'] };
     for (const [k, items] of byId) { const [level, id] = k.split('|'); add(level, id, `${RUN_TITLES[id][0]}: ${items.length}`, RUN_TITLES[id][1], items); }
     if (runs.length === 0) notChecked.push('Recent runs: the list was empty.');
     const named = new Set(runs.map((r) => r.workflowName));
@@ -209,7 +241,7 @@ async function main(argv) {
 
   const summary = [`${plural(files.length, 'workflow file')} in .github/workflows${workflows.length ? `: ${workflows.map((w) => w.name).join(', ')}` : ''}.`];
   if (runsInfo) {
-    summary.push(`${plural(runs.length, 'run')} read${opt.online ? ' from GitHub' : ` from ${opt.runs}`}. Main branch taken as ${runsInfo.main}.`);
+    summary.push(`${plural(runs.length, 'run')} read${opt.online ? ` from GitHub${runsBranch ? `, ${runsBranch} branch only` : ''}` : ` from ${opt.runs}`}. Main branch taken as ${runsInfo.main}.`);
     for (const s of runsInfo.stats) summary.push(`  ${s.workflow}: ${s.completed} finished, ${s.failed} failed; typical ${mins(s.medianMs)}; latest on ${runsInfo.main}: ${s.latestOnMain || 'none in this list'}.`);
   }
   return { tool: 'CI report', target: root, summary, findings, facts: { workflows, runs: runsInfo ? { count: runs.length, mainBranch: runsInfo.main, workflows: runsInfo.stats } : null }, notChecked };
