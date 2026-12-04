@@ -22,7 +22,7 @@ for (const [txt, ids] of [...lib.symptoms, ...(lib.dbSymptoms || [])]) for (cons
 
 // The page's structure: areas list each entry at most once, the front door and the "Agent Kit job"
 // names point at real things, and Keen's groups exist in Keen's own job list.
-const keenSkill = fs.readFileSync(path.join(here, "../kits/design-kit/plugins/design-kit/skills/keen/SKILL.md"), "utf8");
+const keenSkill = fs.readFileSync(path.join(here, "../plugin/skills/keen/SKILL.md"), "utf8");
 const keenJobs = new Set([...keenSkill.matchAll(/^\| `([a-z]+)` \|/gm)].map((m) => "K:" + m[1]));
 const keenGroups = new Set([...keenSkill.matchAll(/^\*\*(.+)\*\*$/gm)].map((m) => "K:" + m[1]));
 const known = (id) => BY.has(id) || keenJobs.has(id) || (lib.v3?.recipes || []).some((r) => r.id === id);
@@ -44,10 +44,10 @@ for (const [txt, ids] of lib.front || []) {
 }
 // Engineer and Method take a job after the command too. Engineer names its jobs in its Settings paragraph;
 // Method lists them in its job table, and its pressure job takes "record".
-const engineerSkill = fs.readFileSync(path.join(here, "../kits/engineering-kit/plugins/engineering-kit/skills/engineer/SKILL.md"), "utf8");
-const engineerJobs = [...(/the job you started \(([^)]*)\)/.exec(engineerSkill)?.[1] || "").matchAll(/`([a-z-]+)`/g)].map((m) => "/engineer " + m[1]);
+const engineerSkill = fs.readFileSync(path.join(here, "../plugin/skills/engineer/SKILL.md"), "utf8");
+const engineerJobs = [...(/name a job after the command \(([^)]*)\)/.exec(engineerSkill)?.[1] || "").matchAll(/`([a-z-]+)`/g)].map((m) => "/engineer " + m[1]);
 if (!engineerJobs.length) fail("No jobs found in Engineer's SKILL.md");
-const methodSkill = fs.readFileSync(path.join(here, "../kits/working-style/plugins/working-style/skills/method/SKILL.md"), "utf8");
+const methodSkill = fs.readFileSync(path.join(here, "../plugin/skills/method/SKILL.md"), "utf8");
 const methodJobs = [...methodSkill.matchAll(/^\| `([a-z]+)` \|/gm)].map((m) => "/method " + m[1]);
 if (!methodJobs.length) fail("No jobs found in Method's SKILL.md");
 if (methodJobs.includes("/method pressure") && methodSkill.includes("`/method pressure record`")) methodJobs.push("/method pressure record");

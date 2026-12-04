@@ -26,8 +26,8 @@ const root = path.dirname(here);
 // One list defines both the shipped outputs and their read-only verification.
 export const generatedOutputs = [
   { script: "library/build.mjs", dir: "library/dist", files: ["prompt-library.html", "prompt-library.md"] },
-  { script: "kits/engineering-kit/scripts/build_references.mjs", dir: "kits/engineering-kit/plugins/engineering-kit/skills/engineer/references", files: ["start-here.md", "investigations.md"] },
-  { script: "kits/engineering-kit/scripts/build_database_references.mjs", dir: "kits/engineering-kit/plugins/engineering-kit/skills/database/references", files: ["prompts.md"] },
+  { script: "scripts/build_references.mjs", dir: "plugin/skills/engineer/references", files: ["start-here.md", "investigations.md"] },
+  { script: "scripts/build_database_references.mjs", dir: "plugin/skills/database/references", files: ["prompts.md"] },
 ];
 
 export function generateOutput(output, destinationRoot) {
@@ -95,7 +95,7 @@ function buildLibrary(args) {
   // SKILL.md give the group, when to use it and what kind of job it is; each job file's first line says
   // what it does. The full instructions (job file plus Keen's shared rules and report) are the text
   // someone without Agent Kit can paste.
-  const KEEN = path.join(here, "../kits/design-kit/plugins/design-kit/skills/keen");
+  const KEEN = path.join(here, "../plugin/skills/keen");
   const keenSkill = fs.readFileSync(path.join(KEEN, "SKILL.md"), "utf8");
   const section = (title) => (keenSkill.split(/^## /m).find((x) => x.startsWith(title + "\n")) || "").replace(/^[^\n]*\n/, "").trim();
   const keenShared = ["Rules for every job", "The report"].map((t) => `## ${t}\n\n${section(t)}`).join("\n\n");

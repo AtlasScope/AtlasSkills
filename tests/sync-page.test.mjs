@@ -12,7 +12,7 @@ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 test("a drifted copy of the page is reported with the command that fixes it, and the sync fixes it", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "sync-page-"));
   for (const rel of FILES) fs.cpSync(path.join(repo, KEEN, rel), path.join(root, KEEN, rel));
-  const skill = "kits/other-kit/plugins/other-kit/skills/probe";
+  const skill = "plugin/skills/probe";
   fs.mkdirSync(path.join(root, skill), { recursive: true });
   fs.writeFileSync(path.join(root, skill, "SKILL.md"), "---\nname: probe\n---\n");
   assert.deepEqual(drift(root), [], "a skill with no copy is fine");
@@ -28,5 +28,5 @@ test("a drifted copy of the page is reported with the command that fixes it, and
   syncPage(path.join(root, skill), root);
   assert.deepEqual(drift(root), []);
   assert.throws(() => syncPage(path.join(root, KEEN), root), /Keen itself/);
-  assert.throws(() => syncPage(path.join(root, "kits"), root), /not a skill folder/);
+  assert.throws(() => syncPage(path.join(root, "plugin"), root), /not a skill folder/);
 });

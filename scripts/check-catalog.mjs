@@ -1,6 +1,7 @@
-// Checks that the two plugin catalogs, each kit's manifests and its skill folders agree, so an
-// install command on the site can't point at a plugin or skill that isn't there, and that every copy of
-// Keen's page files in another skill matches Keen's (scripts/sync-page.mjs).
+// Checks that the three plugin catalogs (Claude Code, Codex, Cursor), the plugin's manifests and its skill
+// folders agree, so an install command on the site can't point at a plugin or skill that isn't there, that
+// every command waits to be typed, and that every copy of Keen's page files in another skill matches Keen's
+// (scripts/sync-page.mjs).
 //   node scripts/check-catalog.mjs
 import fs from "node:fs";
 import path from "node:path";
@@ -28,9 +29,15 @@ for (const name of new Set([...claudeByName.keys(), ...codexByName.keys()])) {
   if (norm(c.source) !== norm(x.source?.path || "")) fail(`${name}: catalogs point at different folders (${c.source} vs ${x.source?.path})`);
 }
 
-// Every kit folder with a plugin is listed in the catalogs.
-for (const kit of fs.readdirSync(path.join(root, "kits"))) {
-  if (exists(`kits/${kit}/plugins/${kit}`) && !claudeByName.has(kit)) fail(`kits/${kit} has a plugin that no catalog lists`);
+// Cursor's catalog lists the same plugins, at the same folders and versions.
+const cursor = read(".cursor-plugin/marketplace.json");
+const cursorByName = new Map(cursor.plugins.map((p) => [p.name, p]));
+for (const name of new Set([...claudeByName.keys(), ...cursorByName.keys()])) {
+  const c = claudeByName.get(name), u = cursorByName.get(name);
+  if (!c || !u) { fail(`${name} is missing from the ${c ? "Cursor" : "Claude Code"} catalog`); continue; }
+  if (norm(c.source) !== norm(u.source)) fail(`${name}: Cursor catalog points at ${u.source}, Claude Code at ${c.source}`);
+  if (c.version !== u.version) fail(`${name}: Cursor catalog says version ${u.version}, Claude Code says ${c.version}`);
+  if (c.description !== u.description) fail(`${name}: Cursor catalog description differs from the Claude Code catalog`);
 }
 
 const frontmatterName = (file) => {
@@ -44,7 +51,7 @@ for (const p of claude.plugins) {
   const dir = norm(p.source);
   if (!exists(dir)) { fail(`${p.name}: folder ${dir} doesn't exist`); continue; }
   // Each catalog has a manifest whose name, version and description match the Claude Code catalog.
-  for (const [label, file, cat] of [["Claude Code", ".claude-plugin/plugin.json", p], ["Codex", ".codex-plugin/plugin.json", codexByName.get(p.name)]]) {
+  for (const [label, file, cat] of [["Claude Code", ".claude-plugin/plugin.json", p], ["Codex", ".codex-plugin/plugin.json", codexByName.get(p.name)], ["Cursor", ".cursor-plugin/plugin.json", cursorByName.get(p.name)]]) {
     if (!cat) continue;
     const mf = `${dir}/${file}`;
     if (!exists(mf)) { fail(`${p.name}: ${label} lists it, but ${mf} is missing`); continue; }
@@ -52,7 +59,10 @@ for (const p of claude.plugins) {
     if (m.name !== p.name) fail(`${mf}: name is ${m.name}, catalog says ${p.name}`);
     if (p.version && m.version !== p.version) fail(`${mf}: version ${m.version}, catalog says ${p.version}`);
     if (p.description && m.description !== p.description) fail(`${mf}: description differs from the catalog`);
+    // No hooks and no install-time settings: nothing in the plugin runs or starts unless a command is typed.
+    if (m.hooks || m.userConfig) fail(`${mf}: the plugin ships no hooks and no install-time settings`);
   }
+  if (exists(`${dir}/hooks`)) fail(`${dir}/hooks: the plugin ships no hooks`);
   // Each skill folder has a SKILL.md whose name matches the folder.
   const sdir = path.join(root, dir, "skills");
   // The plugin directory lists only the plugin folder and blocks one without a README of 40+ words.
@@ -68,11 +78,15 @@ for (const p of claude.plugins) {
     if (!fs.existsSync(file)) { fail(`${dir}/skills/${s} has no SKILL.md`); continue; }
     const n = frontmatterName(file);
     if (n !== s) fail(`${dir}/skills/${s}/SKILL.md: name is ${n ?? "missing"}, folder is ${s}`);
+    // Every command runs only when typed, in Claude Code and in Codex.
+    if (!/^disable-model-invocation: true$/m.test(fs.readFileSync(file, "utf8"))) fail(`${dir}/skills/${s}/SKILL.md: needs disable-model-invocation: true`);
+    const yaml = path.join(full, "agents/openai.yaml");
+    if (!fs.existsSync(yaml) || !/allow_implicit_invocation: false/.test(fs.readFileSync(yaml, "utf8"))) fail(`${dir}/skills/${s}/agents/openai.yaml: needs allow_implicit_invocation: false`);
     skills++;
   }
 }
 
-// The same skill name in two kits would make `npx skills add --skill <name>` ambiguous.
+// The same skill name in two plugins would make `npx skills add --skill <name>` ambiguous.
 const seen = new Map();
 for (const p of claude.plugins) {
   const sdir = path.join(root, norm(p.source), "skills");
@@ -90,4 +104,4 @@ if (problems.length) {
   console.error(problems.map((p) => `- ${p}`).join("\n"));
   process.exit(1);
 }
-console.log(`Catalogs OK: ${claude.plugins.length} plugins, ${skills} skills, both catalogs agree.`);
+console.log(`Catalogs OK: ${claude.plugins.length} plugins, ${skills} skills, all three catalogs agree.`);

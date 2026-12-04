@@ -1,0 +1,3 @@
+#!/bin/sh
+# Experience toolkit entry point (Claude Code puts a plugin's bin/ on the Bash PATH while the plugin is enabled)
+exec node "$(dirname "$0")/../skills/experience/scripts/ea.mjs" "$@"

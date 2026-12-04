@@ -9,9 +9,9 @@ import { fileURLToPath } from "node:url";
 import { generatedOutputs } from "../../library/build.mjs";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const design = "kits/design-kit/plugins/design-kit/skills";
-const engineering = "kits/engineering-kit/plugins/engineering-kit/skills";
-const working = "kits/working-style/plugins/working-style/skills";
+const design = "plugin/skills";
+const engineering = "plugin/skills";
+const working = "plugin/skills";
 const refs = [
   `${engineering}/engineer/references/start-here.md`,
   `${engineering}/engineer/references/investigations.md`,
@@ -27,7 +27,7 @@ test("library verifier is read-only on stale outputs, missing files and generato
   const dir = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "check-ro-"));
   try {
     // Copy the generator inputs and generated outputs, not the entire plugin/fixture collection.
-    for (const p of ["library", "kits/engineering-kit/scripts",
+    for (const p of ["library", "scripts",
       `${design}/keen/SKILL.md`, `${design}/keen/jobs`,
       `${engineering}/engineer/SKILL.md`, `${engineering}/engineer/references`, `${engineering}/database/references`,
       `${working}/method/SKILL.md`]) {
@@ -73,7 +73,7 @@ test("library verifier is read-only on stale outputs, missing files and generato
     assert.deepEqual(snapshot(dir), missing);
 
     fs.copyFileSync(path.join(repo, refs[2]), path.join(dir, refs[2]));
-    fs.writeFileSync(path.join(dir, "kits/engineering-kit/scripts/build_references.mjs"), "throw new Error('boom');\n");
+    fs.writeFileSync(path.join(dir, "scripts/build_references.mjs"), "throw new Error('boom');\n");
     const before = snapshot(dir);
     const error = run(dir, "library/check.mjs");
     assert.notEqual(error.status, 0);

@@ -17,33 +17,26 @@ const fail = (msg) => errors.push(msg);
 
 // Skills shipped in this repo: /name, or /plugin:name for the plugin's own namespace.
 const shipped = new Set();
-for (const kit of fs.readdirSync(path.join(root, "kits"))) {
-  const plugins = path.join(root, "kits", kit, "plugins");
-  if (!fs.existsSync(plugins)) continue;
-  for (const plugin of fs.readdirSync(plugins)) {
-    const skills = path.join(plugins, plugin, "skills");
-    if (!fs.existsSync(skills)) continue;
-    for (const s of fs.readdirSync(skills)) {
-      if (!fs.existsSync(path.join(skills, s, "SKILL.md"))) continue;
-      shipped.add("/" + s);
-      shipped.add(`/${plugin}:${s}`);
-    }
-  }
+const skillsDir = path.join(root, "plugin/skills");
+for (const s of fs.readdirSync(skillsDir)) {
+  if (!fs.existsSync(path.join(skillsDir, s, "SKILL.md"))) continue;
+  shipped.add("/" + s);
+  shipped.add(`/agent-kit:${s}`);
 }
 const ids = new Set(L.entries.map((e) => e.id));
 const commands = new Set(L.entries.map((e) => e.cmd).filter(Boolean));
 // Recipes by title: the library's own, whether a library entry or one of the page's recipes.
 const recipes = new Set([...L.entries.filter((e) => e.sec === "recipe"), ...(L.v3?.recipes || [])].map((e) => e.t));
 // Keen's jobs come from the job tables in its SKILL.md, so "/keen <job>" names a job Keen really has.
-const keenSkill = read("kits/design-kit/plugins/design-kit/skills/keen/SKILL.md");
+const keenSkill = read("plugin/skills/keen/SKILL.md");
 const keenJobs = new Set([...keenSkill.matchAll(/^\| `([a-z]+)` \|/gm)].map((m) => m[1]));
 if (!keenJobs.size) fail("No jobs found in Keen's SKILL.md");
 const keenJob = (r) => { const m = /^\/keen ([a-z]+)$/.exec(r); return !!m && keenJobs.has(m[1]); };
 // Engineer and Method take a job after the command too: "/engineer hunt", "/method pressure".
-const engineerSkill = read("kits/engineering-kit/plugins/engineering-kit/skills/engineer/SKILL.md");
-const jobRoutes = new Set([...(/the job you started \(([^)]*)\)/.exec(engineerSkill)?.[1] || "").matchAll(/`([a-z-]+)`/g)].map((m) => "/engineer " + m[1]));
+const engineerSkill = read("plugin/skills/engineer/SKILL.md");
+const jobRoutes = new Set([...(/name a job after the command \(([^)]*)\)/.exec(engineerSkill)?.[1] || "").matchAll(/`([a-z-]+)`/g)].map((m) => "/engineer " + m[1]));
 if (!jobRoutes.size) fail("No jobs found in Engineer's SKILL.md");
-const methodJobs = [...read("kits/working-style/plugins/working-style/skills/method/SKILL.md").matchAll(/^\| `([a-z]+)` \|/gm)].map((m) => "/method " + m[1]);
+const methodJobs = [...read("plugin/skills/method/SKILL.md").matchAll(/^\| `([a-z]+)` \|/gm)].map((m) => "/method " + m[1]);
 if (!methodJobs.length) fail("No jobs found in Method's SKILL.md");
 for (const j of methodJobs) jobRoutes.add(j);
 const SPECIAL = new Set(["ask", "none", "say-missing"]);
@@ -79,18 +72,14 @@ for (const c of cases) {
     if (!c.without?.length) fail(`${at}: ${c.expect[0]} is not shipped here, so the case needs a "without" route`);
     for (const r of c.without || []) if (!isShipped(r)) fail(`${at}: fallback ${r} is not shipped here either`);
   }
-  // Negative cases assume the default install: routers wait to be typed unless the person chose automatic start.
+  // Every command waits to be typed.
   if (c.kind === "negative") {
     for (const r of c.disallowed || []) {
       const name = r.slice(1);
       if (!["keen", "engineer", "database"].includes(name)) continue;
-      const kit = name === "keen" ? "design-kit" : "engineering-kit";
-      const base = `kits/${kit}/plugins/${kit}`;
+      const base = "plugin";
       const skill = read(`${base}/skills/${name}/SKILL.md`);
-      // Automatic start goes through the session-start note, never the Skill tool, so the router stays command-only.
       if (!/^disable-model-invocation: true$/m.test(skill)) fail(`${at}: ${r} can start on its own (no disable-model-invocation)`);
-      const start = JSON.parse(read(`${base}/.claude-plugin/plugin.json`)).userConfig?.start_mode;
-      if (start && start.default !== "typed") fail(`${at}: ${kit} start_mode must default to "typed"`);
       if (!/allow_implicit_invocation: false/.test(read(`${base}/skills/${name}/agents/openai.yaml`)))
         fail(`${at}: ${r} must stay typed-only in Codex (agents/openai.yaml)`);
     }
