@@ -32,7 +32,7 @@ export default function Learn() {
 
       <section className="section starter" aria-labelledby="starter-h">
         <h2 id="starter-h">Where to start in the library</h2>
-        <p className="note">Install <Link href={`/kits/${STARTER.kit}`}>{STARTER.kit}</Link> and use these three skills first. The full catalog is there when you need more.</p>
+        <p className="note"><Link href="/install">Install Agent Kit</Link> and use these three skills first. The rest are there when you need more.</p>
         <ul className="starter__list">
           {STARTER.skills.map(([name, d]) => (
             <li key={name}><Link href={`/skills/${name}`}><code>/{name}</code><span>{d}</span></Link></li>

@@ -1,21 +1,20 @@
 #!/usr/bin/env node
-// Reads library/library.json, the kits' skill folders, THIRD_PARTY.md and CREDITS.md, and writes
-// site/content/generated.json: every prompt, skill, kit, area and fix page the site renders.
+// Reads library/library.json and the plugin's skill folders, and writes site/content/generated.json:
+// every prompt, skill, area and fix page the site renders, and the redirects for pages that are gone.
 // Runs before `next dev` and `next build`. The output is not committed.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { marked } from "marked";
 import YAML from "yaml";
-import { DESIGN_JOBS, FORMER_JOBS } from "./design-jobs.mjs";
+import { GROUPS, FORMER_KITS, FORMER_SKILLS } from "./catalog.mjs";
 import { makeCopy } from "../../library/copy.mjs";
 import { safeHref } from "./safe-href.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../..");
 const out = path.resolve(here, "../content/generated.json");
-// Skill text comes from other authors, so raw HTML in a SKILL.md is shown as text, never rendered,
-// and links keep only http(s), mailto and relative targets.
+// Raw HTML in a SKILL.md is shown as text, never rendered, and links keep only http(s), mailto and relative targets.
 const escHtml = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 marked.use({
   renderer: {
@@ -46,18 +45,14 @@ const SECTIONS = [
   ["work", "Ways of working", "Add one to the end of any request. They change how the agent works, not what it works on."],
   ["inv", "Investigations", "Paste one to ask a careful question about your project. Each reports first and changes nothing."],
   ["plan", "Recipes", "A bigger job as prompts and commands in order. Some copy as one prompt for a single chat; the rest run one step per message."],
-  ["ecmd", "Engineering commands", "Installed skills you start with a slash command. Each one runs part of an investigation for you."],
-  ["dcmd", "Design commands", "Every design skill command, with a ready example prompt."],
+  ["ecmd", "Commands", "What you type once Agent Kit is installed, grouped by what each is for. Every command runs only when you type it."],
   ["recipe", "More design recipes", "Shorter sequences of Agent Kit design and motion commands, one outcome each."],
 ];
 
-// ---- Kits and skills ----
-const kitDirs = fs.readdirSync(path.join(root, "kits")).filter((k) => fs.existsSync(path.join(root, "kits", k, "plugins", k)));
-const authorByRepo = {};
-for (const line of read("CREDITS.md").split("\n")) {
-  const m = line.match(/^\| ([^|]+?) \|.*\[([^\]]+)\]\(https:\/\/github\.com\/[^)]+\) \| ([^|]+?) \|$/);
-  if (m && !m[1].startsWith("Author")) authorByRepo[m[2].toLowerCase()] = m[1].trim();
-}
+// ---- The plugin and its skills ----
+const PLUGIN_DIR = "plugin";
+const manifest = JSON.parse(read(path.join(PLUGIN_DIR, ".claude-plugin", "plugin.json")));
+const plugin = { name: manifest.name, version: manifest.version, description: manifest.description, readmePath: `${PLUGIN_DIR}/README.md` };
 
 function frontmatter(text) {
   const m = text.match(/^---\n([\s\S]*?)\n---\n?/);
@@ -65,55 +60,31 @@ function frontmatter(text) {
   return [YAML.parse(m[1]) || {}, text.slice(m[0].length)];
 }
 
-const kits = [];
-const skills = [];
-for (const kit of kitDirs) {
-  const pdir = path.join("kits", kit, "plugins", kit);
-  const manifest = JSON.parse(read(path.join(pdir, ".claude-plugin", "plugin.json")));
-  const third = {};
-  const tpPath = path.join("kits", kit, "THIRD_PARTY.md");
-  let changeLines = [];
-  if (fs.existsSync(path.join(root, tpPath))) {
-    const tp = read(tpPath);
-    for (const line of tp.split("\n")) {
-      const m = line.match(/^\| `([^`]+)` \| \[([^\]]+)\]\(([^)]+)\) \| `([^`]+)`[^|]*\| ([^|]+?) \|$/);
-      if (m) third[m[1]] = { repo: m[2], url: m[3], commit: m[4], license: m[5].trim() };
-    }
-    const changes = tp.split(/^##? .*Changes from upstream.*$|^Changes from upstream:/m)[1] || "";
-    changeLines = changes.split(/\n(?=## )/)[0].split("\n").map((l) => l.replace(/^- /, "").trim()).filter(Boolean);
-  }
-  const skillRoot = path.join(pdir, "skills");
-  const names = fs.readdirSync(path.join(root, skillRoot)).filter((n) => fs.existsSync(path.join(root, skillRoot, n, "SKILL.md"))).sort();
-  for (const name of names) {
-    const dir = path.join(skillRoot, name);
-    const [fm, body] = frontmatter(read(path.join(dir, "SKILL.md")));
-    const t = third[name];
-    const licPath = path.join(root, dir, "LICENSE");
-    const change = t ? changeLines.find((l) => l.includes("`" + name + "`")) : null;
-    skills.push({
-      name,
-      kit,
-      description: String(fm.description || "").replace(/\s+/g, " ").trim(),
-      typedOnly: fm["disable-model-invocation"] === true || fm["disable-model-invocation"] === "true",
-      bodyMd: body.trim(),
-      bodyHtml: marked.parse(body.trim(), { gfm: true }),
-      files: fs.readdirSync(path.join(root, dir)).filter((f) => f !== "SKILL.md").sort(),
-      sourcePath: dir.split(path.sep).join("/"),
-      license: fs.existsSync(licPath) ? fs.readFileSync(licPath, "utf8").trim() : null,
-      credit: t
-        ? { author: authorByRepo[t.repo.toLowerCase()] || t.repo.split("/")[0], repo: t.repo, url: t.url, commit: t.commit, license: t.license, change: change || null }
-        : null,
-    });
-  }
-  kits.push({
-    name: kit,
-    title: manifest.displayName || kit,
-    description: manifest.description,
-    version: manifest.version,
-    skills: names,
-    readmePath: `kits/${kit}/README.md`,
-  });
+const skillRoot = path.join(PLUGIN_DIR, "skills");
+const shipped = fs.readdirSync(path.join(root, skillRoot)).filter((n) => fs.existsSync(path.join(root, skillRoot, n, "SKILL.md")));
+// Every skill sits in exactly one group (scripts/catalog.mjs), and the site lists skills in that order.
+const groupOf = {};
+for (const g of GROUPS) for (const name of g.skills) {
+  if (!shipped.includes(name)) throw new Error(`catalog.mjs lists ${name} under ${g.title}, which plugin/skills does not have`);
+  if (groupOf[name]) throw new Error(`catalog.mjs lists ${name} under two groups`);
+  groupOf[name] = g.id;
 }
+for (const name of shipped) if (!groupOf[name]) throw new Error(`Skill ${name} has no group in site/scripts/catalog.mjs`);
+const skills = GROUPS.flatMap((g) => g.skills).map((name) => {
+  const dir = path.join(skillRoot, name);
+  const [fm, body] = frontmatter(read(path.join(dir, "SKILL.md")));
+  return {
+    name,
+    group: groupOf[name],
+    description: String(fm.description || "").replace(/\s+/g, " ").trim(),
+    typedOnly: fm["disable-model-invocation"] === true || fm["disable-model-invocation"] === "true",
+    bodyMd: body.trim(),
+    bodyHtml: marked.parse(body.trim(), { gfm: true }),
+    files: fs.readdirSync(path.join(root, dir)).filter((f) => f !== "SKILL.md").sort(),
+    sourcePath: dir.split(path.sep).join("/"),
+  };
+});
+const groups = GROUPS.map(({ id, title, line, skills: names }) => ({ id, title, line, skills: names }));
 const skillNames = new Set(skills.map((s) => s.name));
 
 // ---- Prompts (every library entry gets a page) ----
@@ -133,20 +104,11 @@ const prompts = entries.map((e) => {
 });
 const byId = Object.fromEntries(prompts.map((p) => [p.id, p]));
 const slugById = Object.fromEntries(prompts.map((p) => [p.id, p.slug]));
-// Design commands are grouped by job (scripts/design-jobs.mjs).
-const jobOf = {};
-for (const [title, , ids] of DESIGN_JOBS) for (const id of ids) {
-  if (jobOf[id]) throw new Error(`${id} is listed under two design jobs`);
-  jobOf[id] = title;
-}
-for (const e of lib.entries) if (e.sec === "dcmd" && !jobOf[e.id]) throw new Error(`Design command ${e.id} (${e.t}) has no job in site/scripts/design-jobs.mjs`);
-for (const id of Object.keys(jobOf)) if (!lib.entries.some((e) => e.id === id && e.sec === "dcmd")) throw new Error(`design-jobs.mjs lists ${id}, which is not a design command`);
-const jobBlurb = Object.fromEntries(DESIGN_JOBS.map(([t, b]) => [t, b]));
 const areas = [];
 const areaOf = {};
 function addArea(title, sec, blurb, ids) {
   let slug = slugify(title);
-  if (used.has(slug)) slug = `${slug}-${sec === "dcmd" || sec === "ecmd" ? "commands" : sec === "plan" ? "recipes" : "prompts"}`;
+  if (used.has(slug)) slug = `${slug}-${sec === "ecmd" ? "commands" : sec === "plan" ? "recipes" : "prompts"}`;
   if (used.has(slug)) throw new Error(`No free slug for area ${title}`);
   used.add(slug);
   const a = { slug, title, sec, blurb: blurb || null, prompts: [] };
@@ -161,8 +123,17 @@ function addArea(title, sec, blurb, ids) {
 }
 for (const c of V3.promptCats) addArea(c.title, c.kind === "work" ? "work" : "inv", c.blurb, c.ids);
 for (const g of V3.recipeGroups) addArea(g.title, "plan", g.blurb, g.ids);
-for (const g of [...new Set(lib.entries.filter((e) => e.sec === "ecmd").map((e) => e.group))]) addArea(g, "ecmd", lib.areaBlurb[g], lib.entries.filter((e) => e.sec === "ecmd" && e.group === g).map((e) => e.id));
-for (const [title, , ids] of DESIGN_JOBS) addArea(title, "dcmd", jobBlurb[title], ids);
+// Commands sit in the same groups as the skills they start: a command entry's group is a group's title.
+const isCmd = (e) => e.sec === "ecmd" || e.sec === "dcmd";
+for (const e of lib.entries.filter(isCmd)) {
+  if (!GROUPS.some((g) => g.title === e.group)) throw new Error(`Command ${e.id} (${e.t}) is in group "${e.group}", which site/scripts/catalog.mjs does not have`);
+  const word = String(e.cmd || "").split(/\s/)[0].slice(1);
+  if (!shipped.includes(word)) throw new Error(`Command ${e.id} (${e.cmd}) is not a skill Agent Kit ships`);
+}
+for (const g of GROUPS) {
+  const ids = lib.entries.filter((e) => isCmd(e) && e.group === g.title).map((e) => e.id);
+  if (ids.length) addArea(g.title, "ecmd", g.line, ids);
+}
 for (const g of [...new Set(lib.entries.filter((e) => e.sec === "recipe").map((e) => e.group))]) addArea(g, "recipe", lib.areaBlurb[g], lib.entries.filter((e) => e.sec === "recipe" && e.group === g).map((e) => e.id));
 // Hidden entries sit under what replaces them; anything still without an area is a mistake.
 for (const p of prompts) {
@@ -178,7 +149,7 @@ const cmdSkill = (c) => { const w = c.replace(/^\//, "").split(/[\s:]/)[0]; retu
 const keenCmd = (ref) => (ref.startsWith("K:") ? "/keen " + ref.slice(2) : null);
 for (const p of prompts) {
   p.related = (p.rel || []).filter((id) => slugById[id] && !HIDDEN[id]).map((id) => slugById[id]);
-  const cmds = [...(p.kit || []), p.cmd, p.sec === "dcmd" ? p.t : null, ...(p.sec === "plan" ? p.steps.map(([r]) => keenCmd(r) || byId[r]?.cmd) : [])].filter(Boolean);
+  const cmds = [...(p.kit || []), p.cmd, ...(p.sec === "plan" ? p.steps.map(([r]) => keenCmd(r) || byId[r]?.cmd) : [])].filter(Boolean);
   p.skills = [...new Set(cmds.map(cmdSkill).filter(Boolean))];
 }
 // A page recipe's steps: each names a prompt (linked), a command, or plain words.
@@ -206,9 +177,6 @@ for (const sec of ["inv", "db", "think"]) for (const g of new Set(lib.entries.fi
   for (const slug of [slugify(g), `${slugify(g)}-prompts`]) if (best && !used.has(slug) && !oldAreaRedirects.some((r) => r.from === slug)) oldAreaRedirects.push({ from: slug, to: best[0] });
 }
 
-// A design job lists its commands in the order design-jobs.mjs gives, most useful first.
-// (addArea keeps the order design-jobs.mjs gives.)
-
 // ---- Fix pages (symptoms) ----
 const fixes = [];
 for (const [list, scope] of [[lib.symptoms, "code"], [lib.dbSymptoms, "database"]]) {
@@ -221,29 +189,61 @@ for (const [list, scope] of [[lib.symptoms, "code"], [lib.dbSymptoms, "database"
 
 for (const s of skills) s.prompts = prompts.filter((p) => p.skills.includes(s.name)).map((p) => p.slug);
 
-// The old by-author design pages (/prompts/impeccable-commands and so on) now redirect to the design commands index.
-// So do pages that no longer exist: the groups, jobs and entries removed with the borrowed design skills.
-const FORMER_GROUPS = ["Routers and working-style", "Wondelai UX design", "Palette builder", "Color skills", "UX writing", "Marketing copy", "SwiftUI Pro", "Hallmark", "Emil Kowalski skills", "Stop Slop"];
-const retired = [...new Set([
-  ...[...new Set(lib.entries.filter((e) => e.sec === "dcmd").map((e) => e.group)), ...FORMER_GROUPS].flatMap((g) => [slugify(g), `${slugify(g)}-commands`]),
-  ...FORMER_JOBS.flatMap((t) => [slugify(t), `${slugify(t)}-commands`]),
-  ...(lib.removed || []).filter(([id]) => !id.startsWith("EC")).flatMap(([id, slug]) => [id, slug]),
-])].filter((s) => !used.has(s));
-// Engineering commands removed with the borrowed engineering skills point at the engineering commands index.
-const retiredEngineering = (lib.removed || []).filter(([id]) => id.startsWith("EC")).flatMap(([id, slug]) => [id, slug]).filter((s) => !used.has(s));
+// ---- Addresses that no longer have a page ----
+// Each goes to the closest thing that does. `from` and `to` are paths; next.config.ts turns them into permanent redirects.
+const redirects = [];
+const seenFrom = new Set();
+const redirect = (from, to) => { if (from !== to && !seenFrom.has(from)) { seenFrom.add(from); redirects.push({ from, to }); } };
+// Where a removed entry's successor lives: the entry or recipe with that command, else the skill that runs it.
+const successorPath = (next) => {
+  if (!next) return null;
+  const e = prompts.find((p) => !p.replacedBy && (p.id === next || p.cmd === next));
+  if (e) return `/prompts/${e.slug}`;
+  const sk = cmdSkill(next);
+  return sk ? `/skills/${sk}` : null;
+};
+// A renamed command keeps its entry; the slugs it used to have (library.json `was`) lead to it.
+for (const p of prompts) for (const old of p.was || []) if (!used.has(old)) redirect(`/prompts/${old}`, `/prompts/${p.slug}`);
+// Removed entries, by old slug and by ID, lead to their successor, or to the commands index when there is none.
+for (const [id, slug, next] of lib.removed || []) {
+  const to = successorPath(next) || "/prompts#ecmd";
+  for (const s of [slug, id]) if (!used.has(s)) redirect(`/prompts/${s}`, to);
+}
+// Area pages the library used to have: the old prompt groups, then the old command groups (by author, then by job).
+for (const { from, to } of oldAreaRedirects) redirect(`/prompts/${from}`, `/prompts/${to}`);
+const FORMER_AREAS = ["Routers and working-style", "Wondelai UX design", "Palette builder", "Color skills", "UX writing", "Marketing copy", "SwiftUI Pro", "Hallmark",
+  "Emil Kowalski skills", "Stop Slop", "Impeccable", "Setup and working-style", "Built into Claude", "Studio", "Interface Design", "Motion kit", "Web Design Guidelines",
+  "Anthropic example-skills", "Fix writing", "Humanizer", "Vale", "Sepia", "slop-guard", "Engineering kit", "Trail of Bits", "Experience architecture", "Other commands that help",
+  "Growth and onboarding", "Native apps", "Libraries, art and media", "Start here", "Plan and build screens", "Review and test", "Polish and refine", "Type, colour and layout",
+  "Motion", "Words in the product", "Art and media"];
+for (const t of FORMER_AREAS) for (const s of [slugify(t), `${slugify(t)}-commands`]) if (!used.has(s)) redirect(`/prompts/${s}`, "/prompts#ecmd");
+// The five kits became one plugin: each kit's page leads to its commands on /skills.
+redirect("/kits", "/skills");
+redirect("/kits.md", "/skills.md");
+for (const [kit, group] of Object.entries(FORMER_KITS)) {
+  if (!GROUPS.some((g) => g.id === group)) throw new Error(`catalog.mjs sends ${kit} to group ${group}, which does not exist`);
+  redirect(`/kits/${kit}`, `/skills#${group}`);
+  redirect(`/kits/${kit}.md`, "/skills.md");
+}
+// Skills that are gone lead to the command that now does the job.
+for (const [old, to] of Object.entries(FORMER_SKILLS)) {
+  if (shipped.includes(old)) throw new Error(`catalog.mjs redirects /skills/${old}, which is a skill Agent Kit ships`);
+  if (!to.startsWith("/") && !shipped.includes(to)) throw new Error(`catalog.mjs sends /skills/${old} to ${to}, which is not a skill`);
+  redirect(`/skills/${old}`, to.startsWith("/") ? to : `/skills/${to}`);
+  redirect(`/skills/${old}.md`, to.startsWith("/") ? `${to}.md` : `/skills/${to}.md`);
+}
 const listed = prompts.filter((p) => !p.replacedBy);
 
 const content = {
-  retired,
-  retiredEngineering,
-  oldAreas: oldAreaRedirects,
+  redirects,
   sections: SECTIONS.map(([id, title, blurb]) => ({ id, title, blurb })),
   areas,
   prompts,
+  plugin,
+  groups,
   skills,
-  kits,
   fixes,
-  counts: { prompts: listed.length, skills: skills.length, borrowed: skills.filter((s) => s.credit).length, kits: kits.length },
+  counts: { prompts: listed.length, skills: skills.length },
 };
 
 // Every URL segment under /prompts must be unique across prompts and areas.
@@ -255,4 +255,4 @@ for (const s of [...areas.map((a) => a.slug), ...prompts.map((p) => p.slug)]) {
 
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, JSON.stringify(content));
-console.log(`content: ${listed.length} listed prompts (${prompts.length} pages), ${areas.length} areas, ${skills.length} skills (${content.counts.borrowed} borrowed), ${kits.length} kits, ${fixes.length} fix pages, ${(fs.statSync(out).size / 1024).toFixed(0)} KB`);
+console.log(`content: ${listed.length} listed prompts (${prompts.length} pages), ${areas.length} areas, ${skills.length} skills in ${groups.length} groups, ${redirects.length} redirects, ${fixes.length} fix pages, ${(fs.statSync(out).size / 1024).toFixed(0)} KB`);

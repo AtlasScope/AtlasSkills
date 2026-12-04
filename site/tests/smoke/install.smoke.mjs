@@ -5,8 +5,10 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { smokeTarget } from "./run.mjs";
 import { chromium } from "playwright";
-import { AGENTS, INSTALL_MESSAGE, KITS } from "../../lib/site.ts";
+import { createRequire } from "node:module";
+import { AGENTS, INSTALL_MESSAGE } from "../../lib/site.ts";
 
+const data = createRequire(import.meta.url)("../../content/generated.json");
 let target, base, browser;
 const SIZES = [
   { name: "desktop", viewport: { width: 1440, height: 900 } },
@@ -52,7 +54,7 @@ for (const size of SIZES) {
     // No visible heading: it is for screen readers, however the page is reached.
     assert.ok((await page.locator(".inst h1").boundingBox()).height <= 1);
 
-    // The panel opens on the kits; the by-hand commands are behind the Run it yourself tab.
+    // The panel opens on what the plugin installs; the by-hand commands are behind the Run it yourself tab.
     assert.equal(await page.getByRole("tab", { name: "What it installs" }).getAttribute("aria-selected"), "true");
     assert.equal(await page.getByRole("tab", { name: "Codex" }).isVisible(), false);
     await page.getByRole("tab", { name: "Run it yourself" }).click();
@@ -68,10 +70,13 @@ for (const size of SIZES) {
     await page.keyboard.press("ArrowRight");
     assert.equal(await page.evaluate(() => document.activeElement?.id), "it-claude");
 
-    // The kits are cards linking to their pages; past six, a last card links to all of them.
-    const cap = Number(await page.locator(".inst__kits ul").getAttribute("data-cap"));
-    for (const k of KITS.slice(0, cap)) assert.equal(await page.locator(`.inst__kits a[href="/kits/${k}"]`).count(), 1, k);
-    assert.equal(await page.locator('.inst__kits a[href="/kits"]').count(), KITS.length > cap ? 1 : 0);
+    // What it installs: a card for each group, linking to that group on the skills page and naming every command.
+    for (const g of data.groups) {
+      const card = page.locator(`.inst__kits a[href="/skills#${g.id}"]`);
+      assert.equal(await card.count(), 1, g.id);
+      assert.deepEqual(await card.locator("code").allTextContents(), g.skills.map((n) => `/${n}`), g.id);
+    }
+    assert.equal(await page.locator(".inst__kits a[href^='/kits']").count(), 0);
     assert.deepEqual(errors, []);
     await ctx.close();
   });
@@ -96,7 +101,7 @@ for (const size of SIZES) {
     // The heading takes focus without a ring or glow.
     assert.equal(await page.locator("h1").evaluate((h) => getComputedStyle(h).boxShadow), "none");
     // A stale hand-off (over ten seconds old) claims nothing. (Leave the page first: a hash-only goto doesn't reload.)
-    await page.goto(base + "/kits", { waitUntil: "networkidle" });
+    await page.goto(base + "/skills", { waitUntil: "networkidle" });
     await page.evaluate(() => sessionStorage.setItem("agent-kit:copied", JSON.stringify({ message: true, at: Date.now() - 60_000 })));
     await page.goto(base + "/install#manual", { waitUntil: "networkidle" });
     await page.waitForTimeout(900);
@@ -215,7 +220,7 @@ test("without scripts the terminal commands are still on the page", async () => 
   const page = await ctx.newPage();
   await page.goto(base + "/install");
   assert.ok(await page.locator("#iv-term-p").isVisible(), "the commands panel shows");
-  assert.ok(await page.locator("#iv-kits-p").isVisible(), "and the kits");
+  assert.ok(await page.locator("#iv-kits-p").isVisible(), "and what it installs");
   await ctx.close();
 });
 

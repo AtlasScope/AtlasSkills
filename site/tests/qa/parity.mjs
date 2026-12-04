@@ -76,8 +76,8 @@ await pool(refPaths, Number(args.concurrency), async (p) => {
 });
 
 // Byte-identical machine files and markdown twins.
-const twins = ["/robots.txt", "/llms.txt", "/llms-full.txt", "/install.md", "/index.md", "/prompts.md", "/skills.md", "/kits.md", "/fix.md",
-  ...refPaths.filter((p) => /^\/(prompts|skills|kits|fix)\/[^/]+$/.test(p)).map((p) => p + ".md")];
+const twins = ["/robots.txt", "/llms.txt", "/llms-full.txt", "/install.md", "/index.md", "/prompts.md", "/skills.md", "/fix.md",
+  ...refPaths.filter((p) => /^\/(prompts|skills|fix)\/[^/]+$/.test(p)).map((p) => p + ".md")];
 let twinsSame = 0;
 await pool(twins, Number(args.concurrency), async (p) => {
   const [r, t] = await Promise.all([get(R, p), get(T, p)]);

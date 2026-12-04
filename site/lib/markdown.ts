@@ -2,8 +2,8 @@
 import { SITE, AGENTS } from "./site";
 export { installMd } from "./site";
 import {
-  type Prompt, type Skill, type Kit, type Fix, type Area,
-  listed, skills, kits, fixes, areas, sections, counts, getPrompt, getSkill, getArea,
+  type Prompt, type Skill, type Fix, type Area,
+  listed, skills, groups, plugin, fixes, areas, sections, counts, getPrompt, getSkill, getArea, getGroup,
   copyText, kindLabel, whatOf, whenOf, skillInstall, MODES, TOPO,
 } from "./content";
 import { describe, skillLead } from "./search";
@@ -45,25 +45,12 @@ export function skillMd(s: Skill, full = true) {
   const out = [`# ${s.name}`, "", skillLead(s), ""];
   if (more) out.push(more, "");
   if (agent) out.push(`**When an agent uses it:** ${agent}`, "");
-  out.push(`Kit: [${s.kit}](${u(`/kits/${s.kit}`)})`, "");
-  if (s.credit) {
-    const c = s.credit;
-    out.push(`Written by ${c.author}. Source: [${c.repo}](${c.url}), copied at commit \`${c.commit}\`. License: ${c.license}. ${c.change ? `Change in Agent Kit: ${c.change}` : "Copied unchanged."}`, "");
-  } else out.push("Written for Agent Kit. License: MIT, © AtlasScope.", "");
-  out.push("## Install", "", "```sh", i.any, "```", "", "Claude Code:", "", "```sh", `claude plugin marketplace add ${SITE.repoSlug}`, i.claude, "```", "");
+  out.push(`Group: [${getGroup(s.group)!.title}](${u(`/skills#${s.group}`)}). Part of the ${plugin.name} plugin, written for Agent Kit. License: MIT, © AtlasScope.`, "");
+  out.push("## Install", "", `It comes with the plugin: ${u("/install")}. This skill by itself, for any agent that reads skill folders:`, "", "```sh", i, "```", "");
   if (full) out.push("## SKILL.md", "", s.bodyMd, "");
   if (s.files.length) out.push(`Other files in the skill folder: ${s.files.join(", ")}. Browse them at ${SITE.repo}/tree/main/${s.sourcePath}`, "");
-  if (full && s.license) out.push("## License", "", fence(s.license), "");
   out.push(`Source: ${u(`/skills/${s.name}`)}`);
   return out.join("\n");
-}
-
-export function kitMd(k: Kit) {
-  return [
-    `# ${k.title}`, "", k.description, "", `Version ${k.version}.`, "",
-    "## Install", "", "```sh", `claude plugin marketplace add ${SITE.repoSlug}`, `claude plugin install ${k.name}@agent-kit`, "```", "",
-    `## Skills (${k.skills.length})`, "", ...k.skills.map(skillLink), "", `Source: ${u(`/kits/${k.name}`)}`,
-  ].join("\n");
 }
 
 export function fixMd(f: Fix) {
@@ -83,16 +70,17 @@ export function promptsIndexMd() {
   }
   return out.join("\n");
 }
-export const skillsIndexMd = () => ["# Skills", "", counts.borrowed ? `${counts.skills} skills; ${counts.borrowed} were written by other authors and keep their licenses.` : `${counts.skills} skills, all written for Agent Kit.`, "", ...skills.map((s) => skillLink(s.name))].join("\n");
-export const kitsIndexMd = () => ["# Kits", "", ...kits.map((k) => `- [${k.title}](${u(`/kits/${k.name}`)}): ${k.description}`)].join("\n");
+// One plugin, its commands under the group each belongs to.
+export const skillsIndexMd = () => ["# Skills", "", `${counts.skills} skills in one plugin, ${plugin.name} ${plugin.version}, all written for Agent Kit. Each runs when you type its command.`, "",
+  ...groups.flatMap((g) => [`## ${g.title}`, "", g.line, "", ...g.skills.map(skillLink), ""])].join("\n");
 export const fixIndexMd = () => ["# Fix a problem", "", "Pick the symptom that matches; each page lists the prompts to try first.", "", ...fixes.map((f) => `- [${f.title}](${u(`/fix/${f.slug}`)})`)].join("\n");
 
 export function homeMd() {
   return [
     `# ${SITE.name} ${SITE.byline}`, "",
-    `${counts.skills} skills and ${counts.prompts} prompts for AI coding agents.${counts.borrowed ? ` ${counts.borrowed} of the skills were written by other authors and keep their licenses.` : " Every skill was written for Agent Kit."}`, "",
-    "## Install", "", ...AGENTS.map((a) => `- ${a.label}: ${a.steps.map((c) => `\`${c}\``).join(", then ")}. ${a.check}${a.tested ? ` ${a.testedScope ?? "Tested"} with ${a.tested}.` : " Not tested yet."}`), "",
-    "## Sections", "", `- [Prompts](${u("/prompts")})`, `- [Skills](${u("/skills")})`, `- [Kits](${u("/kits")})`, `- [Fix a problem](${u("/fix")})`, "",
+    `One plugin with ${counts.skills} skills, and ${counts.prompts} prompts, for AI coding agents. Every skill was written for Agent Kit.`, "",
+    "## Install", "", ...AGENTS.map((a) => `- ${a.label}: ${a.steps.map((c) => `\`${c}\``).join(", then ")}. ${a.check}${a.tested ? ` ${a.testedScope ?? "Tested"} with ${a.tested}.` : " Not tested since Agent Kit became one plugin."}`), "",
+    "## Sections", "", `- [Prompts](${u("/prompts")})`, `- [Skills](${u("/skills")})`, `- [Fix a problem](${u("/fix")})`, "",
     `MCP server: ${u("/mcp")}`,
   ].join("\n");
 }
@@ -101,17 +89,16 @@ export function llmsTxt() {
   const top = listed.filter((p) => p.sec === "inv" || p.sec === "db").filter((p) => (p as { imp?: string }).imp === "H" || p.id === "PG00").slice(0, 40);
   return [
     `# ${SITE.name}`, "",
-    `> ${counts.skills} skills and ${counts.prompts} prompts for AI coding agents (Claude Code, Codex, Cursor and any agent that reads Agent Skills). Every page is public and has a markdown twin at the same URL plus .md.`, "",
+    `> One plugin with ${counts.skills} skills, and ${counts.prompts} prompts, for AI coding agents (Claude Code, Codex, Cursor and any agent that reads Agent Skills). Every page is public and has a markdown twin at the same URL plus .md.`, "",
     `Install: \`${AGENTS[0].cmd}\`. Public read-only MCP server: ${u("/mcp")}. Everything in one file: ${u("/llms-full.txt")}.`, "",
-    "## Kits", "", ...kits.map((k) => `- [${k.title}](${u(`/kits/${k.name}.md`)}): ${k.description}`), "",
     "## Fix a problem", "", ...fixes.map((f) => `- [${f.title}](${u(`/fix/${f.slug}.md`)})`), "",
     "## Prompt areas", "", ...areas.filter((a) => ["work", "inv", "plan"].includes(a.sec)).map((a) => `- [${a.title}](${u(`/prompts/${a.slug}.md`)}): ${a.prompts.length} prompts`), "",
     "## Key prompts", "", ...top.map((p) => `- [${p.t}](${u(`/prompts/${p.slug}.md`)}): ${whatOf(p)}`), "",
-    "## Skills", "", ...skills.map((s) => `- [${s.name}](${u(`/skills/${s.name}.md`)})${s.credit ? ` by ${s.credit.author}` : ""}`), "",
+    "## Skills", "", ...groups.flatMap((g) => g.skills.map((n) => `- [${n}](${u(`/skills/${n}.md`)}): ${g.title}. ${skillLead(getSkill(n)!)}`)), "",
     "## Optional", "", `- [Source on GitHub](${SITE.repo})`, `- [Credits](${SITE.repo}/blob/main/CREDITS.md)`,
   ].join("\n");
 }
 
 export function llmsFullTxt() {
-  return [homeMd(), ...kits.map(kitMd), ...fixes.map(fixMd), ...listed.map(promptMd), ...skills.map((s) => skillMd(s, true))].join("\n\n---\n\n");
+  return [homeMd(), ...fixes.map(fixMd), ...listed.map(promptMd), ...skills.map((s) => skillMd(s, true))].join("\n\n---\n\n");
 }

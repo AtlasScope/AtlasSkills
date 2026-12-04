@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 // The 404 page: what happened, then the library's front doors as one short list.
-const WAYS: [string, string][] = [["Prompts", "/prompts"], ["Skills", "/skills"], ["Kits", "/kits"], ["Fix a problem", "/fix"], ["Start here", "/start"]];
+const WAYS: [string, string][] = [["Prompts", "/prompts"], ["Skills", "/skills"], ["Fix a problem", "/fix"], ["Start here", "/start"]];
 
 export default function NotFound() {
   return (

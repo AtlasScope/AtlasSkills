@@ -1,6 +1,6 @@
-/* Skill and kit detail pages (lane W7). Imported only by app/skills/[name] and app/kits/[kit].
+/* Skill detail pages. Imported only by app/skills/[name].
    Tokens from tokens.css (--c-*, --type-*, --space-N, --radius-*, --dur-*). Flat, hairlines only.
-   Classes: sd- (skill detail; the page head is shared with the kit page), kd- (kit detail), ip- (install panel). */
+   Classes: sd- (skill detail), ip- (install panel). */
 
 /* Page head: eyebrow, name, one-sentence purpose, the rest of the description, then four facts. */
 .sd-head { display: grid; gap: var(--space-3); max-width: var(--measure); min-width: 0; }
@@ -88,50 +88,12 @@
 /* After the text: what's in the folder, and who wrote it. */
 .sd-foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--space-16); padding-top: var(--space-10); border-top: 1px solid var(--c-line); }
 .sd-files, .sd-credit { display: grid; align-content: start; gap: var(--space-3); min-width: 0; }
-.sd-sub, .kd-h2 { margin: 0; font: var(--weight-semibold) var(--type-h2)/var(--lh-h2) var(--font-body); letter-spacing: var(--tr-h2); color: var(--c-fg); }
+.sd-sub { margin: 0; font: var(--weight-semibold) var(--type-h2)/var(--lh-h2) var(--font-body); letter-spacing: var(--tr-h2); color: var(--c-fg); }
 .sd-filelist { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .sd-filelist a { display: inline-flex; align-items: center; min-height: var(--control-h-sm); padding: 0 var(--space-3); border: 1px solid var(--c-line-2); border-radius: var(--radius-sm); background: var(--c-surface); color: var(--c-fg); text-decoration: none; transition: background-color var(--dur-fast) var(--ease-out); }
 .sd-filelist code { font-size: var(--type-xs); }
 @media (hover: hover) and (pointer: fine) { .sd-filelist a:hover { background: var(--c-raised); } }
 .sd-credit .credit { max-width: none; }
-
-/* Kit page: install keeps to a readable width; the message is the first tab. */
-.kd-top { display: grid; grid-template-columns: minmax(0, 46rem) minmax(0, 17.5rem); gap: var(--space-6) var(--space-12); align-items: start; }
-@media (max-width: 64rem) { .kd-top { grid-template-columns: minmax(0, 1fr); } }
-.kd-install { display: grid; gap: var(--space-3); min-width: 0; }
-.kd-more > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; color: var(--c-fg-2); font-size: var(--type-sm); font-weight: var(--weight-medium); cursor: pointer; list-style: none; }
-.kd-more > summary::-webkit-details-marker { display: none; }
-.kd-more > summary::before { content: ""; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform var(--dur-fast) var(--ease-out); }
-.kd-more[open] > summary::before { transform: rotate(45deg); }
-.kd-more > .note { margin: var(--space-2) 0 0; }
-@media (pointer: coarse) { .kd-more > summary { min-height: var(--tap); } }
-/* The kit's facts as a quiet column beside the install panel: one fact under another, hairlines between. */
-.sd-spec--side { grid-template-columns: minmax(0, 1fr); margin: 0; border-bottom: 0; }
-.sd-spec--side > div, .sd-spec--side > div:nth-child(even) { padding: var(--space-3) 0; border-left: 0; }
-.sd-spec--side > div + div { border-top: 1px solid var(--c-line); }
-.kd-install .ip-text { font-size: var(--type-code); }
-
-/* Kit contents: rows, not cards. Name, one sentence, how it runs and who wrote it, then the star. */
-.kd-contents { gap: var(--space-6); }
-.kd-contents__head { display: grid; gap: var(--space-2); }
-.kd-groups { display: grid; gap: var(--space-10); }
-.kd-group { display: grid; gap: var(--space-2); }
-.kd-group__h { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; font: var(--weight-semibold) var(--type-sm)/1.3 var(--font-body); color: var(--c-fg); }
-.kd-group__n { font: var(--weight-regular) var(--type-micro)/1 var(--font-mono); color: var(--c-fg-3); font-variant-numeric: tabular-nums; }
-.kd-rows { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--c-line); }
-.kd-row { position: relative; display: grid; grid-template-columns: 14rem minmax(0, 1fr) 44px; grid-template-areas: "name d star" "name m star"; row-gap: var(--space-1); align-items: baseline; column-gap: var(--space-6); padding: var(--space-3) var(--space-2); margin-inline: calc(-1 * var(--space-2)); border-bottom: 1px solid var(--c-line); border-radius: var(--radius-sm); transition: background-color var(--dur-fast) var(--ease-out); }
-.kd-row__name { grid-area: name; margin: 0; min-width: 0; font: var(--weight-medium) var(--type-sm)/1.4 var(--font-mono); letter-spacing: -0.01em; overflow-wrap: anywhere; }
-.kd-row__name a { color: var(--c-fg); text-decoration: none; }
-.kd-row__name a::after { content: ""; position: absolute; inset: 0; }
-.kd-row__name a:focus-visible { outline: none; }
-.kd-row:has(.kd-row__name a:focus-visible) { outline: 2px solid var(--c-focus); outline-offset: 2px; }
-.kd-row__d { grid-area: d; margin: 0; font-size: var(--type-xs); line-height: var(--lh-sm); color: var(--c-fg-2); text-wrap: pretty; }
-.kd-row__m { grid-area: m; display: flex; flex-wrap: wrap; gap: 2px var(--space-4); margin: 0; font-size: var(--type-micro); line-height: 1.5; color: var(--c-fg-3); }
-.kd-row__star { grid-area: star; position: relative; z-index: 1; justify-self: end; align-self: center; }
-@media (hover: hover) and (pointer: fine) {
-  .kd-row:hover { background: var(--c-raised); }
-  .kd-row:hover .kd-row__name a { text-decoration: underline; text-decoration-color: var(--c-line-2); text-underline-offset: 0.2em; }
-}
 
 /* Tablet and down: one column, install before the text, a collapsible section list inside the document. */
 @media (max-width: 64rem) {
@@ -145,7 +107,6 @@
   .sd-jump ol { margin: 0; padding: 0 var(--space-4) var(--space-3); list-style: none; border-top: 1px solid var(--c-line); }
   .sd-jump a { display: flex; align-items: center; min-height: 40px; /* 44px on touch, below */ font-size: var(--type-sm); line-height: 1.35; color: var(--c-fg-2); text-decoration: none; }
   .sd-foot { grid-template-columns: minmax(0, 1fr); gap: var(--space-10); }
-  .kd-row { grid-template-columns: minmax(0, 1fr) 44px; grid-template-areas: "name star" "d d" "m m"; row-gap: var(--space-1); }
 }
 @media (max-width: 40rem) {
   .sd-spec > div { padding-right: var(--space-3); }
@@ -167,10 +128,9 @@
   /* Every other control on the page gets a full touch target too (the whole-site review: target-size on /skills). */
   .sd-head .toolbar .btn, .sd-jump a { min-height: var(--tap); }
   .sd-eyebrow .lic { display: inline-flex; align-items: center; min-height: var(--tap); margin-block: calc((var(--tap) - 1lh) / -2); }
-  .sd-foot .lic-text summary { display: flex; align-items: center; min-height: var(--tap); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ip-copy, .ip-tab, .sd-toc a, .kd-row { transition: none; }
+  .ip-copy, .ip-tab, .sd-toc a { transition: none; }
 }
 
 /* The description's trigger rules, written for the agent, kept on the page behind a disclosure. */
@@ -179,14 +139,3 @@
 .sd-agent p { margin: var(--space-1) 0 0; padding-left: var(--space-3); border-left: 1px solid var(--c-line-2); line-height: var(--lh-xs); text-wrap: pretty; }
 @media (hover: hover) and (pointer: fine) { .sd-agent summary:hover { color: var(--c-fg); } }
 @media (pointer: coarse) { .sd-agent summary { min-height: var(--tap); } }
-.kd-row__m > span { white-space: nowrap; } /* how it starts stays on one line; the author wraps under it when space runs out */
-/* On a phone the meta runs as one wrapping line: the words wrap, a command never breaks, and start plus author fit in
-   two lines even for a namespaced command (/experience-architecture:walkthrough). */
-@media (max-width: 40rem) {
-  .kd-row__m { display: block; }
-  .kd-row__m > span { white-space: normal; }
-  .kd-row__m > span + span { margin-left: var(--space-2); }
-  .kd-row__m code { white-space: nowrap; letter-spacing: -0.03em; } /* keeps /experience-architecture:walkthrough and its author on one line at 360px */
-}
-@media (max-width: 21rem) { .kd-row__m code { white-space: normal; overflow-wrap: anywhere; } } /* narrower than any phone checked: break rather than clip */
-.kd-row__m code { font: var(--weight-regular) var(--type-micro)/1.5 var(--font-mono); color: var(--c-fg-2); }

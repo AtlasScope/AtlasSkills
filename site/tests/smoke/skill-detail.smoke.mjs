@@ -1,16 +1,18 @@
-// Skill and kit detail pages (lane W7): every install control copies its exact command, the section list jumps to
+// Skill detail pages: every install control copies its exact command, the section list jumps to
 // its heading, the page never scrolls sideways, and no script errors. Desktop and phone, light and dark.
-//   npm run build && node --test tests/smoke/skill-kit-detail.smoke.mjs
+//   npm run build && node --test tests/smoke/skill-detail.smoke.mjs
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { smokeTarget } from "./run.mjs";
 import { createRequire } from "node:module";
 import { chromium } from "playwright";
-import { SITE, KIT_GUIDE, kitInstallMessage } from "../../lib/site.ts";
+import { AGENTS } from "../../lib/site.ts";
 
 const require = createRequire(import.meta.url);
 const data = require("../../content/generated.json");
 let target, base, browser;
+// The whole plugin, as the Claude Code steps on the install page give it.
+const PLUGIN = AGENTS.find((a) => a.id === "claude").steps.join("\n");
 
 const SIZES = [
   { name: "desktop", viewport: { width: 1440, height: 900 } },
@@ -45,23 +47,23 @@ const clipboard = (page) => page.evaluate(() => navigator.clipboard.readText());
 for (const size of SIZES) for (const scheme of ["light", "dark"]) {
   test(`${size.name} ${scheme}: skill pages copy exact install commands`, async () => {
     for (const name of ["keen", "studio", "engineer"]) {
-      const s = data.skills.find((x) => x.name === name);
       const { page, ctx, errors } = await open(size, scheme, `/skills/${name}`);
       // Install is reachable without scrolling past the skill's text.
       const box = await page.locator("#install").boundingBox();
       assert.ok(box.y < size.viewport.height * (size.isMobile ? 3 : 1), `${name}: install starts at ${box.y}px`);
+      // The whole plugin is the first, chosen way; its text is shown exactly as it copies.
+      assert.equal(await page.locator("#install .ip-text").textContent(), PLUGIN, "shown as copied");
+      await page.getByRole("button", { name: "Copy the Claude Code commands that install Agent Kit" }).click();
+      assert.equal(await clipboard(page), PLUGIN);
+      await page.getByRole("tab", { name: "This skill" }).click();
       await page.getByRole("button", { name: `Copy the command that installs ${name}` }).click();
       assert.equal(await clipboard(page), `npx skills add AtlasScope/agent-kit --skill ${name}`);
       assert.equal(await page.locator("#install .ip-text").textContent(), `npx skills add AtlasScope/agent-kit --skill ${name}`, "shown as copied");
-      await page.getByRole("tab", { name: "Whole kit" }).click();
-      await page.getByRole("button", { name: `Copy the Claude Code commands that install ${s.kit}` }).click();
-      assert.equal(await clipboard(page), `claude plugin marketplace add ${SITE.repoSlug}\nclaude plugin install ${s.kit}@agent-kit`);
-      assert.equal(await page.locator("#install .ip-text").textContent(), `claude plugin marketplace add ${SITE.repoSlug}\nclaude plugin install ${s.kit}@agent-kit`, "shown as copied");
       // Arrow keys move between the tabs; C copies the chosen way while focus is in the panel, and not elsewhere.
-      await page.getByRole("tab", { name: "Whole kit" }).press("ArrowLeft");
-      assert.equal(await page.getByRole("tab", { name: "This skill" }).getAttribute("aria-selected"), "true");
+      await page.getByRole("tab", { name: "This skill" }).press("ArrowLeft");
+      assert.equal(await page.getByRole("tab", { name: "Agent Kit" }).getAttribute("aria-selected"), "true");
       await page.keyboard.press("c");
-      assert.equal(await clipboard(page), `npx skills add AtlasScope/agent-kit --skill ${name}`);
+      assert.equal(await clipboard(page), PLUGIN);
       await page.evaluate(() => navigator.clipboard.writeText("untouched"));
       await page.locator(".sd-doc__src").focus();
       await page.keyboard.press("c");
@@ -71,14 +73,27 @@ for (const size of SIZES) for (const scheme of ["light", "dark"]) {
     }
   });
 
-  test(`${size.name} ${scheme}: a namespaced kit's skill names both commands`, async () => {
-    const { page, ctx, errors } = await open(size, scheme, "/skills/diagnose");
-    const runs = await page.locator(".sd-spec dt:text-is('Runs') + dd code").allTextContents();
-    assert.deepEqual(runs, ["/diagnose", "/experience-architecture:diagnose"]);
-    await page.getByRole("tab", { name: "Whole kit" }).click();
-    assert.match(await page.locator("#install .ip-note").textContent(), /\/experience-architecture:diagnose/);
+  test(`${size.name} ${scheme}: a skill page names its command, its group and the plugin`, async () => {
+    const s = data.skills.find((x) => x.name === "experience"), g = data.groups.find((x) => x.id === s.group);
+    const { page, ctx, errors } = await open(size, scheme, "/skills/experience");
+    assert.deepEqual(await page.locator(".sd-spec dt:text-is('Runs') + dd code").allTextContents(), ["/experience"]);
+    assert.equal(await page.locator(".sd-eyebrow a").getAttribute("href"), `/skills#${g.id}`);
+    assert.equal(await page.locator(".sd-eyebrow a").textContent(), g.title);
+    assert.match(await page.locator(".sd-spec dt:text-is('Works in') + dd").textContent(), new RegExp(`${data.plugin.name} plugin`));
     assert.deepEqual(errors, []);
     await ctx.close();
+  });
+
+  test(`${size.name} ${scheme}: the address of a skill that became a job leads to its command`, async () => {
+    for (const [from, to] of [["/skills/diagnose", "/skills/experience"], ["/skills/fix-writing", "/skills/write"], ["/skills/design-setup", "/install"]]) {
+      const ctx = await browser.newContext({ ...size, colorScheme: scheme });
+      const page = await ctx.newPage();
+      const res = await page.goto(base + from, { waitUntil: "domcontentloaded" });
+      assert.equal(res.status(), 200, from);
+      assert.equal(new URL(page.url()).pathname, to, from);
+      assert.equal(res.request().redirectedFrom()?.url(), base + from, `${from} is a redirect`);
+      await ctx.close();
+    }
   });
 
   test(`${size.name} ${scheme}: a skill's section list jumps to its heading`, async () => {
@@ -100,41 +115,6 @@ for (const size of SIZES) for (const scheme of ["light", "dark"]) {
     await ctx.close();
   });
 
-  test(`${size.name} ${scheme}: kit pages copy the install message and commands exactly`, async () => {
-    for (const k of data.kits) {
-      const { page, ctx, errors } = await open(size, scheme, `/kits/${k.name}`);
-      // The paste-in message is the first, chosen tab, and its text is shown exactly.
-      assert.equal(await page.locator("#install .ip-text").textContent(), kitInstallMessage(k.name));
-      await page.getByRole("button", { name: `Copy the message that installs ${k.name}` }).click();
-      assert.equal(await clipboard(page), kitInstallMessage(k.name));
-      await page.getByRole("tab", { name: "Claude Code" }).click();
-      await page.getByRole("button", { name: "Copy the Claude Code commands" }).click();
-      assert.equal(await clipboard(page), `claude plugin marketplace add ${SITE.repoSlug}\nclaude plugin install ${k.name}@agent-kit`);
-      await page.getByRole("tab", { name: "Codex" }).click();
-      await page.getByRole("button", { name: "Copy the Codex commands" }).click();
-      assert.equal(await clipboard(page), `codex plugin marketplace add ${SITE.repoSlug}\ncodex plugin add ${k.name}@agent-kit`);
-      // How a skill starts stays on one line on desktop; on a phone a row's meta takes at most two lines. Nothing clips.
-      const lines = await page.locator(".kd-row__m").evaluateAll((ms) => ms.map((m) => {
-        const lh = parseFloat(getComputedStyle(m).lineHeight), start = m.firstElementChild, box = m.getBoundingClientRect();
-        const clipped = [...m.querySelectorAll("span, code")].some((e) => e.getBoundingClientRect().right > box.right + 1);
-        return [m.closest(".kd-row").querySelector(".kd-row__name").textContent, Math.round(start.getBoundingClientRect().height / lh), Math.round(box.height / lh), clipped];
-      }));
-      for (const [name, start, all, clipped] of lines) {
-        if (!size.isMobile) assert.equal(start, 1, `${k.name}/${name}: how it starts wraps`);
-        assert.ok(all <= (size.isMobile ? 2 : 1), `${k.name}/${name}: meta takes ${all} lines`);
-        assert.equal(clipped, false, `${k.name}/${name}: meta spills out of its row`);
-      }
-      // Rows give the command a person types in Claude Code after installing the kit: /kit:name for a namespaced kit.
-      const prefix = KIT_GUIDE[k.name]?.type.some((t) => t.startsWith(`/${k.name}:`)) ? `/${k.name}:` : "/";
-      const cmds = await page.locator(".kd-row__m code").allTextContents();
-      assert.deepEqual(cmds.sort(), k.skills.map((n) => `${prefix}${n}`).sort(), `${k.name}: row commands`);
-      // Every skill in the kit is listed once, linked to its page.
-      const links = await page.locator(".kd-row__name a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
-      assert.deepEqual([...links].sort(), k.skills.map((n) => `/skills/${n}`).sort());
-      assert.deepEqual(errors, []);
-      await ctx.close();
-    }
-  });
 }
 
 // A Copy stays in reach wherever the reader is on the page: the panel's own (sticky in its bar) or, once the panel
@@ -151,7 +131,7 @@ const copyInReach = (page) => page.evaluate(() => {
 
 for (const size of SIZES) {
   test(`${size.name}: a Copy is on screen at every scroll depth`, async () => {
-    for (const path of ["/skills/keen", "/kits/design-kit"]) {
+    for (const path of ["/skills/keen", "/skills/write"]) {
       const { page, ctx, errors } = await open(size, "light", path);
       for (const at of [0, 0.35, 0.7, 1]) {
         await page.evaluate((f) => window.scrollTo(0, f * (document.documentElement.scrollHeight - innerHeight)), at);

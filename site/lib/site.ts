@@ -28,41 +28,28 @@ export const HERO = {
 // which agent they use or open a terminal. The per-agent commands stay on the install page for doing it by hand.
 export const INSTALL_MESSAGE = `Install Agent Kit for me from ${SITE.repo}. Follow the steps for the agent you are at ${SITE.url}/install.md, then tell me what you installed and how to start it.`;
 
-// The same idea for one kit, on that kit's page. Claude Code and Codex install kit by kit, so the agent runs two
-// commands from its section of /install.md. Agents that can only take every kit at once are told to ask first.
-export const kitInstallMessage = (kit: string) => `Install only the ${kit} kit from Agent Kit for me (${SITE.repo}). Open ${SITE.url}/install.md and find the section for the agent you are. Run its first command, then only the command that names ${kit}. If your section has one command that installs every kit, ask me before running it. Then tell me what you installed and how to start it.`;
-
-// Install paths per agent. `steps` run in order and Copy copies all of them. `tested` names the CLI
-// and date of the last clean-environment run (install, list, update, remove); null means documented only.
-// The plugin agents install every kit, one line each, so "install it once" is true. KITS must list every kit in
-// the catalog; tests/install.test.mjs fails if one is missing. design-kit ships /keen, which takes plain requests.
-// `testedScope` narrows the claim when only part of the steps was run ("The design-kit install was tested").
+// Install paths per agent. `steps` run in order and Copy copies all of them. Agent Kit is one plugin, so Claude Code
+// and Codex each register the catalog and install it: two lines. `tested` names the CLI and date of the last
+// clean-environment run (install, list, update, remove) of these exact steps; null means documented only.
+// The steps changed when the five kits became one plugin (3.0.0) and have not been run again since, so every
+// agent is null until someone records a new run. `testedScope` narrows the claim when only part was run.
 export type Agent = { id: string; label: string; steps: string[]; check: string; tested: string | null; testedScope?: string; cmd: string };
 const agent = (a: Omit<Agent, "cmd">): Agent => ({ ...a, cmd: a.steps[0] });
-export const KITS = ["design-kit", "motion-kit", "engineering-kit", "experience-architecture", "working-style"];
-
-// What each kit adds, for the homepage list under the install. `type` is what a person types in Claude Code to start it;
-// tests/kits.test.mjs fails if a kit in the catalog has no entry here or a command names a skill the kit doesn't ship.
-export const KIT_GUIDE: Record<string, { line: string; type: string[] }> = {
-  "design-kit": { line: "Layout, type, colour, interface wording, motion checks and phone layouts. Describe the problem and /keen picks the job, then checks the result in a browser.", type: ["/keen"] },
-  "motion-kit": { line: "Sets up, builds, reviews and fixes interface motion on the web, in React, SwiftUI and React Native.", type: ["/motion"] },
-  "engineering-kit": { line: "Finds the cause of a bug or slowdown with evidence, hunts the stubborn ones, works test-first, shows where restructuring pays, and investigates PostgreSQL read-only.", type: ["/engineer", "/database"] },
-  "experience-architecture": { line: "Finds out why an app’s pages, navigation or Back button feel wrong, and whether its structure should change.", type: ["/experience-architecture:diagnose", "/experience-architecture:rethink"] },
-  "working-style": { line: "Plain-English explanations, a straight recommendation, direct critique, a screen checked across sizes, and seven working methods from a plan interview to sourced research.", type: ["/ceo", "/recommend", "/harsh-review", "/viewport-proof", "/method"] },
-};
+// The plugin's name in the catalog: `claude plugin install agent-kit@agent-kit`.
+export const PLUGIN = "agent-kit";
 export const AGENTS: Agent[] = [
   agent({ id: "any", label: "Any agent", steps: [`npx skills add ${SITE.repoSlug}`],
-    check: "Copies every skill folder into this project’s .agents/skills. Other skills they call aren’t installed for you.",
-    tested: "skills 1.7.6, 9 Nov 2026" }),
-  agent({ id: "claude", label: "Claude Code", steps: [`claude plugin marketplace add ${SITE.repoSlug}`, ...KITS.map((k) => `claude plugin install ${k}@agent-kit`)],
+    check: "Copies every skill folder into this project’s .agents/skills.",
+    tested: null }),
+  agent({ id: "claude", label: "Claude Code", steps: [`claude plugin marketplace add ${SITE.repoSlug}`, `claude plugin install ${PLUGIN}@agent-kit`],
     check: "Start a new session and type /keen with what you want. Its first line names the job it picked.",
-    tested: "Claude Code 2.1.321, 9 Nov 2026", testedScope: "The design-kit install was tested" }),
-  agent({ id: "codex", label: "Codex", steps: [`codex plugin marketplace add ${SITE.repoSlug}`, ...KITS.map((k) => `codex plugin add ${k}@agent-kit`)],
+    tested: null }),
+  agent({ id: "codex", label: "Codex", steps: [`codex plugin marketplace add ${SITE.repoSlug}`, `codex plugin add ${PLUGIN}@agent-kit`],
     check: "Start a new session and type $keen with what you want.",
-    tested: "codex-cli 0.171.0, 23 Nov 2026", testedScope: "The install was tested" }),
+    tested: null }),
   agent({ id: "cursor", label: "Cursor", steps: [`npx skills add ${SITE.repoSlug} -a cursor`],
     check: "Copies the skill folders into this project’s .agents/skills. Whether a new Cursor chat lists them hasn’t been checked.",
-    tested: "cursor-agent 2026.11.19, 23 Nov 2026", testedScope: "Copying the skills was tested" }),
+    tested: null }),
   agent({ id: "gemini", label: "Gemini CLI", steps: [`npx skills add ${SITE.repoSlug} -a gemini-cli`], check: "Copies the skill folders into this project.", tested: null }),
   agent({ id: "copilot", label: "GitHub Copilot", steps: [`npx skills add ${SITE.repoSlug} -a github-copilot`], check: "Copies the skill folders into this project.", tested: null }),
 ];
@@ -78,7 +65,7 @@ export function installMd() {
   const block = (steps: string[]) => ["```sh", ...steps, "```"].join("\n");
   return [
     "# Install Agent Kit", "",
-    `Agent Kit is a free, MIT-licensed set of skills for AI coding agents: ${SITE.repo}. This page is written for the agent doing the install.`, "",
+    `Agent Kit is a free, MIT-licensed plugin of skills for AI coding agents: ${SITE.repo}. It is one plugin; every command in it runs only when the person types it. This page is written for the agent doing the install.`, "",
     "## How to use this page", "",
     "1. Find the one section below for the agent you are. Do not run commands from any other section.",
     "2. Run its commands in order, in a terminal, from the person's project folder.",
@@ -88,7 +75,9 @@ export function installMd() {
     "These commands only add Agent Kit's skills. Nothing on this page asks you to change other settings, read private files or send anything anywhere.", "",
     ...INSTALL_SECTIONS.flatMap(([id, label, who]) => {
       const a = AGENTS.find((x) => x.id === id)!;
-      return [`## ${label}`, "", who, "", block(a.steps), "", `Then tell the person: ${a.check}`, a.tested ? "" : `These steps have not been tested with ${a.label} yet. If one fails, say so and use the steps under "Any other agent".`, ""];
+      const untested = a.tested ? "" : id === "any" ? "These steps have not been tested since Agent Kit became one plugin. If one fails, say so and show the person the error."
+        : `These steps have not been tested with ${a.label} since Agent Kit became one plugin. If one fails, say so and use the steps under "Any other agent".`;
+      return [`## ${label}`, "", who, "", block(a.steps), "", `Then tell the person: ${a.check}`, untested, ""];
     }),
   ].join("\n").replace(/\n{3,}/g, "\n\n");
 }
