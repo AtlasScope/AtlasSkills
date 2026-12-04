@@ -163,7 +163,8 @@ export function phonePage(helpers) {
   if (adjust && adjust !== "100%") notes.push({ id: "textInflation", what: "The root element does not set text-size-adjust: 100%, so an iPhone turned on its side may enlarge some text and not other text.", count: 1, items: [`text-size-adjust: ${adjust}`] });
 
   return {
-    width: innerWidth,
+    // A phone browser widens its window to fit a page that is too wide; the layout width is the screen's.
+    width: document.documentElement.clientWidth && innerWidth - document.documentElement.clientWidth > 20 ? document.documentElement.clientWidth : innerWidth,
     height: innerHeight,
     touch: matchMedia("(pointer: coarse)").matches,
     viewport,

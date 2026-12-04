@@ -345,3 +345,17 @@ test("an unknown action fails with a usage error instead of a blank capture", { 
   assert.equal(r.status, 2);
   assert.match(r.stderr, /Unknown action/);
 });
+
+test("reduced motion by a global reset: changes that last no time are instant, not movement or layout work", { skip }, () => {
+  const fixture = path.join(here, "fixtures/reduced-reset.html");
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), "filmstrip-test-"));
+  const json = (...args) => JSON.parse(spawnSync(process.execPath, [script, fixture, "--out", out, "--json", "--do", "click:#warn", ...args], { encoding: "utf8", timeout: 120000 }).stdout);
+  const normal = json();
+  assert.ok(normal.animations.some((a) => a.layout.includes("marginTop")), "without the setting, the margin really animates");
+  const reduced = json("--reduced");
+  assert.deepEqual(reduced.animations, [], "nothing moves over time");
+  assert.equal(reduced.instantChanges, 2);
+  const text = spawnSync(process.execPath, [script, fixture, "--out", out, "--do", "click:#warn", "--reduced"], { encoding: "utf8", timeout: 120000 }).stdout;
+  assert.doesNotMatch(text, /LAYOUT|What moved|Movement still runs/);
+  assert.match(text, /2 changes were instant/);
+});

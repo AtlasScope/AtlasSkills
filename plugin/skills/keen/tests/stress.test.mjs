@@ -88,3 +88,46 @@ test("a selector cannot break out of the script, and an unknown case is refused"
   assert.ok(script.includes("\\u003c\\u002fscript\\u003e"));
   assert.throws(() => pageScript("long\"); alert(1)", null));
 });
+
+const REAL = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+  body { margin: 0; font: 16px/1.4 sans-serif }
+  h1 { font-size: 36px; line-height: 1; margin: 16px }
+  h1 span { display: block }
+  #shell { overflow: hidden; margin: 16px; width: 200px }
+  #row { white-space: nowrap }
+</style>
+<a id="skip" href="#main" style="position:absolute;left:-9999px">Skip to content</a>
+<h1><span id="title">Plan the garden party.</span></h1>
+<div id="shell"><p id="first">Home</p><p id="row">Ada Lovelace</p></div>
+<p id="mail" style="font-size:20px">ada@example.com</p>`;
+async function openPhone(t) {
+  const browser = await launch();
+  t.after(() => browser.close());
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await page.setContent(REAL);
+  return page;
+}
+
+test("a tight heading whose letters already reach past its line box is not a spill the stress caused", { skip: browserSkip }, async (t) => {
+  const page = await openPhone(t);
+  const short = await page.evaluate(pageScript("short"));
+  assert.deepEqual(boxes(short.spills), [], "one character cannot spill; the 5px was there before the swap");
+  assert.equal(short.holds, true);
+});
+
+test("on a touch phone, a word that widens the page is reported as sideways scrolling against the screen's width", { skip: browserSkip }, async (t) => {
+  const page = await openPhone(t);
+  const got = await page.evaluate(pageScript("scripts", "#mail")); // one long German compound, wider than the screen
+  assert.equal(got.width, 390);
+  assert.equal(got.sidewaysScroll.screenWidth, 390);
+  assert.ok(got.sidewaysScroll.pageWidth > 390);
+  assert.equal(got.holds, false);
+});
+
+test("a box that cuts content off is reported with the words that were cut, not the first words inside it", { skip: browserSkip }, async (t) => {
+  const page = await openPhone(t);
+  const got = await page.evaluate(pageScript("long", "#shell"));
+  assert.deepEqual(boxes(got.cutOff), ["div#shell"]);
+  assert.equal(got.cutOff.items[0].was, "Ada Lovelace");
+});

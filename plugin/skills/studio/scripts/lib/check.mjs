@@ -81,6 +81,15 @@ export function checkHtml(html) {
     if (onButton.length) problems.push(`${onButton.join(", ")} sets transition on the button, which stops the other hover and press effects from easing. Set it only under :active or :hover, or leave it out.`);
   }
 
+  // today.swatch names a colour by the name the page shows. A name the page does not have cannot be selected,
+  // so the person would open on a "saved choice is not offered" notice instead of today's design.
+  const P = ctx.__P || {}, swatch = P.today && P.today.swatch;
+  if (typeof swatch === "string" && scripts[2].includes("button/module.js")) {
+    const bank = [...scripts[2].matchAll(/\['([A-Z][A-Za-z ]+)', -?[\d.]+, [\d.]+, [\d.]+, '[^']*'\]/g)].map((m) => m[1]);
+    const names = new Set([Array.isArray(P.brand) ? String(P.brand[0]) : "", "Palette accent", ...bank, ...(Array.isArray(M.swatch) ? M.swatch.map((w) => String(w && w[0])) : [])]);
+    if (!names.has(swatch)) problems.push(`project.js: today.swatch '${swatch}' is not a colour on the page. Leave swatch out to use the colour in brand ('${Array.isArray(P.brand) ? P.brand[0] : ""}'), or name one the page offers.`);
+  }
+
   problems.push(...dimProblems(M, moreCss));
   for (const [fullKey, list] of Object.entries(M)) {
     if (fullKey === "dims") continue;

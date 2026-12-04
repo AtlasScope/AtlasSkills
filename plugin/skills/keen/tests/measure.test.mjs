@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { contrast, luminance, needed, over, pageScript } from "../scripts/measure.mjs";
+import { browserSkip, launch } from "./browser.mjs";
 
 test("black on white is 21 to 1 and a colour against itself is 1 to 1", () => {
   assert.equal(Math.round(contrast([0, 0, 0], [255, 255, 255])), 21);
@@ -36,4 +37,18 @@ test("the page script is one expression that parses and carries its own maths", 
   const script = pageScript();
   assert.doesNotThrow(() => new Function(`return ${script.replace(/\}\)\(\)\s*$/, "})")}`));
   for (const name of ["function luminance", "function contrast", "function over", "function needed", "function measurePage"]) assert.ok(script.includes(name), name);
+});
+
+// A phone browser widens its window to fit a page that is too wide, so the window's own width cannot be
+// the yardstick: measured that way, a page that scrolls sideways on every phone reports none.
+test("in a touch browser at phone size, a page wider than the screen is reported as scrolling sideways", { skip: browserSkip }, async (t) => {
+  const browser = await launch();
+  t.after(() => browser.close());
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await page.setContent(`<!doctype html><html lang="en"><meta name="viewport" content="width=device-width, initial-scale=1"><body style="margin:0"><h1>Wide</h1><div style="width:600px;height:20px;background:#024"></div>`);
+  const got = await page.evaluate(pageScript());
+  assert.equal(got.touch, true);
+  assert.equal(got.width, 390, "the screen's width, not the widened window's");
+  assert.equal(got.sidewaysScroll, 210);
 });
