@@ -4,7 +4,7 @@ import { SITE } from "@/lib/site";
 
 // The site footer: the AtlasScope lockup with one line on licenses, then three short groups of links.
 const GROUPS: { title: string; links: [string, string][] }[] = [
-  { title: "Library", links: [["Prompts", "/prompts"], ["Skills", "/skills"], ["Kits", "/kits"], ["Fix a problem", "/fix"]] },
+  { title: "Library", links: [["Prompts", "/prompts"], ["Skills", "/skills"], ["Fix a problem", "/fix"]] },
   { title: "Use it", links: [["Start here", "/start"], ["Connect your agent", "/mcp-setup"], ["GitHub", SITE.repo], ["llms.txt", "/llms.txt"]] },
   { title: "AtlasScope", links: [["About", "/about"], ["Credits", `${SITE.repo}/blob/main/CREDITS.md`], ["Privacy", "/privacy"], ["Terms", "/terms"]] },
 ];

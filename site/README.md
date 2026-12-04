@@ -1,6 +1,6 @@
 # Agent Kit site
 
-The public library at [www.atlasscope.dev](https://www.atlasscope.dev): one page per prompt, skill, kit, and problem, a markdown twin for the library index and item pages, search files for crawlers, an eight-step beginner guide, optional accounts, Vercel Web Analytics, and a read-only MCP server. Next.js App Router on Vercel.
+The public library at [www.atlasscope.dev](https://www.atlasscope.dev): one page per prompt, skill, and problem, a markdown twin for the library index and item pages, search files for crawlers, an eight-step beginner guide, optional accounts, Vercel Web Analytics, and a read-only MCP server. Next.js App Router on Vercel.
 
 ## Run and test
 
@@ -17,7 +17,7 @@ npm run lab        # local graphics lab (development only)
 
 For a targeted smoke suite, run `node --test tests/smoke/install.smoke.mjs` against a built app. `SMOKE_URL` and `SMOKE_ACCOUNT_URL` can point to existing servers; the latter must be a long-lived sample-data server, not production or a serverless preview.
 
-Everything is read from the repo at build time by `scripts/build-content.mjs`: `library/library.json`, every `kits/*/plugins/*/skills/*/SKILL.md`, a kit's `THIRD_PARTY.md` when it has one, and the root `CREDITS.md`. Edit those, not `site/content/generated.json`, to change what a page says. The build stops if two pages would get the same URL.
+Everything is read from the repo at build time by `scripts/build-content.mjs`: `library/library.json`, the plugin manifest at `plugin/.claude-plugin/plugin.json`, and every `plugin/skills/*/SKILL.md`. `scripts/catalog.mjs` holds the groups the skills are listed under and where the addresses of removed kit and skill pages now lead. Edit those, not `site/content/generated.json`, to change what a page says. The build stops if two pages would get the same URL.
 
 The homepage headline and install payloads live in `lib/site.ts`; preserve the shared Home/Install handoff in `components/install-choice.ts`. See the root [site contract](../DESIGN-CONTRACT.md).
 
@@ -32,10 +32,9 @@ Home and Install share the Horizon stage (`app/(stage)/`, `components/stage/`, `
 | `/start`, `/start/<step>` | Eight-step guide from no coding agent to a deployed reading-list app (untested with first-time users). |
 | `/learn`, `/learn/<lesson>` | Five short lessons on working with a coding agent. |
 | `/prompts`, `/prompts/<slug>` | Hub, area pages, and one page per library entry. Old IDs (`/prompts/A01`) redirect. |
-| `/skills`, `/skills/<name>` | Every skill with its full `SKILL.md`, install commands, credit, and license. |
-| `/kits`, `/kits/<kit>` | The five plugins. |
+| `/skills`, `/skills/<name>` | Every skill in the plugin, grouped by what it is for, with its full `SKILL.md` and install commands. `/kits` and the old skill addresses redirect here. |
 | `/fix`, `/fix/<problem>` | Symptom pages that list the prompts to try first. |
-| `/index.md`, `/prompts.md`, `/skills.md`, `/kits.md`, `/fix.md`, and `/<section>/<slug>.md` | Markdown twins of the library index and item pages, for agents. |
+| `/index.md`, `/prompts.md`, `/skills.md`, `/fix.md`, and `/<section>/<slug>.md` | Markdown twins of the library index and item pages, for agents. |
 | `/llms.txt`, `/llms-full.txt`, `/sitemap.xml`, `/robots.txt` | Search and AI crawler files. Every crawler is allowed. |
 | `/mcp`, `/mcp-setup` | Public read-only MCP server and its setup page. |
 | `/about`, `/privacy`, `/terms` | About AtlasScope, plus draft Privacy and Terms pages (`Draft, 10 Nov 2026`). |
@@ -65,5 +64,5 @@ The server at `/mcp` is public and read-only. Four limits keep a runaway client 
 
 ## Vercel project settings
 
-- Root directory: `site`. Framework: Next.js. Keep "Include files outside the root directory" on, since the content build reads `library/` and `kits/`.
+- Root directory: `site`. Framework: Next.js. Keep "Include files outside the root directory" on, since the content build reads `library/` and `plugin/`.
 - Domain: `atlasscope.dev` redirects to `www.atlasscope.dev`, so pages use `https://www.atlasscope.dev` as their canonical URL. If the redirect is flipped to the bare domain, set `NEXT_PUBLIC_SITE_URL=https://atlasscope.dev`.

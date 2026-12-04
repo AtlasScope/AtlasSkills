@@ -241,10 +241,10 @@ for (const size of SIZES) {
     await noSideScroll(page, path);
     const copy = page.locator("#install .ip-copy");
     await copy.click();
-    assert.equal(await clipboard(page), `npx skills add AtlasScope/agent-kit --skill ${s.name}`);
+    assert.equal(await clipboard(page), `claude plugin marketplace add AtlasScope/agent-kit\nclaude plugin install ${data.plugin.name}@agent-kit`);
     await page.locator("#install").getByRole("tab").nth(1).click();
     await copy.click();
-    assert.equal(await clipboard(page), `claude plugin marketplace add AtlasScope/agent-kit\nclaude plugin install ${s.kit}@agent-kit`);
+    assert.equal(await clipboard(page), `npx skills add AtlasScope/agent-kit --skill ${s.name}`);
     assert.deepEqual(errors, []);
     await ctx.close();
   });

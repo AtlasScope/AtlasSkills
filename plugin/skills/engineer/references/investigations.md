@@ -33,7 +33,7 @@ Trace one core business concept end to end across the UI, API, database schema, 
 - Skip when: A simple concept that exists in only one layer of the app.
 - Watch for: Tracing five concepts at once produces a vague essay. Keep the trace tightly focused on one concept.
 - Mode: read, split, wide scope. Needs: Repository access and read-only access to the database layout.
-- Skills: `/method pressure record`, `/spec-to-code-compliance`
+- Skills: `/method pressure record`
 - Related: `D01`, `D03`, `G03`
 
 ### A03 Layers that don't earn their keep
@@ -47,7 +47,7 @@ Find code abstractions that add indirection without real benefit: single-use wra
 - Skip when: A small, direct codebase or one that just went through a cleanup pass.
 - Watch for: Do not flag thin boundary wrappers around external payment, email, or AI SDKs as useless — those protect against vendor changes.
 - Mode: read, single pass, wide scope. Needs: Repository access only.
-- Skills: `/engineer restructure`, `/simplify`
+- Skills: `/engineer restructure`
 - Related: `A05`, `M04`, `PG10`
 
 ### A04 Two systems that disagree
@@ -60,7 +60,6 @@ Find places where the same fact is stored in more than one place — across data
 - Evidence to ask for: Each duplicated fact with its authoritative source and copies (file:line), how updates propagate, a concrete failure sequence that causes drift, and whether the extra copy should stay or be removed.
 - Skip when: Every fact lives in one place, or caches are rebuilt cleanly on every read.
 - Mode: read, split, wide scope. Needs: Repository and read-only database access.
-- Skills: `/audit-context-building`
 - Related: `R05`, `G06`, `D02`, `PG05`, `PG11`
 
 ### A05 Old design choices that now cost you
@@ -99,7 +98,6 @@ Map external side effects and resource lifecycles across this application: conne
 - Evidence to ask for: Each resource with where it is created, who should release it, and the path where it is not released.
 - Skip when: Short-lived scripts and one-off server functions that keep nothing running between calls.
 - Mode: read, single pass, wide scope. Needs: Repository access; memory snapshots help confirm.
-- Skills: `/audit-context-building`
 - Related: `P07`, `R06`
 
 ## Explore
@@ -133,7 +131,7 @@ Map this product's pages, routes, and navigation against the real jobs users com
 - Skip when: A tiny app with fewer than five screens, or a navigation redesign that just shipped with no user feedback yet.
 - Watch for: Do not propose a full redesign for isolated screen bugs. Recommend structural changes only when one cause explains multiple problems.
 - Mode: read, split, wide scope. Needs: Repository; the app running locally with test accounts for the browser checks.
-- Skills: `/experience-architecture:diagnose`, `/experience-architecture:rethink`
+- Skills: `/experience diagnose`, `/experience rethink`
 - Related: `A05`, `R07`, `A02`
 
 ## Performance and scale
@@ -282,7 +280,6 @@ Trace every place the application quietly substitutes a default, zero, null, sta
 - Evidence to ask for: Each silent fallback with its trigger, what appears on screen, and whether anything alerts the user that loading failed.
 - Skip when: Every error path already displays a clear error or unavailable state on screen.
 - Mode: read, single pass, wide scope. Needs: Repository; the app running to see what users see.
-- Skills: `/insecure-defaults:audit`
 - Related: `D01`, `T05`, `S06`
 
 ### R03 Rules the data never enforces
@@ -295,7 +292,7 @@ Identify critical business invariants this product assumes (such as non-negative
 - Evidence to ask for: Each unenforced rule, where the app assumes it (file:line), where it should be enforced, and a failing test proving it can be violated today.
 - Skip when: Core rules are already enforced by database constraints and server-side checks.
 - Mode: repro, single pass, wide scope. Needs: Repository; a test database or branch copy.
-- Skills: `/property-based-testing`, `/engineer test-first`
+- Skills: `/engineer test-first`
 - Related: `A01`, `T02`
 
 ### R04 Dates, times and time zones
@@ -308,7 +305,6 @@ Audit how this application handles dates and time: time zones, daylight saving t
 - Evidence to ask for: Each time-sensitive path with the time zone it assumes, plus a failing test at a daylight saving change and around midnight in both UTC and your users' primary time zone.
 - Skip when: Features that never store, compare, schedule, or display dates or times.
 - Mode: repro, single pass, wide scope. Needs: Repository; tests with the clock fixed to a set time.
-- Skills: `/property-based-testing`
 - Related: `D03`
 
 ### R05 Updates that overwrite each other
@@ -349,7 +345,7 @@ Check whether this application preserves the user's place. In a local or staging
 - Skip when: A simple static site with no filters, panels, drafts, or signed-in views.
 - Watch for: Even ordinary page loads can trigger background writes in some apps. Run browser checks only against local development or safe staging test accounts.
 - Mode: read, single pass, narrow scope. Needs: The app running locally or on staging with test accounts; Playwright, which the plugin looks for and asks before installing.
-- Skills: `/experience-architecture:diagnose`, `/experience-architecture:verify`
+- Skills: `/experience diagnose`, `/experience verify`
 - Related: `T01`, `A08`, `G06`
 
 ## Testing and security
@@ -379,7 +375,7 @@ Find tests that would continue passing if the underlying feature stopped working
 - Evidence to ask for: For each suspect test, break the feature on purpose and show the test still passes.
 - Skip when: Brand-new test suites written before the code.
 - Mode: repro, single pass, wide scope. Needs: Repository and the test runner.
-- Skills: `/property-based-testing`, `/engineer test-first`
+- Skills: `/engineer test-first`
 - Related: `T06`, `T01`
 
 ### T03 Outside input reaching sensitive actions
@@ -392,7 +388,6 @@ Trace every untrusted external input — forms, URL parameters, file uploads, he
 - Evidence to ask for: Each risky path listing its entry point, checks along the way, the sensitive operation reached, and the exact missing safeguard (file:line).
 - Skip when: A completely static site with zero backend endpoints, forms, uploads, webhooks, or stored user data.
 - Mode: read, split, wide scope. Needs: Repository access.
-- Skills: `/security-review`, `/audit-context-building`, `/differential-review:diff-review`
 - Related: `T05`, `S06`, `G03`
 
 ### T04 Risk from outside packages
@@ -405,7 +400,6 @@ Audit dependency and CI supply-chain exposure: known security advisories matchin
 - Evidence to ask for: Active advisories matched to installed versions, packages with lifecycle install scripts, workflow permission gaps (file:line), and a map of which CI jobs can access which secrets.
 - Skip when: A zero-dependency repository with no automated CI or deployment workflows.
 - Mode: read, single pass, narrow scope. Needs: The lockfile (exact package list), automated build workflow files, npm audit or the auditor skill.
-- Skills: `/supply-chain-risk-auditor`, `/agentic-actions-auditor`, `/ci-optimizer:ci-check`
 - Related: `I06`, `I03`
 
 ### T05 Security checks that fail open
@@ -418,7 +412,6 @@ Audit every authentication, authorization, rate-limit, and webhook-signature che
 - Evidence to ask for: Each security gate (file:line) and what happens on missing config, thrown error, and malformed input, backed by a code trace or safe test request.
 - Skip when: A public static app with no authentication, permissions, private endpoints, or webhooks.
 - Mode: read, single pass, narrow scope. Needs: Repository; the app running locally in demo mode.
-- Skills: `/insecure-defaults:audit`, `/sharp-edges`
 - Related: `S06`, `T03`, `R02`
 
 ### T06 What the tests really prove
@@ -432,7 +425,7 @@ Audit the test suite covering this product's critical user journeys. Look for th
 - Skip when: Every critical user flow is already covered by end-to-end checks that run against real storage and have caught real regressions.
 - Watch for: Do not modify application code to "test the tests." Prove toothless assertions by tracing the mocked boundary or writing an independent test against the real requirement.
 - Mode: repro, single pass, narrow scope. Needs: Repository and test runner.
-- Skills: `/engineer test-first`, `/property-based-testing`
+- Skills: `/engineer test-first`
 - Related: `T02`, `T01`, `M06`
 
 ### S06 Settings that differ in production
@@ -446,7 +439,6 @@ Audit configuration and environment variables across local development, CI, prev
 - Skip when: A local-only tool with a single environment and no deployment settings.
 - Watch for: Never print secret values in output or logs. Report only variable names, code paths, and whether a setting exists.
 - Mode: read, single pass, narrow scope. Needs: Vercel settings list (names only, never values), automated build config, the code that reads each setting.
-- Skills: `/insecure-defaults:audit`
 - Related: `T05`, `I05`, `G02`
 
 ## Infrastructure and environment
@@ -488,7 +480,6 @@ Analyze CI and deployment workflows against the real failures they catch. Look f
 - Evidence to ask for: Each CI job (file:line) with its typical duration, run frequency, whether recent runs caught real bugs (where run history is accessible), and the highest-impact speedup or cut.
 - Skip when: CI runs finish in a minute or two and cost nothing.
 - Mode: read, single pass, narrow scope. Needs: GitHub Actions run history via gh.
-- Skills: `/ci-optimizer:ci-timings`, `/ci-optimizer:ci-check`
 - Related: `T04`
 
 ### I04 Background jobs that hang or stop halfway
@@ -526,7 +517,6 @@ Audit declared dependencies for unused packages, undeclared imports satisfied on
 - Skip when: A tiny repo with only a handful of dependencies, or one that just finished a dependency cleanup.
 - Watch for: Simple import scanners falsely flag packages loaded by build configs, PostCSS/Tailwind plugins, or CLI scripts. Verify those paths before recommending removal.
 - Mode: read, single pass, narrow scope. Needs: Repository; a package checker such as knip or depcheck if already present.
-- Skills: `/supply-chain-risk-auditor`
 - Related: `T04`
 
 ### I07 Old runtimes and when support ends
@@ -584,7 +574,6 @@ Find where this application blurs the difference between missing, zero, unavaila
 - Evidence to ask for: Each affected field (file:line), how absence is stored, how calculations treat it, what users see, and any chart or total it distorts.
 - Skip when: Simple records with no optional numeric fields or aggregations.
 - Mode: read, split, wide scope. Needs: Repository and read-only database access.
-- Skills: `/spec-to-code-compliance`
 - Related: `R02`, `D02`, `G05`
 
 ### D02 Where did this number come from?
@@ -597,7 +586,6 @@ Trace each important derived number shown to users back to its raw source record
 - Evidence to ask for: For each key metric: its raw inputs, formula location (file:line), an independent recomputation on at least one real or sample record, and any disagreement ranked by impact.
 - Skip when: Every displayed number is stored and shown verbatim with no calculation or aggregation.
 - Mode: read, split, wide scope. Needs: Repository, read-only database, and the source documents the numbers come from.
-- Skills: `/spec-to-code-compliance`, `/dimensional-analysis`
 - Related: `D01`, `D03`, `G05`, `PG01`
 
 ### D03 Old records, new meanings
@@ -647,7 +635,6 @@ Run a focused code-health audit calibrated to this repository's real conventions
 - Evidence to ask for: Under fifteen ranked issues, each with file:line or a reproducible command, confidence, impact, and the smallest sensible fix.
 - Skip when: You already have a specific symptom that fits a narrower investigation.
 - Mode: read, single pass, wide scope. Needs: Repository access.
-- Skills: `/code-review`
 - Related: `M02`, `T06`
 
 ## Agent harness and modern stack
@@ -677,7 +664,6 @@ Review the pending database migration or API schema change against the current l
 - Evidence to ask for: The migration diff (file:line), every query or consumer affected, how old and new app versions coexist during rollout, lock and rollback risks, and results from replaying the migration on a separate test copy if available.
 - Skip when: The pending change touches no database schema, functions, policies, or shared API contracts.
 - Mode: read on a separate database (iso), single pass, narrow scope. Needs: Repository, migrations folder, previous release tag.
-- Skills: `/differential-review:diff-review`
 - Related: `I02`, `S06`, `PG17`
 
 ## Explore
@@ -722,7 +708,6 @@ Inspect API responses, Server Component props, SSR serialization payloads, and R
 - Evidence to ask for: Each over-exposed payload (file:line) showing the fields sent over the wire, the fields the screen actually uses, and every field that should stay on the server.
 - Skip when: Static public pages with no server payloads or private user data.
 - Mode: read, single pass, narrow scope. Needs: Browser network panel or curl against a local server.
-- Skills: `/security-review`
 - Related: `T03`, `A02`
 
 ### G04 When an outside service goes down
@@ -748,7 +733,6 @@ Trace every calculation involving money, percentages, basis points, quantities, 
 - Evidence to ask for: Each tracked value with its unit and numeric type at every layer (file:line), highlighting every hop where units shift or rounding loses accuracy.
 - Skip when: Products that handle no money, rates, percentages, or converted units.
 - Mode: read, single pass, wide scope. Needs: Repository and read-only access to the database layout.
-- Skills: `/dimensional-analysis`
 - Related: `D02`, `D01`
 
 ### G06 Screens showing a change that was refused
@@ -766,7 +750,7 @@ Trace every flow where the interface updates local state or cache optimistically
 
 ## Motion
 
-How the interface moves: whether animation follows a system, what it costs, who it leaves out, and where it helps or gets in the way. Each prompt works in any agent. The motion-kit plugin's /motion runs the same checks with frame-by-frame captures.
+How the interface moves: whether animation follows a system, what it costs, who it leaves out, and where it helps or gets in the way. Each prompt works in any agent. Agent Kit's /motion runs the same checks with frame-by-frame captures.
 
 ### MO01 Motion nobody chose
 

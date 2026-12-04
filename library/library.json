@@ -43,8 +43,7 @@
    "scope": "wide",
    "tools": "Repository access and read-only access to the database layout.",
    "kit": [
-    "/method pressure record",
-    "/spec-to-code-compliance"
+    "/method pressure record"
    ],
    "rel": [
     "D01",
@@ -71,8 +70,7 @@
    "scope": "wide",
    "tools": "Repository access only.",
    "kit": [
-    "/engineer restructure",
-    "/simplify"
+    "/engineer restructure"
    ],
    "rel": [
     "A05",
@@ -98,9 +96,6 @@
    "top": "split",
    "scope": "wide",
    "tools": "Repository and read-only database access.",
-   "kit": [
-    "/audit-context-building"
-   ],
    "rel": [
     "R05",
     "G06",
@@ -178,9 +173,6 @@
    "top": "single",
    "scope": "wide",
    "tools": "Repository access; memory snapshots help confirm.",
-   "kit": [
-    "/audit-context-building"
-   ],
    "rel": [
     "P07",
     "R06"
@@ -219,8 +211,8 @@
    "scope": "wide",
    "tools": "Repository; the app running locally with test accounts for the browser checks.",
    "kit": [
-    "/experience-architecture:diagnose",
-    "/experience-architecture:rethink"
+    "/experience diagnose",
+    "/experience rethink"
    ],
    "rel": [
     "A05",
@@ -300,7 +292,6 @@
    "top": "single",
    "scope": "narrow",
    "tools": "Read-only database access with EXPLAIN (the database's query plan). A Neon or Supabase branch copy for anything heavier.",
-   "kit": [],
    "rel": [
     "P01",
     "P05",
@@ -325,7 +316,6 @@
    "top": "single",
    "scope": "wide",
    "tools": "A profiler or request logs to count repeats.",
-   "kit": [],
    "rel": [
     "A04",
     "P01",
@@ -350,7 +340,6 @@
    "top": "single",
    "scope": "wide",
    "tools": "Database stats, hosting plan limits, current traffic numbers.",
-   "kit": [],
    "rel": [
     "P03",
     "P09"
@@ -373,7 +362,6 @@
    "top": "single",
    "scope": "narrow",
    "tools": "A speed-test setup. The experimental agent-complexity-optimizer scanner can suggest places to look.",
-   "kit": [],
    "rel": [
     "P03",
     "M08"
@@ -420,7 +408,6 @@
    "top": "single",
    "scope": "narrow",
    "tools": "Node profiler or the browser's Performance panel.",
-   "kit": [],
    "rel": [
     "P01",
     "P04"
@@ -442,7 +429,6 @@
    "top": "single",
    "scope": "narrow",
    "tools": "Repository; a load-testing script pointed at a non-production copy.",
-   "kit": [],
    "rel": [
     "P02",
     "G04"
@@ -491,9 +477,6 @@
    "top": "single",
    "scope": "wide",
    "tools": "Repository; the app running to see what users see.",
-   "kit": [
-    "/insecure-defaults:audit"
-   ],
    "rel": [
     "D01",
     "T05",
@@ -518,7 +501,6 @@
    "scope": "wide",
    "tools": "Repository; a test database or branch copy.",
    "kit": [
-    "/property-based-testing",
     "/engineer test-first"
    ],
    "rel": [
@@ -543,9 +525,6 @@
    "top": "single",
    "scope": "wide",
    "tools": "Repository; tests with the clock fixed to a set time.",
-   "kit": [
-    "/property-based-testing"
-   ],
    "rel": [
     "D03"
    ],
@@ -622,8 +601,8 @@
    "scope": "narrow",
    "tools": "The app running locally or on staging with test accounts; Playwright, which the plugin looks for and asks before installing.",
    "kit": [
-    "/experience-architecture:diagnose",
-    "/experience-architecture:verify"
+    "/experience diagnose",
+    "/experience verify"
    ],
    "rel": [
     "T01",
@@ -675,7 +654,6 @@
    "scope": "wide",
    "tools": "Repository and the test runner.",
    "kit": [
-    "/property-based-testing",
     "/engineer test-first"
    ],
    "rel": [
@@ -699,11 +677,6 @@
    "top": "split",
    "scope": "wide",
    "tools": "Repository access.",
-   "kit": [
-    "/security-review",
-    "/audit-context-building",
-    "/differential-review:diff-review"
-   ],
    "rel": [
     "T05",
     "S06",
@@ -727,11 +700,6 @@
    "top": "single",
    "scope": "narrow",
    "tools": "The lockfile (exact package list), automated build workflow files, npm audit or the auditor skill.",
-   "kit": [
-    "/supply-chain-risk-auditor",
-    "/agentic-actions-auditor",
-    "/ci-optimizer:ci-check"
-   ],
    "rel": [
     "I06",
     "I03"
@@ -754,10 +722,6 @@
    "top": "single",
    "scope": "narrow",
    "tools": "Repository; the app running locally in demo mode.",
-   "kit": [
-    "/insecure-defaults:audit",
-    "/sharp-edges"
-   ],
    "rel": [
     "S06",
     "T03",
@@ -782,8 +746,7 @@
    "scope": "narrow",
    "tools": "Repository and test runner.",
    "kit": [
-    "/engineer test-first",
-    "/property-based-testing"
+    "/engineer test-first"
    ],
    "rel": [
     "T02",
@@ -809,9 +772,6 @@
    "top": "single",
    "scope": "narrow",
    "tools": "Vercel settings list (names only, never values), automated build config, the code that reads each setting.",
-   "kit": [
-    "/insecure-defaults:audit"
-   ],
    "rel": [
     "T05",
     "I05",
@@ -836,7 +796,6 @@
    "top": "single",
    "scope": "narrow",
    "tools": "A terminal on your computer.",
-   "kit": [],
    "rel": [
     "I07"
    ],
@@ -858,7 +817,6 @@
    "top": "single",
    "scope": "narrow",
    "tools": "Automated build and Vercel config, deployment history (read-only).",
-   "kit": [],
    "rel": [
     "G02",
     "I05",
@@ -882,10 +840,6 @@
    "top": "single",
    "scope": "narrow",
    "tools": "GitHub Actions run history via gh.",
-   "kit": [
-    "/ci-optimizer:ci-timings",
-    "/ci-optimizer:ci-check"
-   ],
    "rel": [
     "T04"
    ],
@@ -907,7 +861,6 @@
    "top": "single",
    "scope": "narrow",
    "tools": "Repository, the scheduled jobs in vercel.json, logs.",
-   "kit": [],
    "rel": [
     "R06",
     "R01",
@@ -931,7 +884,6 @@
    "top": "single",
    "scope": "narrow",
    "tools": "Vercel and database dashboards or MCP tools, read-only.",
-   "kit": [],
    "rel": [
     "S06",
     "I02"
@@ -954,9 +906,6 @@
    "top": "single",
    "scope": "narrow",
    "tools": "Repository; a package checker such as knip or depcheck if already present.",
-   "kit": [
-    "/supply-chain-risk-auditor"
-   ],
    "rel": [
     "T04"
    ],
@@ -979,7 +928,6 @@
    "top": "single",
    "scope": "narrow",
    "tools": "A terminal on your computer; vendor release pages.",
-   "kit": [],
    "rel": [
     "I01"
    ],
@@ -1033,9 +981,6 @@
    "top": "split",
    "scope": "wide",
    "tools": "Repository and read-only database access.",
-   "kit": [
-    "/spec-to-code-compliance"
-   ],
    "rel": [
     "R02",
     "D02",
@@ -1059,10 +1004,6 @@
    "top": "split",
    "scope": "wide",
    "tools": "Repository, read-only database, and the source documents the numbers come from.",
-   "kit": [
-    "/spec-to-code-compliance",
-    "/dimensional-analysis"
-   ],
    "rel": [
     "D01",
     "D03",
@@ -1087,7 +1028,6 @@
    "top": "single",
    "scope": "wide",
    "tools": "Read-only database access, history of database changes.",
-   "kit": [],
    "rel": [
     "R04",
     "D02",
@@ -1111,7 +1051,6 @@
    "top": "single",
    "scope": "narrow",
    "tools": "Repository, import logs, read-only database.",
-   "kit": [],
    "rel": [
     "R01",
     "D05"
@@ -1160,8 +1099,7 @@
    "scope": "wide",
    "tools": "Repository access.",
    "kit": [
-    "/harsh-review",
-    "/code-review"
+    "/harsh-review"
    ],
    "rel": [
     "M02",
@@ -1209,9 +1147,6 @@
    "top": "single",
    "scope": "narrow",
    "tools": "Repository, migrations folder, previous release tag.",
-   "kit": [
-    "/differential-review:diff-review"
-   ],
    "rel": [
     "I02",
     "S06",
@@ -1269,9 +1204,6 @@
    "top": "single",
    "scope": "narrow",
    "tools": "Browser network panel or curl against a local server.",
-   "kit": [
-    "/security-review"
-   ],
    "rel": [
     "T03",
     "A02"
@@ -1320,9 +1252,6 @@
    "top": "single",
    "scope": "wide",
    "tools": "Repository and read-only access to the database layout.",
-   "kit": [
-    "/dimensional-analysis"
-   ],
    "rel": [
     "D02",
     "D01"
@@ -1535,7 +1464,6 @@
    ],
    "tags": "database health, postgres health, simplify database, clean up database, healthier database, overall database review, supabase, neon, start here",
    "refs": [
-    "supabase",
     "pgss",
     "advisors"
    ],
@@ -1694,8 +1622,7 @@
    ],
    "tags": "too many upserts, write amplification, upserts identical rows, unchanged updates, rewriting everything, nightly reload, dead tuples, wal",
    "refs": [
-    "pgss",
-    "bestpractices"
+    "pgss"
    ],
    "iso": true,
    "line": "Measures how many database writes actually change data versus needlessly rewriting identical rows and inflating Postgres storage and billing."
@@ -1805,9 +1732,6 @@
     "PG12"
    ],
    "tags": "unused views, dead views, unused functions, schema cleanup, too many views, triggers, database clutter, drop unused",
-   "refs": [
-    "bestpractices"
-   ],
    "line": "Inventories your Postgres views, materialized views, triggers, functions, and indexes to flag unused or redundant objects and what removing each would risk."
   },
   {
@@ -1889,8 +1813,7 @@
    "refs": [
     "pgss",
     "advisors",
-    "hypopg",
-    "bestpractices"
+    "hypopg"
    ],
    "line": "Measures which Postgres tables, unused indexes, bloated rows, and heavy queries consume the most storage, CPU, and money."
   },
@@ -1977,8 +1900,7 @@
    "refs": [
     "pgtap",
     "advisors",
-    "declarative",
-    "bestpractices"
+    "declarative"
    ],
    "iso": true,
    "line": "Checks a database change before you merge it: what it touches, whether the running app survives it, and how to undo it."
@@ -2357,7 +2279,7 @@
    "group": "Thinking prompts",
    "t": "Handoff note before you stop",
    "p": "Write a compact, self-contained technical handoff so a fresh agent session can resume this work cold. Include only: (1) verified facts and current system state, (2) approaches already tried and why they were ruled out, (3) exact files modified and any uncommitted changes in flight, and (4) the single next verifiable step. Record ground truth from the repository and commands run, skipping conversational recap.",
-   "use": "Use it before the agent compacts (shrinks its memory of the chat) or a long session ends. /pre-compact does the full version.",
+   "use": "Use it before the agent compacts (shrinks its memory of the chat) or a long session ends.",
    "aka": "Cold-start handoff checkpoint",
    "dmode": "Writes notes only",
    "line": "Produces a compact, factual status note so a fresh agent session can resume right where this one stopped.",
@@ -2783,9 +2705,9 @@
   {
    "id": "EC01",
    "sec": "ecmd",
-   "group": "Engineering kit",
-   "gnote": "The engineering-kit plugin in AtlasScope/agent-kit: /engineer, /database, /shipshape and /engineering-setup, all written for Agent Kit. Each runs only when you type it, unless you choose automatic start for /engineer and /database. Install it in Claude Code or Codex, or enable it for cloud sessions in a repo's .claude/settings.json.",
-   "badge": "plugin · v2.1.0",
+   "group": "Engineering",
+   "gnote": "Part of the Agent Kit plugin, with the other engineering commands: /engineer, /database and /shipshape. Each runs only when you type it.",
+   "badge": "agent-kit plugin",
    "t": "/engineer",
    "cmd": "/engineer",
    "p": "/engineer",
@@ -2798,9 +2720,9 @@
   {
    "id": "EC35",
    "sec": "ecmd",
-   "group": "Engineering kit",
-   "gnote": "The engineering-kit plugin in AtlasScope/agent-kit: /engineer, /database, /shipshape and /engineering-setup, all written for Agent Kit. Each runs only when you type it, unless you choose automatic start for /engineer and /database. Install it in Claude Code or Codex, or enable it for cloud sessions in a repo's .claude/settings.json.",
-   "badge": "plugin · v2.1.0",
+   "group": "Engineering",
+   "gnote": "Part of the Agent Kit plugin, with the other engineering commands: /engineer, /database and /shipshape. Each runs only when you type it.",
+   "badge": "agent-kit plugin",
    "t": "/database",
    "cmd": "/database",
    "p": "/database",
@@ -2832,9 +2754,9 @@
   {
    "id": "EC41",
    "sec": "ecmd",
-   "group": "Engineering kit",
-   "gnote": "The engineering-kit plugin in AtlasScope/agent-kit: /engineer, /database, /shipshape and /engineering-setup, all written for Agent Kit. Each runs only when you type it, unless you choose automatic start for /engineer and /database. Install it in Claude Code or Codex, or enable it for cloud sessions in a repo's .claude/settings.json.",
-   "badge": "plugin · v2.1.0",
+   "group": "Engineering",
+   "gnote": "Part of the Agent Kit plugin, with the other engineering commands: /engineer, /database and /shipshape. Each runs only when you type it.",
+   "badge": "agent-kit plugin",
    "t": "/shipshape",
    "cmd": "/shipshape",
    "p": "/shipshape",
@@ -2851,205 +2773,14 @@
    "gets": "A short answer in plain English: ready or not, live or not, or what needs attention first, then what was and was not checked. Anything that leaves your machine or deletes something waits in one list for your go."
   },
   {
-   "id": "EC36",
-   "sec": "ecmd",
-   "group": "Engineering kit",
-   "gnote": "The engineering-kit plugin in AtlasScope/agent-kit: /engineer, /database, /shipshape and /engineering-setup, all written for Agent Kit. Each runs only when you type it, unless you choose automatic start for /engineer and /database. Install it in Claude Code or Codex, or enable it for cloud sessions in a repo's .claude/settings.json.",
-   "badge": "plugin · v2.1.0",
-   "t": "/engineering-setup",
-   "cmd": "/engineering-setup",
-   "p": "/engineering-setup",
-   "why": "Explains in plain words whether /engineer and /database should start on their own, then saves your answer to your Claude Code settings after showing the change. Claude Code only; takes effect next session.",
-   "rel": [],
-   "dmode": "Asks before changing",
-   "line": "Walks you through two settings for Claude Code — whether `/engineer` and `/database` can activate automatically from plain chat, and whether they keep a local pick log — and saves your choice after confirmation."
-  },
-  {
-   "id": "EC12",
-   "sec": "ecmd",
-   "group": "Trail of Bits",
-   "gnote": "Security skills from Trail of Bits' official marketplace, installed one plugin at a time. Picked for a TypeScript, Postgres and GitHub Actions setup; none adds a hook or a server. These can start on their own when the topic comes up. Some run several agents at once, which costs more than a single pass.",
-   "badge": "11 plugins · trailofbits/skills",
-   "t": "/insecure-defaults:audit",
-   "cmd": "/insecure-defaults:audit",
-   "p": "/insecure-defaults:audit",
-   "why": "Finds unsafe defaults: fallback secrets, default passwords, switches that let everything through when they fail, weak encryption, loose access rules and debug details leaking out.",
-   "rel": [
-    "T05",
-    "S06",
-    "R02"
-   ],
-   "dmode": "Report only"
-  },
-  {
-   "id": "EC13",
-   "sec": "ecmd",
-   "group": "Trail of Bits",
-   "gnote": "Security skills from Trail of Bits' official marketplace, installed one plugin at a time. Picked for a TypeScript, Postgres and GitHub Actions setup; none adds a hook or a server. These can start on their own when the topic comes up. Some run several agents at once, which costs more than a single pass.",
-   "badge": "11 plugins · trailofbits/skills",
-   "t": "/supply-chain-risk-auditor",
-   "cmd": "/supply-chain-risk-auditor",
-   "p": "/supply-chain-risk-auditor",
-   "why": "Checks your direct dependencies and the ones in the lockfile for security warnings, abandoned projects and risky publishers.",
-   "rel": [
-    "T04",
-    "I06"
-   ],
-   "dmode": "Report only",
-   "line": "Checks the outside packages your project uses for known security problems, abandoned projects and risky publishers."
-  },
-  {
-   "id": "EC14",
-   "sec": "ecmd",
-   "group": "Trail of Bits",
-   "gnote": "Security skills from Trail of Bits' official marketplace, installed one plugin at a time. Picked for a TypeScript, Postgres and GitHub Actions setup; none adds a hook or a server. These can start on their own when the topic comes up. Some run several agents at once, which costs more than a single pass.",
-   "badge": "11 plugins · trailofbits/skills",
-   "t": "/agentic-actions-auditor",
-   "cmd": "/agentic-actions-auditor",
-   "p": "/agentic-actions-auditor",
-   "why": "Checks GitHub Actions that run Claude, Codex or Gemini for exposed tokens and prompt injection (hidden instructions in issues and PRs that the AI might follow).",
-   "rel": [
-    "T04"
-   ],
-   "dmode": "Report only"
-  },
-  {
-   "id": "EC15",
-   "sec": "ecmd",
-   "group": "Trail of Bits",
-   "gnote": "Security skills from Trail of Bits' official marketplace, installed one plugin at a time. Picked for a TypeScript, Postgres and GitHub Actions setup; none adds a hook or a server. These can start on their own when the topic comes up. Some run several agents at once, which costs more than a single pass.",
-   "badge": "11 plugins · trailofbits/skills",
-   "t": "/differential-review:diff-review",
-   "cmd": "/differential-review:diff-review",
-   "p": "/differential-review:diff-review",
-   "why": "Security review of a set of code changes, using git history and counting how many callers each change could affect.",
-   "rel": [
-    "T03",
-    "G02"
-   ],
-   "dmode": "Report only",
-   "line": "Security review of a set of code changes, using their history and how many other places each change could affect."
-  },
-  {
-   "id": "EC16",
-   "sec": "ecmd",
-   "group": "Trail of Bits",
-   "gnote": "Security skills from Trail of Bits' official marketplace, installed one plugin at a time. Picked for a TypeScript, Postgres and GitHub Actions setup; none adds a hook or a server. These can start on their own when the topic comes up. Some run several agents at once, which costs more than a single pass.",
-   "badge": "11 plugins · trailofbits/skills",
-   "t": "/sharp-edges",
-   "cmd": "/sharp-edges",
-   "p": "/sharp-edges",
-   "why": "Finds APIs that are easy to misuse and configuration options that are dangerous.",
-   "rel": [
-    "T05"
-   ],
-   "dmode": "Report only"
-  },
-  {
-   "id": "EC17",
-   "sec": "ecmd",
-   "group": "Trail of Bits",
-   "gnote": "Security skills from Trail of Bits' official marketplace, installed one plugin at a time. Picked for a TypeScript, Postgres and GitHub Actions setup; none adds a hook or a server. These can start on their own when the topic comes up. Some run several agents at once, which costs more than a single pass.",
-   "badge": "11 plugins · trailofbits/skills",
-   "t": "/variant-analysis",
-   "cmd": "/variant-analysis",
-   "p": "/variant-analysis",
-   "why": "After one bug is found, hunts for the other places with the same root cause.",
-   "rel": [
-    "M03"
-   ],
-   "dmode": "Report only"
-  },
-  {
-   "id": "EC18",
-   "sec": "ecmd",
-   "group": "Trail of Bits",
-   "gnote": "Security skills from Trail of Bits' official marketplace, installed one plugin at a time. Picked for a TypeScript, Postgres and GitHub Actions setup; none adds a hook or a server. These can start on their own when the topic comes up. Some run several agents at once, which costs more than a single pass.",
-   "badge": "11 plugins · trailofbits/skills",
-   "t": "/property-based-testing",
-   "cmd": "/property-based-testing",
-   "p": "/property-based-testing",
-   "why": "Writes and reviews property tests (tests that throw many generated inputs at a rule) with fast-check or Hypothesis.",
-   "rel": [
-    "R03",
-    "R04",
-    "T02"
-   ],
-   "dmode": "Changes code"
-  },
-  {
-   "id": "EC19",
-   "sec": "ecmd",
-   "group": "Trail of Bits",
-   "gnote": "Security skills from Trail of Bits' official marketplace, installed one plugin at a time. Picked for a TypeScript, Postgres and GitHub Actions setup; none adds a hook or a server. These can start on their own when the topic comes up. Some run several agents at once, which costs more than a single pass.",
-   "badge": "11 plugins · trailofbits/skills",
-   "t": "/dimensional-analysis",
-   "cmd": "/dimensional-analysis",
-   "p": "/dimensional-analysis",
-   "why": "Finds bugs from mixed-up units and decimal scaling by labeling each value with its unit.",
-   "rel": [
-    "G05",
-    "D02"
-   ],
-   "dmode": "Report only"
-  },
-  {
-   "id": "EC20",
-   "sec": "ecmd",
-   "group": "Trail of Bits",
-   "gnote": "Security skills from Trail of Bits' official marketplace, installed one plugin at a time. Picked for a TypeScript, Postgres and GitHub Actions setup; none adds a hook or a server. These can start on their own when the topic comes up. Some run several agents at once, which costs more than a single pass.",
-   "badge": "11 plugins · trailofbits/skills",
-   "t": "/spec-to-code-compliance",
-   "cmd": "/spec-to-code-compliance",
-   "p": "/spec-to-code-compliance",
-   "why": "Checks code against the document that specifies it, one requirement at a time.",
-   "rel": [
-    "D01",
-    "D02",
-    "A02"
-   ],
-   "dmode": "Report only"
-  },
-  {
-   "id": "EC21",
-   "sec": "ecmd",
-   "group": "Trail of Bits",
-   "gnote": "Security skills from Trail of Bits' official marketplace, installed one plugin at a time. Picked for a TypeScript, Postgres and GitHub Actions setup; none adds a hook or a server. These can start on their own when the topic comes up. Some run several agents at once, which costs more than a single pass.",
-   "badge": "11 plugins · trailofbits/skills",
-   "t": "/audit-context-building",
-   "cmd": "/audit-context-building",
-   "p": "/audit-context-building",
-   "why": "Reads code one function at a time and records what each one assumes, before any bug hunt starts.",
-   "rel": [
-    "T03",
-    "A04",
-    "A07"
-   ],
-   "dmode": "Writes notes only",
-   "line": "Reads the code one function at a time and writes down what each one assumes, before any bug hunt starts."
-  },
-  {
-   "id": "EC22",
-   "sec": "ecmd",
-   "group": "Trail of Bits",
-   "gnote": "Security skills from Trail of Bits' official marketplace, installed one plugin at a time. Picked for a TypeScript, Postgres and GitHub Actions setup; none adds a hook or a server. These can start on their own when the topic comes up. Some run several agents at once, which costs more than a single pass.",
-   "badge": "11 plugins · trailofbits/skills",
-   "t": "/goal-prompt",
-   "cmd": "/goal-prompt",
-   "p": "/goal-prompt",
-   "why": "Drafts /goal commands with a checkable finish line and limits on when to stop.",
-   "rel": [],
-   "dmode": "Advice"
-  },
-  {
    "id": "EC23",
    "sec": "ecmd",
-   "group": "Experience architecture",
-   "gnote": "The experience-architecture plugin in AtlasScope/agent-kit. Three skills that check how an app's pages, navigation, URLs and remembered settings serve its users. They read the code, prove behaviour in a real browser, judge whether the structure itself is the problem, and explain it in plain English. Read-only until you pick an option and say go. Works as a plugin in Claude Code and Codex, and in Cursor as /experience-architecture-diagnose, -rethink and -verify. Cloud sessions load it once a repo enables it in .claude/settings.json. In its tests it was best at judging structure; plain Claude found more individual bugs on the largest test app.",
-   "badge": "plugin · v0.6.0 · public",
-   "t": "/experience-architecture:diagnose",
-   "cmd": "/experience-architecture:diagnose",
-   "p": "/experience-architecture:diagnose",
+   "group": "Product",
+   "gnote": "A job of /experience in the Agent Kit plugin. Its four jobs check how an app's pages, navigation, URLs and remembered settings serve its users. They read the code, prove behaviour in a real browser, judge whether the structure itself is the problem, and explain it in plain English. Read-only until you pick an option and say go. In its tests it was best at judging structure; plain Claude found more individual bugs on the largest test app.",
+   "badge": "agent-kit plugin",
+   "t": "/experience diagnose",
+   "cmd": "/experience diagnose",
+   "p": "/experience diagnose",
    "why": "Start here for any complaint about navigation, the Back button, filters, shared links or too many pages. Finds the causes, says whether the page structure is the problem, and checks its own file references before reporting. It counts from the source how many clicks each page is from the start, which pages nothing links to, and where one page goes by two names.",
    "rel": [
     "A08",
@@ -3058,17 +2789,20 @@
    ],
    "dmode": "Report only",
    "line": "Investigates broken navigation, confusing menus, Back-button bugs, reset filters, and broken shared links, stating whether the page structure itself needs rethinking.",
-   "gets": "A report. Nothing changes."
+   "gets": "A report. Nothing changes.",
+   "was": [
+    "experience-architecture-diagnose"
+   ]
   },
   {
    "id": "EC24",
    "sec": "ecmd",
-   "group": "Experience architecture",
-   "gnote": "The experience-architecture plugin in AtlasScope/agent-kit. Three skills that check how an app's pages, navigation, URLs and remembered settings serve its users. They read the code, prove behaviour in a real browser, judge whether the structure itself is the problem, and explain it in plain English. Read-only until you pick an option and say go. Works as a plugin in Claude Code and Codex, and in Cursor as /experience-architecture-diagnose, -rethink and -verify. Cloud sessions load it once a repo enables it in .claude/settings.json. In its tests it was best at judging structure; plain Claude found more individual bugs on the largest test app.",
-   "badge": "plugin · v0.6.0 · public",
-   "t": "/experience-architecture:rethink",
-   "cmd": "/experience-architecture:rethink",
-   "p": "/experience-architecture:rethink",
+   "group": "Product",
+   "gnote": "A job of /experience in the Agent Kit plugin. Its four jobs check how an app's pages, navigation, URLs and remembered settings serve its users. They read the code, prove behaviour in a real browser, judge whether the structure itself is the problem, and explain it in plain English. Read-only until you pick an option and say go. In its tests it was best at judging structure; plain Claude found more individual bugs on the largest test app.",
+   "badge": "agent-kit plugin",
+   "t": "/experience rethink",
+   "cmd": "/experience rethink",
+   "p": "/experience rethink",
    "why": "For questions like whether a page should exist, where a feature belongs, or whether to add a tab. Gives a recommendation, and for a real structural problem two or three options with a clickable prototype and a move-over plan that keeps old links working. It measures today's structure first, so each option is compared with real counts of clicks, steps and form fields.",
    "rel": [
     "A08",
@@ -3076,17 +2810,20 @@
    ],
    "dmode": "Asks before changing",
    "line": "Answers structural questions (\"should these two pages merge?\", \"where does this feature belong?\") with concrete options, a clickable prototype for major changes, and a transition plan that keeps old links working.",
-   "gets": "Recommendations and a plan first. Nothing changes in your app until you approve."
+   "gets": "Recommendations and a plan first. Nothing changes in your app until you approve.",
+   "was": [
+    "experience-architecture-rethink"
+   ]
   },
   {
    "id": "EC25",
    "sec": "ecmd",
-   "group": "Experience architecture",
-   "gnote": "The experience-architecture plugin in AtlasScope/agent-kit. Three skills that check how an app's pages, navigation, URLs and remembered settings serve its users. They read the code, prove behaviour in a real browser, judge whether the structure itself is the problem, and explain it in plain English. Read-only until you pick an option and say go. Works as a plugin in Claude Code and Codex, and in Cursor as /experience-architecture-diagnose, -rethink and -verify. Cloud sessions load it once a repo enables it in .claude/settings.json. In its tests it was best at judging structure; plain Claude found more individual bugs on the largest test app.",
-   "badge": "plugin · v0.6.0 · public",
-   "t": "/experience-architecture:verify",
-   "cmd": "/experience-architecture:verify",
-   "p": "/experience-architecture:verify",
+   "group": "Product",
+   "gnote": "A job of /experience in the Agent Kit plugin. Its four jobs check how an app's pages, navigation, URLs and remembered settings serve its users. They read the code, prove behaviour in a real browser, judge whether the structure itself is the problem, and explain it in plain English. Read-only until you pick an option and say go. In its tests it was best at judging structure; plain Claude found more individual bugs on the largest test app.",
+   "badge": "agent-kit plugin",
+   "t": "/experience verify",
+   "cmd": "/experience verify",
+   "p": "/experience verify",
    "why": "Proves behaviour in a browser and saves the user journeys as a repeat check that ends PASS, FAIL or EXPLORATORY. After a restructure it also compares the map before and after: pages that lost their way in, moved further away or were renamed. Typed values and secrets stay out of the logs.",
    "rel": [
     "R07",
@@ -3094,27 +2831,34 @@
     "G06"
    ],
    "dmode": "Writes notes only",
-   "line": "Tests real user journeys in a browser (Back/Forward, refresh, signed-out links, different accounts, screen widths) and saves repeatable PASS/FAIL checks without logging secrets."
+   "line": "Tests real user journeys in a browser (Back/Forward, refresh, signed-out links, different accounts, screen widths) and saves repeatable PASS/FAIL checks without logging secrets.",
+   "was": [
+    "experience-architecture-verify"
+   ]
   },
   {
    "id": "EC37",
    "sec": "ecmd",
-   "group": "Experience architecture",
-   "badge": "plugin · v0.6.0 · public",
-   "t": "/experience-architecture:walkthrough",
-   "cmd": "/experience-architecture:walkthrough",
-   "p": "/experience-architecture:walkthrough",
+   "group": "Product",
+   "badge": "agent-kit plugin",
+   "t": "/experience walkthrough",
+   "cmd": "/experience walkthrough",
+   "p": "/experience walkthrough",
    "why": "Uses the running app the way a newcomer would, then says what the product is for, what to keep and the most valuable change to make. Changes no code.",
    "dmode": "Report only",
    "fresh": true,
    "line": "Clicks through your running app as a first-time user, explains what the product appears to be for, highlights what works, and names the single highest-impact fix.",
-   "gets": "A report. Nothing changes."
+   "gets": "A report. Nothing changes.",
+   "was": [
+    "experience-architecture-walkthrough"
+   ],
+   "gnote": "A job of /experience in the Agent Kit plugin. Its four jobs check how an app's pages, navigation, URLs and remembered settings serve its users. They read the code, prove behaviour in a real browser, judge whether the structure itself is the problem, and explain it in plain English. Read-only until you pick an option and say go. In its tests it was best at judging structure; plain Claude found more individual bugs on the largest test app."
   },
   {
    "id": "EC40",
    "sec": "ecmd",
-   "group": "Experience architecture",
-   "badge": "plugin · v0.6.0 · public",
+   "group": "Product",
+   "badge": "agent-kit plugin",
    "t": "/traction",
    "cmd": "/traction",
    "p": "/traction",
@@ -3130,8 +2874,8 @@
   {
    "id": "EC38",
    "sec": "ecmd",
-   "group": "Other commands that help",
-   "badge": "working-style plugin",
+   "group": "Working methods",
+   "badge": "agent-kit plugin",
    "t": "/ceo",
    "cmd": "/ceo",
    "p": "/ceo",
@@ -3139,97 +2883,15 @@
    "dmode": "Advice",
    "fresh": true,
    "line": "Explains project status, a technical system, or a bug in plain English for a non-coding owner, without pushing you to decide immediately.",
-   "gets": "Plain-English explanation in chat. Nothing changes."
-  },
-  {
-   "id": "EC26",
-   "sec": "ecmd",
-   "group": "Other commands that help",
-   "gnote": "Built-in Claude Code commands and other plugins that cover parts of this guide. The review commands run only when you type them.",
-   "badge": "built into Claude Code",
-   "t": "/code-review",
-   "cmd": "/code-review",
-   "p": "/code-review",
-   "why": "Checks a set of changes or a PR for bugs, at an effort level you pick. Run it at high or above before marking a PR ready.",
-   "rel": [
-    "D06"
-   ],
-   "dmode": "Report only",
-   "line": "Reviews uncommitted changes or a pull request for bugs and logic errors at your chosen depth.",
-   "gets": "A report. Nothing changes."
-  },
-  {
-   "id": "EC27",
-   "sec": "ecmd",
-   "group": "Other commands that help",
-   "gnote": "Built-in Claude Code commands and other plugins that cover parts of this guide. The review commands run only when you type them.",
-   "badge": "built into Claude Code",
-   "t": "/security-review",
-   "cmd": "/security-review",
-   "p": "/security-review",
-   "why": "Security review of the not-yet-merged changes on the current branch.",
-   "rel": [
-    "T03",
-    "G03"
-   ],
-   "dmode": "Report only",
-   "line": "Checks the unmerged changes on your current branch for security holes before you ship.",
-   "gets": "A report. Nothing changes."
-  },
-  {
-   "id": "EC28",
-   "sec": "ecmd",
-   "group": "Other commands that help",
-   "gnote": "Built-in Claude Code commands and other plugins that cover parts of this guide. The review commands run only when you type them.",
-   "badge": "built into Claude Code",
-   "t": "/simplify",
-   "cmd": "/simplify",
-   "p": "/simplify",
-   "why": "Looks over changed code for things to reuse or simplify, and makes the fixes.",
-   "rel": [
-    "A03"
-   ],
-   "dmode": "Changes code",
-   "line": "Scans recently changed code for duplicated logic or avoidable complexity and tidies it directly.",
-   "gets": "Edits your code while keeping behavior the same."
-  },
-  {
-   "id": "EC29",
-   "sec": "ecmd",
-   "group": "Other commands that help",
-   "gnote": "Built-in Claude Code commands and other plugins that cover parts of this guide. The review commands run only when you type them.",
-   "badge": "plugin",
-   "t": "/ci-optimizer:ci-check",
-   "cmd": "/ci-optimizer:ci-check",
-   "p": "/ci-optimizer:ci-check",
-   "why": "Checks CI workflow files (the automatic build and test runs) for speed, cost and safety problems.",
-   "rel": [
-    "I03",
-    "T04"
-   ],
-   "dmode": "Report only"
-  },
-  {
-   "id": "EC30",
-   "sec": "ecmd",
-   "group": "Other commands that help",
-   "gnote": "Built-in Claude Code commands and other plugins that cover parts of this guide. The review commands run only when you type them.",
-   "badge": "plugin",
-   "t": "/ci-optimizer:ci-timings",
-   "cmd": "/ci-optimizer:ci-timings",
-   "p": "/ci-optimizer:ci-timings",
-   "why": "Finds the slowest jobs and steps, and flaky tests (ones that pass and fail at random), from recent CI runs.",
-   "rel": [
-    "I03"
-   ],
-   "dmode": "Report only"
+   "gets": "Plain-English explanation in chat. Nothing changes.",
+   "gnote": "Part of the Agent Kit plugin: commands for how the agent explains, decides, critiques and works through a problem. Each runs only when you type it."
   },
   {
    "id": "EC31",
    "sec": "ecmd",
-   "group": "Other commands that help",
-   "gnote": "Built-in Claude Code commands and other plugins that cover parts of this guide. The review commands run only when you type them.",
-   "badge": "working-style plugin",
+   "group": "Working methods",
+   "gnote": "Part of the Agent Kit plugin: commands for how the agent explains, decides, critiques and works through a problem. Each runs only when you type it.",
+   "badge": "agent-kit plugin",
    "t": "/harsh-review",
    "cmd": "/harsh-review",
    "p": "/harsh-review",
@@ -3244,9 +2906,9 @@
   {
    "id": "EC32",
    "sec": "ecmd",
-   "group": "Other commands that help",
-   "gnote": "Built-in Claude Code commands and other plugins that cover parts of this guide. The review commands run only when you type them.",
-   "badge": "working-style plugin",
+   "group": "Design",
+   "gnote": "Part of the Agent Kit plugin. It runs only when you type it.",
+   "badge": "agent-kit plugin",
    "t": "/viewport-proof",
    "cmd": "/viewport-proof",
    "p": "/viewport-proof",
@@ -3261,9 +2923,9 @@
   {
    "id": "EC34",
    "sec": "ecmd",
-   "group": "Other commands that help",
-   "gnote": "Built-in Claude Code commands and other plugins that cover parts of this guide. The review commands run only when you type them.",
-   "badge": "working-style plugin",
+   "group": "Working methods",
+   "gnote": "Part of the Agent Kit plugin: commands for how the agent explains, decides, critiques and works through a problem. Each runs only when you type it.",
+   "badge": "agent-kit plugin",
    "t": "/recommend",
    "cmd": "/recommend",
    "p": "/recommend",
@@ -3279,9 +2941,9 @@
   {
    "id": "EC39",
    "sec": "ecmd",
-   "group": "Other commands that help",
-   "gnote": "Built-in Claude Code commands and other plugins that cover parts of this guide. The review commands run only when you type them.",
-   "badge": "working-style plugin",
+   "group": "Working methods",
+   "gnote": "Part of the Agent Kit plugin: commands for how the agent explains, decides, critiques and works through a problem. Each runs only when you type it.",
+   "badge": "agent-kit plugin",
    "t": "/method",
    "cmd": "/method",
    "p": "/method",
@@ -3298,463 +2960,15 @@
    "gets": "The method's result in plain English, point first. Research, questionnaires, walkthrough scripts and agent documents are saved as files; changes to standing instructions wait for your yes."
   },
   {
-   "id": "UI001",
-   "sec": "dcmd",
-   "group": "Impeccable",
-   "sub": "Set up and plan",
-   "badge": "plugin · v4.8.0",
-   "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
-   "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
-   "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
-   "t": "/impeccable",
-   "cmd": "/impeccable",
-   "p": "/impeccable",
-   "why": "Typed alone, it looks at where this project stands and suggests the next command. If there is no PRODUCT.md yet, it suggests init first.",
-   "dmode": "Advice"
-  },
-  {
-   "id": "UI002",
-   "sec": "dcmd",
-   "group": "Impeccable",
-   "sub": "Set up and plan",
-   "badge": "plugin · v4.8.0",
-   "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
-   "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
-   "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
-   "t": "/impeccable init",
-   "cmd": "/impeccable init",
-   "p": "/impeccable init",
-   "why": "One-time setup for a project. It asks you questions, then writes PRODUCT.md (who uses it, the brand, the guiding principles), which every other command reads.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI003",
-   "sec": "dcmd",
-   "group": "Impeccable",
-   "sub": "Set up and plan",
-   "badge": "plugin · v4.8.0",
-   "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
-   "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
-   "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
-   "t": "/impeccable shape",
-   "cmd": "/impeccable shape",
-   "p": "/impeccable shape the billing settings page",
-   "why": "Plans how a page should work and look before any code is written. It asks a few questions and writes a design brief for you to approve. For a new page or a new look, it then makes three image mockups, you pick one, and it builds to match.",
-   "dmode": "Advice"
-  },
-  {
-   "id": "UI004",
-   "sec": "dcmd",
-   "group": "Impeccable",
-   "sub": "Set up and plan",
-   "badge": "plugin · v4.8.0",
-   "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
-   "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
-   "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
-   "t": "/impeccable document",
-   "cmd": "/impeccable document",
-   "p": "/impeccable document",
-   "why": "Writes DESIGN.md by reading the code you already have: colors, fonts, spacing and the building blocks of the interface.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI005",
-   "sec": "dcmd",
-   "group": "Impeccable",
-   "sub": "Set up and plan",
-   "badge": "plugin · v4.8.0",
-   "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
-   "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
-   "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
-   "t": "/impeccable extract",
-   "cmd": "/impeccable extract",
-   "p": "/impeccable extract the card styles",
-   "why": "Finds styles that repeat across the app and turns them into shared settings and pieces. Use it when the look has drifted out of sync.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI006",
-   "sec": "dcmd",
-   "group": "Impeccable",
-   "sub": "Evaluate",
-   "badge": "plugin · v4.8.0",
-   "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
-   "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
-   "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
-   "t": "/impeccable critique",
-   "cmd": "/impeccable critique",
-   "p": "/impeccable critique the dashboard",
-   "why": "Reviews how easy a screen is to use: what stands out, how things are organized, and how much it asks you to think. Gives scores and tests it from the view of different kinds of users.",
-   "dmode": "Report only"
-  },
-  {
-   "id": "UI007",
-   "sec": "dcmd",
-   "group": "Impeccable",
-   "sub": "Evaluate",
-   "badge": "plugin · v4.8.0",
-   "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
-   "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
-   "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
-   "t": "/impeccable audit",
-   "cmd": "/impeccable audit",
-   "p": "/impeccable audit the checkout flow",
-   "why": "Runs technical checks: accessibility, speed, light and dark themes, how it fits different screens, and common mistakes. Ranks problems from P0 (worst) to P3. Checks phone apps against Apple's and Google's rules.",
-   "dmode": "Report only"
-  },
-  {
-   "id": "UI008",
-   "sec": "dcmd",
-   "group": "Impeccable",
-   "sub": "Refine",
-   "badge": "plugin · v4.8.0",
-   "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
-   "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
-   "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
-   "t": "/impeccable polish",
-   "cmd": "/impeccable polish",
-   "p": "/impeccable polish the pricing page",
-   "why": "The last pass before you ship. Fixes alignment, spacing, consistency and small details.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI009",
-   "sec": "dcmd",
-   "group": "Impeccable",
-   "sub": "Refine",
-   "badge": "plugin · v4.8.0",
-   "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
-   "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
-   "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
-   "t": "/impeccable bolder",
-   "cmd": "/impeccable bolder",
-   "p": "/impeccable bolder the hero",
-   "why": "Makes a safe or bland design stand out more, without making it harder to use.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI010",
-   "sec": "dcmd",
-   "group": "Impeccable",
-   "sub": "Refine",
-   "badge": "plugin · v4.8.0",
-   "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
-   "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
-   "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
-   "t": "/impeccable quieter",
-   "cmd": "/impeccable quieter",
-   "p": "/impeccable quieter the sidebar",
-   "why": "Tones down a design that is too loud or busy.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI011",
-   "sec": "dcmd",
-   "group": "Impeccable",
-   "sub": "Refine",
-   "badge": "plugin · v4.8.0",
-   "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
-   "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
-   "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
-   "t": "/impeccable distill",
-   "cmd": "/impeccable distill",
-   "p": "/impeccable distill the settings screen",
-   "why": "Removes what isn't needed so the screen is less cluttered.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI012",
-   "sec": "dcmd",
-   "group": "Impeccable",
-   "sub": "Refine",
-   "badge": "plugin · v4.8.0",
-   "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
-   "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
-   "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
-   "t": "/impeccable harden",
-   "cmd": "/impeccable harden",
-   "p": "/impeccable harden the signup form",
-   "why": "Gets a screen ready for real use: error messages, very long text, other languages and unusual data.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI013",
-   "sec": "dcmd",
-   "group": "Impeccable",
-   "sub": "Refine",
-   "badge": "plugin · v4.8.0",
-   "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
-   "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
-   "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
-   "t": "/impeccable onboard",
-   "cmd": "/impeccable onboard",
-   "p": "/impeccable onboard new users",
-   "why": "Designs what new users see first, what empty screens show, and the moments that get people to start using the product.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI014",
-   "sec": "dcmd",
-   "group": "Impeccable",
-   "sub": "Enhance",
-   "badge": "plugin · v4.8.0",
-   "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
-   "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
-   "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
-   "t": "/impeccable animate",
-   "cmd": "/impeccable animate",
-   "p": "/impeccable animate the modal",
-   "why": "Adds motion that has a purpose, plus small animated responses to clicks and taps, as part of a design pass.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI015",
-   "sec": "dcmd",
-   "group": "Impeccable",
-   "sub": "Enhance",
-   "badge": "plugin · v4.8.0",
-   "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
-   "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
-   "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
-   "t": "/impeccable colorize",
-   "cmd": "/impeccable colorize",
-   "p": "/impeccable colorize the stats cards",
-   "why": "Adds color in chosen places to an interface that looks flat or gray.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI016",
-   "sec": "dcmd",
-   "group": "Impeccable",
-   "sub": "Enhance",
-   "badge": "plugin · v4.8.0",
-   "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
-   "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
-   "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
-   "t": "/impeccable typeset",
-   "cmd": "/impeccable typeset",
-   "p": "/impeccable typeset the article page",
-   "why": "Fixes the font choice, which text stands out most, text sizes and how easy it is to read.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI017",
-   "sec": "dcmd",
-   "group": "Impeccable",
-   "sub": "Enhance",
-   "badge": "plugin · v4.8.0",
-   "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
-   "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
-   "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
-   "t": "/impeccable layout",
-   "cmd": "/impeccable layout",
-   "p": "/impeccable layout the home screen",
-   "why": "Fixes spacing, the visual rhythm of a page, and screens where nothing clearly stands out.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI018",
-   "sec": "dcmd",
-   "group": "Impeccable",
-   "sub": "Enhance",
-   "badge": "plugin · v4.8.0",
-   "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
-   "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
-   "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
-   "t": "/impeccable delight",
-   "cmd": "/impeccable delight",
-   "p": "/impeccable delight the empty state",
-   "why": "Adds personality and small touches people remember.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI019",
-   "sec": "dcmd",
-   "group": "Impeccable",
-   "sub": "Enhance",
-   "badge": "plugin · v4.8.0",
-   "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
-   "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
-   "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
-   "t": "/impeccable overdrive",
-   "cmd": "/impeccable overdrive",
-   "p": "/impeccable overdrive the landing hero",
-   "why": "Goes beyond the usual with advanced graphics, bouncy realistic motion and effects that react as you scroll. For moments meant to impress.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI020",
-   "sec": "dcmd",
-   "group": "Impeccable",
-   "sub": "Fix",
-   "badge": "plugin · v4.8.0",
-   "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
-   "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
-   "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
-   "t": "/impeccable clarify",
-   "cmd": "/impeccable clarify",
-   "p": "/impeccable clarify the error messages",
-   "why": "Rewrites confusing on-screen text, labels and error messages.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI021",
-   "sec": "dcmd",
-   "group": "Impeccable",
-   "sub": "Fix",
-   "badge": "plugin · v4.8.0",
-   "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
-   "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
-   "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
-   "t": "/impeccable adapt",
-   "cmd": "/impeccable adapt",
-   "p": "/impeccable adapt the table for mobile",
-   "why": "Makes a design work on different screen sizes, devices and platforms, including phone apps built with SwiftUI, Compose, React Native and Flutter.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI022",
-   "sec": "dcmd",
-   "group": "Impeccable",
-   "sub": "Fix",
-   "badge": "plugin · v4.8.0",
-   "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
-   "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
-   "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
-   "t": "/impeccable optimize",
-   "cmd": "/impeccable optimize",
-   "p": "/impeccable optimize the fund list",
-   "why": "Finds and fixes slow loading, choppy scrolling or drawing, large images and too much code sent to the browser.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI023",
-   "sec": "dcmd",
-   "group": "Impeccable",
-   "sub": "Iterate in the browser",
-   "badge": "plugin · v4.8.0",
-   "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
-   "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
-   "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
-   "t": "/impeccable live",
-   "cmd": "/impeccable live",
-   "p": "/impeccable live",
-   "why": "Click an element in the app running on your computer and see different versions of it swapped in right away.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI024",
-   "sec": "dcmd",
-   "group": "Impeccable",
-   "sub": "Iterate in the browser",
-   "badge": "plugin · v4.8.0",
-   "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
-   "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
-   "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
-   "t": "/impeccable generate",
-   "cmd": "/impeccable generate",
-   "p": "/impeccable generate 3 bolder variants of the pricing card",
-   "why": "Name an element and the change you want, and get as many versions as you ask for to flip through and pick from.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI025",
-   "sec": "dcmd",
-   "group": "Impeccable",
-   "sub": "Maintenance",
-   "badge": "plugin · v4.8.0",
-   "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
-   "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
-   "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
-   "t": "/impeccable hooks on|off|status",
-   "cmd": "/impeccable hooks on|off|status",
-   "p": "/impeccable hooks ignore-file app/legacy.tsx",
-   "why": "Turns on or off the design check that runs on its own after you edit interface files, or shows its status. It can also ignore a rule, file or value you have accepted, or reset those choices.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI026",
-   "sec": "dcmd",
-   "group": "Impeccable",
-   "sub": "Maintenance",
-   "badge": "plugin · v4.8.0",
-   "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
-   "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
-   "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
-   "t": "/impeccable doctor",
-   "cmd": "/impeccable doctor",
-   "p": "/impeccable doctor",
-   "why": "Finds and fixes places where PRODUCT.md, DESIGN.md and the installed version no longer match.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI027",
-   "sec": "dcmd",
-   "group": "Impeccable",
-   "sub": "Maintenance",
-   "badge": "plugin · v4.8.0",
-   "gnote": "The broadest design toolkit. One skill, /impeccable, with about two dozen sub-commands for building, reviewing and refining real UI on the web and in native iOS and Android apps. It reads PRODUCT.md and DESIGN.md in your project before every task, and its design detector checks UI edits automatically.",
-   "best": "Ongoing work in a real project, where every design pass should know your users and brand.",
-   "skipw": "Throwaway one-off pages, or any project where you have not run init yet.",
-   "note": "Run init once per project first. 4.8.0 has the same commands as 4.7.1; its design-check hooks now run natively on Windows. New in 4.7.1: /impeccable on its own suggests what to do next for this project. A big new page can start from three image mockups you choose between before any code (when image generation is available). adapt and audit follow Apple's and Google's platform rules for native apps. teach is another name for init, and craft is an old name for an ordinary build request.",
-   "t": "/impeccable pin <command>",
-   "cmd": "/impeccable pin <command>",
-   "p": "/impeccable pin audit",
-   "why": "Makes a shortcut so a command like /audit works without typing /impeccable first. Unpin removes the shortcut.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI106",
-   "sec": "dcmd",
-   "group": "Setup and working-style",
-   "sub": "Commands",
-   "badge": "design-kit plugin",
-   "gnote": "/design-setup comes from the design-kit plugin and the rest from the working-style plugin, both in AtlasScope/agent-kit. Each runs only when you type it.",
-   "best": "Choosing how /keen starts, a blunt critique when you want one, and proving a page works at every screen size.",
-   "skipw": "Design work itself. That is /keen.",
-   "note": "/design-setup changes two settings for /keen and nothing in the project. It works in Claude Code only.",
-   "t": "/design-setup",
-   "cmd": "/design-setup",
-   "p": "/design-setup",
-   "why": "Explains the design kit's two choices in plain words (whether /keen starts on its own, and whether it asks before it edits files), then saves your answers to your Claude Code settings after showing the change. Claude Code only; takes effect next session.",
-   "dmode": "Changes code"
-  },
-  {
    "id": "UI029",
    "sec": "dcmd",
-   "group": "Setup and working-style",
+   "group": "Working methods",
    "sub": "Commands",
-   "badge": "working-style plugin",
-   "gnote": "/design-setup comes from the design-kit plugin and the rest from the working-style plugin, both in AtlasScope/agent-kit. Each runs only when you type it.",
-   "best": "Choosing how /keen starts, a blunt critique when you want one, and proving a page works at every screen size.",
+   "badge": "agent-kit plugin",
+   "gnote": "Part of the Agent Kit plugin: commands for how the agent explains, decides, critiques and works through a problem. Each runs only when you type it.",
+   "best": "A blunt critique when you want one.",
    "skipw": "Design work itself. That is /keen.",
-   "note": "/design-setup changes two settings for /keen and nothing in the project. It works in Claude Code only.",
+   "note": "",
    "t": "/harsh-review",
    "cmd": "/harsh-review",
    "p": "/harsh-review the settings page",
@@ -3764,41 +2978,25 @@
   {
    "id": "UI031",
    "sec": "dcmd",
-   "group": "Setup and working-style",
+   "group": "Design",
    "sub": "Commands",
-   "badge": "working-style plugin",
-   "gnote": "/design-setup comes from the design-kit plugin and the rest from the working-style plugin, both in AtlasScope/agent-kit. Each runs only when you type it.",
-   "best": "Choosing how /keen starts, a blunt critique when you want one, and proving a page works at every screen size.",
+   "badge": "agent-kit plugin",
+   "gnote": "Part of the Agent Kit plugin. It runs only when you type it.",
+   "best": "Proving a page works at every screen size.",
    "skipw": "Design work itself. That is /keen.",
-   "note": "/design-setup changes two settings for /keen and nothing in the project. It works in Claude Code only.",
+   "note": "",
    "t": "/viewport-proof",
    "cmd": "/viewport-proof",
    "p": "/viewport-proof the inbox page",
-   "why": "Takes screenshots of the real page at phone, tablet and desktop sizes, checks the layout automatically, and gives one of three ship verdicts with a sheet of proof. Heavier than /impeccable audit, so save it for a final check on a big page.",
+   "why": "Takes screenshots of the real page at phone, tablet and desktop sizes, checks the layout automatically, and gives one of three ship verdicts with a sheet of proof. Heavier than /keen audit, so save it for a final check on a big page.",
    "dmode": "Report only"
-  },
-  {
-   "id": "UI032",
-   "sec": "dcmd",
-   "group": "Built into Claude",
-   "sub": "Command",
-   "badge": "bundled",
-   "gnote": "Skills that come with Claude itself, so they are on every Claude app without installing anything.",
-   "best": "Charts, dashboards and stat tiles that look like one set in both light and dark mode.",
-   "skipw": "Choosing what data to show. It designs the chart, not the analysis.",
-   "note": "",
-   "t": "/dataviz",
-   "cmd": "/dataviz",
-   "p": "/dataviz a weekly task-completion chart",
-   "why": "Picks the right kind of chart, builds a color set that works for everyone and checks it with a tool, then sets the shapes, axes and hover labels.",
-   "dmode": "Changes code"
   },
   {
    "id": "UI109",
    "sec": "dcmd",
-   "group": "Studio",
+   "group": "Design",
    "sub": "Command",
-   "badge": "design-kit plugin",
+   "badge": "agent-kit plugin",
    "gnote": "One command that opens a live page for choosing how an interface looks. It reads what the project has today, then draws finished looks and every option for real with the project's own words: colours, type, buttons, surfaces, spacing, fields, navigation and more. Review sends a proposal to the chat.",
    "best": "Choosing or rethinking a palette, typefaces, buttons or other parts when you want to see the options and decide yourself.",
    "skipw": "A screen that needs fixing rather than choosing. Use /keen.",
@@ -3812,71 +3010,11 @@
    "gets": "A live studio page and a proposal first. Nothing changes in your app until you approve."
   },
   {
-   "id": "UI051",
-   "sec": "dcmd",
-   "group": "Interface Design",
-   "sub": "Commands",
-   "badge": "plugin · 3 commands",
-   "gnote": "Careful design for dashboards, admin panels, SaaS apps and tools. Saves your decisions to .interface-design/system.md so spacing, depth and patterns stay the same across sessions.",
-   "best": "Dashboards, admin screens, tables, settings and other product screens.",
-   "skipw": "Marketing and landing pages. Use Impeccable for those.",
-   "t": "/interface-design",
-   "cmd": "/interface-design",
-   "p": "/interface-design build a fund comparison table",
-   "why": "Builds or improves app screens. It suggests a direction, asks you to confirm, builds it, then offers to save the design system for reuse.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI052",
-   "sec": "dcmd",
-   "group": "Interface Design",
-   "sub": "Commands",
-   "badge": "plugin · 3 commands",
-   "gnote": "Careful design for dashboards, admin panels, SaaS apps and tools. Saves your decisions to .interface-design/system.md so spacing, depth and patterns stay the same across sessions.",
-   "best": "Dashboards, admin screens, tables, settings and other product screens.",
-   "skipw": "Marketing and landing pages. Use Impeccable for those.",
-   "t": "/interface-design:design-review",
-   "cmd": "/interface-design:design-review",
-   "p": "/interface-design:design-review the settings page",
-   "why": "A strict review, in several passes, of a screen's craft and what stands out first, with severity scores and a pass bar. It judges first and rebuilds only if you ask.",
-   "dmode": "Report only"
-  },
-  {
-   "id": "UI053",
-   "sec": "dcmd",
-   "group": "Interface Design",
-   "sub": "Commands",
-   "badge": "plugin · 3 commands",
-   "gnote": "Careful design for dashboards, admin panels, SaaS apps and tools. Saves your decisions to .interface-design/system.md so spacing, depth and patterns stay the same across sessions.",
-   "best": "Dashboards, admin screens, tables, settings and other product screens.",
-   "skipw": "Marketing and landing pages. Use Impeccable for those.",
-   "t": "/interface-design:design-deslop",
-   "cmd": "/interface-design:design-deslop",
-   "p": "/interface-design:design-deslop",
-   "why": "A quick pass over a branch that removes signs a UI was made by AI: nothing stands out, identical cards, default fonts, timid color.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI054",
-   "sec": "dcmd",
-   "group": "Interface Design",
-   "sub": "Commands",
-   "badge": "plugin · 3 commands",
-   "gnote": "Careful design for dashboards, admin panels, SaaS apps and tools. Saves your decisions to .interface-design/system.md so spacing, depth and patterns stay the same across sessions.",
-   "best": "Dashboards, admin screens, tables, settings and other product screens.",
-   "skipw": "Marketing and landing pages. Use Impeccable for those.",
-   "t": "design status / audit / extract",
-   "cmd": "design status / audit / extract",
-   "p": "Use interface-design to check the dashboard for drift from system.md",
-   "why": "Plain requests it understands: summarize the saved design system, check files for drift from it, or find repeated values worth turning into shared patterns.",
-   "dmode": "Report only"
-  },
-  {
    "id": "UI100",
    "sec": "dcmd",
-   "group": "Motion kit",
+   "group": "Design",
    "sub": "Commands",
-   "badge": "motion-kit plugin",
+   "badge": "agent-kit plugin",
    "gnote": "One command for interface motion, written for Agent Kit. It measures before it judges: a motion inventory from the code and frame-by-frame captures from a real browser. It runs only when you type it.",
    "best": "Deciding how a product should move, building one animation properly, and reviewing or fixing existing motion with evidence.",
    "skipw": "Layout, color and type problems, and WebGL or 3D showpieces.",
@@ -3892,9 +3030,9 @@
   {
    "id": "UI101",
    "sec": "dcmd",
-   "group": "Motion kit",
+   "group": "Design",
    "sub": "Commands",
-   "badge": "motion-kit plugin",
+   "badge": "agent-kit plugin",
    "gnote": "One command for interface motion, written for Agent Kit. It measures before it judges: a motion inventory from the code and frame-by-frame captures from a real browser. It runs only when you type it.",
    "best": "Deciding how a product should move, building one animation properly, and reviewing or fixing existing motion with evidence.",
    "skipw": "Layout, color and type problems, and WebGL or 3D showpieces.",
@@ -3910,9 +3048,9 @@
   {
    "id": "UI102",
    "sec": "dcmd",
-   "group": "Motion kit",
+   "group": "Design",
    "sub": "Commands",
-   "badge": "motion-kit plugin",
+   "badge": "agent-kit plugin",
    "gnote": "One command for interface motion, written for Agent Kit. It measures before it judges: a motion inventory from the code and frame-by-frame captures from a real browser. It runs only when you type it.",
    "best": "Deciding how a product should move, building one animation properly, and reviewing or fixing existing motion with evidence.",
    "skipw": "Layout, color and type problems, and WebGL or 3D showpieces.",
@@ -3928,9 +3066,9 @@
   {
    "id": "UI103",
    "sec": "dcmd",
-   "group": "Motion kit",
+   "group": "Design",
    "sub": "Commands",
-   "badge": "motion-kit plugin",
+   "badge": "agent-kit plugin",
    "gnote": "One command for interface motion, written for Agent Kit. It measures before it judges: a motion inventory from the code and frame-by-frame captures from a real browser. It runs only when you type it.",
    "best": "Deciding how a product should move, building one animation properly, and reviewing or fixing existing motion with evidence.",
    "skipw": "Layout, color and type problems, and WebGL or 3D showpieces.",
@@ -3946,9 +3084,9 @@
   {
    "id": "UI104",
    "sec": "dcmd",
-   "group": "Motion kit",
+   "group": "Design",
    "sub": "Commands",
-   "badge": "motion-kit plugin",
+   "badge": "agent-kit plugin",
    "gnote": "One command for interface motion, written for Agent Kit. It measures before it judges: a motion inventory from the code and frame-by-frame captures from a real browser. It runs only when you type it.",
    "best": "Deciding how a product should move, building one animation properly, and reviewing or fixing existing motion with evidence.",
    "skipw": "Layout, color and type problems, and WebGL or 3D showpieces.",
@@ -3964,9 +3102,9 @@
   {
    "id": "UI105",
    "sec": "dcmd",
-   "group": "Motion kit",
+   "group": "Design",
    "sub": "Commands",
-   "badge": "motion-kit plugin",
+   "badge": "agent-kit plugin",
    "gnote": "One command for interface motion, written for Agent Kit. It measures before it judges: a motion inventory from the code and frame-by-frame captures from a real browser. It runs only when you type it.",
    "best": "Deciding how a product should move, building one animation properly, and reviewing or fixing existing motion with evidence.",
    "skipw": "Layout, color and type problems, and WebGL or 3D showpieces.",
@@ -3980,406 +3118,25 @@
    "gets": "Edits your code and verifies with before-and-after captures."
   },
   {
-   "id": "UI074",
-   "sec": "dcmd",
-   "group": "Web Design Guidelines",
-   "sub": "Command",
-   "badge": "skill · Vercel",
-   "gnote": "A check before you ship. It downloads Vercel's current Web Interface Guidelines each time, checks your files against them, and reports short findings with file and line numbers.",
-   "best": "A fast rules checklist (accessibility, forms, focus, motion, copy) before shipping.",
-   "skipw": "When you are offline, or want a judgment on taste instead of rule checks.",
-   "note": "Needs internet access when it runs, because it downloads the latest rules before each review.",
-   "t": "/web-design-guidelines <file-or-pattern>",
-   "cmd": "/web-design-guidelines <file-or-pattern>",
-   "p": "/web-design-guidelines src/components/**/*.tsx",
-   "why": "Reviews the files you name for accessibility, usability and interface best practices.",
-   "dmode": "Report only"
-  },
-  {
-   "id": "UI075",
-   "sec": "dcmd",
-   "group": "Anthropic example-skills",
-   "sub": "Design and visuals",
-   "badge": "plugin · namespaced",
-   "gnote": "Anthropic's sample skills. Call them as example-skills:<name> followed by what you want.",
-   "best": "Quick themes, art, GIFs, and Playwright tests (automated browser clicks) of an app running on your computer.",
-   "skipw": "Setting the visual direction of real product UI. Impeccable is stronger there.",
-   "note": "frontend-design overlaps with Impeccable; use frontend-design as the lighter option. The pack's non-design skills (documents, decks, MCP and skill building) are left out of this guide.",
-   "t": "example-skills:frontend-design",
-   "cmd": "example-skills:frontend-design",
-   "p": "example-skills:frontend-design a landing page for a coaching app",
-   "why": "Gives new UI a distinctive look: a visual direction, font choices, and avoiding template defaults.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI076",
-   "sec": "dcmd",
-   "group": "Anthropic example-skills",
-   "sub": "Design and visuals",
-   "badge": "plugin · namespaced",
-   "gnote": "Anthropic's sample skills. Call them as example-skills:<name> followed by what you want.",
-   "best": "Quick themes, art, GIFs, and Playwright tests (automated browser clicks) of an app running on your computer.",
-   "skipw": "Setting the visual direction of real product UI. Impeccable is stronger there.",
-   "note": "frontend-design overlaps with Impeccable; use frontend-design as the lighter option. The pack's non-design skills (documents, decks, MCP and skill building) are left out of this guide.",
-   "t": "example-skills:theme-factory",
-   "cmd": "example-skills:theme-factory",
-   "p": "example-skills:theme-factory apply ocean-depths to this deck",
-   "why": "Applies one of 10 preset themes (arctic-frost, ocean-depths, midnight-galaxy, golden-hour and others) or makes a new one.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI077",
-   "sec": "dcmd",
-   "group": "Anthropic example-skills",
-   "sub": "Design and visuals",
-   "badge": "plugin · namespaced",
-   "gnote": "Anthropic's sample skills. Call them as example-skills:<name> followed by what you want.",
-   "best": "Quick themes, art, GIFs, and Playwright tests (automated browser clicks) of an app running on your computer.",
-   "skipw": "Setting the visual direction of real product UI. Impeccable is stronger there.",
-   "note": "frontend-design overlaps with Impeccable; use frontend-design as the lighter option. The pack's non-design skills (documents, decks, MCP and skill building) are left out of this guide.",
-   "t": "example-skills:canvas-design",
-   "cmd": "example-skills:canvas-design",
-   "p": "example-skills:canvas-design a poster for a chess tournament",
-   "why": "Makes original posters and still art as PNG or PDF, starting from a written design philosophy.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI078",
-   "sec": "dcmd",
-   "group": "Anthropic example-skills",
-   "sub": "Design and visuals",
-   "badge": "plugin · namespaced",
-   "gnote": "Anthropic's sample skills. Call them as example-skills:<name> followed by what you want.",
-   "best": "Quick themes, art, GIFs, and Playwright tests (automated browser clicks) of an app running on your computer.",
-   "skipw": "Setting the visual direction of real product UI. Impeccable is stronger there.",
-   "note": "frontend-design overlaps with Impeccable; use frontend-design as the lighter option. The pack's non-design skills (documents, decks, MCP and skill building) are left out of this guide.",
-   "t": "example-skills:brand-guidelines",
-   "cmd": "example-skills:brand-guidelines",
-   "p": "example-skills:brand-guidelines style this page",
-   "why": "Applies Anthropic's own colors and fonts to an artifact.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI079",
-   "sec": "dcmd",
-   "group": "Anthropic example-skills",
-   "sub": "Design and visuals",
-   "badge": "plugin · namespaced",
-   "gnote": "Anthropic's sample skills. Call them as example-skills:<name> followed by what you want.",
-   "best": "Quick themes, art, GIFs, and Playwright tests (automated browser clicks) of an app running on your computer.",
-   "skipw": "Setting the visual direction of real product UI. Impeccable is stronger there.",
-   "note": "frontend-design overlaps with Impeccable; use frontend-design as the lighter option. The pack's non-design skills (documents, decks, MCP and skill building) are left out of this guide.",
-   "t": "example-skills:algorithmic-art",
-   "cmd": "example-skills:algorithmic-art",
-   "p": "example-skills:algorithmic-art a flow-field piece I can tweak",
-   "why": "Art drawn by code in p5.js, with repeatable randomness and settings you can adjust.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI080",
-   "sec": "dcmd",
-   "group": "Anthropic example-skills",
-   "sub": "Design and visuals",
-   "badge": "plugin · namespaced",
-   "gnote": "Anthropic's sample skills. Call them as example-skills:<name> followed by what you want.",
-   "best": "Quick themes, art, GIFs, and Playwright tests (automated browser clicks) of an app running on your computer.",
-   "skipw": "Setting the visual direction of real product UI. Impeccable is stronger there.",
-   "note": "frontend-design overlaps with Impeccable; use frontend-design as the lighter option. The pack's non-design skills (documents, decks, MCP and skill building) are left out of this guide.",
-   "t": "example-skills:slack-gif-creator",
-   "cmd": "example-skills:slack-gif-creator",
-   "p": "example-skills:slack-gif-creator a rook sliding across the board",
-   "why": "Makes animated GIFs sized and checked to work in Slack.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI081",
-   "sec": "dcmd",
-   "group": "Anthropic example-skills",
-   "sub": "Building and testing",
-   "badge": "plugin · namespaced",
-   "gnote": "Anthropic's sample skills. Call them as example-skills:<name> followed by what you want.",
-   "best": "Quick themes, art, GIFs, and Playwright tests (automated browser clicks) of an app running on your computer.",
-   "skipw": "Setting the visual direction of real product UI. Impeccable is stronger there.",
-   "note": "frontend-design overlaps with Impeccable; use frontend-design as the lighter option. The pack's non-design skills (documents, decks, MCP and skill building) are left out of this guide.",
-   "t": "example-skills:webapp-testing",
-   "cmd": "example-skills:webapp-testing",
-   "p": "example-skills:webapp-testing the signup flow on localhost:3000",
-   "why": "Tests a web app running on your own computer with Playwright (a browser robot): screenshots, console logs, how the UI behaves.",
-   "dmode": "Report only"
-  },
-  {
-   "id": "UI082",
-   "sec": "dcmd",
-   "group": "Anthropic example-skills",
-   "sub": "Building and testing",
-   "badge": "plugin · namespaced",
-   "gnote": "Anthropic's sample skills. Call them as example-skills:<name> followed by what you want.",
-   "best": "Quick themes, art, GIFs, and Playwright tests (automated browser clicks) of an app running on your computer.",
-   "skipw": "Setting the visual direction of real product UI. Impeccable is stronger there.",
-   "note": "frontend-design overlaps with Impeccable; use frontend-design as the lighter option. The pack's non-design skills (documents, decks, MCP and skill building) are left out of this guide.",
-   "t": "example-skills:web-artifacts-builder",
-   "cmd": "example-skills:web-artifacts-builder",
-   "p": "example-skills:web-artifacts-builder a multi-view artifact with routing",
-   "why": "Builds claude.ai artifacts with many parts, using React, Tailwind and shadcn/ui. Not for simple pages.",
-   "dmode": "Changes code"
-  },
-  {
    "id": "UI083",
    "sec": "dcmd",
-   "group": "Fix writing",
+   "group": "Writing",
    "sub": "Command",
-   "badge": "design-kit plugin",
-   "gnote": "One command for text you dislike. It works out what kind of text it is, reads the project's voice and word list, picks the right rules from Humanizer or Sepia, hands interface wording to /keen words, and scores it with slop-guard before and after.",
-   "best": "Any section of text you just want fixed without picking a skill.",
-   "skipw": "A whole docs folder at once. Run Vale first to find the worst files.",
-   "note": "Reads PRODUCT.md, DESIGN.md, CLAUDE.md and Vale's accepted words when they exist, so product names stay and the tone matches the project.",
-   "t": "/fix-writing",
-   "cmd": "/fix-writing",
-   "p": "/fix-writing README.md:12-40",
-   "why": "Paste the text or point at a file and line range. It picks the right tools and rules for you.",
-   "dmode": "Changes code",
-   "line": "Cleans up stiff, wordy, or AI-sounding copy in pasted text or a file you point to, choosing the right editing rules automatically.",
-   "gets": "Rewrites the pasted text or edits the text file you name."
-  },
-  {
-   "id": "UI084",
-   "sec": "dcmd",
-   "group": "Humanizer",
-   "sub": "Command",
-   "badge": "plugin · v3.1.0",
-   "gnote": "Rewrites AI-sounding writing so it reads like a person wrote it, without changing what it says. Based on Wikipedia's list of signs of AI writing.",
-   "best": "PR descriptions, READMEs, release notes, landing copy and emails that read as machine-made.",
-   "skipw": "UI labels and error messages (use /impeccable clarify), or whole folders of docs (use Vale to find the problems first).",
-   "note": "",
-   "t": "/humanizer",
-   "cmd": "/humanizer",
-   "p": "/humanizer rewrite this PR description",
-   "why": "Removes signs of AI writing: not-X-but-Y contrasts, one-line closers, staged openers, forced lists of three, dashes everywhere, inflated claims, sales language, stock AI words, bold labels, filler.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI085",
-   "sec": "dcmd",
-   "group": "Vale",
-   "sub": "Commands",
-   "badge": "plugin · v0.1.0",
-   "gnote": "A writing checker for Markdown files in a repo, using the ai-tells package (about 140 rules for AI writing patterns).",
-   "best": "Checking every doc in a repo at once, and stopping new AI-sounding writing from creeping in.",
-   "skipw": "Rewriting one paragraph by feel. Humanizer is quicker for that.",
-   "note": "First runs are loud (thousands of alerts, mostly semicolons, em dashes and lists of three), so run triage before fix.",
-   "t": "/vale:setup",
-   "cmd": "/vale:setup",
-   "p": "/vale:setup",
-   "why": "Installs Vale (a writing checker), writes .vale.ini, downloads its style rules and does a first run. Only for a repo with no Vale setup yet.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI086",
-   "sec": "dcmd",
-   "group": "Vale",
-   "sub": "Commands",
-   "badge": "plugin · v0.1.0",
-   "gnote": "A writing checker for Markdown files in a repo, using the ai-tells package (about 140 rules for AI writing patterns).",
-   "best": "Checking every doc in a repo at once, and stopping new AI-sounding writing from creeping in.",
-   "skipw": "Rewriting one paragraph by feel. Humanizer is quicker for that.",
-   "note": "First runs are loud (thousands of alerts, mostly semicolons, em dashes and lists of three), so run triage before fix.",
-   "t": "/vale:triage",
-   "cmd": "/vale:triage",
-   "p": "/vale:triage vale is too noisy in this repo",
-   "why": "Turns a huge first run into a decision for each rule: fix, downgrade or switch off. Gives a short plan in order.",
-   "dmode": "Report only"
-  },
-  {
-   "id": "UI087",
-   "sec": "dcmd",
-   "group": "Vale",
-   "sub": "Commands",
-   "badge": "plugin · v0.1.0",
-   "gnote": "A writing checker for Markdown files in a repo, using the ai-tells package (about 140 rules for AI writing patterns).",
-   "best": "Checking every doc in a repo at once, and stopping new AI-sounding writing from creeping in.",
-   "skipw": "Rewriting one paragraph by feel. Humanizer is quicker for that.",
-   "note": "First runs are loud (thousands of alerts, mostly semicolons, em dashes and lists of three), so run triage before fix.",
-   "t": "/vale:fix",
-   "cmd": "/vale:fix",
-   "p": "/vale:fix the docs folder",
-   "why": "Runs Vale and fixes the error-level problems, one pull request per file. Leaves warnings and suggestions for you.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI088",
-   "sec": "dcmd",
-   "group": "Vale",
-   "sub": "Commands",
-   "badge": "plugin · v0.1.0",
-   "gnote": "A writing checker for Markdown files in a repo, using the ai-tells package (about 140 rules for AI writing patterns).",
-   "best": "Checking every doc in a repo at once, and stopping new AI-sounding writing from creeping in.",
-   "skipw": "Rewriting one paragraph by feel. Humanizer is quicker for that.",
-   "note": "First runs are loud (thousands of alerts, mostly semicolons, em dashes and lists of three), so run triage before fix.",
-   "t": "/vale:vocab",
-   "cmd": "/vale:vocab",
-   "p": "/vale:vocab stop flagging our product names",
-   "why": "Adds your own terms (product names, APIs, jargon) to a word list so spell check stops flagging them.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI089",
-   "sec": "dcmd",
-   "group": "Vale",
-   "sub": "Commands",
-   "badge": "plugin · v0.1.0",
-   "gnote": "A writing checker for Markdown files in a repo, using the ai-tells package (about 140 rules for AI writing patterns).",
-   "best": "Checking every doc in a repo at once, and stopping new AI-sounding writing from creeping in.",
-   "skipw": "Rewriting one paragraph by feel. Humanizer is quicker for that.",
-   "note": "First runs are loud (thousands of alerts, mostly semicolons, em dashes and lists of three), so run triage before fix.",
-   "t": "/vale:ci",
-   "cmd": "/vale:ci",
-   "p": "/vale:ci run vale on pull requests",
-   "why": "Sets Vale to run automatically: in GitHub Actions, as a check before each commit, or in another runner.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI090",
-   "sec": "dcmd",
-   "group": "Vale",
-   "sub": "Commands",
-   "badge": "plugin · v0.1.0",
-   "gnote": "A writing checker for Markdown files in a repo, using the ai-tells package (about 140 rules for AI writing patterns).",
-   "best": "Checking every doc in a repo at once, and stopping new AI-sounding writing from creeping in.",
-   "skipw": "Rewriting one paragraph by feel. Humanizer is quicker for that.",
-   "note": "First runs are loud (thousands of alerts, mostly semicolons, em dashes and lists of three), so run triage before fix.",
-   "t": "vale <path>",
-   "cmd": "vale <path>",
-   "p": "vale docs/",
-   "why": "The Vale checker itself, run in a terminal from the repo's main folder.",
-   "dmode": "Report only"
-  },
-  {
-   "id": "UI092",
-   "sec": "dcmd",
-   "group": "Sepia",
-   "sub": "Commands",
-   "badge": "plugin · v0.12.4",
-   "gnote": "Research-based de-AI writing that fixes how a piece is built as well as its words. Has separate rules for release notes, PR and issue replies, code-review comments, incident write-ups (postmortems), tickets, technical articles and fiction.",
-   "best": "Professional writing with a known format, where the structure gives it away: release notes, PR replies, incident write-ups.",
-   "skipw": "A quick one-paragraph cleanup. Humanizer is faster.",
-   "note": "",
-   "t": "/sepia:sepia",
-   "cmd": "/sepia:sepia",
-   "p": "/sepia:sepia de-AI these release notes",
-   "why": "Picks the right operation and document rules for you.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI093",
-   "sec": "dcmd",
-   "group": "Sepia",
-   "sub": "Commands",
-   "badge": "plugin · v0.12.4",
-   "gnote": "Research-based de-AI writing that fixes how a piece is built as well as its words. Has separate rules for release notes, PR and issue replies, code-review comments, incident write-ups (postmortems), tickets, technical articles and fiction.",
-   "best": "Professional writing with a known format, where the structure gives it away: release notes, PR replies, incident write-ups.",
-   "skipw": "A quick one-paragraph cleanup. Humanizer is faster.",
-   "note": "",
-   "t": "/sepia:sepia-review",
-   "cmd": "/sepia:sepia-review",
-   "p": "/sepia:sepia-review this PR reply",
-   "why": "Points out the signs of AI writing without changing anything.",
-   "dmode": "Report only"
-  },
-  {
-   "id": "UI094",
-   "sec": "dcmd",
-   "group": "Sepia",
-   "sub": "Commands",
-   "badge": "plugin · v0.12.4",
-   "gnote": "Research-based de-AI writing that fixes how a piece is built as well as its words. Has separate rules for release notes, PR and issue replies, code-review comments, incident write-ups (postmortems), tickets, technical articles and fiction.",
-   "best": "Professional writing with a known format, where the structure gives it away: release notes, PR replies, incident write-ups.",
-   "skipw": "A quick one-paragraph cleanup. Humanizer is faster.",
-   "note": "",
-   "t": "/sepia:sepia-refactor",
-   "cmd": "/sepia:sepia-refactor",
-   "p": "/sepia:sepia-refactor the postmortem draft",
-   "why": "Makes small edits in place and keeps your structure.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI095",
-   "sec": "dcmd",
-   "group": "Sepia",
-   "sub": "Commands",
-   "badge": "plugin · v0.12.4",
-   "gnote": "Research-based de-AI writing that fixes how a piece is built as well as its words. Has separate rules for release notes, PR and issue replies, code-review comments, incident write-ups (postmortems), tickets, technical articles and fiction.",
-   "best": "Professional writing with a known format, where the structure gives it away: release notes, PR replies, incident write-ups.",
-   "skipw": "A quick one-paragraph cleanup. Humanizer is faster.",
-   "note": "",
-   "t": "/sepia:sepia-recreate",
-   "cmd": "/sepia:sepia-recreate",
-   "p": "/sepia:sepia-recreate this blog post",
-   "why": "Rewrites the whole piece from the same facts.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI096",
-   "sec": "dcmd",
-   "group": "Sepia",
-   "sub": "Commands",
-   "badge": "plugin · v0.12.4",
-   "gnote": "Research-based de-AI writing that fixes how a piece is built as well as its words. Has separate rules for release notes, PR and issue replies, code-review comments, incident write-ups (postmortems), tickets, technical articles and fiction.",
-   "best": "Professional writing with a known format, where the structure gives it away: release notes, PR replies, incident write-ups.",
-   "skipw": "A quick one-paragraph cleanup. Humanizer is faster.",
-   "note": "",
-   "t": "/sepia:sepia-write",
-   "cmd": "/sepia:sepia-write",
-   "p": "/sepia:sepia-write release notes for v2.3",
-   "why": "Writes a new piece under the rules for its format.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI097",
-   "sec": "dcmd",
-   "group": "Sepia",
-   "sub": "Commands",
-   "badge": "plugin · v0.12.4",
-   "gnote": "Research-based de-AI writing that fixes how a piece is built as well as its words. Has separate rules for release notes, PR and issue replies, code-review comments, incident write-ups (postmortems), tickets, technical articles and fiction.",
-   "best": "Professional writing with a known format, where the structure gives it away: release notes, PR replies, incident write-ups.",
-   "skipw": "A quick one-paragraph cleanup. Humanizer is faster.",
-   "note": "",
-   "t": "/sepia:sepia-hemingway",
-   "cmd": "/sepia:sepia-hemingway",
-   "p": "/sepia:sepia-hemingway revise this short story",
-   "why": "Fiction writing in a spare, Hemingway-style voice.",
-   "dmode": "Changes code"
-  },
-  {
-   "id": "UI098",
-   "sec": "dcmd",
-   "group": "slop-guard",
-   "sub": "Commands",
-   "badge": "skill + CLI · v0.5.0",
-   "gnote": "A rule-based checker that scores text 0 to 100 for formulaic AI writing. No AI does the judging, so the same text gets the same score every time.",
-   "best": "A quick, objective check on a draft, a README, or a whole docs folder before you ship it.",
-   "skipw": "Repo-wide style rules you want enforced on every PR. Vale does that.",
-   "note": "",
-   "t": "/slop-guard",
-   "cmd": "/slop-guard",
-   "p": "/slop-guard README.md",
-   "why": "Runs the slop-guard checker on a file, folder or pasted text and explains the top problems.",
-   "dmode": "Report only"
-  },
-  {
-   "id": "UI099",
-   "sec": "dcmd",
-   "group": "slop-guard",
-   "sub": "Commands",
-   "badge": "skill + CLI · v0.5.0",
-   "gnote": "A rule-based checker that scores text 0 to 100 for formulaic AI writing. No AI does the judging, so the same text gets the same score every time.",
-   "best": "A quick, objective check on a draft, a README, or a whole docs folder before you ship it.",
-   "skipw": "Repo-wide style rules you want enforced on every PR. Vale does that.",
-   "note": "",
-   "t": "sg -v <path>",
-   "cmd": "sg -v <path>",
-   "p": "sg -v docs/*.md",
-   "why": "The slop-guard checker itself, run in a terminal.",
-   "dmode": "Report only"
+   "badge": "agent-kit plugin",
+   "gnote": "One command for prose. A script measures readability, formula patterns, plain language and consistency, so the same text gets the same numbers every time. An edit comes back with numbers before and after and a check that every fact survived. Interface wording goes to /keen words.",
+   "best": "A README, release notes, landing copy, an email or agent instructions you want clearer or shorter.",
+   "skipw": "Button labels and error messages. Use /keen words.",
+   "note": "Works on English Markdown, MDX and plain text. Needs Node 18 or newer and works offline. The score measures formula and density, not who or what wrote the text.",
+   "t": "/write",
+   "cmd": "/write",
+   "p": "/write tighten README.md",
+   "why": "Paste the text or name a file. It checks, tightens or rewrites it, and shows what changed in numbers.",
+   "dmode": "Depends on the task",
+   "line": "Checks, tightens or rewrites prose in pasted text or a file you name: `check` reports what a reader would trip over, `tighten` cuts, `plain` rewrites for a reader outside the field, `voice` matches your own samples, and `agent-docs` works on instructions an agent reads.",
+   "gets": "A check reports and changes nothing. An edit gives the rewritten text, a table of numbers before and after, and a line saying whether every fact survived.",
+   "was": [
+    "fix-writing"
+   ]
   },
   {
    "id": "RC01",
@@ -4865,10 +3622,9 @@
      "K:Make it hold up"
     ],
     [
-     "Also in Agent Kit",
+     "Choose a look",
      [
-      "UI109",
-      "UI106"
+      "UI109"
      ]
     ],
     [
@@ -4911,7 +3667,7 @@
      ]
     ],
     [
-     "Prompts that work without the plugin",
+     "Prompts that work without Agent Kit",
      [
       "MO02",
       "MO01",
@@ -4939,8 +3695,7 @@
     [
      "Start here",
      [
-      "EC01",
-      "EC36"
+      "EC01"
      ]
     ],
     [
@@ -4952,7 +3707,6 @@
       "G06",
       "G04",
       "R02",
-      "EC17",
       "A07",
       "P07"
      ]
@@ -4975,9 +3729,7 @@
      [
       "T01",
       "T06",
-      "T02",
-      "EC18",
-      "EC20"
+      "T02"
      ]
     ]
    ]
@@ -5005,7 +3757,6 @@
       "PG02",
       "DBR01",
       "G05",
-      "EC19",
       "D03",
       "PG04",
       "PG03",
@@ -5054,19 +3805,21 @@
   {
    "key": "nav",
    "title": "Navigation",
-   "cmd": "/experience-architecture:diagnose",
+   "cmd": "/experience diagnose",
    "blurb": "People get lost, Back does the wrong thing, a filter resets, or a shared link opens the wrong view. Find the cause, decide whether the structure is the problem, and prove the fix in a browser.",
    "groups": [
     [
      "Commands",
      [
+      "EC37",
       "EC23",
       "EC24",
-      "EC25"
+      "EC25",
+      "EC40"
      ]
     ],
     [
-     "Prompts that work without the plugin",
+     "Prompts that work without Agent Kit",
      [
       "R07",
       "A08"
@@ -5087,16 +3840,14 @@
       "A02",
       "A03",
       "A05",
-      "R03",
-      "EC21"
+      "R03"
      ]
     ],
     [
      "Fix it",
      [
       "M12",
-      "M04",
-      "EC28"
+      "M04"
      ]
     ]
    ]
@@ -5110,24 +3861,18 @@
     [
      "Review the change",
      [
-      "EC26",
+      "EC41",
       "EC31",
-      "EC32",
-      "EC15"
+      "EC32"
      ]
     ],
     [
      "Security",
      [
-      "EC27",
       "T03",
       "T05",
       "G03",
-      "T04",
-      "EC12",
-      "EC13",
-      "EC14",
-      "EC16"
+      "T04"
      ]
     ],
     [
@@ -5152,9 +3897,7 @@
       "D06",
       "G01",
       "I06",
-      "I03",
-      "EC29",
-      "EC30"
+      "I03"
      ]
     ],
     [
@@ -5169,37 +3912,13 @@
   {
    "key": "writing",
    "title": "Writing",
-   "cmd": "/fix-writing",
-   "blurb": "Make docs, pages and messages read like a person wrote them. /fix-writing picks the right tool for the text you give it.",
+   "cmd": "/write",
+   "blurb": "Make docs, pages and messages clearer and shorter. /write checks the text, edits it, and shows that every fact survived.",
    "groups": [
     [
      "Start here",
      [
       "UI083"
-     ]
-    ],
-    [
-     "Check and fix",
-     [
-      "UI084",
-      "UI098",
-      "UI099",
-      "UI093",
-      "UI094",
-      "UI095",
-      "UI092",
-      "UI096"
-     ]
-    ],
-    [
-     "Vale, for a whole repo of docs",
-     [
-      "UI085",
-      "UI086",
-      "UI087",
-      "UI088",
-      "UI089",
-      "UI090"
      ]
     ]
    ]
@@ -5216,8 +3935,7 @@
       "M07",
       "M01",
       "M09",
-      "EC39",
-      "EC22"
+      "EC39"
      ]
     ],
     [
@@ -5234,6 +3952,7 @@
     [
      "Understand and hand off",
      [
+      "EC38",
       "EC34",
       "M10"
      ]
@@ -5385,7 +4104,7 @@
    "I'm about to ship and want a sanity check",
    [
     "AD04",
-    "EC26",
+    "EC41",
     "EC32"
    ]
   ],
@@ -5412,37 +4131,6 @@
    ]
   ]
  ],
- "closest": {
-  "UI001": "/keen",
-  "UI002": "/keen init",
-  "UI003": "/keen shape",
-  "UI004": "/keen document",
-  "UI005": "/keen extract",
-  "UI006": "/keen critique",
-  "UI007": "/keen audit",
-  "UI008": "/keen polish",
-  "UI009": "/keen bolder",
-  "UI010": "/keen quieter",
-  "UI011": "/keen distill",
-  "UI012": "/keen harden",
-  "UI013": "/keen onboard",
-  "UI014": "/motion build",
-  "UI015": "/keen colour",
-  "UI016": "/keen type",
-  "UI017": "/keen layout",
-  "UI020": "/keen words",
-  "UI021": "/keen adapt",
-  "UI022": "/keen optimize",
-  "UI023": "/keen variants",
-  "UI024": "/keen variants",
-  "UI051": "/keen shape",
-  "UI052": "/keen critique",
-  "UI053": "/keen bolder",
-  "UI054": "/keen document",
-  "UI074": "/keen audit",
-  "UI075": "/keen shape",
-  "UI076": "/keen colour"
- },
  "notShown": {
   "UI029": "EC31",
   "UI031": "EC32",
@@ -5693,14 +4381,6 @@
    "st": "Link opens (checked 6 Nov)"
   },
   {
-   "t": "Skills for real engineers",
-   "by": "Matt Pocock",
-   "url": "https://github.com/mattpocock/skills",
-   "idea": "Small composable skills split into ones you type and ones the agent reaches for.",
-   "str": "Primary source code",
-   "st": "Repo read in full for the kit, 6 Nov"
-  },
-  {
    "t": "A Philosophy of Software Design",
    "by": "John Ousterhout",
    "url": "https://web.stanford.edu/~ouster/cgi-bin/book.php",
@@ -5715,22 +4395,6 @@
    "idea": "The one-line prompt in M12, run on every pull request and nightly. Credits Ousterhout's book and Matt Pocock.",
    "str": "Practitioner post, author's claims",
    "st": "Profile link; the post is from 7 Nov 2026"
-  },
-  {
-   "t": "Trail of Bits skills",
-   "by": "Trail of Bits",
-   "url": "https://github.com/trailofbits/skills",
-   "idea": "Security and assurance skills, each its own plugin, many with evals.",
-   "str": "Primary source code",
-   "st": "Chosen plugins scanned, 6 Nov"
-  },
-  {
-   "t": "Superpowers",
-   "by": "Jesse Vincent",
-   "url": "https://github.com/obra/superpowers",
-   "idea": "A full development method: brainstorm, plan, subagent build, verify before claiming done.",
-   "str": "Primary source code",
-   "st": "Inspected, 6 Nov; not installed"
   },
   {
    "t": "Code Health Check Prompt",
@@ -5781,15 +4445,15 @@
   "Rebuild and safe change": "Changes and restores proved on a separate database before anyone relies on them.",
   "Agent decisions": "Turns questions agents keep asking you into rules they can apply themselves.",
   "Workflows": "Short routes through the database prompts for a whole job. Start with the first step and only take the optional ones when the evidence points there.",
-  "Motion": "How the interface moves: whether animation follows a system, what it costs, who it leaves out, and where it helps or gets in the way. Each prompt works in any agent. The motion-kit plugin's /motion runs the same checks with frame-by-frame captures."
+  "Motion": "How the interface moves: whether animation follows a system, what it costs, who it leaves out, and where it helps or gets in the way. Each prompt works in any agent. Agent Kit's /motion runs the same checks with frame-by-frame captures."
  },
  "sources": {
-  "intro": "Collected from two field guides, one for agent engineering and one for design skills, plus a set of everyday saved prompts. The skills it points to ship in this repo as plugins.",
+  "intro": "Collected from two field guides, one for agent engineering and one for design skills, plus a set of everyday saved prompts. The skills it points to ship in this repo as one plugin.",
   "items": [
    [
     "agent-kit on GitHub",
     "https://github.com/AtlasScope/agent-kit",
-    "The design, engineering, experience-architecture and working-style plugins this library refers to, and the source of this page."
+    "The Agent Kit plugin this library refers to, and the source of this page."
    ]
   ]
  },
@@ -5859,16 +4523,6 @@
   ]
  ],
  "dbTools": {
-  "supabase": [
-   "Supabase agent skills",
-   "https://github.com/supabase/agent-skills",
-   "Official skills for Supabase and Postgres work. Install with: claude plugin marketplace add supabase/agent-skills, then claude plugin install supabase@supabase-agent-skills. Other agents: npx skills add supabase/agent-skills."
-  ],
-  "bestpractices": [
-   "Postgres best practices skill (Supabase)",
-   "https://github.com/supabase/agent-skills/blob/main/skills/supabase-postgres-best-practices/SKILL.md",
-   "Rules for queries, indexes, connections, locking and RLS. Works on any Postgres, not only Supabase. Install with: claude plugin install postgres-best-practices@supabase-agent-skills."
-  ],
   "pgss": [
    "pg_stat_statements",
    "https://supabase.com/docs/guides/database/extensions/pg_stat_statements",
@@ -6234,12 +4888,11 @@
    "UI103": "You know the exact animation you want and need it built smoothly.",
    "UI104": "You want an honest diagnosis of your app's animations before changing anything.",
    "UI105": "A specific animation stutters or broke, or `/motion review` flagged issues to repair.",
-   "UI083": "Docs, landing copy, release notes, or interface text read like a machine wrote them.",
+   "UI083": "Docs, landing copy, release notes or agent instructions read stiff, wordy or formulaic.",
    "UI109": "You want to see real options for colours, type, buttons or other parts before anything in the product changes.",
    "EC01": "Something in the codebase feels broken, slow, or risky and you aren't sure which check to run first.",
    "EC35": "Your Postgres database feels slow, costly, or untrustworthy and you want the right check picked for you.",
    "EC41": "A change is about to go out, has just gone out or has gone wrong, or a project has run for a while and you want to know what has piled up.",
-   "EC36": "Right after installing `engineering-kit` in Claude Code, or whenever you want to turn automatic routing on or off.",
    "EC23": "Users complain about getting lost, too many pages, or Back/refresh losing their spot.",
    "EC24": "You are considering adding a new section, merging pages, or reorganizing navigation.",
    "EC25": "You want real-browser proof that a navigation bug exists or that a fix holds up.",
@@ -6249,9 +4902,6 @@
    "EC34": "You are weighing two or three directions and want a clear opinion with tradeoffs spelled out.",
    "EC31": "You want tough, no-sugarcoating feedback on finished work and are comfortable letting the agent apply small obvious fixes immediately.",
    "EC32": "Before shipping any UI change, to make sure nothing overflows or breaks across screen sizes.",
-   "EC26": "Before merging a pull request, for a dedicated bug pass.",
-   "EC27": "Your branch touches sign-in, permissions, user data, payments, or external inputs.",
-   "EC28": "A feature works and you want a quick cleanup pass over the new code before merging.",
    "RC23": "Animations were added one at a time and the app moves inconsistently.",
    "DBR01": "The data in a Postgres database has to be right, and you want it proved before anything is fixed.",
    "DBR02": "Imports into Postgres are slow, costly or more complicated than they should be.",
@@ -6289,50 +4939,34 @@
    {
     "key": "design",
     "title": "Design",
-    "plugin": "design-kit",
     "head": "/keen",
     "blurb": "Type `/keen` followed by what you want. It covers 22 focused design jobs, from read-only critiques to targeted visual edits. Typed alone, it inspects where you are and suggests the best starting job.",
     "keen": true,
     "ids": [
      "UI109",
-     "UI083",
-     "EC32"
-    ],
-    "idsTitle": "Also in the design kit"
-   },
-   {
-    "key": "motion",
-    "title": "Motion",
-    "plugin": "motion-kit",
-    "head": "/motion",
-    "blurb": "Commands for everything that moves on screen. Type `/motion` alone for an inventory and suggested next steps, or pick a specific mode below.",
-    "ids": [
      "UI100",
      "UI101",
      "UI102",
      "UI103",
      "UI104",
-     "UI105"
-    ]
+     "UI105",
+     "EC32"
+    ],
+    "idsTitle": "Also for design"
    },
    {
-    "key": "eng",
-    "title": "Engineering",
-    "plugin": "engineering-kit",
-    "head": "/engineer",
-    "blurb": "Describe a technical or database problem in plain words and let the command pick the single best starting check. /shipshape says whether a change is ready to ship and what has piled up in a project.",
+    "key": "writing",
+    "title": "Writing",
+    "head": "/write",
+    "blurb": "Check, tighten or rewrite prose. An edit comes back with numbers before and after and a check that every fact survived.",
     "ids": [
-     "EC01",
-     "EC35",
-     "EC41",
-     "EC36"
+     "UI083"
     ]
    },
    {
-    "key": "nav",
-    "title": "Navigation and product",
-    "plugin": "experience-architecture",
-    "head": "/experience-architecture:diagnose",
+    "key": "product",
+    "title": "Product",
+    "head": "/experience",
     "blurb": "Find out why users get lost, decide whether your page structure should change, and prove navigation fixes in a real browser. /traction works on whether people start, come back and pay.",
     "ids": [
      "EC37",
@@ -6343,26 +4977,25 @@
     ]
    },
    {
+    "key": "eng",
+    "title": "Engineering",
+    "head": "/engineer",
+    "blurb": "Describe a technical or database problem in plain words and let the command pick the single best starting check. /shipshape says whether a change is ready to ship and what has piled up in a project.",
+    "ids": [
+     "EC01",
+     "EC35",
+     "EC41"
+    ]
+   },
+   {
     "key": "work",
-    "title": "Working with your agent",
-    "plugin": "working-style",
+    "title": "Working methods",
     "blurb": "Commands that control how the agent explains work, makes recommendations and critiques your product, plus /method for a plan interview, research, a retro and other working methods.",
     "ids": [
      "EC38",
      "EC34",
      "EC31",
      "EC39"
-    ]
-   },
-   {
-    "key": "builtin",
-    "title": "Built into Claude Code",
-    "plugin": null,
-    "blurb": "Included automatically in Claude Code with nothing to install.",
-    "ids": [
-     "EC26",
-     "EC27",
-     "EC28"
     ]
    }
   ],
@@ -6504,7 +5137,7 @@
    {
     "id": "RX04",
     "t": "A landing page that gets people to act",
-    "line": "Plans the page around one clear user action, tightens the offer and copy, strips AI-sounding phrasing, and finishes the visual polish.",
+    "line": "Plans the page around one clear user action, tightens the offer and copy, tightens stiff phrasing, and finishes the visual polish.",
     "when": "You are building or rescuing a homepage, pricing page, or sign-up page that needs better conversion.",
     "steps": [
      [
@@ -6521,7 +5154,7 @@
      ],
      [
       "UI083",
-      "strip stiff or AI-sounding prose"
+      "tighten stiff or formulaic prose, with a check that every fact survived"
      ],
      [
       "K:polish",
@@ -6673,16 +5306,16 @@
    {
     "id": "RX10",
     "t": "Before you ship a change",
-    "line": "Bug and security reviews, a plain-English tour of the change, a blunt critique with small fixes, and screenshots at every screen size.",
+    "line": "A readiness check, a security trace of outside input, a plain-English tour of the change, a blunt critique with small fixes, and screenshots at every screen size.",
     "when": "A meaningful branch is finished and you want thorough checks before merging and deploying.",
     "steps": [
      [
-      "EC26",
-      "catch logic bugs in your branch diff (read-only)"
+      "EC41",
+      "whether the change is ready to go out and what it could break"
      ],
      [
-      "EC27",
-      "catch auth, data-access, or input holes in your diff (read-only)"
+      "T03",
+      "trace outside input to sensitive actions and find missing checks (fresh chat, read-only)"
      ],
      [
       "AD04",
@@ -6987,7 +5620,7 @@
      "eg": "For example: Prove it wrong · Show the plan and wait · Follow one dollar"
     },
     "Skills": {
-     "def": "Commands you type, such as /keen. Most need Agent Kit installed.",
+     "def": "Commands you type, such as /keen. They need Agent Kit installed.",
      "more": "Each runs a whole job the same way every time. Any /keen job can also be copied as plain instructions for an agent without Agent Kit.",
      "eg": "For example: /keen critique · /motion review · /engineer"
     },
@@ -7000,7 +5633,7 @@
   },
   "ledes": {
    "prompts": "Text you paste into any agent. Nothing to install. Investigations check your project and report back without changing files.",
-   "skills": "Commands you type in your agent. Each needs its Agent Kit plugin. Without Agent Kit, open any /keen job and copy its full instructions instead.",
+   "skills": "Commands you type in your agent. They come with the Agent Kit plugin. Without Agent Kit, open any /keen job and copy its full instructions instead.",
    "recipes": "A bigger job as prompts and skills in order. Some copy as one prompt for a single chat. The ones with commands or several investigations run one step per message, each with its own Copy."
   }
  },
@@ -7284,6 +5917,376 @@
    "EC11",
    "wait-what",
    "/method again"
+  ],
+  [
+   "EC36",
+   "engineering-setup",
+   null
+  ],
+  [
+   "EC12",
+   "insecure-defaults-audit",
+   null
+  ],
+  [
+   "EC13",
+   "supply-chain-risk-auditor",
+   "/shipshape"
+  ],
+  [
+   "EC14",
+   "agentic-actions-auditor",
+   "/shipshape"
+  ],
+  [
+   "EC15",
+   "differential-review-diff-review",
+   "/shipshape"
+  ],
+  [
+   "EC16",
+   "sharp-edges",
+   null
+  ],
+  [
+   "EC17",
+   "variant-analysis",
+   null
+  ],
+  [
+   "EC18",
+   "property-based-testing",
+   null
+  ],
+  [
+   "EC19",
+   "dimensional-analysis",
+   null
+  ],
+  [
+   "EC20",
+   "spec-to-code-compliance",
+   null
+  ],
+  [
+   "EC21",
+   "audit-context-building",
+   null
+  ],
+  [
+   "EC22",
+   "goal-prompt",
+   null
+  ],
+  [
+   "EC26",
+   "code-review",
+   "/shipshape"
+  ],
+  [
+   "EC27",
+   "security-review",
+   null
+  ],
+  [
+   "EC28",
+   "simplify",
+   "/engineer restructure"
+  ],
+  [
+   "EC29",
+   "ci-optimizer-ci-check",
+   "/shipshape"
+  ],
+  [
+   "EC30",
+   "ci-optimizer-ci-timings",
+   "/shipshape"
+  ],
+  [
+   "UI001",
+   "impeccable",
+   "/keen"
+  ],
+  [
+   "UI002",
+   "impeccable-init",
+   "/keen init"
+  ],
+  [
+   "UI003",
+   "impeccable-shape",
+   "/keen shape"
+  ],
+  [
+   "UI004",
+   "impeccable-document",
+   "/keen document"
+  ],
+  [
+   "UI005",
+   "impeccable-extract",
+   "/keen extract"
+  ],
+  [
+   "UI006",
+   "impeccable-critique",
+   "/keen critique"
+  ],
+  [
+   "UI007",
+   "impeccable-audit",
+   "/keen audit"
+  ],
+  [
+   "UI008",
+   "impeccable-polish",
+   "/keen polish"
+  ],
+  [
+   "UI009",
+   "impeccable-bolder",
+   "/keen bolder"
+  ],
+  [
+   "UI010",
+   "impeccable-quieter",
+   "/keen quieter"
+  ],
+  [
+   "UI011",
+   "impeccable-distill",
+   "/keen distill"
+  ],
+  [
+   "UI012",
+   "impeccable-harden",
+   "/keen harden"
+  ],
+  [
+   "UI013",
+   "impeccable-onboard",
+   "/keen onboard"
+  ],
+  [
+   "UI014",
+   "impeccable-animate",
+   "/motion build"
+  ],
+  [
+   "UI015",
+   "impeccable-colorize",
+   "/keen colour"
+  ],
+  [
+   "UI016",
+   "impeccable-typeset",
+   "/keen type"
+  ],
+  [
+   "UI017",
+   "impeccable-layout",
+   "/keen layout"
+  ],
+  [
+   "UI018",
+   "impeccable-delight",
+   null
+  ],
+  [
+   "UI019",
+   "impeccable-overdrive",
+   null
+  ],
+  [
+   "UI020",
+   "impeccable-clarify",
+   "/keen words"
+  ],
+  [
+   "UI021",
+   "impeccable-adapt",
+   "/keen adapt"
+  ],
+  [
+   "UI022",
+   "impeccable-optimize",
+   "/keen optimize"
+  ],
+  [
+   "UI023",
+   "impeccable-live",
+   "/keen variants"
+  ],
+  [
+   "UI024",
+   "impeccable-generate",
+   "/keen variants"
+  ],
+  [
+   "UI025",
+   "impeccable-hooks-on-off-status",
+   null
+  ],
+  [
+   "UI026",
+   "impeccable-doctor",
+   null
+  ],
+  [
+   "UI027",
+   "impeccable-pin",
+   null
+  ],
+  [
+   "UI106",
+   "design-setup",
+   null
+  ],
+  [
+   "UI032",
+   "dataviz",
+   null
+  ],
+  [
+   "UI051",
+   "interface-design",
+   "/keen shape"
+  ],
+  [
+   "UI052",
+   "interface-design-design-review",
+   "/keen critique"
+  ],
+  [
+   "UI053",
+   "interface-design-design-deslop",
+   "/keen bolder"
+  ],
+  [
+   "UI054",
+   "design-status-audit-extract",
+   "/keen document"
+  ],
+  [
+   "UI074",
+   "web-design-guidelines",
+   "/keen audit"
+  ],
+  [
+   "UI075",
+   "example-skills-frontend-design",
+   "/keen shape"
+  ],
+  [
+   "UI076",
+   "example-skills-theme-factory",
+   "/keen colour"
+  ],
+  [
+   "UI077",
+   "example-skills-canvas-design",
+   null
+  ],
+  [
+   "UI078",
+   "example-skills-brand-guidelines",
+   null
+  ],
+  [
+   "UI079",
+   "example-skills-algorithmic-art",
+   null
+  ],
+  [
+   "UI080",
+   "example-skills-slack-gif-creator",
+   null
+  ],
+  [
+   "UI081",
+   "example-skills-webapp-testing",
+   null
+  ],
+  [
+   "UI082",
+   "example-skills-web-artifacts-builder",
+   null
+  ],
+  [
+   "UI084",
+   "humanizer",
+   "/write"
+  ],
+  [
+   "UI085",
+   "vale-setup",
+   null
+  ],
+  [
+   "UI086",
+   "vale-triage",
+   null
+  ],
+  [
+   "UI087",
+   "vale-fix",
+   null
+  ],
+  [
+   "UI088",
+   "vale-vocab",
+   null
+  ],
+  [
+   "UI089",
+   "vale-ci",
+   null
+  ],
+  [
+   "UI090",
+   "vale",
+   null
+  ],
+  [
+   "UI092",
+   "sepia-sepia",
+   "/write"
+  ],
+  [
+   "UI093",
+   "sepia-sepia-review",
+   "/write"
+  ],
+  [
+   "UI094",
+   "sepia-sepia-refactor",
+   "/write"
+  ],
+  [
+   "UI095",
+   "sepia-sepia-recreate",
+   null
+  ],
+  [
+   "UI096",
+   "sepia-sepia-write",
+   "/write"
+  ],
+  [
+   "UI097",
+   "sepia-sepia-hemingway",
+   "/write"
+  ],
+  [
+   "UI098",
+   "slop-guard",
+   "/write"
+  ],
+  [
+   "UI099",
+   "sg-v",
+   "/write"
   ]
  ]
 }

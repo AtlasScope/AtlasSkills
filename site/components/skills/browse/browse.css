@@ -1,4 +1,4 @@
-/* Skills and kits browsing: /skills and /kits. Owned by the skills-browsing lane (DESIGN-CONTRACT.md).
+/* Skills browsing: /skills. Owned by the skills-browsing lane (DESIGN-CONTRACT.md).
    Same row language as the prompt library (library.css .prows, .rail, .afilter): full-width hairlines,
    a surface fill under the row the pointer is on, a sticky one-line rail, neutral pressed states.
    Tokens only. Hover only on fine pointers; targets reach --tap on coarse ones. */
@@ -9,7 +9,7 @@
 
 /* Agent support: which agents have an install path; a lit LED where an install was tested. */
 .agents { display: grid; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px solid var(--c-line); font-size: var(--type-sm); }
-.agents__h, .kit__label { margin: 0; font-size: var(--type-xs); line-height: var(--lh-xs); font-weight: var(--weight-medium); color: var(--c-fg-3); }
+.agents__h { margin: 0; font-size: var(--type-xs); line-height: var(--lh-xs); font-weight: var(--weight-medium); color: var(--c-fg-3); }
 .agents__list { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; color: var(--c-fg); }
 .agents__list li { display: inline-flex; align-items: center; gap: 7px; font-weight: var(--weight-medium); }
 .agents__key { margin: 0; display: flex; align-items: center; gap: 6px; font-size: var(--type-xs); color: var(--c-fg-3); }
@@ -30,22 +30,7 @@
 .sb__input::-webkit-search-cancel-button { cursor: pointer; }
 .sb__input:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 
-/* Segmented switches, matching the prompt library's area filter: a neutral fill marks the pressed one. */
-.sb__seg { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--c-line); border-radius: var(--radius-md); background: var(--c-surface); }
-.sb__seg button {
-  display: inline-flex; align-items: center; gap: 6px; min-height: var(--control-h-sm); padding: 0 10px;
-  border: 0; border-radius: 8px; background: none; color: var(--c-fg-3);
-  font: var(--weight-medium) var(--type-xs)/1 var(--font-body); white-space: nowrap; cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
-}
-.sb__seg button[aria-pressed="true"] { background: var(--c-fill); color: var(--c-fg); }
-.sb__opts { display: contents; }
-/* The Filters button exists for phones only. */
-.sb__more { display: none; align-items: center; gap: 6px; min-height: var(--control-h); padding: 0 12px; border: 1px solid var(--c-edge); border-radius: var(--radius-md); background: var(--c-surface); box-shadow: var(--shadow-1); color: var(--c-fg); font: var(--weight-medium) var(--type-sm)/1 var(--font-body); cursor: pointer; }
-.sb__more svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
-.sb__more[aria-expanded="true"] { background: var(--c-fill); }
-.sb__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--c-fg); }
-.sb__more:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+
 .sb__n { color: var(--c-fg-3); font: var(--weight-regular) var(--type-micro)/1 var(--font-mono); font-variant-numeric: tabular-nums; }
 
 .sb__count { display: flex; align-items: center; gap: var(--space-3); min-height: 28px; margin: 0; font-size: var(--type-xs); color: var(--c-fg-3); font-variant-numeric: tabular-nums; }
@@ -63,7 +48,7 @@
 .sb__rail a[aria-current] { color: var(--c-fg); background: var(--c-fill); }
 
 .sb__body { min-width: 0; }
-/* A computer: the rail becomes a 200px side list of kits (or authors) beside the groups, sticky under the header.
+/* A computer: the rail becomes a 200px side list of groups beside the groups, sticky under the header.
    The filter bar and the count stay full width above both. */
 @media (min-width: 64rem) {
   .sb { grid-template-columns: 12.5rem minmax(0, 1fr); column-gap: var(--space-10); }
@@ -79,13 +64,12 @@
 .sb__empty { display: grid; gap: 6px; padding: var(--space-10) 0; font-size: var(--type-body); }
 .sb__empty p { margin: 0; }
 
-/* One group: a kit or an author. The heading clears the header and the rail when jumped to. */
+/* One group of commands. The heading clears the header and the rail when jumped to. */
 .sg { display: grid; gap: var(--space-4); scroll-margin-top: calc(var(--header-h) + 64px); }
 .sg__head { display: grid; gap: 6px; }
 .sg__title { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); }
 .sg__title h2 { margin: 0; font: var(--weight-semibold) var(--type-h2)/var(--lh-h2) var(--font-body); letter-spacing: var(--tr-h2); }
-.sg__n, .sg__v { font-size: var(--type-xs); color: var(--c-fg-3); font-variant-numeric: tabular-nums; }
-.sg__v { font-family: var(--font-mono); font-size: var(--type-micro); }
+.sg__n { font-size: var(--type-xs); color: var(--c-fg-3); font-variant-numeric: tabular-nums; }
 .sg__head p { margin: 0; max-width: 68ch; color: var(--c-fg-3); font-size: var(--type-body); line-height: var(--lh-body); text-wrap: pretty; }
 
 /* Skill rows: an index, not a card grid. Name, one line, who wrote it, how it starts, star. */
@@ -106,7 +90,6 @@
 .sk:has(.stretch:focus-visible) { background: var(--c-surface); outline: 2px solid var(--c-focus); outline-offset: -2px; }
 .sk__d { grid-area: d; margin: 0; color: var(--c-fg-2); font-size: var(--type-sm); line-height: var(--lh-sm); text-wrap: pretty; }
 .sk__m { grid-area: m; margin: 0; display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: var(--type-xs); line-height: var(--lh-xs); color: var(--c-fg-3); }
-.sk__own { color: var(--c-fg-2); }
 .sk__start code { font-family: var(--font-mono); font-size: var(--type-micro); font-weight: var(--weight-medium); color: var(--c-fg-2); overflow-wrap: anywhere; }
 .sk__star { grid-area: star; position: relative; z-index: 1; align-self: center; justify-self: end; }
 .sk .star { margin: -6px 0; }
@@ -119,92 +102,19 @@
   .sk::after { left: 0; right: 0; }
   .sb__bar { gap: var(--space-2); }
   .sb__find { flex: 1 1 0; }
-  .sb__more { display: inline-flex; }
-  .sb__opts { display: none; }
-  .sb__opts[data-open] { display: flex; flex-wrap: wrap; gap: var(--space-2); flex-basis: 100%; }
-  .sb__seg { flex: 1 1 auto; }
-  .sb__seg button { flex: 1 1 auto; justify-content: center; padding: 0 8px; }
   .sb__groups { gap: var(--space-10); }
   .sb__rail ul { margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
 }
 @media (pointer: coarse) {
   .sb__input { min-height: var(--tap); font-size: 1rem; } /* 16px stops iOS Safari zooming the page on focus. */
-  .sb__seg button, .sb__rail a, .sb__clear { min-height: var(--tap); }
+  .sb__rail a, .sb__clear { min-height: var(--tap); }
 }
 @media (hover: hover) and (pointer: fine) {
   .sk:has(.stretch:hover) { background: var(--c-surface); }
   .sk:has(.stretch:hover)::after, .sk:has(+ .sk .stretch:hover)::after { border-color: transparent; }
   .sk:has(.stretch:hover) .sk__name a { text-decoration: underline; text-decoration-color: var(--c-line-2); text-underline-offset: 0.2em; }
-  .sb__seg button:not([aria-pressed="true"]):hover, .sb__rail a:hover { color: var(--c-fg); }
+  .sb__rail a:hover { color: var(--c-fg); }
   .sb__input:hover { border-color: var(--c-fg-3); }
-}
-
-/* ---------- Kits ---------- */
-.kits { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--c-line); }
-.kit {
-  position: relative; display: grid; gap: var(--space-4) var(--space-10);
-  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) minmax(0, 21rem); grid-template-areas: "id body start";
-  padding: var(--space-6) var(--space-3); margin-inline: calc(var(--space-3) * -1); border-radius: var(--radius-lg);
-  scroll-margin-top: calc(var(--header-h) + var(--space-4));
-  transition: background-color var(--dur-fast) var(--ease-out);
-}
-.kit::after { content: ""; position: absolute; left: var(--space-3); right: var(--space-3); bottom: 0; border-bottom: 1px solid var(--c-line); pointer-events: none; }
-.kit__id { grid-area: id; display: grid; align-content: start; gap: 6px; }
-.kit__i { font: var(--weight-medium) var(--type-micro)/1 var(--font-mono); color: var(--c-fg-3); font-variant-numeric: tabular-nums; }
-.kit__name { margin: 0; font: var(--weight-semibold) var(--type-h2)/var(--lh-h2) var(--font-body); letter-spacing: var(--tr-h2); overflow-wrap: anywhere; }
-.kit__name a { color: var(--c-fg); text-decoration: none; }
-.kit__name a.stretch::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
-.kit__name a:focus-visible { outline: none; }
-.kit:has(.stretch:focus-visible) { background: var(--c-surface); outline: 2px solid var(--c-focus); outline-offset: -2px; }
-.kit__m { margin: 0; display: flex; align-items: baseline; gap: var(--space-3); font-size: var(--type-xs); color: var(--c-fg-3); font-variant-numeric: tabular-nums; }
-.kit__m span + span { font-family: var(--font-mono); font-size: var(--type-micro); }
-
-.kit__body { grid-area: body; display: grid; align-content: start; gap: var(--space-2); min-width: 0; }
-.kit__line { margin: 0; max-width: 60ch; font-size: var(--type-lead); line-height: var(--lh-lead); color: var(--c-fg-2); text-wrap: pretty; }
-.kit__by { margin: 0; font-size: var(--type-xs); color: var(--c-fg-3); }
-.kit__skills { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; justify-self: start; }
-.kit__skills a {
-  display: inline-flex; align-items: center; min-height: 28px; padding: 0 9px;
-  border: 1px solid var(--c-line); border-radius: var(--radius-sm); background: var(--c-surface);
-  color: var(--c-fg-2); font: var(--weight-medium) var(--type-xs)/1 var(--font-mono); text-decoration: none;
-  transition: border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
-}
-.kit__skills .kit__more { border-style: dashed; color: var(--c-fg-3); }
-
-.kit__start { grid-area: start; position: relative; z-index: 1; display: grid; align-content: start; gap: var(--space-2); }
-.kit__type { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.kit__cmd {
-  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; min-height: var(--control-h-sm); padding: 0 12px;
-  border: 1px solid var(--c-edge); border-radius: var(--radius-sm); background: var(--c-surface); box-shadow: var(--shadow-1);
-  color: var(--c-fg); font: var(--weight-medium) var(--type-code)/var(--lh-code) var(--font-mono); text-align: left; overflow-wrap: anywhere; cursor: pointer;
-  transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
-}
-/* A quiet copy mark on the right; once the command is on the clipboard it becomes the green state dot. */
-.kit__cmd::after { content: ""; flex: none; width: 11px; height: 11px; border: 1.5px solid var(--c-fg-3); border-radius: 3px; box-shadow: 2px -2px 0 -0.5px var(--c-surface), 2px -2px 0 1px var(--c-fg-3); }
-.kit__cmd[data-copied]::after { width: 7px; height: 7px; border: 0; border-radius: 50%; background: var(--c-signal); box-shadow: none; }
-.kit__cmd:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
-
-@media (max-width: 64rem) {
-  .kit { grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); grid-template-areas: "id body" "id start"; }
-}
-@media (max-width: 40rem) {
-  .kit { grid-template-columns: minmax(0, 1fr); grid-template-areas: "id" "body" "start"; gap: var(--space-3); padding: var(--space-6) 0; margin-inline: 0; border-radius: 0; }
-  .kit::after { left: 0; right: 0; }
-  .kit__id { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); align-items: baseline; }
-  .kit__i { grid-row: 1; }
-  .kit__m { grid-column: 2; }
-  .kit__line { font-size: var(--type-body); line-height: var(--lh-body); }
-}
-@media (pointer: coarse) {
-  .kit__cmd, .kit__skills a { min-height: var(--tap); }
-  .kit__skills a { padding: 0 12px; }
-}
-@media (hover: hover) and (pointer: fine) {
-  .kit:has(.kit__name .stretch:hover) { background: var(--c-surface); }
-  .kit:has(.kit__name .stretch:hover)::after, .kit:has(+ .kit .kit__name .stretch:hover)::after { border-color: transparent; }
-  .kit:has(.kit__name .stretch:hover) .kit__name a { text-decoration: underline; text-decoration-color: var(--c-line-2); text-underline-offset: 0.2em; }
-  .kit__skills a:hover { border-color: var(--c-line-2); color: var(--c-fg); }
-  .kit__cmd:hover { border-color: var(--c-fg-3); }
 }
 
 /* Phones: the agent note shrinks to one run of text, so the filter and the first rows reach the first screen.

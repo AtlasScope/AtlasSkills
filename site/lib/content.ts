@@ -14,18 +14,19 @@ export type Prompt = {
   related: string[]; skills: string[];
 };
 export type Skill = {
-  name: string; kit: string; description: string; typedOnly: boolean; bodyMd: string; bodyHtml: string;
-  files: string[]; sourcePath: string; license: string | null; prompts: string[];
-  credit: { author: string; repo: string; url: string; commit: string; license: string; change: string | null } | null;
+  name: string; group: string; description: string; typedOnly: boolean; bodyMd: string; bodyHtml: string;
+  files: string[]; sourcePath: string; prompts: string[];
 };
-export type Kit = { name: string; title: string; description: string; version: string; skills: string[]; readmePath: string };
+// The one plugin every skill ships in, and the groups the site lists its commands under (scripts/catalog.mjs).
+export type Plugin = { name: string; version: string; description: string; readmePath: string };
+export type Group = { id: string; title: string; line: string; skills: string[] };
 export type Area = { slug: string; title: string; sec: string; blurb: string | null; prompts: string[] };
 export type Fix = { slug: string; title: string; scope: "code" | "database"; prompts: string[] };
 export type Section = { id: string; title: string; blurb: string };
 
 const C = data as unknown as {
-  sections: Section[]; areas: Area[]; prompts: Prompt[]; skills: Skill[]; kits: Kit[]; fixes: Fix[];
-  counts: { prompts: number; skills: number; borrowed: number; kits: number };
+  sections: Section[]; areas: Area[]; prompts: Prompt[]; skills: Skill[]; plugin: Plugin; groups: Group[]; fixes: Fix[];
+  counts: { prompts: number; skills: number };
 };
 
 export const sections = C.sections;
@@ -34,32 +35,26 @@ export const prompts = C.prompts;
 // Entries the library replaced keep their page but leave lists, search and the sitemap.
 export const listed = prompts.filter((p) => !p.replacedBy);
 export const skills = C.skills;
-export const kits = C.kits;
+export const plugin = C.plugin;
+export const groups = C.groups;
 export const fixes = C.fixes;
 export const counts = C.counts;
 
 const bySlug = new Map(prompts.map((p) => [p.slug, p]));
 const areaBySlug = new Map(areas.map((a) => [a.slug, a]));
 const skillByName = new Map(skills.map((s) => [s.name, s]));
-const kitByName = new Map(kits.map((k) => [k.name, k]));
+const groupById = new Map(groups.map((g) => [g.id, g]));
 const fixBySlug = new Map(fixes.map((f) => [f.slug, f]));
 
 export const getPrompt = (slug: string) => bySlug.get(slug);
 export const getPromptById = (id: string) => prompts.find((p) => p.id.toLowerCase() === id.toLowerCase());
 export const getArea = (slug: string) => areaBySlug.get(slug);
 export const getSkill = (name: string) => skillByName.get(name);
-export const getKit = (name: string) => kitByName.get(name);
+export const getGroup = (id: string) => groupById.get(id);
+// What a person types to run a skill: /name in Claude Code ($name in Codex).
+export const commandOf = (s: { name: string }) => `/${s.name}`;
 export const getFix = (slug: string) => fixBySlug.get(slug);
 export const sectionOf = (id: string) => sections.find((s) => s.id === id)!;
-
-export const authors = () => {
-  const m = new Map<string, { author: string; url: string; skills: string[] }>();
-  for (const s of skills) if (s.credit) {
-    const a = m.get(s.credit.author) || { author: s.credit.author, url: s.credit.url, skills: [] };
-    a.skills.push(s.name); m.set(s.credit.author, a);
-  }
-  return [...m.values()].sort((a, b) => b.skills.length - a.skills.length);
-};
 
 // The text a person copies from a prompt page; shown in full on the page so the two always match.
 export const copyText = (p: Prompt) => p.payload;
@@ -77,12 +72,8 @@ export const copyLabel = (p: Prompt) => (p.sec === "plan" ? (p.split ? "Copy ste
 export const MODES: Record<string, string> = { read: "Changes nothing", repro: "Adds a test that shows it", change: "Suggests a fix" };
 export const TOPO: Record<string, string> = { single: "One session", split: "Look first, then fix in a new session" };
 
-export function skillInstall(s: Skill) {
-  return {
-    any: `npx skills add AtlasScope/agent-kit --skill ${s.name}`,
-    claude: `claude plugin install ${s.kit}@agent-kit`,
-  };
-}
+// One skill by itself, for any agent that reads skill folders. The whole plugin installs from /install.
+export const skillInstall = (s: Skill) => `npx skills add AtlasScope/agent-kit --skill ${s.name}`;
 
 // Ranked search lives in lib/search.ts so tests can run it on the built content.
 const ranked = makeSearch(listed, skills);

@@ -56,10 +56,14 @@ for (const size of SIZES) {
     await noSideScroll(page, "/prompts");
     assert.equal(await page.locator(".areas .area").count(), data.areas.length);
     for (const a of data.areas) assert.equal(await page.locator(`.areas a[href="/prompts/${a.slug}"]`).count(), 1, a.slug);
-    // The design commands anchor is linked from elsewhere on the site; it must keep working.
-    await page.locator('.rail a[href="#dcmd"]').click();
-    await page.waitForFunction(() => location.hash === "#dcmd");
-    await page.locator('.rail a[href="#dcmd"][aria-current="location"]').waitFor();
+    // The commands anchor is where redirects from removed command pages land; it must keep working.
+    // It sits near the end of the page, so on a tall screen the jump reaches the bottom, where the last section is the
+    // marked one; what matters is that the section is on screen. The rail's mark is checked on an earlier section.
+    await page.locator('.rail a[href="#ecmd"]').click();
+    await page.waitForFunction(() => location.hash === "#ecmd");
+    await page.waitForFunction(() => { const r = document.getElementById("ecmd").getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; });
+    await page.locator('.rail a[href="#inv"]').click();
+    await page.locator('.rail a[href="#inv"][aria-current="location"]').waitFor();
     // At the bottom of the page the last, short section is current.
     const last = data.sections.at(-1).id;
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));

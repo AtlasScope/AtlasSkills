@@ -207,7 +207,7 @@ test("404 says so and links to the library", async () => {
   const res = await page.goto(base + "/no-such-page");
   assert.equal(res.status(), 404);
   await page.getByRole("heading", { name: "Not here" }).waitFor();
-  for (const href of ["/prompts", "/skills", "/kits", "/fix", "/start"]) assert.equal(await page.locator(`.notfound__ways a[href="${href}"]`).count(), 1);
+  for (const href of ["/prompts", "/skills", "/fix", "/start"]) assert.equal(await page.locator(`.notfound__ways a[href="${href}"]`).count(), 1);
   await ctx.close();
 });
 

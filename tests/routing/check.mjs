@@ -39,15 +39,15 @@ if (!jobRoutes.size) fail("No jobs found in Engineer's SKILL.md");
 const methodJobs = [...read("plugin/skills/method/SKILL.md").matchAll(/^\| `([a-z]+)` \|/gm)].map((m) => "/method " + m[1]);
 if (!methodJobs.length) fail("No jobs found in Method's SKILL.md");
 for (const j of methodJobs) jobRoutes.add(j);
-const SPECIAL = new Set(["ask", "none", "say-missing"]);
+const SPECIAL = new Set(["ask", "none"]);
 
+// Every route is something Agent Kit ships: a skill, one of its jobs, a library command, a library ID or a recipe.
+// "/motion fix" is the shipped /motion skill; a command from any other plugin does not resolve.
 const resolves = (r) =>
-  SPECIAL.has(r) || ids.has(r) || shipped.has(r) || keenJob(r) || jobRoutes.has(r) || commands.has(r) || (r.startsWith("recipe:") && recipes.has(r.slice(7)));
-// "/motion fix" is the shipped /motion skill; "/impeccable polish" is an outside plugin.
-const isShipped = (r) => SPECIAL.has(r) || ids.has(r) || shipped.has(r.split(" ")[0]) || r.startsWith("recipe:");
+  SPECIAL.has(r) || ids.has(r) || shipped.has(r) || keenJob(r) || jobRoutes.has(r) || (commands.has(r) && shipped.has(r.split(" ")[0])) || (r.startsWith("recipe:") && recipes.has(r.slice(7)));
 
-const ROUTERS = ["/keen", "/engineer", "/database", "diagnose", "none"];
-const KINDS = ["clear", "ambiguous", "negative", "missing-dep", "cross-kit"];
+const ROUTERS = ["/keen", "/engineer", "/database", "/experience", "none"];
+const KINDS = ["clear", "ambiguous", "negative", "handoff"];
 const seen = new Set();
 for (const c of cases) {
   const at = c.id || JSON.stringify(c).slice(0, 40);
@@ -60,23 +60,19 @@ for (const c of cases) {
   if (c.source !== undefined && c.source !== "observed") fail(`${at}: source, when present, must be "observed"`);
   if (!c.request || !c.context) fail(`${at}: needs a request and a context line`);
   if (c.router.startsWith("/") && !c.request.startsWith(c.router + " ")) fail(`${at}: an explicit router case must start with "${c.router} "`);
-  if (c.router === "none" && /^\/(keen|engineer|database)\b/.test(c.request)) fail(`${at}: a negative case must not type a router`);
+  if (c.router === "none" && /^\/(keen|engineer|database|experience)\b/.test(c.request)) fail(`${at}: a negative case must not type a router`);
   if (!Array.isArray(c.expect) || !c.expect.length) fail(`${at}: expect must list at least one acceptable route`);
-  for (const k of ["expect", "without", "disallowed"]) {
+  if (c.without !== undefined) fail(`${at}: "without" is gone: nothing a case names needs another plugin`);
+  for (const k of ["expect", "disallowed"]) {
     for (const r of c[k] || []) if (!resolves(r)) fail(`${at}: ${k} route ${r} is not a shipped skill, library command, library ID or recipe`);
   }
   const both = (c.expect || []).filter((r) => (c.disallowed || []).includes(r));
   if (both.length) fail(`${at}: ${both.join(", ")} is both expected and disallowed`);
-  // A case whose first pick comes from an outside plugin must say what happens without it.
-  if (!isShipped(c.expect[0])) {
-    if (!c.without?.length) fail(`${at}: ${c.expect[0]} is not shipped here, so the case needs a "without" route`);
-    for (const r of c.without || []) if (!isShipped(r)) fail(`${at}: fallback ${r} is not shipped here either`);
-  }
   // Every command waits to be typed.
   if (c.kind === "negative") {
     for (const r of c.disallowed || []) {
       const name = r.slice(1);
-      if (!["keen", "engineer", "database"].includes(name)) continue;
+      if (!shipped.has("/" + name)) continue;
       const base = "plugin";
       const skill = read(`${base}/skills/${name}/SKILL.md`);
       if (!/^disable-model-invocation: true$/m.test(skill)) fail(`${at}: ${r} can start on its own (no disable-model-invocation)`);

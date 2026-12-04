@@ -321,7 +321,7 @@ export function Search() {
           <SearchIcon />
           <input ref={input} className="cmdk__input" type="search" enterKeyHint="go" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false}
             value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey}
-            placeholder="Search prompts, skills, kits and fixes" aria-label="Search the library"
+            placeholder="Search prompts, skills and fixes" aria-label="Search the library"
             role="combobox" aria-expanded={items.length > 0} aria-controls="search-results" aria-autocomplete="list"
             aria-activedescendant={active ? optId(active) : undefined} aria-describedby="cmdk-keys" />
           <button type="button" className="cmdk__cancel" onClick={hide}>Cancel</button>
@@ -344,7 +344,7 @@ export function Search() {
                     onPointerMove={() => { const i = items.indexOf(e); if (i !== cur) setCur(i); }}
                     onClick={(ev) => { if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) { remember(e); return; } ev.preventDefault(); go(e); }}>
                     <span className="cmdk__dot" aria-hidden="true" />
-                    <span className="cmdk__t" translate={e.kind === "skill" || e.kind === "kit" ? "no" : undefined}><Marked text={e.title} q={term} /></span>
+                    <span className="cmdk__t" translate={e.kind === "skill" ? "no" : undefined}><Marked text={e.title} q={term} /></span>
                     <span className="cmdk__k">{e.kind === "prompt" && e.meta ? e.meta.split(" · ")[0] : KIND_LABEL[e.kind]}</span>
                     {e.summary && <span className="cmdk__d">{e.summary}</span>}
                   </a>
@@ -355,7 +355,7 @@ export function Search() {
             {!loading && term && !items.length && (
               <div className="cmdk__note">
                 <p>Nothing matches “{term}”{scope !== "all" ? ` in ${SCOPES.find(([s]) => s === scope)![1]}` : ""}.</p>
-                {status === "error" && <p>Only prompts and skills can be searched right now; kits, fixes and guides didn’t load.</p>}
+                {status === "error" && <p>Only prompts and skills can be searched right now; fixes and guides didn’t load.</p>}
                 {scoped
                   ? <button type="button" className="cmdk__link" onClick={() => { setScope("all"); input.current?.focus(); }}>Search everything instead</button>
                   : <p>Describe the symptom in plain words, or <a className="cmdk__link" href="/fix" onClick={(ev) => { ev.preventDefault(); hide(); router.push("/fix"); }}>pick it from Fix a problem</a>.</p>}
@@ -366,7 +366,7 @@ export function Search() {
           {active && (
             <aside className="cmdk__preview" aria-label="Preview" data-sec={active.sec}>
               <p className="cmdk__meta"><span className="cmdk__dot" aria-hidden="true" data-kind={active.kind} />{active.meta}</p>
-              <h2 className="cmdk__ph" translate={active.kind === "skill" || active.kind === "kit" ? "no" : undefined}>{active.title}</h2>
+              <h2 className="cmdk__ph" translate={active.kind === "skill" ? "no" : undefined}>{active.title}</h2>
               {active.summary && <p className="cmdk__ps">{active.summary}</p>}
               {active.copy && typeof shown?.text === "string" && <pre className="cmdk__payload" data-long={shown.text.length > 360 || undefined} aria-label={`${active.copy.label.replace(/^Copy /, "")} text`}>{shown.text}</pre>}
               {active.copy && !shown && waiting && <p className="cmdk__ps">Loading the text…</p>}
@@ -397,7 +397,7 @@ export function Search() {
         <SearchIcon />
         <button type="button" className="search__trigger" aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K /"
           onClick={show} onPointerEnter={warm} onFocus={warm}>
-          <span>Search prompts, skills, kits and fixes</span>
+          <span>Search prompts, skills and fixes</span>
         </button>
         <kbd className="kbd" aria-hidden="true">{mounted ? `${mod === "⌘" ? "⌘" : "Ctrl "}K` : "/"}</kbd>
       </div>

@@ -4,7 +4,7 @@
 //                        a browser or the side browser in Codex or Cursor
 //   prompt-library.md    the same entries, by area, as a plain cheat sheet you can search in an editor
 //   inventory.csv        optional, untracked inventory of the current source (--inventory)
-// It also reads Keen's job list from kits/design-kit (see KEEN below). Every item's copy text comes from
+// It also reads Keen's job list from plugin/skills/keen (see KEEN below). Every item's copy text comes from
 // copy.mjs, the same code the website uses, and is written into the page's data as `payload`.
 //
 // Usage: node library/build.mjs [--overlay <private.json>] [--out <dir>] [--inventory]
@@ -133,7 +133,7 @@ function buildLibrary(args) {
   const data = JSON.stringify(page).replace(/</g, "\\u003c");
   const html = `<!doctype html>\n<html lang="en">\n${template.replace("__LIBRARY_DATA__", () => data)}</html>\n`;
 
-  // The cheat sheet follows the page: one section per area, then Other tools.
+  // The cheat sheet follows the page: one section per area, then the prompts outside them.
   const byId = new Map(lib.entries.map((e) => [e.id, e]));
   const md = ["# Prompt Library", "", `Prompts and commands for coding agents, by area. Open prompt-library.html to search and copy.`, ""];
   const mdEntry = (e) => {
@@ -155,25 +155,21 @@ function buildLibrary(args) {
   }
   const others = lib.entries.filter((e) => !placed.has(e.id) && !(lib.notShown || {})[e.id]);
   if (others.length) {
-    md.push("## Other tools", "", "Commands written by other people. Each names the Agent Kit job that now does the same work, where there is one.", "");
-    for (const e of others) {
-      mdEntry(e);
-      const c = (lib.closest || {})[e.id];
-      if (c) md.push(`Agent Kit job: \`${c}\``, "");
-    }
+    md.push("## More prompts", "", "Prompts that sit outside the areas above.", "");
+    for (const e of others) mdEntry(e);
   }
 
   // Optional inspection output; never a release input or a second source of editorial truth.
   if (args.includes("--inventory")) {
     const MODE_LABEL = { read: "Report only", repro: "Adds a test that shows it", change: "Suggests a fix" };
     const csv = (v) => (/[",\n]/.test(String(v ?? "")) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? ""));
-    const inv = [["id", "section", "family", "title", "changes", "needs", "source", "purpose", "you_get", "replaced_by", "closest_job", "reviewed"]];
+    const inv = [["id", "section", "family", "title", "changes", "needs", "source", "purpose", "you_get", "replaced_by", "reviewed"]];
     for (const e of lib.entries) {
       const changes = e.mode ? (e.iso ? "Tests on a copy" : MODE_LABEL[e.mode]) : e.dmode;
       const stepCmds = [...new Set((e.steps || []).map(([c]) => c.split(/\s/)[0]))];
       const flowTools = [...new Set((e.flow || []).flatMap(([, ids]) => ids).map(id => byId.get(id)?.tools).filter(Boolean))].join(" | ");
       const needs = e.tools || flowTools || (stepCmds.length ? "Installed: " + stepCmds.join(", ") : e.cmd ? "Installed: " + e.cmd.split(/\s/)[0] : "nothing");
-      inv.push([e.id, e.sec, e.group, e.t, changes, needs, e.badge ? `${e.group} (${e.badge})` : e.src || "Agent Kit", e.why || e.use || "", e.ev || e.best || "", lib.notShown?.[e.id] || "", lib.closest?.[e.id] || "", e.reviewed || ""]);
+      inv.push([e.id, e.sec, e.group, e.t, changes, needs, e.badge ? `${e.group} (${e.badge})` : e.src || "Agent Kit", e.why || e.use || "", e.ev || e.best || "", lib.notShown?.[e.id] || "", e.reviewed || ""]);
     }
     fs.mkdirSync(outDir, { recursive: true });
     fs.writeFileSync(path.join(outDir, "inventory.csv"), inv.map(r => r.map(csv).join(",")).join("\n") + "\n");

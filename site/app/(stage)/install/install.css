@@ -316,7 +316,6 @@ html:not([data-os="mac"], [data-os="linux"]) .inst__keys [data-os="other"], html
 .inst__kitline { font-size: 0.8125rem; line-height: 1.5; color: var(--t2); text-wrap: pretty; }
 .inst__kittype { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; }
 .inst__kittype code { padding: 2px 6px; border: 1px solid var(--line); border-radius: 5px; font: 400 0.6875rem/1.4 var(--font-mono); color: var(--t2); }
-.inst__kitall > a { display: flex !important; align-items: center; justify-content: center; gap: 6px; font: 550 .875rem/1 var(--font-body); color: var(--t2) !important; }
 .inst__by { margin: 14px 4px 0; font-size: 0.75rem; line-height: 1.7; color: var(--t3); text-wrap: pretty; }
 .inst__by a { color: var(--t2); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: .2em; }
 
@@ -350,7 +349,6 @@ html:not([data-os="mac"], [data-os="linux"]) .inst__keys [data-os="other"], html
   .inst__kits ul { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 10px; padding: 0 10px 4px; scrollbar-width: none; overscroll-behavior-x: contain; }
   .inst__kits ul::-webkit-scrollbar { display: none; }
   .inst__kits li { flex: 0 0 78%; scroll-snap-align: start; }
-  .inst__kitall { flex-basis: 40% !important; }
   .inst__by, .inst__kitnote { margin-inline: 14px; }
 }
 /* Large screens: a wider column and larger type. */

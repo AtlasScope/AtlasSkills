@@ -22,7 +22,6 @@ const PLACES = [
   { href: "/start", title: "Start", icon: "start" },
   { href: "/prompts", title: "Prompts", icon: "prompts" },
   { href: "/skills", title: "Skills", icon: "skills" },
-  { href: "/kits", title: "Kits", icon: "kits" },
   { href: "/fix", title: "Fix a problem", icon: "fix" },
 ];
 

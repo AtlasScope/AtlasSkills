@@ -1,17 +1,15 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { getPrompt, getPromptById, getSkill, copyText, copyLabel, whatOf, whenOf, type Prompt, type Skill } from "@/lib/content";
+import { getPrompt, getPromptById, getSkill, getGroup, copyText, copyLabel, whatOf, whenOf, type Prompt, type Skill } from "@/lib/content";
 import { CHANGES, type Start } from "@/lib/starts";
 import { skillLead } from "@/lib/search";
-import { KITS } from "@/lib/site";
 import { CopyButton } from "./CopyButton";
 import { Star } from "./Star";
 import { modeOf, marksChange } from "./prompts/browse/mode";
 
-// A kit named in a Requires line links to that kit's page, where its install command is.
-const KIT_NAME = new RegExp(`\\b(${KITS.join("|")})\\b`);
-const withKitLinks = (text: string) =>
-  text.split(KIT_NAME).map((part, i) => (i % 2 ? <Link key={i} href={`/kits/${part}`}>{part}</Link> : part));
+// "Agent Kit installed" in a Requires line links to the install page.
+const withInstallLink = (text: string) =>
+  text.split(/\b(Agent Kit)(?= installed)/).map((part, i) => (i % 2 ? <Link key={i} href="/install">{part}</Link> : part));
 
 
 // Row titles are h3 by default; pass `as="h4"` when rows sit under h3 group headings (collections).
@@ -37,7 +35,6 @@ export function PromptRow({ p, n, best, action, as: H = "h3" }: { p: Prompt; n?:
       <p className="prow__m">
         {best && <span className="best">Best first</span>}
         {p.fresh && <span className="best">New</span>}
-        {p.sec === "dcmd" && <span>By {p.group}</span>}
         {mode && <span className={marksChange(p) ? "warn" : undefined}>{mode}</span>}
       </p>
       <div className="prow__a">
@@ -71,17 +68,17 @@ export function PromptCards({ slugs, rank }: { slugs: string[]; rank?: boolean }
 
 // A skill's line on a card: its person-facing lead (skillLead skips trigger rules), cut at a dash or semicolon so a
 // row stays short without stopping mid-thought.
-export const skillLine = (sk: { description: string; kit: string }) => {
+export const skillLine = (sk: { description: string }) => {
   const s = skillLead(sk);
   const cut = s.search(/\s[—–-]\s|;\s/);
   return cut > 20 ? s.slice(0, cut).replace(/[,:]$/, "") + "." : s;
 };
 
-// One skill row: name and Star, kit and author, then one line on what it does. `action` adds one control
+// One skill row: name and Star, its group, then one line on what it does. `action` adds one control
 // after Star (for example Remove, in collections). Put rows in SkillCards, or in a <ul className="srows"> of <li>s.
-export function SkillRow({ s, kit = true, action, as: H = "h3" }: { s: Skill; kit?: boolean; action?: ReactNode; as?: RowHeading }) {
+export function SkillRow({ s, group = true, action, as: H = "h3" }: { s: Skill; group?: boolean; action?: ReactNode; as?: RowHeading }) {
   return (
-    <article className={action ? "srow srow--action" : "srow"} data-kit={s.kit}>
+    <article className={action ? "srow srow--action" : "srow"} data-group={s.group}>
       <div className="srow__top">
         <H className="srow__t"><Link className="stretch" href={`/skills/${s.name}`} translate="no">{s.name}</Link></H>
         <div className="srow__a">
@@ -89,19 +86,19 @@ export function SkillRow({ s, kit = true, action, as: H = "h3" }: { s: Skill; ki
           {action}
         </div>
       </div>
-      <p className="srow__m">{kit && <span>{s.kit}</span>}<span>{s.credit ? `By ${s.credit.author}` : "By Agent Kit"}</span></p>
+      {group && <p className="srow__m"><span>{getGroup(s.group)!.title}</span></p>}
       <p className="srow__d">{skillLine(s)}</p>
     </article>
   );
 }
 
-// Skills as rows, on the skills index, kit, Fix, prompt and collection pages. `action` gives each row its trailing
+// Skills as rows, on the Fix, prompt and collection pages. `action` gives each row its trailing
 // control.
-export function SkillCards({ names, kit = true, action, as }: { names: string[]; kit?: boolean; action?: (s: Skill) => ReactNode; as?: RowHeading }) {
+export function SkillCards({ names, group = true, action, as }: { names: string[]; group?: boolean; action?: (s: Skill) => ReactNode; as?: RowHeading }) {
   const list = names.map((n) => getSkill(n)).filter((s): s is Skill => Boolean(s));
   return (
     <ul className="srows">
-      {list.map((s) => <li key={s.name}><SkillRow s={s} kit={kit} action={action?.(s)} as={as} /></li>)}
+      {list.map((s) => <li key={s.name}><SkillRow s={s} group={group} action={action?.(s)} as={as} /></li>)}
     </ul>
   );
 }
@@ -121,7 +118,7 @@ export function StartCard({ s }: { s: Start }) {
         <p className={cmd ? "scard__pick scard__pick--cmd" : "scard__pick"}><Link href={`/prompts/${p.slug}`} translate={cmd ? "no" : undefined}>{p.t}</Link></p>
         <p className="scard__when">{s.useWhen}</p>
         <p className="scard__needs">
-          <span>Requires {withKitLinks(s.requires.replace(/\.$/, ""))}</span>
+          <span>Requires {withInstallLink(s.requires.replace(/\.$/, ""))}</span>
           {edits ? <span className="warn">Changes code: run it on a branch or a copy, never straight on production</span> : <span>{modeOf(p) || CHANGES[s.changes]}</span>}
         </p>
       </div>

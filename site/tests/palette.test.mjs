@@ -1,6 +1,6 @@
 // Command palette logic: scope filters, title highlighting and the Recent list. The palette ranks with the same
 // rank() as /api/search, so the plain and vague benchmarks in search.test.mjs hold for it too; this file checks
-// that adding kits, fixes and pages to the documents doesn't push the right prompt or skill out of reach.
+// that adding fixes and pages to the documents doesn't push the right prompt or skill out of reach.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -11,9 +11,7 @@ const data = JSON.parse(fs.readFileSync(new URL("../content/generated.json", imp
 const lc = (...xs) => xs.flat(2).filter(Boolean).join(" ").toLowerCase();
 const page = (ref, title, aka = "") => ({ kind: "page", ref, title, summary: "", href: `/${ref}`, meta: "Page", fields: [[ref, 60], [lc(title), 40], [lc(aka), 25], ["", 10]] });
 const entries = [
-  page("install", "Install Agent Kit", "setup add plugin marketplace"), page("fix", "Fix a problem", "symptom broken debug"), page("kits", "Kits", "plugins bundles"),
-  ...data.kits.map((k) => ({ kind: "kit", ref: k.name, title: k.title, summary: k.description, href: `/kits/${k.name}`, meta: "Kit",
-    fields: [[k.name, 60], [lc(k.name.replace(/-/g, " ")), 40], ["kit plugin", 25], [lc(k.description), 10], [lc(k.skills), 3]] })),
+  page("install", "Install Agent Kit", "setup add plugin marketplace"), page("fix", "Fix a problem", "symptom broken debug"), page("skills", "Skills", "library browse all commands plugin kits"),
   ...data.fixes.map((f) => ({ kind: "fix", ref: f.slug, title: f.title, summary: "", href: `/fix/${f.slug}`, meta: "Fix",
     fields: [[f.slug, 60], [lc(f.title), 40], [f.scope === "database" ? "database postgresql postgres" : "app", 25], ["fix problem symptom", 3]] })),
   ...data.prompts.filter((p) => !p.replacedBy).map((p) => ({ ...promptDoc(p), href: `/prompts/${p.slug}`, meta: "" })),
@@ -30,8 +28,8 @@ test("the benchmark still finds a right answer among the first five palette resu
   assert.deepEqual(misses, []);
 });
 
-test("names of pages and kits land on them", () => {
-  for (const [q, want] of [["install", "page:install"], ["kits", "page:kits"], ["design kit", "kit:design-kit"], ["motion-kit", "kit:motion-kit"], ["/studio", "studio"], ["method", "s:method"]]) {
+test("names of pages, commands and skills land on them", () => {
+  for (const [q, want] of [["install", "page:install"], ["skills", "page:skills"], ["kits", "page:skills"], ["/studio", "studio"], ["method", "s:method"]]) {
     assert.equal(key(find(entries, q, "all", 1)[0]), want, q);
   }
 });
@@ -42,7 +40,7 @@ test("a fix page is found by its symptom", () => {
 });
 
 test("scopes keep to their kinds", () => {
-  for (const [scope, kinds] of [["prompt", ["prompt", "area"]], ["skill", ["skill"]], ["kit", ["kit"]], ["fix", ["fix"]]]) {
+  for (const [scope, kinds] of [["prompt", ["prompt", "area"]], ["skill", ["skill"]], ["fix", ["fix"]]]) {
     const r = find(entries, "design", scope);
     assert.ok(r.every((e) => kinds.includes(e.kind)), scope);
   }

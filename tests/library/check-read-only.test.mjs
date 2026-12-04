@@ -9,9 +9,8 @@ import { fileURLToPath } from "node:url";
 import { generatedOutputs } from "../../library/build.mjs";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const design = "plugin/skills";
-const engineering = "plugin/skills";
-const working = "plugin/skills";
+const skills = "plugin/skills";
+const engineering = skills;
 const refs = [
   `${engineering}/engineer/references/start-here.md`,
   `${engineering}/engineer/references/investigations.md`,
@@ -27,10 +26,9 @@ test("library verifier is read-only on stale outputs, missing files and generato
   const dir = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "check-ro-"));
   try {
     // Copy the generator inputs and generated outputs, not the entire plugin/fixture collection.
-    for (const p of ["library", "scripts",
-      `${design}/keen/SKILL.md`, `${design}/keen/jobs`,
-      `${engineering}/engineer/SKILL.md`, `${engineering}/engineer/references`, `${engineering}/database/references`,
-      `${working}/method/SKILL.md`]) {
+    // Every skill's SKILL.md goes too: the verifier checks each library command against the skills that ship.
+    for (const p of ["library", "scripts", `${skills}/keen/jobs`, `${engineering}/engineer/references`, `${engineering}/database/references`,
+      ...fs.readdirSync(path.join(repo, skills)).map((s) => `${skills}/${s}/SKILL.md`).filter((f) => fs.existsSync(path.join(repo, f)))]) {
       const target = path.join(dir, p);
       fs.mkdirSync(path.dirname(target), { recursive: true });
       fs.cpSync(path.join(repo, p), target, { recursive: true });
@@ -45,7 +43,7 @@ test("library verifier is read-only on stale outputs, missing files and generato
     const build = run(dir, "library/build.mjs", "--inventory");
     assert.equal(build.status, 0, build.stderr);
     const csv = fs.readFileSync(inventory, "utf8");
-    assert.match(csv, /^id,section,family,title,changes,needs,source,purpose,you_get,replaced_by,closest_job,reviewed\n/);
+    assert.match(csv, /^id,section,family,title,changes,needs,source,purpose,you_get,replaced_by,reviewed\n/);
     assert.ok(csv.includes("A01,"));
     fs.rmSync(inventory);
     const noInventory = run(dir, "library/check.mjs");

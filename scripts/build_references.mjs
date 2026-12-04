@@ -17,16 +17,15 @@ const inv = L.entries.filter((e) => e.sec === "inv");
 const INV = new Set(inv.map((e) => e.id));
 const think = L.entries.filter((e) => e.sec === "think");
 const cmds = L.entries.filter((e) => e.sec === "ecmd");
-// Working-style commands ship in their own kit; the router does not pick them.
+// Commands the person types for themselves; the router does not pick them.
 const ELSEWHERE = ["/harsh-review", "/viewport-proof", "/recommend"];
-// Settings commands are typed by the person, never picked by the router.
-const NOT_PICKED = ["/engineering-setup"];
-// Each command group as the router sees it.
+// Each command group as the router sees it. Every command ships in the same plugin as /engineer and runs only when typed.
 const PACK = {
-  "Engineering kit": ["Engineering kit", "This plugin's other commands. Each runs only when typed; the person can choose automatic start for `/database`, never for `/shipshape`."],
-  "Trail of Bits": ["Trail of Bits", "Security plugins from trailofbits/skills, installed one at a time (see the README). Some run multi-agent workflows, which cost more than a single pass."],
-  "Experience architecture": ["Experience architecture", "The experience-architecture plugin in AtlasScope/agent-kit (separate install, see its README): how an app's pages, navigation, URLs and state serve its users. Diagnose and Rethink can start on their own when the topic comes up; all three are read-only until the owner picks a change."],
-  "Other commands that help": ["Built in and nearby", "Claude Code commands, the ci-optimizer plugin, and `/ceo` and `/method` from the working-style plugin in AtlasScope/agent-kit (separate install)."],
+  "Engineering": ["Engineering", "Agent Kit's other engineering commands."],
+  "Product": ["Product", "How an app's pages, navigation, URLs and state serve its users, and whether people start, come back and pay. The `/experience` jobs are read-only until the owner picks a change."],
+  "Design": ["Design", "Agent Kit's design commands that an engineering request can lead to."],
+  "Writing": ["Writing", "Prose that needs checking, tightening or rewriting."],
+  "Working methods": ["Working methods", "How the agent explains, and working methods from a plan interview to a retrospective."],
 };
 const cell = (s) => String(s).replace(/\|/g, "/").replace(/\n/g, " ");
 const ids = (a) => a.map((x) => `\`${x}\``).join(", ");
@@ -35,16 +34,16 @@ const head = "Generated from `library/library.json` by `scripts/build_references
 let s = "# Start here\n\n" + head;
 s += "\n## Symptoms\n\nWhat the user says, mapped to the investigations that usually explain it, best first.\n\n| Symptom | Investigations |\n|---|---|\n";
 for (const [sym, list] of L.symptoms) s += `| ${cell(sym)} | ${ids(list.filter((id) => INV.has(id)))} |\n`;
-s += "\n## Skills\n\nEvery skill the router may pick, what it does, and the investigations it can run or follow up. Check it is installed before picking it.\n";
+s += "\n## Skills\n\nEvery skill the router may pick, what it does, and the investigations it can run or follow up. Every one ships with Agent Kit.\n";
 for (const [group, [name, desc]] of Object.entries(PACK)) {
-  const rows = cmds.filter((e) => e.group === group && !ELSEWHERE.includes(e.cmd) && !NOT_PICKED.includes(e.cmd) && e.cmd !== "/engineer");
+  const rows = cmds.filter((e) => e.group === group && !ELSEWHERE.includes(e.cmd) && e.cmd !== "/engineer");
   if (!rows.length) continue;
   s += `\n### ${name}\n\n${desc}\n\n| Command | What it does | Covers |\n|---|---|---|\n`;
   for (const e of rows) s += `| \`${e.cmd}\` | ${cell(e.why)} | ${ids((e.rel || []).filter((id) => INV.has(id)))} |\n`;
 }
 for (const e of cmds) if (!PACK[e.group]) throw new Error(`${e.id} is in group "${e.group}", which the router does not know`);
 s += "\n## Thinking prompts\n\nShort prompts that change how an agent works on any task. Paste as written.\n";
-for (const t of think) s += `\n### ${t.id} ${t.t}\n\n${t.use.replace(/\s*\/pre-compact does the full version\.?/, "")}\n\n\`\`\`text\n${t.p}\n\`\`\`\n`;
+for (const t of think) s += `\n### ${t.id} ${t.t}\n\n${t.use}\n\n\`\`\`text\n${t.p}\n\`\`\`\n`;
 s += "\n## Wrapping an investigation prompt\n\nAn investigation prompt is sent as: the prompt, one mode line, the separate-database line when the investigation is marked `iso`, an optional scope line, then the footer.\n\nModes:\n\n";
 for (const [k, [label, text]] of Object.entries(L.composer.mode)) s += `- \`${k}\` (${label}): ${text}\n`;
 s += `\nSeparate database (\`iso\`): ${L.composer.iso}\n`;

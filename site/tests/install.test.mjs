@@ -11,11 +11,12 @@ test("every agent has at least one step and a way to check it worked", () => {
   }
 });
 
-test("the plugin agents install every kit in the catalog", async () => {
-  const { kits } = (await import("node:module")).createRequire(import.meta.url)("../content/generated.json");
+test("the plugin agents install the one plugin by the name in its manifest", async () => {
+  const { plugin } = (await import("node:module")).createRequire(import.meta.url)("../content/generated.json");
   for (const id of ["claude", "codex"]) {
     const a = AGENTS.find((x) => x.id === id);
-    for (const k of kits) assert.ok(a.steps.some((s) => s.endsWith(` ${k.name}@agent-kit`)), `${a.label} does not install ${k.name}`);
+    assert.equal(a.steps.length, 2, `${a.label}: register the catalog, then install`);
+    assert.ok(a.steps[1].endsWith(` ${plugin.name}@agent-kit`), `${a.label} does not install ${plugin.name}`);
   }
 });
 

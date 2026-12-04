@@ -22,59 +22,36 @@ What the user says, mapped to the investigations that usually explain it, best f
 
 ## Skills
 
-Every skill the router may pick, what it does, and the investigations it can run or follow up. Check it is installed before picking it.
+Every skill the router may pick, what it does, and the investigations it can run or follow up. Every one ships with Agent Kit.
 
-### Engineering kit
+### Engineering
 
-This plugin's other commands. Each runs only when typed; the person can choose automatic start for `/database`, never for `/shipshape`.
+Agent Kit's other engineering commands.
 
 | Command | What it does | Covers |
 |---|---|---|
 | `/database` | Describe a PostgreSQL problem in plain words and it picks one database prompt from this library, says why, and runs it read-only when it can reach the code and database. In Codex it's $database. |  |
 | `/shipshape` | Gets a change out safely and checks a project's health. Picks one of five jobs from what you say: say whether a change is ready to ship, write the commit and pull request honestly, confirm a release is live and working, undo a release, or check what has piled up in branches, CI, dependencies and history. Every finding comes from one of its scripts or a check it ran, and nothing is pushed, merged, deployed or deleted without your go. | `I02`, `G02`, `I03`, `T04` |
 
-### Trail of Bits
+### Product
 
-Security plugins from trailofbits/skills, installed one at a time (see the README). Some run multi-agent workflows, which cost more than a single pass.
-
-| Command | What it does | Covers |
-|---|---|---|
-| `/insecure-defaults:audit` | Finds unsafe defaults: fallback secrets, default passwords, switches that let everything through when they fail, weak encryption, loose access rules and debug details leaking out. | `T05`, `S06`, `R02` |
-| `/supply-chain-risk-auditor` | Checks your direct dependencies and the ones in the lockfile for security warnings, abandoned projects and risky publishers. | `T04`, `I06` |
-| `/agentic-actions-auditor` | Checks GitHub Actions that run Claude, Codex or Gemini for exposed tokens and prompt injection (hidden instructions in issues and PRs that the AI might follow). | `T04` |
-| `/differential-review:diff-review` | Security review of a set of code changes, using git history and counting how many callers each change could affect. | `T03`, `G02` |
-| `/sharp-edges` | Finds APIs that are easy to misuse and configuration options that are dangerous. | `T05` |
-| `/variant-analysis` | After one bug is found, hunts for the other places with the same root cause. |  |
-| `/property-based-testing` | Writes and reviews property tests (tests that throw many generated inputs at a rule) with fast-check or Hypothesis. | `R03`, `R04`, `T02` |
-| `/dimensional-analysis` | Finds bugs from mixed-up units and decimal scaling by labeling each value with its unit. | `G05`, `D02` |
-| `/spec-to-code-compliance` | Checks code against the document that specifies it, one requirement at a time. | `D01`, `D02`, `A02` |
-| `/audit-context-building` | Reads code one function at a time and records what each one assumes, before any bug hunt starts. | `T03`, `A04`, `A07` |
-| `/goal-prompt` | Drafts /goal commands with a checkable finish line and limits on when to stop. |  |
-
-### Experience architecture
-
-The experience-architecture plugin in AtlasScope/agent-kit (separate install, see its README): how an app's pages, navigation, URLs and state serve its users. Diagnose and Rethink can start on their own when the topic comes up; all three are read-only until the owner picks a change.
+How an app's pages, navigation, URLs and state serve its users, and whether people start, come back and pay. The `/experience` jobs are read-only until the owner picks a change.
 
 | Command | What it does | Covers |
 |---|---|---|
-| `/experience-architecture:diagnose` | Start here for any complaint about navigation, the Back button, filters, shared links or too many pages. Finds the causes, says whether the page structure is the problem, and checks its own file references before reporting. It counts from the source how many clicks each page is from the start, which pages nothing links to, and where one page goes by two names. | `A08`, `R07`, `A01` |
-| `/experience-architecture:rethink` | For questions like whether a page should exist, where a feature belongs, or whether to add a tab. Gives a recommendation, and for a real structural problem two or three options with a clickable prototype and a move-over plan that keeps old links working. It measures today's structure first, so each option is compared with real counts of clicks, steps and form fields. | `A08`, `A05` |
-| `/experience-architecture:verify` | Proves behaviour in a browser and saves the user journeys as a repeat check that ends PASS, FAIL or EXPLORATORY. After a restructure it also compares the map before and after: pages that lost their way in, moved further away or were renamed. Typed values and secrets stay out of the logs. | `R07`, `T01`, `G06` |
-| `/experience-architecture:walkthrough` | Uses the running app the way a newcomer would, then says what the product is for, what to keep and the most valuable change to make. Changes no code. |  |
+| `/experience diagnose` | Start here for any complaint about navigation, the Back button, filters, shared links or too many pages. Finds the causes, says whether the page structure is the problem, and checks its own file references before reporting. It counts from the source how many clicks each page is from the start, which pages nothing links to, and where one page goes by two names. | `A08`, `R07`, `A01` |
+| `/experience rethink` | For questions like whether a page should exist, where a feature belongs, or whether to add a tab. Gives a recommendation, and for a real structural problem two or three options with a clickable prototype and a move-over plan that keeps old links working. It measures today's structure first, so each option is compared with real counts of clicks, steps and form fields. | `A08`, `A05` |
+| `/experience verify` | Proves behaviour in a browser and saves the user journeys as a repeat check that ends PASS, FAIL or EXPLORATORY. After a restructure it also compares the map before and after: pages that lost their way in, moved further away or were renamed. Typed values and secrets stay out of the logs. | `R07`, `T01`, `G06` |
+| `/experience walkthrough` | Uses the running app the way a newcomer would, then says what the product is for, what to keep and the most valuable change to make. Changes no code. |  |
 | `/traction` | Works on whether people start using a product, reach its value, come back and pay. Picks one of six jobs from what you say: find where people are lost, fix onboarding, work on retention, improve a landing or pricing page, sharpen who it is for, or decide what to build next with a cheap test. Every number comes from one of its scripts or from you, and deceptive patterns are cut even when they convert. | `X01` |
 
-### Built in and nearby
+### Working methods
 
-Claude Code commands, the ci-optimizer plugin, and `/ceo` and `/method` from the working-style plugin in AtlasScope/agent-kit (separate install).
+How the agent explains, and working methods from a plan interview to a retrospective.
 
 | Command | What it does | Covers |
 |---|---|---|
 | `/ceo` | Explains the status of the work, a system or a problem in plain English for someone who doesn't read code. Explains without deciding. |  |
-| `/code-review` | Checks a set of changes or a PR for bugs, at an effort level you pick. Run it at high or above before marking a PR ready. | `D06` |
-| `/security-review` | Security review of the not-yet-merged changes on the current branch. | `T03`, `G03` |
-| `/simplify` | Looks over changed code for things to reuse or simplify, and makes the fixes. | `A03` |
-| `/ci-optimizer:ci-check` | Checks CI workflow files (the automatic build and test runs) for speed, cost and safety problems. | `I03`, `T04` |
-| `/ci-optimizer:ci-timings` | Finds the slowest jobs and steps, and flaky tests (ones that pass and fail at random), from recent CI runs. | `I03` |
 | `/method` | Runs one of seven working methods, picked from what you say: pressure-test a plan by interview, write a questionnaire for someone else, research a question against primary sources, run a retro on a session that went badly, say the last message again more plainly, walk you through steps only you can do, or write a document agents read. | `A01`, `A02`, `D05`, `G01` |
 
 ## Thinking prompts
