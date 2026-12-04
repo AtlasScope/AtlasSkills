@@ -64,7 +64,7 @@ Packages resolved from git, a tarball, a file path or a private registry are nev
 ## CI report
 
 ```text
-node scripts/ci.mjs [DIR] [--runs FILE.json] [--online] [--limit 100] [--branch NAME]
+node scripts/ci.mjs [DIR] [--runs FILE.json] [--online] [--limit 200] [--branch NAME]
                     [--slow-minutes 10] [--json]
 ```
 
@@ -72,13 +72,13 @@ Offline it reads `.github/workflows/*.yml` and reports, with `file:line`: a cred
 
 Other CI services' files are noticed and named as not read. A workflow using YAML the built-in reader does not handle (anchors, aliases, tags, several documents) is listed as unread.
 
-Runs come from `--runs FILE.json`, a saved export, or from `--online`, which runs this once:
+Runs come from `--runs FILE.json`, a saved export, or from `--online`. Online it reads the default branch's name (`gh repo view --json defaultBranchRef`, or `--branch`), then for each workflow file runs this, widening `--limit` from 30 to 100 to the cap (default 200) until a passing run is in the window:
 
 ```text
-gh run list --limit N --json attempt,conclusion,createdAt,event,headBranch,headSha,startedAt,status,updatedAt,workflowName
+gh run list --workflow FILE --branch DEFAULT --limit N --json attempt,conclusion,createdAt,event,headBranch,headSha,startedAt,status,updatedAt,workflowName
 ```
 
-From runs it reports per workflow: the latest finished run on the main branch failing; one in five or more finished runs failing, over at least five; flaky, meaning a run that passed only on a later attempt or one commit with both a pass and a failure; and slow, meaning the median first-try pass takes longer than `--slow-minutes`. Times run from start to last update and include waiting for a machine. Cancelled and skipped runs count as neither pass nor failure.
+From runs it reports per workflow: the main branch failing now, as "failing N runs in a row" back to the last pass ("at least N" when the runs read end before one is found; a saved export cannot say, so it always reads "at least" when no pass is in it); one in five or more finished runs failing, over at least five; flaky, meaning a run that passed only on a later attempt or one commit with both a pass and a failure; and slow, meaning the median first-try pass takes longer than `--slow-minutes`. Times run from start to last update and include waiting for a machine. Cancelled and skipped runs count as neither pass nor failure.
 
 ## Limits common to all four
 
