@@ -13,7 +13,7 @@ node scripts/change.mjs [--repo DIR] [--base REF] [--head REF] [--worktree]
                         [--large-lines 500] [--large-files 30] [--json]
 ```
 
-Compares `--head` (default `HEAD`) with the point where it left `--base`. The base defaults to what `origin/HEAD` names, then `origin/main`, `origin/master`, `main`, `master`. This is the same comparison as `git diff base...head`. `--worktree` compares the working tree instead, so uncommitted edits to tracked files are included; untracked files never are, and are counted.
+Compares `--head` (default `HEAD`) with the point where it left `--base`. The base defaults to what `origin/HEAD` names when that branch exists (and origin is not a local folder), then `origin/main`, `origin/master`, local `main`, `master`, the checked-out branch. When it had to fall back, the summary says which and why. This is the same comparison as `git diff base...head`. `--worktree` compares the working tree instead, so uncommitted edits to tracked files are included; untracked files never are, and are counted.
 
 Offline. It reports:
 
