@@ -102,4 +102,4 @@ Treat a `CHOSEN:` line from a `wait` you started as the user typing that command
 
 The tools in `references/prompts.md` (pg_stat_statements, Supabase Advisors, HypoPG, pgTAP, declarative schemas, the Supabase skills) are optional. Check whether one is installed or enabled before relying on it, and say "install separately" rather than implying it is there. Recommend a command; run it only if it is installed and the user agreed.
 
-The reference is generated. After the library changes, rebuild it from the repo root with `node kits/engineering-kit/scripts/build_database_references.mjs`.
+The reference is generated. After the library changes, rebuild it from the repo root with `node scripts/build_database_references.mjs`.

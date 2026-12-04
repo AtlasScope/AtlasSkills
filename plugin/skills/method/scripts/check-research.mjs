@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 export const TYPES = ['primary', 'secondary', 'tertiary', 'vendor', 'community'];
 const CLAIM_SECTION = /\b(answer|finding|claim|result|summary|recommend|conclusion|what we know)/i;
 const SOURCE_SECTION = /^sources?\b|^references?\b|^bibliography\b/i;
-const MARKER = /\((inference|assumption|unverified|open)\)/i;
+const MARKER = /\((inference|assumption|unverified|observed|open)\)/i;
 const PLACEHOLDER_HOST = /^(example\.(com|org|net)|localhost|127\.0\.0\.1|.*\.(test|invalid|example|local))$/i;
 const LOCATOR = /\b(doi:\s*10\.\d{4,}\/\S+|ISBN[:\s-]*[\dXx -]{10,})/;
 
@@ -98,7 +98,7 @@ export async function checkLedger(text, opts = {}) {
       used.add(r);
       if (!byId.has(r)) add('problem', c.line, 'unknown-source', `cites ${r}, which is not in Sources`);
     }
-    if (!c.refs.length && !c.marker) add('problem', c.line, 'unsupported', `no source: "${short(c.text)}". Cite one or mark it (inference), (assumption) or (unverified)`);
+    if (!c.refs.length && !c.marker) add('problem', c.line, 'unsupported', `no source: "${short(c.text)}". Cite one or mark it (inference), (assumption), (unverified), or (observed) for something read in the project's own files`);
     if (!c.refs.length && c.marker) add('note', c.line, 'marked', `(${c.marker}) with no source: "${short(c.text)}"`);
     const known = c.refs.map((r) => byId.get(r)).filter(Boolean);
     if (known.length === 1 && known[0].type !== 'primary' && /\d/.test(c.text.replace(/\[S\d+\]/gi, ''))) {
