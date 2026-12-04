@@ -5,7 +5,7 @@
 // agent_kit_t_<random>, fill them with synthetic rows, and drop both at the end. The connecting role needs to
 // create schemas and roles (a local superuser is simplest). psql comes from PATH or AGENT_KIT_PSQL.
 //
-//   AGENT_KIT_PG_URL=postgres://postgres@127.0.0.1:5432/scratch node --test "kits/engineering-kit/plugins/engineering-kit/skills/database/tests/*.test.mjs"
+//   AGENT_KIT_PG_URL=postgres://postgres@127.0.0.1:5432/scratch node --test "plugin/skills/database/tests/*.test.mjs"
 import { describe, test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
