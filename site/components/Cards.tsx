@@ -1,10 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { getPrompt, getSkill, getGroup, copyText, copyLabel, kindOf, whatOf, type Prompt, type Skill } from "@/lib/content";
+import { getPrompt, getSkill, getGroup, commandOf, copyText, copyLabel, kindOf, whatOf, type Prompt, type Skill } from "@/lib/content";
 import "./prompts/library/library-card.css";
 import { skillLead } from "@/lib/search";
 import { CopyButton } from "./CopyButton";
 import { Star } from "./Star";
+import { SkillCard } from "./skills/SkillCard";
 import { modeOf, marksChange } from "./prompts/browse/mode";
 
 
@@ -68,22 +69,10 @@ export const skillLine = (sk: { description: string }) => {
   return cut > 20 ? s.slice(0, cut).replace(/[,:]$/, "") + "." : s;
 };
 
-// One skill card: name and Star, its group in its colour, then one line on what it does. `action` adds one control
-// after Star (for example Remove, in collections). Put rows in SkillCards, or in a <ul className="srows"> of <li>s.
-export function SkillRow({ s, group = true, action, as: H = "h3" }: { s: Skill; group?: boolean; action?: ReactNode; as?: RowHeading }) {
-  return (
-    <article className={action ? "srow srow--action" : "srow"} data-group={s.group}>
-      <div className="srow__top">
-        <H className="srow__t"><Link className="stretch" href={`/skills/${s.name}`} translate="no">{s.name}</Link></H>
-        <div className="srow__a">
-          <Star kind="skill" refId={s.name} title={s.name} />
-          {action}
-        </div>
-      </div>
-      {group && <p className="srow__m"><span>{getGroup(s.group)!.title}</span></p>}
-      <p className="srow__d">{skillLine(s)}</p>
-    </article>
-  );
+// A skill as a card (SkillCard), with its group pill. `group={false}` drops the pill where the group is already the
+// heading. `action` adds one control after Star (for example Remove, in collections).
+export function SkillRow({ s, group = true, action, as }: { s: Skill; group?: boolean; action?: ReactNode; as?: RowHeading }) {
+  return <SkillCard name={s.name} group={s.group} groupTitle={group ? getGroup(s.group)!.title : undefined} line={skillLine(s)} typed={s.typedOnly} cmd={commandOf(s)} action={action} as={as} />;
 }
 
 // Skills as rows, on the Fix, prompt and collection pages. `action` gives each row its trailing

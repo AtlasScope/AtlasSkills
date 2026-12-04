@@ -73,20 +73,20 @@
 /* ---------- Prompt rows (PromptCards): area pages, Fix, prompt and skill detail ---------- */
 /* The shared card, for prompts, skills and symptoms on every page: a light tint of its family's colour (--f) washing
    down from the top, a hairline in the same colour, the kind as a pill, and Copy in the card's colour. */
-.lc, .prow, .srow, .sk, .symptoms li a {
+.lc, .prow, .srow, .symptoms li a {
   padding: var(--space-4) var(--space-5); border: 1px solid color-mix(in oklab, var(--f, var(--c-fg-3)) 22%, var(--c-line)); border-radius: var(--radius-lg);
   background: linear-gradient(180deg, color-mix(in oklab, var(--f, var(--c-fg-3)) 7%, var(--c-surface)), var(--c-surface) 60%);
   transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
 .prow--best { border-color: color-mix(in oklab, var(--f) 55%, var(--c-line)); background: linear-gradient(180deg, color-mix(in oklab, var(--f) 14%, var(--c-surface)), var(--c-surface) 70%); }
 .lc__kind, .prow__kind { display: inline-flex; align-items: center; min-height: 20px; padding: 0 var(--space-2); border-radius: var(--radius-pill);
   background: color-mix(in oklab, var(--f) 14%, transparent); color: var(--f); font-weight: var(--weight-semibold); } /* 20px: a label, smaller than a control */
-.lc:has(.stretch:focus-visible), .prow:has(.stretch:focus-visible), .srow:has(.stretch:focus-visible), .sk:has(.stretch:focus-visible) { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+.lc:has(.stretch:focus-visible), .prow:has(.stretch:focus-visible), .srow:has(.stretch:focus-visible) { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 .card-copy.btn { border-color: color-mix(in oklab, var(--f) 40%, transparent); background: color-mix(in oklab, var(--f) 12%, var(--c-surface)); box-shadow: none; color: var(--c-fg); font-weight: var(--weight-semibold); }
 .card-copy.btn .i { color: var(--f); }
 .card-copy--best.btn { border-color: var(--f); background: color-mix(in oklab, var(--f) 24%, var(--c-surface)); }
 .card-copy.btn[data-copied] { border-color: color-mix(in oklab, var(--c-signal) 55%, transparent); background: var(--c-surface); }
 @media (hover: hover) and (pointer: fine) {
-  .lc:has(.stretch:hover), .prow:has(.stretch:hover), .srow:has(.stretch:hover), .sk:has(.stretch:hover), .symptoms li a:hover {
+  .lc:has(.stretch:hover), .prow:has(.stretch:hover), .srow:has(.stretch:hover), .symptoms li a:hover {
     border-color: color-mix(in oklab, var(--f, var(--c-edge)) 50%, var(--c-line-2)); box-shadow: var(--shadow-2); transform: translateY(calc(-1px * var(--travel))); }
   .card-copy.btn:hover { border-color: var(--f); background: color-mix(in oklab, var(--f) 22%, var(--c-surface)); }
 }
@@ -118,14 +118,19 @@
 
 @media (pointer: coarse) { .prow__a .btn, .srow__a .btn, .pcard__a .btn, .menu > .btn { min-height: 44px; } }
 
-/* ---------- Skill cards (SkillCards): Fix, prompt, skill and collection pages ---------- */
-.srow__top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+/* ---------- Skill cards (SkillCard): the Skills index, Fix, prompt, skill and collection pages ---------- */
+/* The prompt card's anatomy: group pill, name, one line, then Star and how it starts along the bottom. */
+.srow__m { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-micro); line-height: var(--lh-micro); }
+.srow__group { display: inline-flex; align-items: center; min-height: 20px; padding: 0 var(--space-2); border-radius: var(--radius-pill);
+  background: color-mix(in oklab, var(--f) 14%, transparent); color: var(--f); font-weight: var(--weight-semibold); } /* 20px: a label, as .prow__kind */
 .srow__t { margin: 0; font: var(--weight-semibold) var(--type-body)/1.3 var(--font-mono); letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .srow__t a { color: var(--c-fg); text-decoration: none; }
-.srow__a { display: flex; align-items: center; gap: var(--space-1); position: relative; z-index: 1; flex: none; }
+.srow__d { margin: 0; color: var(--c-fg-3); font-size: var(--type-sm); line-height: var(--lh-sm); text-wrap: pretty; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.srow__a { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: auto; padding-top: var(--space-2); }
+.srow__a .star { margin-right: auto; }
 .srow__a .btn { flex: none; }
-.srow__m { display: flex; flex-wrap: wrap; gap: 2px var(--space-3); margin: 0; color: var(--f, var(--c-fg-3)); font-size: var(--type-micro); font-weight: var(--weight-semibold); }
-.srow__d { margin: 0; color: var(--c-fg-3); font-size: var(--type-sm); line-height: var(--lh-sm); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.srow__start { color: var(--c-fg-3); font-size: var(--type-xs); line-height: var(--lh-xs); }
+.srow__start code { font: var(--weight-medium) var(--type-micro)/1 var(--font-mono); color: var(--f); overflow-wrap: anywhere; }
 
 /* Phone: tighter spacing between jobs, and the filter stays one line that scrolls sideways. */
 @media (max-width: 40rem) {
