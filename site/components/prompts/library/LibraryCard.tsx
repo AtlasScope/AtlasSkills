@@ -3,6 +3,7 @@ import { copyText, copyLabel, kindOf, whatOf, type Prompt } from "@/lib/content"
 import { CopyButton } from "@/components/CopyButton";
 import { Star } from "@/components/Star";
 import { modeOf, marksChange } from "../browse/mode";
+import "./library-card.css";
 
 const KIND: Record<string, string> = { command: "Command", recipe: "Recipe", prompt: "Prompt" };
 

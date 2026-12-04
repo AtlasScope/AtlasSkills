@@ -1,12 +1,6 @@
 /* The Prompts library (/prompts): problem tiles, Start here, the filter bar and the prompt cards.
    Each problem family has a colour (--fam-* in tokens.css). It is used as light and as a mark: a tile's glow and
    edge, a card's edge, a chip's dot. Text stays in the neutral greys. */
-.plib [data-fam="broken"] { --f: var(--fam-broken); }
-.plib [data-fam="data"] { --f: var(--fam-data); }
-.plib [data-fam="look"] { --f: var(--fam-look); }
-.plib [data-fam="ship"] { --f: var(--fam-ship); }
-.plib [data-fam="product"] { --f: var(--fam-product); }
-.plib [data-fam="agent"] { --f: var(--fam-agent); }
 
 .plib { gap: var(--space-8); }
 .plib__head { display: grid; gap: var(--space-3); max-width: var(--measure); }
@@ -96,34 +90,6 @@
 .fsec__areas a { color: var(--c-fg-3); text-decoration: underline; text-decoration-color: var(--c-line-2); text-underline-offset: .2em; }
 @media (hover: hover) and (pointer: fine) { .fsec__areas a:hover { color: var(--c-fg); text-decoration-color: currentColor; } }
 
-.lgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: var(--space-3); align-items: start; margin: 0; padding: 0; list-style: none; }
-.lc { position: relative; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) var(--space-4) var(--space-3) var(--space-5);
-  border: 1px solid var(--c-line); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow-1);
-  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
-.lgrid { align-items: stretch; }
-.lc::before { content: ""; position: absolute; left: -1px; top: var(--space-4); bottom: var(--space-4); width: 3px; border-radius: 0 var(--radius-xs) var(--radius-xs) 0; background: var(--f); }
-.lc__top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); font-size: var(--type-micro); line-height: var(--lh-micro); }
-.lc__kind { color: var(--f); font-weight: var(--weight-semibold); }
-.lc__mode { color: var(--c-fg-3); }
-.lc__mode::before { content: "·"; margin-right: var(--space-2); color: var(--c-fg-4); }
-.lc__t { margin: 0; font-size: var(--type-body); font-weight: var(--weight-semibold); line-height: 1.35; letter-spacing: -0.01em; }
-.lc__t a { color: var(--c-fg); text-decoration: none; }
-.lc__t a.stretch::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
-.lc__d { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; color: var(--c-fg-3); font-size: var(--type-sm); line-height: var(--lh-sm); }
-.lc__a { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: auto; padding-top: var(--space-2); }
-.lc__peek { margin-right: auto; }
-.lc__peek summary { display: inline-flex; align-items: center; min-height: var(--control-h-sm); color: var(--c-fg-3); font-size: var(--type-xs); cursor: pointer; list-style: none; }
-.lc__peek summary::-webkit-details-marker { display: none; }
-.lc__peek summary::after { content: ""; width: 6px; height: 6px; margin-left: var(--space-2); border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); }
-.lc__peek[open] { flex-basis: 100%; order: 3; }
-.lc__peek[open] summary::after { transform: translateY(1px) rotate(-135deg); }
-.lc__peek pre { max-height: 220px; margin: var(--space-2) 0 0; padding: var(--space-3); overflow: auto; border-radius: var(--radius-md); background: var(--c-sunken);
-  color: var(--c-fg-2); font: var(--type-micro)/1.55 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
-.lc:has(.stretch:focus-visible) { outline: 2px solid var(--c-focus); outline-offset: 2px; }
-@media (hover: hover) and (pointer: fine) {
-  .lc:has(.stretch:hover) { border-color: color-mix(in oklab, var(--f) 45%, var(--c-line-2)); box-shadow: var(--shadow-2); transform: translateY(calc(-1px * var(--travel))); }
-  .lc__peek summary:hover { color: var(--c-fg); }
-}
 
 /* Narrower screens: tiles in two columns, then a row that scrolls sideways on a phone. */
 @media (max-width: 70rem) { .starts2__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
