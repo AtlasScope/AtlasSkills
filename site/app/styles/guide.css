@@ -60,7 +60,8 @@
 @media (pointer: coarse) { .gp__links .btn, .gp__off summary { min-height: 44px; } }
 @media (max-width: 40rem) { .gp__nav { flex-direction: column-reverse; } .gp__nav .btn { justify-content: center; text-align: center; } }
 
-/* The meter: one segment per item, finished ones green, this one ink. Each segment is a link; 44px on touch. */
+/* The meter: one segment per item in one row, finished ones green, this one ink. Each segment is a link, 44px tall on
+   touch; at 320px eight segments are still 34px wide, above the 24px minimum target. */
 .meter { display: flex; align-items: center; gap: var(--space-4); max-width: 34rem; }
 .meter__label { display: inline-flex; align-items: center; gap: var(--space-2); flex: none; margin: 0; color: var(--c-fg-3); font-size: var(--type-xs); font-variant-numeric: tabular-nums; }
 .meter ol { flex: 1; display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
@@ -71,8 +72,6 @@
 .meter .is-here a::before { background: var(--c-fg); }
 @media (hover: hover) and (pointer: fine) { .meter li:not(.is-here) a:hover::before { background: var(--c-edge); } .meter .is-done:not(.is-here) a:hover::before { background: var(--c-signal); } }
 @media (pointer: coarse) { .meter { flex-wrap: wrap; gap: 0; } .meter ol { flex-basis: 100%; gap: 2px; } .meter__label { order: -1; } .meter a { height: 44px; } }
-/* Below 26rem more than six 44px segments don't fit one row; StepMeter's --tight splits them into two even rows. */
-@media (pointer: coarse) and (max-width: 26rem) { .meter ol { display: grid; grid-template-columns: repeat(var(--tight), minmax(0, 1fr)); } }
 
 /* The account offer on /start, for a visitor who came from the homepage's Start here (StartWelcome.tsx). */
 .welcome { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4) var(--space-10); padding: var(--space-6); border: 1px solid var(--c-line); border-radius: var(--radius-lg); background: var(--c-surface); }
