@@ -79,7 +79,7 @@ Before version 3.0.0, Agent Kit was five plugins: `design-kit`, `motion-kit`, `e
 
 **What's been tested.** On 3 Dec 2026, version 3.0.0 from a clone, each in a clean configuration:
 
-- Claude Code 2.1.331: marketplace add and plugin install; all 14 skills present in the installed copy. Typing the commands in a headless session was not tested that day.
+- Claude Code 2.1.331: marketplace add and plugin install; all 14 skills present in the installed copy, and each of the 14 commands, typed as `/agent-kit:<name>` in a headless session, loaded and answered.
 - Codex (codex-cli 0.172.0): marketplace add and plugin add; `$agent-kit:write`, `$agent-kit:experience` and `$agent-kit:keen` each loaded and showed their menus.
 - Cursor (cursor-agent 2026.12.02) after `npx skills add -a cursor` (skills 1.10.0): all 14 skill folders copied; `/experience` showed its menu and `/write check` reviewed a sentence.
 
