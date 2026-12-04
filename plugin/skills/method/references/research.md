@@ -4,6 +4,8 @@ The user wants to know whether something is true, what a system really does, or 
 
 ## Method
 
+Open web sources with the agent's web fetch and search tools (Claude Code) or its built-in web tool (Codex, Cursor). With no web access, say so before starting, work from what is in the repository, and mark every outside claim `(unverified)`.
+
 1. **Fix the question.** Write it as one sentence with a checkable answer. "Is Stripe good?" becomes "What does Stripe charge a UK business per card payment, and what extra fees apply to refunds and disputes?" If the request holds several questions, list them and answer each.
 2. **Say what would settle it.** Before searching, name the kind of source that would be authoritative: the vendor's own pricing page, the text of the regulation, the specification, the paper that ran the study, the source code. This is what you go looking for.
 3. **Go to the origin.** Search results and summaries are how you find sources, not sources themselves. When an article says "a study found", find the study. When a post quotes documentation, open the documentation. When a number appears, trace it to whoever first published it; numbers change as they are repeated.

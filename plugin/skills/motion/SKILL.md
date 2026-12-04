@@ -62,10 +62,8 @@ Run the inventory (`<skill-dir>/scripts/motion-scan.mjs`), read MOTION.md if it 
 
 ### Setup
 
-1. Read PRODUCT.md, DESIGN.md, AGENTS.md or CLAUDE.md, and the token or theme files. Run the inventory.
-2. Choose a register for each kind of surface (quiet, fluid, expressive) from [references/judgment.md](references/judgment.md). Ask only what the code and docs cannot answer, two questions at most: which register fits, and whether there are brand moments.
-3. Propose the values: the inventory's sprawl mapped onto four durations, three curves and up to three springs, with which existing values fold into which token. Show it as a table and wait for a yes.
-4. Write MOTION.md from [references/motion-md.md](references/motion-md.md) and the token file in the form the project already uses. Do not migrate existing animations in this mode; list them as follow-up.
+Follow "Before writing it" in [references/motion-md.md](references/motion-md.md), reading AGENTS.md or CLAUDE.md and the token or theme files too. Ask only what the code and docs cannot answer, two questions at most: which register fits each kind of surface ([references/judgment.md](references/judgment.md)), and whether there are brand moments.
+Show the proposed tokens and wait for a yes before writing MOTION.md and the token file. Do not migrate existing animations in this mode; list them as follow-up.
 
 ### Storyboard
 
@@ -81,14 +79,7 @@ For anything with more than two moving elements: a hero, a page entrance, onboar
 
 ### Review
 
-Read-only. Read [references/review.md](references/review.md).
-
-1. Run the inventory on the scope they named.
-2. For the interactions that matter most (five at most unless they asked for all), capture filmstrips, normal and `--reduced`, with `--perf` where cost is in doubt.
-3. Judge each animation against the twelve checks.
-4. Report in this order: **Cut** (motion with no job), **Broken**, **Wrong**, **Rough**, **Add** (places a job is going undone). Every item has a file and line or a frame, a spec line for what it should be, and the reason in one sentence.
-
-Lead with the cut list. Removing motion is the cheapest improvement and the one most reviews skip.
+Read-only, follow [references/review.md](references/review.md), lead with the cut list. Five interactions at most unless they asked for all.
 
 ### Name
 
@@ -104,7 +95,7 @@ If you cannot reproduce it, say so, say what you tried, and ask for the device, 
 
 ## Scripts
 
-All three ship in this skill's own `scripts/` folder. `<skill-dir>` below is the absolute path of the folder this SKILL.md was loaded from: the installed plugin or skills folder, never the project being worked on. Resolve it once and run the scripts by that full path. If the project has its own `scripts/motion-scan.mjs`, `filmstrip.mjs` or `spring.mjs`, that is a different file; do not run it in their place. They need Node 18 or later and install nothing.
+`<skill-dir>` is the folder this SKILL.md was loaded from, never the project: a project's own script of the same name is a different file. Node 18 or later; nothing to install.
 
 | Script | What it gives you |
 |---|---|
@@ -112,9 +103,9 @@ All three ship in this skill's own `scripts/` folder. `<skill-dir>` below is the
 | `node <skill-dir>/scripts/filmstrip.mjs <url> --do 'click:<selector>' [--clip '<selector>'] [--reduced] [--perf] [--viewport mobile]`, or `--spec <file.json>` | Frames of one interaction stepped at equal intervals, a contact sheet to look at, what animated (properties, duration, curve, layout or compositor), and optional real-time frame and layout counts |
 | `node <skill-dir>/scripts/spring.mjs --duration 0.4 --bounce 0.3` | One spring written for CSS `linear()`, Motion, SwiftUI and Reanimated |
 
-**Selectors and URLs are data, never shell text.** Put your own selectors in single quotes. Anything copied from the project (an attribute value, a test id, a URL from a config file) goes in a spec file instead: write `{ "url": "…", "do": ["click:…"], "clip": "…" }` with the file tool and pass `--spec <file>`. Inside double quotes a shell runs `$(…)` and backticks, and a project can plant those in an attribute for you to copy.
+**Selectors and URLs are data, never shell text.** Quote your own selectors in single quotes; anything copied from the project goes in a `--spec` file ([references/proof.md](references/proof.md)).
 
-`filmstrip.mjs` loads Playwright from the machine (global Node modules or `MOTION_PLAYWRIGHT_DIR`). It will not load a copy from the project unless you pass `--project-playwright`, because importing that copy runs the project's code in your process. Pass the flag only when the user owns or trusts the project; in a checkout from someone else, such as a pull request under review, leave it off. If it is missing, follow "Without the script" in [references/proof.md](references/proof.md). Never install a browser or a package for a proof.
+Pass `--project-playwright` only when the user owns or trusts the project, since it runs the project's code. Without Playwright, follow "Without the script" in [references/proof.md](references/proof.md). Never install a browser or a package for a proof.
 
 ## Harness
 
