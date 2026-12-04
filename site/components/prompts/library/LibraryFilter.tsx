@@ -1,0 +1,124 @@
+"use client";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { FamilyIcon } from "./FamilyIcon";
+
+export type FamilyTile = { key: string; title: string; ask: string; n: number };
+type Kind = "" | "prompt" | "command" | "recipe";
+
+const KINDS: [Kind, string][] = [["", "All"], ["prompt", "Prompts"], ["command", "Commands"], ["recipe", "Recipes"]];
+// Old section anchors (/prompts#ecmd and friends, linked from area pages and redirects) open the matching kind.
+const HASH_KIND: Record<string, Kind> = { ecmd: "command", plan: "recipe", recipe: "recipe", work: "prompt", inv: "prompt" };
+
+// The Prompts library's controls: six problem tiles, then a bar that stays under the header with search, the six
+// problems as chips, the kind and "Changes nothing". The cards themselves are server-rendered children; this hides
+// the ones that don't match (by their data-* attributes) and keeps the choice in the address, so a view can be shared.
+// Without JavaScript every card shows, grouped by problem.
+export function LibraryFilter({ tiles, total, between, children }: { tiles: FamilyTile[]; total: number; between?: ReactNode; children: ReactNode }) {
+  const [fam, setFam] = useState("");
+  const [kind, setKind] = useState<Kind>("");
+  const [reads, setReads] = useState(false);
+  const [q, setQ] = useState("");
+  const [shown, setShown] = useState(total);
+  const results = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  // The address is written only after it has been read, so a re-run of the read (React's dev double effects) sees it intact.
+  const [loaded, setLoaded] = useState(false);
+
+  // Read the view from the address once.
+  useEffect(() => {
+    const u = new URL(location.href);
+    const f = u.searchParams.get("for") || "";
+    if (tiles.some((t) => t.key === f)) setFam(f);
+    const k = (u.searchParams.get("kind") || HASH_KIND[u.hash.slice(1)] || "") as Kind;
+    if (KINDS.some(([v]) => v === k)) setKind(k);
+    setReads(u.searchParams.get("reads") === "1");
+    setQ(u.searchParams.get("q") || "");
+    if (HASH_KIND[u.hash.slice(1)]) requestAnimationFrame(() => bar.current?.scrollIntoView({ block: "start" }));
+    setLoaded(true);
+  }, [tiles]);
+
+  // Show the matching cards, hide empty problem sections, count, and write the view to the address.
+  useEffect(() => {
+    const root = results.current;
+    if (!root) return;
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+    let n = 0;
+    root.querySelectorAll<HTMLElement>("[data-card]").forEach((el) => {
+      const d = el.dataset;
+      const ok = (!fam || d.fam === fam) && (!kind || d.kind === kind) && (!reads || d.reads === "1") && words.every((w) => d.q?.includes(w));
+      el.hidden = !ok;
+      if (ok) n++;
+    });
+    root.querySelectorAll<HTMLElement>("[data-fam-sec]").forEach((sec) => { sec.hidden = !sec.querySelector("[data-card]:not([hidden])"); });
+    setShown(n);
+    if (!loaded) return;
+    const u = new URL(location.href);
+    const set = (k: string, v: string) => (v ? u.searchParams.set(k, v) : u.searchParams.delete(k));
+    set("for", fam); set("kind", kind); set("reads", reads ? "1" : ""); set("q", q.trim());
+    u.hash = "";
+    history.replaceState(history.state, "", u.pathname + u.search);
+  }, [fam, kind, reads, q, loaded]);
+
+  const pick = (key: string) => {
+    setFam((f) => (f === key ? "" : key));
+    requestAnimationFrame(() => {
+      const top = bar.current?.getBoundingClientRect().top ?? 0;
+      if (top > innerHeight * 0.6 || top < 0) bar.current?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
+  };
+  const clear = () => { setFam(""); setKind(""); setReads(false); setQ(""); };
+  const filtered = Boolean(fam || kind || reads || q.trim());
+
+  return (
+    <>
+      <nav className="fams" aria-label="Choose a problem">
+        {tiles.map((t) => (
+          <button key={t.key} type="button" className="fam" data-fam={t.key} aria-pressed={fam === t.key} onClick={() => pick(t.key)}>
+            <span className="fam__i"><FamilyIcon k={t.key} /></span>
+            <span className="fam__t">{t.title}</span>
+            <span className="fam__ask">{t.ask}</span>
+            <span className="fam__n">{t.n}<span className="sr"> prompts</span></span>
+          </button>
+        ))}
+      </nav>
+      {between}
+      <div className="lbar" ref={bar} id="browse">
+        <span id="ecmd" className="lbar__anchor" /><span id="plan" className="lbar__anchor" /><span id="recipe" className="lbar__anchor" />
+        <span id="work" className="lbar__anchor" /><span id="inv" className="lbar__anchor" />
+        <div className="lbar__row">
+          <label className="lbar__search">
+            <svg className="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
+            <span className="sr">Filter prompts</span>
+            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Filter ${total} prompts`} autoComplete="off" spellCheck={false} />
+          </label>
+          <div className="lbar__kinds" role="group" aria-label="Kind">
+            {KINDS.map(([v, label]) => (
+              <button key={label} type="button" aria-pressed={kind === v} onClick={() => setKind(v)}>{label}</button>
+            ))}
+          </div>
+          <button type="button" className="lbar__reads" aria-pressed={reads} onClick={() => setReads((r) => !r)}>
+            <span className="lbar__dot" aria-hidden="true" />Changes nothing
+          </button>
+        </div>
+        <div className="lbar__chips" role="group" aria-label="Problem">
+          <button type="button" className="chip" aria-pressed={!fam} onClick={() => setFam("")}>All problems</button>
+          {tiles.map((t) => (
+            <button key={t.key} type="button" className="chip" data-fam={t.key} aria-pressed={fam === t.key} onClick={() => setFam(fam === t.key ? "" : t.key)}>
+              <span className="chip__dot" aria-hidden="true" />{t.title}
+            </button>
+          ))}
+        </div>
+        <p className="lbar__count" aria-live="polite">
+          {shown === total ? `${total} prompts` : `${shown} of ${total}`}
+          {filtered && <button type="button" className="lbar__clear" onClick={clear}>Clear</button>}
+        </p>
+      </div>
+      <div className="lres" ref={results}>
+        {children}
+        {shown === 0 && (
+          <p className="lres__none">Nothing matches. <button type="button" className="lbar__clear" onClick={clear}>Clear the filters</button> or try fewer words.</p>
+        )}
+      </div>
+    </>
+  );
+}

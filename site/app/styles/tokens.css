@@ -58,6 +58,11 @@
   /* Section hues */
   --s-inv: #00704A; --s-db: #5C6B00; --s-think: #5A2FC2; --s-ecmd: #006C80; --s-dcmd: #1849C4; --s-recipe: #BF1F5E;
 
+  /* Problem families: the Prompts library's six ways in (library.json v3.families). Each is a mark (a dot, a card's
+     edge, a tile's light), never body text or a wash. --fam-* reads on the canvas at 3:1 or better. */
+  --fam-broken: oklch(56% .19 32); --fam-data: oklch(55% .15 152); --fam-look: oklch(54% .2 300);
+  --fam-ship: oklch(53% .18 258); --fam-product: oklch(56% .2 355); --fam-agent: oklch(55% .11 190);
+
   /* Depth: hairline first, shadow second. */
   --shadow-1: 0 1px 2px oklch(20% .01 265 / .05);
   --shadow-2: 0 1px 2px oklch(20% .01 265 / .05), 0 4px 12px -4px oklch(20% .01 265 / .08);
@@ -116,6 +121,8 @@
   --c-brand-ink: var(--c-brand-hi); --c-brand-line: color-mix(in oklab, var(--c-brand) 42%, transparent);
   --c-warm: #F5A524; --c-warm-soft: #2A2113; --c-danger: #FF8A75; --c-on-danger: #0B0C12;
   --s-inv: #4BF0A8; --s-db: #C9E05A; --s-think: #BFA8FF; --s-ecmd: #3FE0F5; --s-dcmd: #8CB6FF; --s-recipe: #FF7FB2;
+  --fam-broken: oklch(74% .17 35); --fam-data: oklch(80% .17 152); --fam-look: oklch(76% .15 300);
+  --fam-ship: oklch(74% .14 255); --fam-product: oklch(76% .16 355); --fam-agent: oklch(82% .12 190);
   --shadow-1: 0 1px 2px oklch(0% 0 0 / .5);
   --shadow-2: 0 1px 2px oklch(0% 0 0 / .5), 0 6px 16px -6px oklch(0% 0 0 / .6);
   --shadow-3: 0 2px 4px oklch(0% 0 0 / .5), 0 16px 40px -8px oklch(0% 0 0 / .75);
@@ -136,6 +143,8 @@
   --c-brand-ink: var(--c-brand-hi); --c-brand-line: color-mix(in oklab, var(--c-brand) 42%, transparent);
   --c-warm: #F5A524; --c-warm-soft: #2A2113; --c-danger: #FF8A75; --c-on-danger: #0B0C12;
   --s-inv: #4BF0A8; --s-db: #C9E05A; --s-think: #BFA8FF; --s-ecmd: #3FE0F5; --s-dcmd: #8CB6FF; --s-recipe: #FF7FB2;
+  --fam-broken: oklch(74% .17 35); --fam-data: oklch(80% .17 152); --fam-look: oklch(76% .15 300);
+  --fam-ship: oklch(74% .14 255); --fam-product: oklch(76% .16 355); --fam-agent: oklch(82% .12 190);
   --shadow-1: 0 1px 2px oklch(0% 0 0 / .5);
   --shadow-2: 0 1px 2px oklch(0% 0 0 / .5), 0 6px 16px -6px oklch(0% 0 0 / .6);
   --shadow-3: 0 2px 4px oklch(0% 0 0 / .5), 0 16px 40px -8px oklch(0% 0 0 / .75);
@@ -162,6 +171,8 @@
   --c-brand-ink: var(--c-brand-hi); --c-brand-line: color-mix(in oklab, var(--c-brand) 42%, transparent);
   --c-warm: #F5A524; --c-warm-soft: #2A2113; --c-danger: #FF8A75; --c-on-danger: #0B0C12;
   --s-inv: #4BF0A8; --s-db: #C9E05A; --s-think: #BFA8FF; --s-ecmd: #3FE0F5; --s-dcmd: #8CB6FF; --s-recipe: #FF7FB2;
+  --fam-broken: oklch(74% .17 35); --fam-data: oklch(80% .17 152); --fam-look: oklch(76% .15 300);
+  --fam-ship: oklch(74% .14 255); --fam-product: oklch(76% .16 355); --fam-agent: oklch(82% .12 190);
   --shadow-1: 0 1px 2px oklch(0% 0 0 / .5);
   --shadow-2: 0 1px 2px oklch(0% 0 0 / .5), 0 6px 16px -6px oklch(0% 0 0 / .6);
   --shadow-3: 0 2px 4px oklch(0% 0 0 / .5), 0 16px 40px -8px oklch(0% 0 0 / .75);

@@ -7,7 +7,7 @@ export type Prompt = {
   aka?: string; src?: string; use?: string; cmd?: string; sub?: string; gnote?: string; best?: string; skipw?: string; note?: string;
   badge?: string; dmode?: string; mode?: string; top?: string; scope?: string; iso?: boolean;
   steps?: [string, string][]; flow?: [string, string, string][]; tags?: string;
-  line?: string; when?: string; fresh?: boolean; replacedBy?: string; split?: boolean;
+  line?: string; when?: string; fresh?: boolean; family?: string; replacedBy?: string; split?: boolean;
   planSteps?: { label: string; note: string; slug: string | null; kind: "command" | "prompt" | "step"; copy: string | null }[];
   // What Copy gives, composed at content build time by library/copy.mjs (the portable library uses the same code).
   payload: string;
@@ -20,17 +20,20 @@ export type Skill = {
 // The one plugin every skill ships in, and the groups the site lists its commands under (scripts/catalog.mjs).
 export type Plugin = { name: string; version: string; description: string; readmePath: string };
 export type Group = { id: string; title: string; line: string; skills: string[] };
-export type Area = { slug: string; title: string; sec: string; blurb: string | null; prompts: string[] };
+export type Area = { slug: string; title: string; sec: string; blurb: string | null; prompts: string[]; family: string };
+// The Prompts library's six ways in, by the problem a person has (library.json v3.families).
+export type Family = { key: string; title: string; ask: string; areas: string[] };
 export type Fix = { slug: string; title: string; scope: "code" | "database"; prompts: string[] };
 export type Section = { id: string; title: string; blurb: string };
 
 const C = data as unknown as {
-  sections: Section[]; areas: Area[]; prompts: Prompt[]; skills: Skill[]; plugin: Plugin; groups: Group[]; fixes: Fix[];
+  sections: Section[]; areas: Area[]; families: Family[]; prompts: Prompt[]; skills: Skill[]; plugin: Plugin; groups: Group[]; fixes: Fix[];
   counts: { prompts: number; skills: number };
 };
 
 export const sections = C.sections;
 export const areas = C.areas;
+export const families = C.families;
 export const prompts = C.prompts;
 // Entries the library replaced keep their page but leave lists, search and the sitemap.
 export const listed = prompts.filter((p) => !p.replacedBy);
@@ -59,6 +62,9 @@ export const sectionOf = (id: string) => sections.find((s) => s.id === id)!;
 // The text a person copies from a prompt page; shown in full on the page so the two always match.
 export const copyText = (p: Prompt) => p.payload;
 export const isCommand = (p: Prompt) => p.sec === "ecmd" || p.sec === "dcmd";
+// The three kinds the library filter offers: something to type, a sequence of steps, or a prompt to paste.
+export type Kind = "command" | "recipe" | "prompt";
+export const kindOf = (p: Prompt): Kind => (isCommand(p) ? "command" : p.sec === "plan" || p.sec === "recipe" ? "recipe" : "prompt");
 export const kindLabel = (p: Prompt) =>
   ({ ecmd: "Command", dcmd: "Command", recipe: "Design recipe", plan: "Recipe", think: "Way of working" } as Record<string, string>)[p.sec] || "Investigation";
 // What a card or page says the entry does (the same line search and the MCP server give), and when to reach for it.

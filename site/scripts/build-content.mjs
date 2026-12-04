@@ -135,6 +135,15 @@ for (const g of GROUPS) {
   if (ids.length) addArea(g.title, "ecmd", g.line, ids);
 }
 for (const g of [...new Set(lib.entries.filter((e) => e.sec === "recipe").map((e) => e.group))]) addArea(g, "recipe", lib.areaBlurb[g], lib.entries.filter((e) => e.sec === "recipe" && e.group === g).map((e) => e.id));
+// Each area belongs to one problem family (library.json v3.families); the Prompts page is built around them.
+const families = (V3.families || []).map(({ key, title, ask, areas: slugs }) => ({ key, title, ask, areas: slugs }));
+for (const f of families) for (const slug of f.areas) {
+  const a = areas.find((x) => x.slug === slug);
+  if (!a) throw new Error(`Family ${f.key} names missing area ${slug}`);
+  if (a.family) throw new Error(`Area ${slug} is in two families: ${a.family} and ${f.key}`);
+  a.family = f.key;
+}
+for (const a of areas) if (!a.family) throw new Error(`Area ${a.slug} has no family: add it to v3.families in library.json`);
 // Hidden entries sit under what replaces them; anything still without an area is a mistake.
 for (const p of prompts) {
   if (HIDDEN[p.id]) {
@@ -144,6 +153,7 @@ for (const p of prompts) {
   }
   if (!areaOf[p.id]) throw new Error(`${p.id} (${p.t}) has no area: add it to a category in library.json v3`);
   p.area = areaOf[p.id].slug;
+  p.family = areaOf[p.id].family;
 }
 const cmdSkill = (c) => { const w = c.replace(/^\//, "").split(/[\s:]/)[0]; return skillNames.has(w) ? w : null; };
 const keenCmd = (ref) => (ref.startsWith("K:") ? "/keen " + ref.slice(2) : null);
@@ -238,6 +248,7 @@ const content = {
   redirects,
   sections: SECTIONS.map(([id, title, blurb]) => ({ id, title, blurb })),
   areas,
+  families,
   prompts,
   plugin,
   groups,

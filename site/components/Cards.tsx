@@ -1,15 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { getPrompt, getPromptById, getSkill, getGroup, copyText, copyLabel, whatOf, whenOf, type Prompt, type Skill } from "@/lib/content";
-import { CHANGES, type Start } from "@/lib/starts";
+import { getPrompt, getSkill, getGroup, copyText, copyLabel, whatOf, whenOf, type Prompt, type Skill } from "@/lib/content";
 import { skillLead } from "@/lib/search";
 import { CopyButton } from "./CopyButton";
 import { Star } from "./Star";
 import { modeOf, marksChange } from "./prompts/browse/mode";
-
-// "Agent Kit installed" in a Requires line links to the install page.
-const withInstallLink = (text: string) =>
-  text.split(/\b(Agent Kit)(?= installed)/).map((part, i) => (i % 2 ? <Link key={i} href="/install">{part}</Link> : part));
 
 
 // Row titles are h3 by default; pass `as="h4"` when rows sit under h3 group headings (collections).
@@ -100,47 +95,5 @@ export function SkillCards({ names, group = true, action, as }: { names: string[
     <ul className="srows">
       {list.map((s) => <li key={s.name}><SkillRow s={s} group={group} action={action?.(s)} as={as} /></li>)}
     </ul>
-  );
-}
-
-// A best-starting-point row: the visitor's job and the recommended entry, when it fits, what it needs and whether it
-// changes code (with the branch-or-copy advice where it does), then Star and Copy. What you get and the alternatives
-// open in a disclosure. Two columns of these on a computer, one on a phone (library.css).
-export function StartCard({ s }: { s: Start }) {
-  const p = getPromptById(s.pick);
-  if (!p) return null;
-  const cmd = p.t.startsWith("/");
-  const edits = s.changes === "yes" || s.changes === "test";
-  return (
-    <article className="scard" id={s.slug}>
-      <div className="scard__main">
-        <h3 className="scard__job">{s.job}</h3>
-        <p className={cmd ? "scard__pick scard__pick--cmd" : "scard__pick"}><Link href={`/prompts/${p.slug}`} translate={cmd ? "no" : undefined}>{p.t}</Link></p>
-        <p className="scard__when">{s.useWhen}</p>
-        <p className="scard__needs">
-          <span>Requires {withInstallLink(s.requires.replace(/\.$/, ""))}</span>
-          {edits ? <span className="warn">Changes code: run it on a branch or a copy, never straight on production</span> : <span>{modeOf(p) || CHANGES[s.changes]}</span>}
-        </p>
-      </div>
-      <div className="pcard__a scard__a">
-        <Star kind="prompt" refId={p.id} title={p.t} />
-        <CopyButton className="btn btn--sm" text={copyText(p)} label={copyLabel(p)} name={`${copyLabel(p)}: ${p.t}`} icon />
-      </div>
-      <details className="scard__more">
-        <summary>What you get{s.alts.length > 0 && " and other options"}</summary>
-        <dl className="scard__qa">
-          <dt>You get</dt><dd>{s.youGet}</dd>
-          <dt>Changes code?</dt><dd>{CHANGES[s.changes]}</dd>
-        </dl>
-        {s.alts.length > 0 && (
-          <ul className="scard__alts">
-            {s.alts.map((a) => {
-              const x = getPromptById(a.id);
-              return x ? <li key={a.id}><Link href={`/prompts/${x.slug}`}>{x.t}</Link>: {a.when}</li> : null;
-            })}
-          </ul>
-        )}
-      </details>
-    </article>
   );
 }
