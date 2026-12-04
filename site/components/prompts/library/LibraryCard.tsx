@@ -15,7 +15,8 @@ const haystack = (p: Prompt) => [p.id, p.t, p.cmd, p.aka, whatOf(p), p.when, p.g
 export function LibraryCard({ p }: { p: Prompt }) {
   const kind = kindOf(p);
   const mode = modeOf(p);
-  const reads = !marksChange(p) && p.mode === "read";
+  // "Changes nothing": read-only prompts plus commands that only report or advise.
+  const reads = !marksChange(p) && (p.mode === "read" || p.dmode === "Report only" || p.dmode === "Advice");
   return (
     <li className="lc" data-card data-fam={p.family} data-kind={kind} data-reads={reads ? "1" : undefined} data-q={haystack(p)}>
       <div className="lc__top">

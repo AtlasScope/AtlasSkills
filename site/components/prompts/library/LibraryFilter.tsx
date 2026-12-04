@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
 import { FamilyIcon } from "./FamilyIcon";
 
 export type FamilyTile = { key: string; title: string; ask: string; n: number };
@@ -24,16 +25,26 @@ export function LibraryFilter({ tiles, total, between, children }: { tiles: Fami
   // The address is written only after it has been read, so a re-run of the read (React's dev double effects) sees it intact.
   const [loaded, setLoaded] = useState(false);
 
-  // Read the view from the address once.
+  const written = useRef<string | null>(null);
+
+  // Apply a view from the address; anything absent or unknown resets to all.
+  const apply = (search: string) => {
+    const sp = new URLSearchParams(search);
+    const f = sp.get("for") || "";
+    setFam(tiles.some((t) => t.key === f) ? f : "");
+    const k = (sp.get("kind") || "") as Kind;
+    setKind(KINDS.some(([v]) => v === k) ? k : "");
+    setReads(sp.get("reads") === "1");
+    setQ(sp.get("q") || "");
+  };
+
+  // Read the view from the address once; an old section anchor (#ecmd) stands in for a kind.
   useEffect(() => {
     const u = new URL(location.href);
-    const f = u.searchParams.get("for") || "";
-    if (tiles.some((t) => t.key === f)) setFam(f);
-    const k = (u.searchParams.get("kind") || HASH_KIND[u.hash.slice(1)] || "") as Kind;
-    if (KINDS.some(([v]) => v === k)) setKind(k);
-    setReads(u.searchParams.get("reads") === "1");
-    setQ(u.searchParams.get("q") || "");
-    if (HASH_KIND[u.hash.slice(1)]) requestAnimationFrame(() => bar.current?.scrollIntoView({ block: "start" }));
+    apply(u.search);
+    const hk = HASH_KIND[u.hash.slice(1)];
+    if (hk && !u.searchParams.get("kind")) setKind(hk);
+    if (hk) requestAnimationFrame(() => bar.current?.scrollIntoView({ block: "start" }));
     setLoaded(true);
   }, [tiles]);
 
@@ -56,6 +67,7 @@ export function LibraryFilter({ tiles, total, between, children }: { tiles: Fami
     const set = (k: string, v: string) => (v ? u.searchParams.set(k, v) : u.searchParams.delete(k));
     set("for", fam); set("kind", kind); set("reads", reads ? "1" : ""); set("q", q.trim());
     u.hash = "";
+    written.current = u.search;
     history.replaceState(history.state, "", u.pathname + u.search);
   }, [fam, kind, reads, q, loaded]);
 
@@ -71,6 +83,10 @@ export function LibraryFilter({ tiles, total, between, children }: { tiles: Fami
 
   return (
     <>
+      {/* A link to this page with another view (the header's Prompts link, Back) changes the address without remounting. */}
+      <Suspense fallback={null}>
+        <AddressWatch onChange={(search) => { if (loaded && search !== written.current) { written.current = search; apply(search); } }} />
+      </Suspense>
       <nav className="fams" aria-label="Choose a problem">
         {tiles.map((t) => (
           <button key={t.key} type="button" className="fam" data-fam={t.key} aria-pressed={fam === t.key} onClick={() => pick(t.key)}>
@@ -121,4 +137,11 @@ export function LibraryFilter({ tiles, total, between, children }: { tiles: Fami
       </div>
     </>
   );
+}
+
+function AddressWatch({ onChange }: { onChange: (search: string) => void }) {
+  const params = useSearchParams();
+  const search = params.size ? `?${params}` : "";
+  useEffect(() => { onChange(search); }, [search]);
+  return null;
 }
