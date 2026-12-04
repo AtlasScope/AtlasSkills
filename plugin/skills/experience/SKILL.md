@@ -5,6 +5,7 @@ disable-model-invocation: true
 argument-hint: "[diagnose|rethink|verify|walkthrough] [what feels wrong or the goal] [app path] [running URL]"
 allowed-tools:
   - Bash(ea:*)
+  - Bash(node:*)
   - Read
   - Grep
   - Glob
