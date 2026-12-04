@@ -53,4 +53,54 @@ Agent Kit used to be five plugins: `design-kit`, `motion-kit`, `engineering-kit`
 | `/fix-writing` | `/write` |
 | `/design-setup`, `/engineering-setup`, automatic start | Removed. Every command runs only when you type it, so there is nothing to set up |
 
+### What replaced what
+
+Until version 2.0.0, Agent Kit also shipped skills by other authors (credited in [CREDITS.md](../CREDITS.md)). Each command it used to ship, and what to type now:
+
+| Before 2.0.0 | Type this now |
+|---|---|
+| `/design` (the router) | `/keen` |
+| `/design next` (recipes, one step at a time) | Run the recipe's steps from the [library](https://www.atlasscope.dev/prompts), one per message |
+| `/palette-builder` | `/studio` |
+| `/web-typography` | `/keen type` |
+| `/refactoring-ui` | `/keen layout` |
+| `/top-design` | `/keen create` |
+| `/hallmark`, `/hallmark redesign`, and choosing a genre | `/keen create` |
+| `/hallmark audit` | `/keen critique` |
+| `/ux-heuristics`, `/steve-jobs-design-review`, `/design-everyday-things` | `/keen critique` |
+| `/prototype` | `/keen variants` |
+| `/oklch-skill`, `/color-expert` | `/keen colour`, or `/studio` to choose a palette by looking |
+| `/ux-writing` | `/keen words` |
+| `/cro` | `/keen convert` for the page itself |
+| `/ios-hig-design` | `/keen native` |
+| `/mobile-native` | `/keen adapt` |
+| `/break-ui` | `/keen harden` |
+| `/emil-design-eng` | `/keen polish` |
+| `/animate`, `/animate-expo`, `/apple-design`, `/microinteractions` | `/motion build` |
+| `/review-animations`, `/find-animation-opportunities`, `/improve-animations` | `/motion review` |
+| `/animation-performance` | `/motion fix` |
+| `/animation-vocabulary` | `/motion` with the effect described in your own words |
+
+| Before 2.0.0 | Type this now |
+|---|---|
+| `/diagnosing-bugs` | `/engineer hunt` |
+| `/tdd` | `/engineer test-first` |
+| `/improve-codebase-architecture` | `/engineer restructure` |
+| `/grill-me` | `/method pressure` |
+| `/grill-with-docs` | `/method pressure record`, which writes glossary terms and decision records as the interview settles them |
+| `/research` | `/method research` |
+| `/retro` | `/method retro` |
+| `/wizard` | `/method walk` |
+| `/to-questionnaire` | `/method ask` |
+| `/wait-what` | `/method again` |
+
+Four more skills were helpers the commands above called. Nobody typed them, and their work now sits inside these jobs.
+
+| Helper before 2.0.0 | Where its work is now |
+|---|---|
+| `grilling` | `/method pressure` |
+| `codebase-design` | `/engineer restructure` |
+| `domain-modeling` | `/engineer record` for one decision or term, `/method pressure record` during a plan interview |
+| `writing-for-agents` | `/method docs` |
+
 All skills are MIT licensed. Studio ships the Geist fonts under the SIL Open Font License (`skills/studio/src/studio/fonts/OFL.txt`).

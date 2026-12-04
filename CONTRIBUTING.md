@@ -17,10 +17,10 @@ The first command stages and rebuilds all shipped outputs; the second checks rep
 
 ## Skills and plugins
 
-- Put a skill in `kits/<kit>/plugins/<kit>/skills/<name>/SKILL.md` with matching frontmatter name and `agents/openai.yaml`. For explicitly invoked commands, set `disable-model-invocation: true` and `allow_implicit_invocation: false`. Keep plugin README prose at 40+ words for the catalog validator.
+- Put a skill in `plugin/skills/<name>/SKILL.md` with matching frontmatter name and `agents/openai.yaml`. Every command is typed only: set `disable-model-invocation: true` and `allow_implicit_invocation: false`. Keep each skill folder self-contained (its own references, scripts and tests), so it works when copied on its own. Before adding a command, check whether it is a job of one that exists. Keep plugin README prose at 40+ words for the catalog validator.
 - Design command jobs also use `site/scripts/design-jobs.mjs` and library entries as applicable. Preserve the command and install contracts.
-- For borrowed skills, pin the upstream commit, retain its LICENSE, record the source, changes and license in the kit's THIRD_PARTY.md and CREDITS.md; their table formats are parsed by the site. Never disguise another author's work as original.
-- Changing shipped kit files requires bumping the version in both plugin manifests, the Claude marketplace and library badges where applicable, then rebuilding library outputs. A removed public command is a breaking change.
+- Agent Kit ships only original skills, written from the job and from primary sources. Do not add another author's skill, and do not make a skill or library entry call or recommend an outside plugin. Credit what shaped a skill in CREDITS.md; its table formats are parsed by the site.
+- Changing shipped plugin files requires bumping the version in the three plugin manifests, the Claude and Cursor marketplaces and library badges where applicable, then rebuilding library outputs. A removed public command is a breaking change.
 - Address the person running the skill as "the user". Public content must be portable and free of personal setup or secret information.
 
 ## Verify the outcome
@@ -32,6 +32,6 @@ node library/check.mjs
 node tests/routing/check.mjs
 ```
 
-Run these only for relevant changes; [CI](.github/workflows/ci.yml) selects checks by path. For changed runnable skill code, run the affected kit's tests; browser-dependent tests require a browser as described in the workflow or kit README. For site work see [site/README.md](site/README.md).
+Run these only for relevant changes; [CI](.github/workflows/ci.yml) selects checks by path. For changed runnable skill code, run the affected skill's tests; browser-dependent tests require a browser as described in the workflow or kit README. For site work see [site/README.md](site/README.md).
 
 Do not repeat a full production build or browser suite for a wording-only change when CI already covers the real risk. Reserve expensive comparison runs for decisions they can change. Submit one coherent pull request, explaining what changed, what was actually verified and what remains uncertain.

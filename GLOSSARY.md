@@ -12,9 +12,9 @@ _Avoid_: Recipe, command (when meaning a library entry)
 A folder with a `SKILL.md` that an agent loads to do one kind of job.
 _Avoid_: Tool, agent
 
-**Kit**:
-One installable plugin that groups related skills, such as `design-kit` or `engineering-kit`.
-_Avoid_: Package, pack, bundle
+**Plugin**:
+The one installable package, `agent-kit`, that holds every skill.
+_Avoid_: Kit (Agent Kit was five kits until version 3.0.0), package, pack, bundle
 
 **Borrowed skill**:
 A skill copied from another author's repository, kept under its original license and credited to them.
@@ -25,7 +25,7 @@ A skill written for Agent Kit from the job and from primary sources, with none o
 _Avoid_: Own skill, in-house skill, fork
 
 **Outside plugin**:
-A plugin by another author that Agent Kit does not ship. The library lists its commands, and `/fix-writing` uses a few when they are installed.
+A plugin by another author. Agent Kit does not ship, call or recommend any; the ones that shaped it are named in CREDITS.md.
 _Avoid_: External tool, dependency, add-on
 
 **Area**:
@@ -45,7 +45,7 @@ The design area.
 _Avoid_: Design (as the command word), design router
 
 **Level**:
-How much the kit does without being typed: typed only, starts when asked, or checks after edits.
+How much a skill does without being typed. Every Agent Kit command is typed only.
 _Avoid_: Mode, autonomy setting, automation tier
 
 **Library**:
