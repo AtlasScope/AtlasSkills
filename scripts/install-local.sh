@@ -20,10 +20,13 @@ cursor_dir="${CURSOR_SKILLS_DIR:-$HOME/.cursor/skills}"
 
 link() { # link <source> <target>; replaces only an existing link, never a real folder
   local src="$1" dst="$2"
-  if [ -L "$dst" ]; then rm "$dst"
+  if [ -L "$dst" ]; then
+    [ "$(readlink "$dst")" = "$src" ] && return 0
   elif [ -e "$dst" ]; then echo "Skipping $dst: a real folder is there, not a link" >&2; return 0
   fi
-  ln -s "$src" "$dst"
+  # -n replaces an existing link and never follows it into the skill folder, so two session starts
+  # running this at once cannot leave a link inside a skill.
+  ln -sfn "$src" "$dst" 2>/dev/null || [ "$(readlink "$dst")" = "$src" ]
 }
 
 if command -v claude >/dev/null 2>&1; then
