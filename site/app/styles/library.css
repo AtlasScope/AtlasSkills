@@ -71,16 +71,32 @@
 @media (hover: hover) and (pointer: fine) { .nextarea:hover { border-color: color-mix(in oklab, var(--f, var(--c-edge)) 50%, var(--c-line)); } .nextarea:hover .nextarea__go { color: var(--c-fg); transform: translateX(calc(3px * var(--travel))); } }
 
 /* ---------- Prompt rows (PromptCards): area pages, Fix, prompt and skill detail ---------- */
+/* The shared card, for prompts, skills and symptoms on every page: a light tint of its family's colour (--f) washing
+   down from the top, a hairline in the same colour, the kind as a pill, and Copy in the card's colour. */
+.lc, .prow, .srow, .sk, .symptoms li a {
+  padding: var(--space-4) var(--space-5); border: 1px solid color-mix(in oklab, var(--f, var(--c-fg-3)) 22%, var(--c-line)); border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, color-mix(in oklab, var(--f, var(--c-fg-3)) 7%, var(--c-surface)), var(--c-surface) 60%);
+  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
+.prow--best { border-color: color-mix(in oklab, var(--f) 55%, var(--c-line)); background: linear-gradient(180deg, color-mix(in oklab, var(--f) 14%, var(--c-surface)), var(--c-surface) 70%); }
+.lc__kind, .prow__kind { display: inline-flex; align-items: center; min-height: 20px; padding: 0 var(--space-2); border-radius: var(--radius-pill);
+  background: color-mix(in oklab, var(--f) 14%, transparent); color: var(--f); font-weight: var(--weight-semibold); } /* 20px: a label, smaller than a control */
+.lc:has(.stretch:focus-visible), .prow:has(.stretch:focus-visible), .srow:has(.stretch:focus-visible), .sk:has(.stretch:focus-visible) { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+.card-copy.btn { border-color: color-mix(in oklab, var(--f) 40%, transparent); background: color-mix(in oklab, var(--f) 12%, var(--c-surface)); box-shadow: none; color: var(--c-fg); font-weight: var(--weight-semibold); }
+.card-copy.btn .i { color: var(--f); }
+.card-copy--best.btn { border-color: var(--f); background: color-mix(in oklab, var(--f) 24%, var(--c-surface)); }
+.card-copy.btn[data-copied] { border-color: color-mix(in oklab, var(--c-signal) 55%, transparent); background: var(--c-surface); }
+@media (hover: hover) and (pointer: fine) {
+  .lc:has(.stretch:hover), .prow:has(.stretch:hover), .srow:has(.stretch:hover), .sk:has(.stretch:hover), .symptoms li a:hover {
+    border-color: color-mix(in oklab, var(--f, var(--c-edge)) 50%, var(--c-line-2)); box-shadow: var(--shadow-2); transform: translateY(calc(-1px * var(--travel))); }
+  .card-copy.btn:hover { border-color: var(--f); background: color-mix(in oklab, var(--f) 22%, var(--c-surface)); }
+}
+
 .prows, .srows { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .prows > li, .srows > li { display: grid; min-width: 0; }
 .prows > li[hidden] { display: none; }
 /* Prompt and skill cards, the same card as the library's (LibraryCard): surface, family-coloured left edge. */
-.prow, .srow { position: relative; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding: var(--space-4) var(--space-4) var(--space-3) var(--space-5);
-  border: 1px solid var(--c-line); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow-1);
-  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
-.prow::before, .srow::before { content: ""; position: absolute; left: -1px; top: var(--space-4); bottom: var(--space-4); width: 3px; border-radius: 0 var(--radius-xs) var(--radius-xs) 0; background: var(--f, var(--c-line-2)); }
+.prow, .srow { position: relative; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 .prow__m { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: 0; color: var(--c-fg-3); font-size: var(--type-micro); line-height: var(--lh-micro); }
-.prow__kind { color: var(--f); font-weight: var(--weight-semibold); }
 .prow__t { margin: 0; font-size: var(--type-body); font-weight: var(--weight-semibold); line-height: 1.35; letter-spacing: -0.01em; overflow-wrap: anywhere; text-wrap: balance; }
 .prow__t a { color: var(--c-fg); text-decoration: none; }
 .prow__t a.stretch::after, .srow__t a.stretch::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
@@ -99,10 +115,7 @@
 .prow__m .warn::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--c-warm); vertical-align: 1px; }
 /* Ranked lists (Fix): the order is the advice, so the number leads, in the family colour. */
 .prow__n { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 var(--space-1); border-radius: var(--radius-pill); background: color-mix(in oklab, var(--f) 16%, transparent); color: var(--f); font: var(--weight-semibold) var(--type-micro)/1 var(--font-mono); } /* 20px: a counter, smaller than a control */
-.prow--best { border-color: color-mix(in oklab, var(--f) 40%, var(--c-line)); background: linear-gradient(160deg, color-mix(in oklab, var(--f) 8%, var(--c-surface)), var(--c-surface) 60%); }
-.prow:has(.stretch:focus-visible), .srow:has(.stretch:focus-visible) { outline: 2px solid var(--c-focus); outline-offset: 2px; }
-@media (hover: hover) and (pointer: fine) {
-  .prow:has(.stretch:hover), .srow:has(.stretch:hover) { border-color: color-mix(in oklab, var(--f, var(--c-edge)) 45%, var(--c-line-2)); box-shadow: var(--shadow-2); transform: translateY(calc(-1px * var(--travel))); } }
+
 @media (pointer: coarse) { .prow__a .btn, .srow__a .btn, .pcard__a .btn, .menu > .btn { min-height: 44px; } }
 
 /* ---------- Skill cards (SkillCards): Fix, prompt, skill and collection pages ---------- */

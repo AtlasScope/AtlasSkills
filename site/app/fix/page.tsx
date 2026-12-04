@@ -39,7 +39,7 @@ export default function Fix() {
               <ul>
                 {list.map((f) => {
                   return (
-                    <li key={f.slug} data-fix={`${f.title} ${f.prompts.map((s) => getPrompt(s)?.t || "").join(" ")}`.toLowerCase()}>
+                    <li key={f.slug} data-fam={getPrompt(f.prompts[0])?.family} data-fix={`${f.title} ${f.prompts.map((s) => getPrompt(s)?.t || "").join(" ")}`.toLowerCase()}>
                       <Link href={`/fix/${f.slug}`}>
                         <span className="symptom__t">{f.title}</span>
                         <span className="symptom__n">{f.prompts.length} {f.prompts.length === 1 ? "prompt" : "prompts"}</span>

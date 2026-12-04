@@ -18,15 +18,11 @@
 .symptoms__i .fam-i { width: 18px; height: 18px; }
 .symptoms ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .symptoms li { display: grid; }
-.symptoms li a { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: space-between; gap: var(--space-3); min-height: 104px; padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5);
-  border: 1px solid var(--c-line); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow-1); color: var(--c-fg); text-decoration: none;
-  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); } /* 104px: two lines of title and the count */
-.symptoms li a::before { content: ""; position: absolute; left: -1px; top: var(--space-4); bottom: var(--space-4); width: 3px; border-radius: 0 var(--radius-xs) var(--radius-xs) 0; background: var(--f); }
+.symptoms li a { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: space-between; gap: var(--space-3); min-height: 104px; color: var(--c-fg); text-decoration: none; } /* 104px: two lines of title and the count */
 .symptom__t { grid-column: 1 / -1; font-weight: var(--weight-semibold); line-height: 1.35; letter-spacing: -0.005em; text-wrap: balance; }
 .symptom__n { color: var(--c-fg-3); font: var(--weight-regular) var(--type-xs)/1 var(--font-mono); font-variant-numeric: tabular-nums; align-self: end; }
 .symptom__go { width: 16px; height: 16px; color: var(--c-fg-3); align-self: end; transition: transform var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
-@media (hover: hover) and (pointer: fine) { .symptoms li a:hover { border-color: color-mix(in oklab, var(--f) 45%, var(--c-line-2)); box-shadow: var(--shadow-2); transform: translateY(calc(-1px * var(--travel))); }
-  .symptoms li a:hover .symptom__go { color: var(--f); transform: translateX(calc(2px * var(--travel))); } }
+@media (hover: hover) and (pointer: fine) { .symptoms li a:hover .symptom__go { color: var(--f); transform: translateX(calc(2px * var(--travel))); } }
 
 /* Symptom page: the numbered cards, then skills, then the other symptoms as chips. */
 .fix-page { gap: var(--space-8); }

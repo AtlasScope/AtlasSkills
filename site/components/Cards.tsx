@@ -33,7 +33,7 @@ export function PromptRow({ p, n, best, action, as: H = "h3" }: { p: Prompt; n?:
       {whatOf(p) && <p className="prow__d">{whatOf(p)}</p>}
       <div className="prow__a">
         <Star kind="prompt" refId={p.id} title={p.t} />
-        <CopyButton className={best ? "btn btn--sm btn--brand" : "btn btn--sm"} text={copyText(p)} label={copyLabel(p).replace(/ (prompt|command|recipe)$/, "")} name={`${copyLabel(p)}: ${p.t}`} icon />
+        <CopyButton className={best ? "btn btn--sm card-copy card-copy--best" : "btn btn--sm card-copy"} text={copyText(p)} label={copyLabel(p).replace(/ (prompt|command|recipe)$/, "")} name={`${copyLabel(p)}: ${p.t}`} icon />
         {action}
       </div>
     </article>

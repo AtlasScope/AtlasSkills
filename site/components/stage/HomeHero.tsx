@@ -61,7 +61,6 @@ export function HomeHero() {
           <Link className="launch__go" href="/install" onClick={install} onPointerMove={aim}>
             <span className="launch__fx" aria-hidden="true" />
             <span className="launch__label">
-              <svg className="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><rect x="8" y="8" width="12" height="12" rx="3" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></svg>
               Install Agent Kit
             </span>
           </Link>

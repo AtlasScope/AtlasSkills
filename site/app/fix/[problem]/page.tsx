@@ -31,11 +31,13 @@ export default async function FixPage({ params }: { params: Promise<{ problem: s
   const skillNames = [...new Set(f.prompts.flatMap((s) => getPrompt(s)?.skills || []))];
   const others = fixes.filter((x) => x.scope === f.scope && x.slug !== f.slug);
   const db = f.scope === "database";
+  // The page wears its first prompt's family colour, so the tag, the cards and their Copy all match.
+  const fam = getPrompt(f.prompts[0])?.family || (db ? "data" : "broken");
   return (
-    <main className="page fix-page" data-fam={db ? "data" : "broken"}>
+    <main className="page fix-page" data-fam={fam}>
       <div className="page-head fix-page__head">
         <Crumbs items={[["Fix a problem", "/fix"], [f.title, `/fix/${f.slug}`]]} />
-        <p className="pd-tags"><Link className="pd-fam" href="/fix"><span className="pd-fam__i"><FamilyIcon k={db ? "data" : "broken"} /></span>{db ? "In your PostgreSQL database" : "In your app"}</Link></p>
+        <p className="pd-tags"><Link className="pd-fam" href="/fix"><span className="pd-fam__i"><FamilyIcon k={fam} /></span>{db ? "In your PostgreSQL database" : "In your app"}</Link></p>
         <h1>{f.title}</h1>
         <p className="lead ink2">Try these in order, starting with the first.</p>
       </div>

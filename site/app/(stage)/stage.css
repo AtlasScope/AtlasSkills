@@ -67,7 +67,8 @@
 
 /* ---- Install Agent Kit: the signature object. ----
    A neon tile over the planet: 84px tall, soft corners, cyan type. Its edge is a thin ring of green, white and blue
-   light that turns slowly and swells and fades, one soft cyan light drifts inside it, and the copy icon bounces.
+   light that turns slowly and swells and fades, and an aurora of green, cyan and violet light drifts inside it
+   behind the words.
    Every light inside the tile lives in .launch__fx, which is clipped to the tile's own rounded shape with clip-path
    (overflow: hidden is not enough: Safari leaves blurred, animated layers unclipped and showed a cyan rectangle past
    the corners). The glow outside is box-shadow, which follows the radius in every browser.
@@ -96,28 +97,33 @@
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   filter: brightness(calc(1 + .12 * var(--charge))) saturate(calc(1 + .35 * var(--charge)));
   animation: go-ring 7s linear infinite, go-breathe 3.6s ease-in-out infinite; }
-/* The inside of the tile, clipped exactly to its shape: the drifting cyan light, a line of light breathing along the
+/* The inside of the tile, clipped exactly to its shape: the drifting aurora, a line of light breathing along the
    top edge, and the light that gathers under the pointer when charged. */
 .launch__fx { position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; overflow: hidden;
   clip-path: inset(0 round var(--r)); -webkit-clip-path: inset(0 round var(--r));
   box-shadow: inset 0 1.5px 0 var(--ach); animation: go-edge 3.6s ease-in-out infinite; }
-.launch__fx::before { content: ""; position: absolute; top: 0; left: 0; width: 55%; height: 120%; border-radius: 50%; background: var(--ac); filter: blur(14px);
-  opacity: calc(.28 + .14 * var(--charge)); animation: go-caustic 5s linear infinite; }
+/* The aurora: three soft curtains of light, wider than the tile, that sway, stretch and shift hue slowly. */
+.launch__fx::before { content: ""; position: absolute; inset: -45% -30%;
+  background: radial-gradient(28% 70% at 22% 58%, oklch(84% .24 150 / .75), transparent 70%),
+    radial-gradient(26% 80% at 50% 42%, var(--ac), transparent 70%),
+    radial-gradient(28% 70% at 80% 60%, oklch(68% .22 300 / .7), transparent 70%);
+  filter: blur(16px); opacity: calc(.5 + .2 * var(--charge)); animation: go-aurora 11s ease-in-out infinite alternate; }
 .launch__fx::after { content: ""; position: absolute; inset: 0; opacity: var(--charge);
   background: radial-gradient(90px 64px at var(--mx) var(--my), oklch(100% 0 0 / .28), color-mix(in oklch, var(--ach) 30%, transparent) 40%, transparent 75%),
     radial-gradient(120% 70% at 50% 0%, color-mix(in oklch, var(--ach) 26%, transparent), transparent 60%),
     radial-gradient(90% 60% at 50% 110%, color-mix(in oklch, oklch(70% .2 250) 30%, transparent), transparent 70%); }
 .launch__label { position: relative; display: inline-flex; align-items: center; gap: .5em; }
-.launch__go .i { width: 1.15em; height: 1.15em; flex: none; animation: go-bounce 1.8s ease-in-out infinite; filter: drop-shadow(0 0 calc(6px * var(--charge)) var(--ac)); }
 .launch__go:focus-visible { --charge: .6; outline: none; box-shadow: 0 0 0 3px #000, 0 0 0 5px var(--ach), 0 0 28px var(--ac), inset 0 0 20px -6px var(--ac); }
 @media (hover: hover) and (pointer: fine) { .launch__go:hover { --charge: 1; } }
 /* The press answers on the frame it happens, with no easing in: the charge flares and the tile sinks. */
 .launch__go:active { --press: 1; --charge: 1.25; transition-duration: 70ms; }
 @keyframes go-ring { to { --ring: 360deg; } }
 @keyframes go-breathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
-@keyframes go-caustic { 0% { transform: translate(-10%, -20%); } 25% { transform: translate(120%, -20%); } 50% { transform: translate(120%, 20%); } 75% { transform: translate(-10%, 20%); } 100% { transform: translate(-10%, -20%); } }
+@keyframes go-aurora {
+  0% { transform: translateX(-12%) skewX(-8deg) scaleY(1); filter: blur(16px) hue-rotate(0deg); }
+  50% { transform: translateX(6%) skewX(6deg) scaleY(1.25); filter: blur(18px) hue-rotate(-25deg); }
+  100% { transform: translateX(14%) skewX(-4deg) scaleY(.9); filter: blur(16px) hue-rotate(20deg); } }
 @keyframes go-edge { 50% { box-shadow: inset 0 1.5px 0 #fff, inset 0 8px 16px -10px var(--ach); } }
-@keyframes go-bounce { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-4px); } }
 
 /* Phones: the planet takes the lower third and the column the top of the screen; the button spans the column. */
 @media (max-width: 759.98px), (max-aspect-ratio: 4/5) {
@@ -152,7 +158,7 @@
 .stage__copy .hero__lede { animation: stage-lift 180ms var(--stage-away) forwards; }
 .stage__copy .hero__foot { animation: stage-out 180ms ease forwards; }
 .stage__copy .launch__go { animation: go-give 300ms cubic-bezier(0.5, 0, 0.2, 1) forwards; transition: none; }
-.stage__copy .launch__go::before, .stage__copy .launch__fx, .stage__copy .launch__fx::before, .stage__copy .launch__go .i { animation: none; }
+.stage__copy .launch__go::before, .stage__copy .launch__fx, .stage__copy .launch__fx::before { animation: none; }
 .stage__copy .launch__label { animation: stage-out 140ms ease 40ms forwards; }
 @keyframes go-give {
   0% { transform: translateY(1px) scale(.97); filter: brightness(1.2); }
@@ -211,7 +217,7 @@
   .stage__veil::before, .stage__veil::after { transition-duration: 200ms; }
   .launch__go, .launch__go:active { transform: none; }
   .launch__go { transition: --charge 200ms ease; }
-  .launch__go::before, .launch__fx, .launch__fx::before, .launch__go .i { animation: none !important; }
+  .launch__go::before, .launch__fx, .launch__fx::before { animation: none !important; }
   .launch__fx::after { --mx: 50%; --my: 50%; }
   .stage[data-shift] :is(.hero__w, .hero__lede, .hero__cta, .hero__foot, .inst__main > :not(.inst__deck), .inst__deck > .inst__msg, .inst__msg .inst__rim, .inst__horizon, .inst__grid, .inst__pool) { animation: stage-fade 200ms ease backwards; }
 }

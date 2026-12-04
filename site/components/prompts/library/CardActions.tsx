@@ -13,7 +13,7 @@ export function CardActions({ text, label, name, star }: { text: string; label: 
         {open && <pre>{text}</pre>}
       </details>
       {star}
-      <CopyButton className="btn btn--sm lc__copy" text={text} label={label} name={name} icon />
+      <CopyButton className="btn btn--sm card-copy lc__copy" text={text} label={label} name={name} icon />
     </>
   );
 }

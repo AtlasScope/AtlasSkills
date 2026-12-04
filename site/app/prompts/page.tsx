@@ -50,7 +50,7 @@ export default function Prompts() {
                   <h3 className="st__job">{s.job}</h3>
                   <p className="st__pick"><Link className="stretch" href={`/prompts/${p.slug}`} translate={p.t.startsWith("/") ? "no" : undefined}>{p.cmd || p.t}</Link></p>
                   <p className="st__when">{s.useWhen}</p>
-                  <CopyButton className="btn btn--sm st__copy" text={copyText(p)} label={copyLabel(p)} name={`${copyLabel(p)}: ${s.job}`} icon />
+                  <CopyButton className="btn btn--sm card-copy st__copy" text={copyText(p)} label={copyLabel(p)} name={`${copyLabel(p)}: ${s.job}`} icon />
                 </li>
               ))}
             </ul>
