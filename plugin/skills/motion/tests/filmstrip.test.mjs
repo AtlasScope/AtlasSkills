@@ -359,3 +359,15 @@ test("reduced motion by a global reset: changes that last no time are instant, n
   assert.doesNotMatch(text, /LAYOUT|What moved|Movement still runs/);
   assert.match(text, /2 changes were instant/);
 });
+
+test("with no Playwright found, the message says where it looked and what to pass", { skip: skip ? false : "this machine has Playwright, so the message cannot be reached" }, () => {
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "filmstrip-elsewhere-"));
+  const r = spawnSync(process.execPath, [script, page, "--out", path.join(cwd, "out"), "--json", "--do", "click:#open-good"], { cwd, encoding: "utf8", timeout: 120000, env: { ...process.env, MOTION_PLAYWRIGHT_DIR: "" } });
+  assert.equal(r.status, 3);
+  assert.match(r.stderr, /No Playwright was loaded/);
+  assert.ok(r.stderr.includes(cwd), "names the folder it ran from");
+  assert.match(r.stderr, /MOTION_PLAYWRIGHT_DIR \(not set\)/);
+  assert.match(r.stderr, /NODE_PATH/);
+  assert.match(r.stderr, /--project-playwright/);
+  assert.match(r.stderr, /run it from inside the project/);
+});
