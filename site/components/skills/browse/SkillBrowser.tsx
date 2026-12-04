@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { Star } from "@/components/Star";
+import { SkillCard } from "@/components/skills/SkillCard";
 import type { BrowseGroup, BrowseSkill } from "./data";
 
 type Section = BrowseGroup & { items: BrowseSkill[] };
@@ -135,17 +135,9 @@ export function SkillBrowser({ skills, groups, plugin }: { skills: BrowseSkill[]
                 </div>
                 <p>{g.line}</p>
               </header>
-              <ul className="sk-list">
+              <ul className="srows">
                 {g.items.map((s) => (
-                  <li key={s.name} className="sk" data-group={s.group}>
-                    <h3 className="sk__name"><Link className="stretch" href={`/skills/${s.name}`} translate="no">{s.name}</Link></h3>
-                    <p className="sk__d">{s.line}</p>
-                    <p className="sk__m">
-                      {/* How it starts: typed-only skills name their command; the rest start automatically and can also be typed. */}
-                      <span className="sk__start">{s.typed ? <>Type <code translate="no">{s.cmd}</code> to run</> : <>Starts automatically, or type <code translate="no">{s.cmd}</code></>}</span>
-                    </p>
-                    <span className="sk__star"><Star kind="skill" refId={s.name} title={s.name} /></span>
-                  </li>
+                  <li key={s.name}><SkillCard name={s.name} group={s.group} line={s.line} typed={s.typed} cmd={s.cmd} /></li>
                 ))}
               </ul>
             </section>
