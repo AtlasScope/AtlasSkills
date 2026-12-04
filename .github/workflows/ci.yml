@@ -41,7 +41,7 @@ jobs:
           skillshape=$(changed_shape '^plugin/')
           content=$(has '^(library/(library\.json|copy\.mjs)$|CREDITS\.md$|plugin/(\.claude-plugin/plugin\.json$|skills/[^/]+/(SKILL\.md|LICENSE)$))')
           [ "$skillshape" = true ] && content=true
-          runtime=$(has '^site/(app/|components/|lib/|public/|db/|next\.config\.ts$|proxy\.ts$|package(-lock)?\.json$|tsconfig\.json$|scripts/(build-content|design-jobs|migrate)\.mjs$)')
+          runtime=$(has '^site/(app/|components/|lib/|public/|db/|next\.config\.ts$|proxy\.ts$|package(-lock)?\.json$|tsconfig\.json$|scripts/(build-content|catalog|migrate)\.mjs$)')
           unit=$(has '^(site/tests/[^/]+|tests/library/page)\.mjs$')
           browser=$(has '^site/tests/smoke/')
           [ "$runtime" = true ] && browser=true

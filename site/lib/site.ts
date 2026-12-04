@@ -31,8 +31,7 @@ export const INSTALL_MESSAGE = `Install Agent Kit for me from ${SITE.repo}. Foll
 // Install paths per agent. `steps` run in order and Copy copies all of them. Agent Kit is one plugin, so Claude Code
 // and Codex each register the catalog and install it: two lines. `tested` names the CLI and date of the last
 // clean-environment run (install, list, update, remove) of these exact steps; null means documented only.
-// The steps changed when the five kits became one plugin (3.0.0) and have not been run again since, so every
-// agent is null until someone records a new run. `testedScope` narrows the claim when only part was run.
+// The 3.0.0 runs installed from a clone of the repository in a clean configuration and then typed commands. `testedScope` narrows the claim when only part was run.
 export type Agent = { id: string; label: string; steps: string[]; check: string; tested: string | null; testedScope?: string; cmd: string };
 const agent = (a: Omit<Agent, "cmd">): Agent => ({ ...a, cmd: a.steps[0] });
 // The plugin's name in the catalog: `claude plugin install agent-kit@agent-kit`.
@@ -40,16 +39,16 @@ export const PLUGIN = "agent-kit";
 export const AGENTS: Agent[] = [
   agent({ id: "any", label: "Any agent", steps: [`npx skills add ${SITE.repoSlug}`],
     check: "Copies every skill folder into this project’s .agents/skills.",
-    tested: null }),
+    tested: "skills 1.10.0, 3 Dec 2026", testedScope: "Copying all 14 skills from a clone was tested" }),
   agent({ id: "claude", label: "Claude Code", steps: [`claude plugin marketplace add ${SITE.repoSlug}`, `claude plugin install ${PLUGIN}@agent-kit`],
     check: "Start a new session and type /keen with what you want. Its first line names the job it picked.",
-    tested: null }),
+    tested: "Claude Code 2.1.331, 3 Dec 2026", testedScope: "Installing from a clone and typing each of the 14 commands was tested" }),
   agent({ id: "codex", label: "Codex", steps: [`codex plugin marketplace add ${SITE.repoSlug}`, `codex plugin add ${PLUGIN}@agent-kit`],
-    check: "Start a new session and type $keen with what you want.",
-    tested: null }),
+    check: "Start a new session and type $agent-kit:keen with what you want, or type $ and pick it from the list.",
+    tested: "codex-cli 0.172.0, 3 Dec 2026", testedScope: "Installing from a clone and running three of the commands was tested" }),
   agent({ id: "cursor", label: "Cursor", steps: [`npx skills add ${SITE.repoSlug} -a cursor`],
-    check: "Copies the skill folders into this project’s .agents/skills. Whether a new Cursor chat lists them hasn’t been checked.",
-    tested: null }),
+    check: "Copies the skill folders into this project’s .agents/skills. Type /keen in a new chat.",
+    tested: "cursor-agent 2026.12.02, 3 Dec 2026", testedScope: "Copying the skills and running two of the commands was tested" }),
   agent({ id: "gemini", label: "Gemini CLI", steps: [`npx skills add ${SITE.repoSlug} -a gemini-cli`], check: "Copies the skill folders into this project.", tested: null }),
   agent({ id: "copilot", label: "GitHub Copilot", steps: [`npx skills add ${SITE.repoSlug} -a github-copilot`], check: "Copies the skill folders into this project.", tested: null }),
 ];
