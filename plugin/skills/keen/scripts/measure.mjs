@@ -79,6 +79,15 @@ export function measurePage(helpers) {
     const r = el.getBoundingClientRect();
     return r.width <= 1 || r.height <= 1;
   };
+  // A "Skip to content" link waits off screen or clipped until it is focused. Nobody can tap it on a
+  // desktop page, so its size says nothing; it still counts as a named control.
+  const hiddenUntilFocus = (el) => {
+    const s = getComputedStyle(el);
+    if (s.position !== "absolute" && s.position !== "fixed") return false;
+    const r = el.getBoundingClientRect();
+    if (r.right + scrollX <= 0 || r.bottom + scrollY <= 0) return true;
+    return /^rect\(\s*0(px)?[ ,]+0(px)?[ ,]+0(px)?[ ,]+0(px)?\s*\)$/.test(s.clip) || /^inset\((50%|100%)\b/.test(s.clipPath);
+  };
   const where = (el) => {
     const r = el.getBoundingClientRect();
     return { x: Math.round(r.left + scrollX), y: Math.round(r.top + scrollY), w: Math.round(r.width), h: Math.round(r.height) };
@@ -246,7 +255,7 @@ export function measurePage(helpers) {
   const unnamed = [];
   for (const box of boxes) {
     const { el, r } = box;
-    if (!box.sentence && !squeezed(el)) {
+    if (!box.sentence && !squeezed(el) && !hiddenUntilFocus(el)) {
       if ((r.width < 24 || r.height < 24) && crowded(box)) under24.push({ text: label(el), at: where(el) });
       if (r.width < 44 || r.height < 44) under44.push({ text: label(el), at: where(el) });
     }

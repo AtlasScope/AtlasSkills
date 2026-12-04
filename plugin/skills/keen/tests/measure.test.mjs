@@ -52,3 +52,22 @@ test("in a touch browser at phone size, a page wider than the screen is reported
   assert.equal(got.width, 390, "the screen's width, not the widened window's");
   assert.equal(got.sidewaysScroll, 210);
 });
+
+// A skip link waits off screen until it is focused. It is not a tap target on a desktop page, but it is
+// still a control with a name.
+test("a skip link that is hidden until focus is not listed as too small, and still counts as a control", { skip: browserSkip }, async (t) => {
+  const browser = await launch();
+  t.after(() => browser.close());
+  const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
+  await page.setContent(`<!doctype html><html lang="en"><body style="margin:0">
+    <a href="#main" style="position:absolute;left:-9999px;top:0;font-size:12px">Skip to content</a>
+    <a href="#nav" style="position:absolute;top:-60px;left:0;font-size:12px">Skip to menu</a>
+    <a href="#end" style="position:absolute;clip:rect(0,0,0,0);width:90px;height:16px;overflow:hidden">Skip to footer</a>
+    <a href="#icon" style="position:absolute;left:-9999px;width:30px;height:30px"><svg width="10" height="10"></svg></a>
+    <main id="main" style="padding:80px"><button style="width:30px;height:30px;font-size:11px">Add</button></main>`);
+  const got = await page.evaluate(pageScript());
+  const small = got.controls.under44.first.map((c) => c.text);
+  assert.deepEqual(small, ["Add"], "only the visible button is a small target");
+  assert.equal(got.controls.count, 5, "hidden links are still controls");
+  assert.equal(got.controls.unnamed.count, 1, "an unnamed hidden link is still reported as unnamed");
+});
