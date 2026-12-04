@@ -1,12 +1,5 @@
 /* A prompt as a card (LibraryCard): the Prompts library and the Related prompts on a prompt page.
-   Each problem family has a colour (--fam-* in tokens.css); [data-fam] sets --f for whatever sits inside it. */
-[data-fam="broken"] { --f: var(--fam-broken); }
-[data-fam="data"] { --f: var(--fam-data); }
-[data-fam="look"] { --f: var(--fam-look); }
-[data-fam="ship"] { --f: var(--fam-ship); }
-[data-fam="product"] { --f: var(--fam-product); }
-[data-fam="agent"] { --f: var(--fam-agent); }
-
+   The card's colour is --f, set by [data-fam] in library.css. */
 .lgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: var(--space-3); align-items: start; margin: 0; padding: 0; list-style: none; }
 .lc { position: relative; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) var(--space-4) var(--space-3) var(--space-5);
   border: 1px solid var(--c-line); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow-1);

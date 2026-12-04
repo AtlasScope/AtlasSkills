@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Crumbs } from "@/components/Crumbs";
 import { JourneyPath } from "@/components/guide/JourneyPath";
 import { FixFilter } from "@/components/guide/FixFilter";
+import { FamilyIcon } from "@/components/prompts/library/FamilyIcon";
 import { fixes, getPrompt } from "@/lib/content";
 import "./fix.css";
 
@@ -12,9 +13,10 @@ export const metadata: Metadata = {
   alternates: { canonical: "/fix", types: { "text/markdown": "/fix.md" } },
 };
 
-const SCOPES = [["code", "In your app"], ["database", "In your PostgreSQL database"]] as const;
+const SCOPES = [["code", "In your app", "broken"], ["database", "In your PostgreSQL database", "data"]] as const;
 
-// Symptom first: two columns of what you might be seeing, each row with how many prompts it holds. The symptom's
+// Symptom first: what you might be seeing as cards, app and database each in its problem family's colour, each card
+// with how many prompts it holds. The symptom's
 // page picks the prompt to start with. A filter narrows the rows as you type (it also matches the prompts' titles).
 export default function Fix() {
   return (
@@ -29,18 +31,19 @@ export default function Fix() {
       </div>
       <FixFilter total={fixes.length} />
       <div className="symptoms">
-        {SCOPES.map(([scope, label]) => {
+        {SCOPES.map(([scope, label, fam]) => {
           const list = fixes.filter((f) => f.scope === scope);
           return (
-            <section key={scope} className="symptoms__group" data-fix-group aria-labelledby={`fix-${scope}`}>
-              <h2 id={`fix-${scope}`}>{label} <span data-fix-count>{list.length}</span></h2>
+            <section key={scope} className="symptoms__group" data-fix-group data-fam={fam} aria-labelledby={`fix-${scope}`}>
+              <h2 id={`fix-${scope}`}><span className="symptoms__i"><FamilyIcon k={fam} /></span>{label} <span data-fix-count>{list.length}</span></h2>
               <ul>
                 {list.map((f) => {
                   return (
                     <li key={f.slug} data-fix={`${f.title} ${f.prompts.map((s) => getPrompt(s)?.t || "").join(" ")}`.toLowerCase()}>
                       <Link href={`/fix/${f.slug}`}>
                         <span className="symptom__t">{f.title}</span>
-                        <span className="symptom__n">{f.prompts.length}<span className="sr"> prompts</span></span>
+                        <span className="symptom__n">{f.prompts.length} prompts</span>
+                        <svg className="symptom__go" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
                       </Link>
                     </li>
                   );

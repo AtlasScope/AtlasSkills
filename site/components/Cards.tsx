@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { getPrompt, getSkill, getGroup, copyText, copyLabel, whatOf, whenOf, type Prompt, type Skill } from "@/lib/content";
+import { getPrompt, getSkill, getGroup, copyText, copyLabel, kindOf, whatOf, type Prompt, type Skill } from "@/lib/content";
+import "./prompts/library/library-card.css";
 import { skillLead } from "@/lib/search";
 import { CopyButton } from "./CopyButton";
 import { Star } from "./Star";
@@ -10,31 +11,29 @@ import { modeOf, marksChange } from "./prompts/browse/mode";
 // Row titles are h3 by default; pass `as="h4"` when rows sit under h3 group headings (collections).
 export type RowHeading = "h3" | "h4";
 
-// The one prompt row, used wherever the site lists prompts: area pages, Fix, prompt and skill detail, collections.
-// Id, title and what it finds, when to use it, what it changes, then Star and Copy. The title link stretches over the
-// row; Star and Copy sit above it. `n` numbers the row (ordered lists such as Fix); `best` marks it Best first and
-// makes its Copy the page's one lit action, so pass it to one row per page at most.
-// `action` adds one control after Copy (for example Remove, in collections); it sits above the row link.
-// Put rows in PromptRows, or in a <ul className="prows"> / <ol className="prows prows--ranked"> of <li>s.
+// The one prompt card outside the library index (which has LibraryCard): area pages, Fix, skill detail, collections.
+// It looks like the library's card: its family's colour as an edge, kind and what it changes, title, one line on what
+// it does, then Star and Copy. The title link stretches over the card; Star and Copy sit above it. `n` numbers it
+// (ordered lists such as Fix); `best` marks it Best first and makes its Copy the page's one lit action, so pass it to
+// one card per page at most. `action` adds one control after Copy (for example Remove, in collections).
+// Put cards in PromptRows, or in a <ul className="prows"> / <ol className="prows prows--ranked"> of <li>s.
+const KIND = { command: "Command", recipe: "Recipe", prompt: "Prompt" } as const;
 export function PromptRow({ p, n, best, action, as: H = "h3" }: { p: Prompt; n?: number; best?: boolean; action?: ReactNode; as?: RowHeading }) {
   const mode = modeOf(p);
   return (
-    <article className={`prow${n != null ? " prow--n" : ""}${best ? " prow--best" : ""}${action ? " prow--action" : ""}`} data-sec={p.sec} data-mode={mode || undefined}>
-      {n != null && <span className="prow__n" aria-hidden="true">{n}</span>}
-      <code className="pid prow__id" translate="no">{p.id}</code>
-      <div className="prow__main">
-        <H className="prow__t"><Link className="stretch" href={`/prompts/${p.slug}`} translate={p.t.startsWith("/") ? "no" : undefined}>{p.t}</Link></H>
-        {whatOf(p) && <p className="prow__d">{whatOf(p)}</p>}
-        {whenOf(p) && <p className="prow__w"><b>Use it when:</b> {whenOf(p)}</p>}
-      </div>
+    <article className={`prow${n != null ? " prow--n" : ""}${best ? " prow--best" : ""}${action ? " prow--action" : ""}`} data-sec={p.sec} data-mode={mode || undefined} data-fam={p.family}>
       <p className="prow__m">
+        {n != null && <span className="prow__n" aria-hidden="true">{n}</span>}
+        <span className="prow__kind">{KIND[kindOf(p)]}</span>
+        {mode && <span className={marksChange(p) ? "warn" : undefined}>{mode}</span>}
         {best && <span className="best">Best first</span>}
         {p.fresh && <span className="best">New</span>}
-        {mode && <span className={marksChange(p) ? "warn" : undefined}>{mode}</span>}
       </p>
+      <H className="prow__t"><Link className="stretch" href={`/prompts/${p.slug}`} translate={p.t.startsWith("/") ? "no" : undefined}>{p.t}</Link></H>
+      {whatOf(p) && <p className="prow__d">{whatOf(p)}</p>}
       <div className="prow__a">
         <Star kind="prompt" refId={p.id} title={p.t} />
-        <CopyButton className={best ? "btn btn--brand" : "btn"} text={copyText(p)} label={copyLabel(p)} name={`${copyLabel(p)}: ${p.t}`} icon />
+        <CopyButton className={best ? "btn btn--sm btn--brand" : "btn btn--sm"} text={copyText(p)} label={copyLabel(p).replace(/ (prompt|command|recipe)$/, "")} name={`${copyLabel(p)}: ${p.t}`} icon />
         {action}
       </div>
     </article>
@@ -69,7 +68,7 @@ export const skillLine = (sk: { description: string }) => {
   return cut > 20 ? s.slice(0, cut).replace(/[,:]$/, "") + "." : s;
 };
 
-// One skill row: name and Star, its group, then one line on what it does. `action` adds one control
+// One skill card: name and Star, its group in its colour, then one line on what it does. `action` adds one control
 // after Star (for example Remove, in collections). Put rows in SkillCards, or in a <ul className="srows"> of <li>s.
 export function SkillRow({ s, group = true, action, as: H = "h3" }: { s: Skill; group?: boolean; action?: ReactNode; as?: RowHeading }) {
   return (

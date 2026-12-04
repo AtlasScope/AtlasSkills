@@ -110,7 +110,7 @@ export function SkillBrowser({ skills, groups, plugin }: { skills: BrowseSkill[]
         <ul>
           {visible.map((g) => (
             <li key={g.id}>
-              <a href={`#${g.id}`} aria-current={current === g.id ? "true" : undefined}>
+              <a href={`#${g.id}`} data-group={g.id} aria-current={current === g.id ? "true" : undefined}>
                 <span>{g.title}</span><span className="sb__n">{g.items.length}</span>
               </a>
             </li>
@@ -127,7 +127,7 @@ export function SkillBrowser({ skills, groups, plugin }: { skills: BrowseSkill[]
             </div>
           )}
           {visible.map((g) => (
-            <section key={g.id} id={g.id} className="sg" aria-labelledby={`${g.id}-h`}>
+            <section key={g.id} id={g.id} className="sg" data-group={g.id} aria-labelledby={`${g.id}-h`}>
               <header className="sg__head">
                 <div className="sg__title">
                   <h2 id={`${g.id}-h`}>{g.title}</h2>
