@@ -9,7 +9,7 @@ cd site
 npm ci
 npm run dev        # builds content/generated.json from the repo, then starts Next.js
 npm run typecheck  # TypeScript check (requires content/generated.json)
-npm test           # unit tests for copy, hero, install, search, starting points, and the orbit scene's arithmetic
+npm test           # unit tests for copy, hero, install, search, and starting points
 npm run build      # builds content/generated.json and runs next build
 npx playwright install chromium && npm run smoke   # shared public server + isolated account fixture server
 npm run lab        # local graphics lab (development only)

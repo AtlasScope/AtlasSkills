@@ -9,7 +9,7 @@ import { readdirSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
-import { launch } from "./orbit-browser.mjs";
+import { launch } from "./lab-browser.mjs";
 
 const [base, folder, ...asked] = process.argv.slice(2);
 const want = (k) => asked.length ? asked.includes(k) : k === "checks";

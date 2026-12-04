@@ -28,51 +28,16 @@ const WIDE: View = { heading: 43, pitch: 33, roll: -20, focal: 2.4 };
 // A phone holds the words in its upper half, so the planet takes the lower third: a longer lens, the limb about
 // two thirds of the way down, and less roll, so the arc reads across the narrow frame.
 const TALL: View = { heading: 43, pitch: 32.2, roll: -9, focal: 2.5 };
-const PACIFIC = { file: "clouds-pacific", tops: "tops-pacific", west: 145, north: -2, width: 150, height: 62 }, IBERIA = { file: "clouds-iberia", west: -25, north: 64, width: 130, height: 62 };
+const PACIFIC = { file: "clouds-pacific", tops: "tops-pacific", west: 145, north: -2, width: 150, height: 62 };
 // Weather seen from orbit hardly moves in the minutes a pass takes, so the clouds keep a faster clock of their own:
 // about two and a half hours of drift for each minute on the page.
 const WEATHER = 150;
-// The directions that have a still image (public/horizon/stills, made by scripts/horizon-stills.mjs): every one whose
-// first frame is the same on every visit.
-export const STILLS = ["day", "afternoon", "sunrise", "dawn", "night"];
-// What a visit may open on when the page is left to choose (/horizon/visit).
-export const CURATED = ["day", "afternoon", "sunrise", "dawn", "night"];
 export const DIRECTIONS: Record<string, Direction> = {
   day: {
     title: "Meridian, day",
     note: "A real low over the South Pacific on 22 November 2026, as NASA's VIIRS instrument saw it, lit by that afternoon's sun.",
     maps: "earth", start: "2026-11-22T01:00:00Z",
     orbit: orbitThrough(-30, -178, 75, 1800), wide: WIDE, tall: TALL, rate: 4, meter: 0, detail: PACIFIC,
-  },
-  dawn: {
-    title: "Meridian, first light",
-    note: "The same orbit a few hours earlier, flying toward sunrise. The sun stays out of the frame; its light arrives along the limb and then across the cloud tops. The colour is computed from the air, not painted.",
-    maps: "earth", start: "2026-11-21T16:05:00Z",
-    orbit: orbitThrough(-39.2, 144, 69.5, 1800), wide: { ...WIDE, heading: 24 }, tall: { ...TALL, heading: 18, pitch: 31.5, focal: 3 }, rate: 4, meter: -1.8, detail: PACIFIC,
-  },
-  sunrise: {
-    title: "Meridian, sunrise",
-    note: "Flying straight toward the sun from the night side, east of New Zealand. The air along the limb lights first, the sun clears it about half a minute in, and its light then walks toward the camera across the cloud tops, highest first.",
-    maps: "earth", start: "2026-11-21T15:30:00Z",
-    orbit: orbitThrough(-16.6, 158.2, 141.5, 1800), wide: { heading: -19, pitch: 26.5, roll: -7, focal: 2.4 }, tall: { heading: -9, pitch: 30, roll: -3, focal: 2.6 }, rate: 2.5, meter: 0.9, detail: PACIFIC, look: { glare: 0.3 },
-  },
-  afternoon: {
-    title: "Meridian, late afternoon",
-    note: "The day view three hours later, when the sun is low enough for the high cloud to shade the low. Heights are NASA's retrieved cloud tops for the same satellite pass.",
-    maps: "earth", start: "2026-11-22T04:15:00Z",
-    orbit: orbitThrough(-30, -178, 75, 1800), wide: WIDE, tall: TALL, rate: 4, meter: -1.3, detail: PACIFIC,
-  },
-  night: {
-    title: "Meridian, night",
-    note: "Iberia and the Mediterranean after dark: measured city lights, moonlit cloud, and the thin green line of airglow.",
-    maps: "earth", start: "2026-11-22T21:30:00Z",
-    orbit: orbitThrough(30, -5, 60, 1800), wide: { ...WIDE, heading: 0 }, tall: { ...TALL, heading: 0 }, rate: 4, meter: 0, detail: IBERIA,
-  },
-  now: {
-    title: "Meridian, now",
-    note: "The sun and moon where the almanac puts them at this moment, on an orbit that starts over the mid-Pacific when the page opens. The cloud is still the map of 22 November 2026, not today's weather.",
-    maps: "earth", start: "now",
-    orbit: { altitude: 1800, inclination: 51.6, node: -150, phase: 0 }, wide: WIDE, tall: TALL, rate: 4, meter: 0,
   },
 };
 

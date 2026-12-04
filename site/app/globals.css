@@ -1,7 +1,7 @@
 /* Site stylesheet index. Files load in this order and the order is part of the cascade: later files win ties.
    Each lane owns its file; DESIGN-CONTRACT.md lists the owners. overrides.css holds the few grouped rules that
-   span lanes and loads last. Route-only CSS lives beside its route (app/launch.css, app/install/install.css,
-   app/start/start.css). */
+   span lanes and loads last. Route-only CSS lives beside its route (app/(stage)/stage.css,
+   app/(stage)/install/install.css, app/start/start.css). */
 @import "./styles/tokens.css";
 @import "./styles/base.css";
 @import "./styles/primitives.css";

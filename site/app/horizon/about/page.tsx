@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Fragment } from "react";
-import Link from "next/link";
 import { Crumbs } from "@/components/Crumbs";
 
 // Experimental: what the horizon view is made of, for the discreet "About this view" link under it. The wording has
@@ -9,7 +8,7 @@ export const metadata: Metadata = { title: "About this view", robots: { index: f
 
 const ROWS: [string, string, string][] = [
   ["Cloud", "Observed", "NASA VIIRS on the NOAA-20 satellite, true-colour imagery of 22 November 2026, through NASA GIBS."],
-  ["Cloud-top height", "Observed, then smoothed", "NASA's retrieved cloud properties for the same satellite and day (the GIBS rendering of the CLDPROP product), for the South Pacific views only. Gaps are filled from the cloud beside them."],
+  ["Cloud-top height", "Observed, then smoothed", "NASA's retrieved cloud properties for the same satellite and day (the GIBS rendering of the CLDPROP product), for the South Pacific. Gaps are filled from the cloud beside them."],
   ["Land and sea colour", "Observed, composited", "NASA Blue Marble Next Generation, December 2004."],
   ["City lights", "Observed, composited", "NASA Black Marble, 2016."],
   ["Cloud movement", "Simulated", "The cloud map is carried along the long-term average wind for its latitude, about 150 times faster than life. No storm forms or fades."],
@@ -40,7 +39,6 @@ export default function Page() {
         <p>
           We acknowledge the use of imagery provided by services from NASA&rsquo;s Global Imagery Browse Services (GIBS), part of NASA&rsquo;s Earth Science Data and Information System (ESDIS). Blue Marble and Black Marble imagery by NASA Earth Observatory. NASA does not endorse Agent Kit.
         </p>
-        <p><Link href="/horizon">All the experimental views</Link></p>
       </div>
     </main>
   );

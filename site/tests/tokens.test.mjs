@@ -1,6 +1,6 @@
 // Interior pages share one type scale and one set of corners from app/styles/tokens.css. A hand-typed size or radius
-// is how pages drift apart, so interior stylesheets must use the tokens. The Home and Install stage (app/(stage)/,
-// app/launch.css) keeps its own tuned geometry and is not checked here. Relative sizes (em, %) and 1-2px marker
+// is how pages drift apart, so interior stylesheets must use the tokens. The Home and Install stage (app/(stage)/)
+// keeps its own tuned geometry and is not checked here. Relative sizes (em, %) and 1-2px marker
 // corners are allowed.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const root = new URL("..", import.meta.url).pathname;
-const STAGE = [path.join("app", "(stage)"), path.join("app", "launch.css"), path.join("app", "styles", "tokens.css")];
+const STAGE = [path.join("app", "(stage)"), path.join("app", "styles", "tokens.css")];
 
 function cssFiles(dir) {
   return fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((d) => {

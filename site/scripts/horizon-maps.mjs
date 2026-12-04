@@ -70,7 +70,7 @@ console.log("clouds.jpg, clouds-16k.jpg");
 
 // Sharper cloud for the regions the directions fly over (components/horizon/stage.ts names the same boxes): the
 // full-resolution map cut to a box, which may cross the date line. About 2.4 km a pixel, twice the global map.
-const REGIONS = { pacific: { west: 145, north: -2, width: 150, height: 62 }, iberia: { west: -25, north: 64, width: 130, height: 62 } };
+const REGIONS = { pacific: { west: 145, north: -2, width: 150, height: 62 } };
 for (const [name, box] of Object.entries(REGIONS)) {
   const x0 = Math.round(((box.west + 180) / 360) * W), y0 = Math.round(((90 - box.north) / 180) * H);
   const w = Math.round((box.width / 360) * W), h = Math.round((box.height / 180) * H), cut = Buffer.alloc(w * h);

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 // Draft written from what the site's code stores (db/schema.sql, lib/mcp-guard.ts, the browser storage
-// in components/install-choice.ts, LaunchHero and GuideProgress). It has not been reviewed; keep the notice until it has.
+// in components/install-choice.ts, HomeHero and GuideProgress). It has not been reviewed; keep the notice until it has.
 export default function Privacy() {
   return (
     <DocPage

@@ -1,5 +1,7 @@
 # What stands between the horizon scene and production
 
+_4 December 2026: the gallery (`/horizon`, `/horizon/<view>`, `/horizon/visit`) and every view but `day` were retired. What follows about them is history._
+
 Historical production-readiness record, written 24 November 2026 before PR #153 merged the Horizon stage. Preserve the imagery provenance and unresolved rights/device risks below; statements about branch or production status describe that checkpoint, not current deployment. See SOURCES.md and the live stage for the current implementation.
 
 ## What the picture is, and what to call it

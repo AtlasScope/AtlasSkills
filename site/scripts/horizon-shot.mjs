@@ -3,7 +3,7 @@
 //   node scripts/horizon-shot.mjs <folder> <width> <height> <scale> name=query [name=query ...]
 // e.g. node scripts/horizon-shot.mjs ../.artifacts/shots 1440 835 2 day="dir=day" dusk="dir=dawn&t=60"
 import path from "node:path";
-import { launch, startLab } from "./orbit-browser.mjs";
+import { launch, startLab } from "./lab-browser.mjs";
 
 const [folder, width, height, scale, ...jobs] = process.argv.slice(2);
 const lab = await startLab(4319), browser = await launch();
