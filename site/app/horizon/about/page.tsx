@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Fragment } from "react";
-import { Crumbs } from "@/components/Crumbs";
+import { DocPage } from "@/components/DocPage";
 
 // Experimental: what the horizon view is made of, for the discreet "About this view" link under it. The wording has
 // to stay true to components/horizon/PRODUCTION.md: nothing here is live, and the page says which parts are measured.
@@ -18,28 +18,30 @@ const ROWS: [string, string, string][] = [
 
 export default function Page() {
   return (
-    <main className="page docpage">
-      <div className="page-head">
-        <Crumbs items={[["About this view", "/horizon/about"]]} />
-        <h1>About this view</h1>
-        <p className="lead ink2">
-          Horizon is an artistic orbital reconstruction using historical satellite imagery, simulated atmospheric movement and computational lighting.
-        </p>
-      </div>
-      <div className="doc__pre doc__text">
-        <p>It is not a live picture of the planet and not a photograph. The weather is that of one past day, and the way it moves on the page is a simulation.</p>
-        <dl className="doc__terms">
-          {ROWS.map(([part, kind, source]) => (
-            <Fragment key={part}>
-              <dt>{part}</dt>
-              <dd><strong>{kind}.</strong> {source}</dd>
-            </Fragment>
-          ))}
-        </dl>
-        <p>
-          We acknowledge the use of imagery provided by services from NASA&rsquo;s Global Imagery Browse Services (GIBS), part of NASA&rsquo;s Earth Science Data and Information System (ESDIS). Blue Marble and Black Marble imagery by NASA Earth Observatory. NASA does not endorse Agent Kit.
-        </p>
-      </div>
-    </main>
+    <DocPage
+      path="/horizon/about"
+      title="About this view"
+      lead="Horizon is an artistic orbital reconstruction using historical satellite imagery, simulated atmospheric movement and computational lighting."
+      sections={[
+        { id: "made-of", title: "What it is made of", body: (
+          <>
+            <p>It is not a live picture of the planet and not a photograph. The weather is that of one past day, and the way it moves on the page is a simulation.</p>
+            <dl className="doc__terms">
+              {ROWS.map(([part, kind, source]) => (
+                <Fragment key={part}>
+                  <dt>{part}</dt>
+                  <dd><strong>{kind}.</strong> {source}</dd>
+                </Fragment>
+              ))}
+            </dl>
+          </>
+        ) },
+        { id: "credits", title: "Credits", body: (
+          <p>
+            We acknowledge the use of imagery provided by services from NASA&rsquo;s Global Imagery Browse Services (GIBS), part of NASA&rsquo;s Earth Science Data and Information System (ESDIS). Blue Marble and Black Marble imagery by NASA Earth Observatory. NASA does not endorse Agent Kit.
+          </p>
+        ) },
+      ]}
+    />
   );
 }

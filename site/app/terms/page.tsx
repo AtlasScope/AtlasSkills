@@ -15,7 +15,7 @@ export default function Terms() {
       path="/terms"
       title="Terms"
       lead="Agent Kit is free to use. These are the few conditions that come with it."
-      notice={<><strong>Draft, 10 Nov 2026.</strong> It has not been reviewed yet, so don’t rely on it as final terms.</>}
+      notice={<><strong>10 Nov 2026.</strong> Not reviewed yet, so don’t rely on it as final terms.</>}
       sections={[
         {
           id: "as-is", title: "Provided as is",

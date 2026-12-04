@@ -172,21 +172,16 @@ test("shared collection: install command, prompt copy, and the owner's way back"
   assert.equal(missing.status, 404, "an unknown id is a 404, as on /collections/[id]");
 });
 
-test("reading pages keep one h1, their sections, and a working contents list", async () => {
+test("reading pages keep one h1 and their numbered sections, and fit a phone", async () => {
   for (const [path, first] of [["/privacy", "reading"], ["/terms", "as-is"], ["/about", "what"], ["/mcp-setup", "claude-code"]]) {
     const { page, ctx, errors } = await open(DESKTOP, path);
     assert.equal(await page.locator("h1").count(), 1, `${path} has one h1`);
     const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
     assert.ok(canonical?.endsWith(path), `${path} keeps its canonical`);
-    await page.locator(`.doc__toc a[href="#${first}"]`).click();
-    await page.waitForFunction((id) => document.querySelector(`.doc__toc a[href="#${id}"]`)?.getAttribute("aria-current") === "location", first);
+    assert.equal(await page.locator(`.doc__sec#${first} .doc__num`).textContent(), "01", `${path} numbers its sections from 01`);
     assert.deepEqual(errors, []);
     await ctx.close();
     const phone = await open(PHONE, path);
-    await phone.page.locator(".doc__minitoc summary").tap();
-    assert.ok(await phone.page.locator(`.doc__minitoc a[href="#${first}"]`).isVisible(), `${path} contents opens on phones`);
-    await phone.page.locator(`.doc__minitoc a[href="#${first}"]`).tap();
-    assert.equal(await phone.page.locator(".doc__minitoc").getAttribute("open"), null, `${path} contents closes after a pick`);
     await noSideScroll(phone.page, path);
     await phone.ctx.close();
   }
@@ -228,11 +223,3 @@ test("a malformed hash doesn't break Collections, and deleting the open collecti
   await phone.ctx.close();
 });
 
-test("On this page marks a short last section after jumping to it", async () => {
-  const { page, ctx } = await open(DESKTOP, "/mcp-setup");
-  await page.locator('.doc__toc a[href="#limits"]').click();
-  await page.waitForFunction(() => document.querySelector('.doc__toc a[href="#limits"]')?.getAttribute("aria-current") === "location");
-  await page.waitForTimeout(400);
-  assert.equal(await page.locator('.doc__toc a[aria-current]').getAttribute("href"), "#limits");
-  await ctx.close();
-});
