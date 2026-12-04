@@ -20,12 +20,12 @@ If the person needs a plan before anything is built (several screens, unclear co
 
 1. **Read the direction.** Know what is fixed and what is open in the project: invariants, commitments, history and opportunities ([../references/direction.md](../references/direction.md)). This is for your judgment; write nothing out unless something would be undone. Look at the existing screens if there are any. With no PRODUCT.md, write down who the product is for and what it must never do from the request, and mark them as assumed; do not stop for `init` unless the request gives nothing to go on.
 2. **Choose the stance** (refine, reinvent, experiment, restrain), with the reason. A commitment that would have to break means the stance is reinvent: say which commitment and why, and continue only if the person's request already asked for a new direction; otherwise ask that one question before building.
-3. **Size it.** Explore (step 4) when the right direction is genuinely unknown and the work is big enough: a new product, a new first screen, a reinvent. When one idea is clearly right, or the work is one part with a clear brief, go straight to step 6.
-4. **Explore two or three concepts independently** as the kernel describes: structurally different ideas, each written as one sentence and built as a working prototype of the first screen with real content. If the tool can run subagents in parallel, give each one only the brief below; otherwise build them one at a time without revisiting. Prototypes live in a temporary folder outside the project. Capture each at 390 and 1440 wide.
-5. **Choose.** Judge them side by side, using the kernel's questions where they help. Pick one; do not blend. Say in two lines why it won and what the runner-up did better.
-6. **Build it properly.** In the project's own stack and components when there is a project; otherwise one self-contained page. Load only the craft cards the build touches. Derive every value from the idea: scale from the content's range, palette from the source world's materials, grid from the content's unit. Real content throughout, including the longest and emptiest cases.
-7. **Judge it and revise once.** Look at it at 300 pixels wide and use it as its person would. Run `scripts/measure.mjs` and fix every floor failure (contrast, tap size, sideways scroll). `scripts/fingerprint.mjs` can flag habits that crept in; it says nothing about whether the result is good, so never offer an empty list as proof of quality. Find the weakest part of the page and redo it.
-8. **Record the direction** when the work set or changed one worth keeping. Add or update `## Direction` in DESIGN.md: the idea, the stance, the commitments that carry it (each `proposed` with today's date), the invariants it respects and the opportunities you saw and did not build. With no DESIGN.md, create one holding only this section.
+3. **Gather the material.** Before any idea, collect what the product is made of: its real data and the range of its numbers, the words its people use, the documents or objects it replaces, its rhythm and its worst cases. Every explorer and every value works from this list.
+4. **Explore two or three concepts** for a new product, a new first screen or a reinvent, even when one idea already looks right; only one part with a clear brief goes straight to step 6. Follow the kernel: different ideas, each one sentence plus one structure line, each a working prototype of the first screen. With subagents, give each the brief below in parallel; otherwise build them one at a time without revisiting. A concept you build yourself gets the same brief. Prototypes live in a temporary folder outside the project. Capture each at 390 and 1440 wide.
+5. **Choose.** Judge them side by side with the kernel's tests. Pick one; do not blend. Say in two lines why it won and what the runner-up did better.
+6. **Build it properly.** In the project's own stack and components when there is a project; otherwise one self-contained page. Read the type and colour cards, then write the derivation (the kernel's "Derive, do not pick") before any code: type, colour, composition and imagery, each from a named piece of the material. Real content throughout, including the longest and emptiest cases.
+7. **Judge it and revise.** Run the kernel's four tests on screenshots at 300 and 1440 wide and write each verdict. A failed swap or first-screen test sends you back to the derivation, not to the copy. Run `scripts/measure.mjs` and fix every floor failure (contrast, tap size, sideways scroll). `scripts/fingerprint.mjs` flags habits; an empty list is not proof of quality.
+8. **Record the direction** when the work set or changed one worth keeping. Add or update `## Direction` in DESIGN.md: the idea, the stance, the derivation lines as commitments (each `proposed` with today's date), the invariants it respects and the opportunities you saw and did not build. With no DESIGN.md, create one holding only this section.
 9. **Show it** on the Keen page.
    - `verdict`: the idea, in one sentence a person would repeat.
    - `shots`: the built result at phone and desktop width first. When there was exploration, put the concepts in a `workspace` instead ([../references/workspace.md](../references/workspace.md)): the built winner first and marked `suggested`, then each other concept as its running prototype, named and with its sentence as `bet`, so the person can try them side by side. Where the winner's idea rests on a value worth trying by hand (how much of the screen the one loud thing takes, how warm the palette runs), offer it as `tune` on the winner's view.
@@ -39,12 +39,13 @@ Give each explorer exactly this, filled in, and nothing from the other concepts:
 
 ```text
 Build one concept for <product>, for <who>, whose first screen must let them <job>.
-Source world: <one world from the product's surroundings>. Find the idea in that world's structure, not its surface.
-Invariants: <list>. Content to use: <list, with the longest and shortest cases; say plainly if it is invented>.
+Idea: <the sentence>. Structure: <what fills the first screen and how the page divides>.
+Material: <the full list from step 3: real data with its ranges, words, objects, rhythm, longest and emptiest cases; say what is invented>.
+Invariants: <list>.
+Before code, write one line each for type, colour, composition and imagery, naming the material each comes from.
 Deliver: one self-contained HTML page in <temp folder>/<letter>/index.html, working at 390 and 1440 wide, no external images
-(draw with SVG, canvas or type), faces from a public font service are fine. Then one line: the idea as a sentence.
-Do not look at existing apps or websites for reference. Do not use a centred hero with two buttons, a row of matching cards,
-gradients for decoration, or an indigo-violet accent unless the idea needs it and you can say why.
+(draw with SVG, canvas or type), faces from a public font service are fine. Do not look at existing apps or websites.
+Then reply with the four lines and one sentence: what this page looks like to someone who cannot read its words.
 ```
 
 ## Rules
@@ -59,4 +60,4 @@ gradients for decoration, or an indigo-violet accent unless the idea needs it an
 
 ## Report
 
-Follow the report shape in SKILL.md. "What happened" gives the stance and the idea. "What it means" says what a visitor now understands at first sight that they did not before. Under Details: the concept sentences, the craft cards read, the measure results, any defaults the fingerprint found and what you did about them, and files written. Under "Not checked": states, widths and devices not seen, and anything the idea depends on that only a person can judge (whether the voice fits the brand, whether it feels right in the hand).
+Follow the report shape in SKILL.md. "What happened" gives the stance and the idea. "What it means" says what a visitor now understands at first sight that they did not before. Under Details: the concept sentences, the derivation, each test verdict with its reason (a fail stays a fail), the measure results, the fingerprint defaults and what you did about them, and files written. Under "Not checked": states, widths and devices not seen, and anything the idea depends on that only a person can judge (whether the voice fits the brand, whether it feels right in the hand).
