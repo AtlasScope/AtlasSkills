@@ -22,8 +22,9 @@
 // out of every count. Lock files, vendored and build folders, minified files, binaries, generated files and
 // prose documents are not surveyed. History is pinned to --rev; file sizes and the import graph are read from
 // the checkout, so they describe the checkout when it differs from --rev. Imports are worked out for JS and
-// TypeScript only, so cycles, fan-in and pass-through modules are not seen in other languages, and a pair in
-// another language can look uncoupled when it is not. Indentation misreads dense one-line code as simple.
+// TypeScript; for Swift, which files name each other's declarations (swift.mjs), which feeds fan-in, "a test
+// refers to it" and hidden coupling but not cycles or pass-through modules. In other languages none of these
+// are seen, and a pair can look uncoupled when it is not. Indentation misreads dense one-line code as simple.
 // Not seen at all: runtime behavior, dynamic imports and reflection, consumers in other repositories, anything
 // before the window. A file nobody changes is not a problem however ugly it is, and never ranks here.
 import fs from "node:fs";
@@ -57,8 +58,10 @@ export const sinceDate = (s) => (/^\s*\d+\s*(day|week|month|year)s?\s*$/i.test(s
 export const looksLikeFix = (subject) => /\b(fix|bug|hotfix|revert|regress)/i.test(subject || "");
 
 /** Is this a test file or a test fixture, by folder or by name? */
-export const isTest = (p) => /(^|\/)(tests?|__tests__|specs?|e2e|fixtures?|__fixtures__|__mocks__|testdata)\//i.test(p) || /[._-](test|spec|e2e)\.[^./]+$/i.test(p) || /(^|\/)test_[^/]+$/i.test(p);
-const stem = (p) => P.basename(p).replace(/\.[^.]+$/, "").replace(/[._-](test|spec|e2e)$/i, "").replace(/^test_/i, "").toLowerCase();
+export const isTest = (p) => /(^|\/)(tests?|__tests__|specs?|e2e|fixtures?|__fixtures__|__mocks__|testdata)\//i.test(p) || /[._-](test|spec|e2e)\.[^./]+$/i.test(p) || /(^|\/)test_[^/]+$/i.test(p)
+  // Swift: a target folder named FooTests or FooUITests, or a file named FooTests.swift
+  || /(^|\/)\w*[a-z0-9](UI)?Tests\//.test(p) || /[a-z0-9]Tests?\.swift$/.test(p);
+const stem = (p) => P.basename(p).replace(/\.[^.]+$/, "").replace(/(?<=[a-z0-9])Tests?$/, "").replace(/[._-](test|spec|e2e)$/i, "").replace(/^test_/i, "").toLowerCase();
 
 /**
  * A source file and its own test change together by design; that pairing is not hidden coupling. Its own test is
@@ -87,8 +90,13 @@ export function shape(text) {
   const repeated = [...seen].filter(([, n]) => n > 1).map(([w]) => w);
   const unit = Math.min(8, Math.max(1, repeated.length ? Math.min(...repeated) : seen.size ? Math.min(...seen.keys()) : 4));
   let sum = 0, maxDepth = 0, deepestLine = 1;
+  // A line can open at most one level more than the line before it. A bigger jump is a wrapped expression lined
+  // up under its opening bracket, which is layout, not nesting.
+  let before = 0, raw = 0;
   for (const w of widths) {
-    const d = w.tabs + Math.floor(w.spaces / unit);
+    const r = w.tabs + Math.floor(w.spaces / unit);
+    const d = r === raw ? before : r > raw ? Math.min(r, before + 1) : Math.min(r, before);
+    raw = r; before = d;
     sum += d;
     if (d > maxDepth) { maxDepth = d; deepestLine = w.line; }
   }
@@ -238,9 +246,12 @@ export function measure(history, g, { paths = [], top = 10, maxCommitFiles = 40,
   // The import graph: who imports whom, and how many files import each file.
   const importEdge = new Map(), adj = new Map(), importers = new Map();
   for (const e of g.edges) {
-    if (e.kind !== "import" || e.from === e.to) continue;
+    // Swift files in one module name each other freely, so "uses" counts toward how widely a file is relied on
+    // but never toward a cycle: two files of one module referring to each other is how the language works.
+    if ((e.kind !== "import" && e.kind !== "uses") || e.from === e.to) continue;
     if (!importers.has(e.from)) importers.set(e.from, new Set());
     importers.get(e.from).add(e.to);
+    if (e.kind === "uses") continue;
     if (e.basis === "type-only import" || !files.has(e.from) || !files.has(e.to)) continue;
     const k = `${e.to}\0${e.from}`;
     if (!importEdge.has(k) || importEdge.get(k).line > e.line) importEdge.set(k, e);
@@ -251,7 +262,7 @@ export function measure(history, g, { paths = [], top = 10, maxCommitFiles = 40,
   const tested = new Set();
   for (const e of g.edges) if (isTest(e.to) && !isTest(e.from)) tested.add(e.from);
   const testStems = new Set([...history.tree].filter(isTest).map(stem));
-  const hasTest = (p) => tested.has(p) || testStems.has(stem(p));
+  const hasTest = (p) => tested.has(p) || testStems.has(stem(p)) || /(^|\/)Package(@swift-[\d.]+)?\.swift$/.test(p); // a package manifest is not something a test refers to
 
   // Measure 1: hotspots. How often it changes, times how much there is to understand.
   const weight = (f) => f.lines * (1 + f.meanDepth);
@@ -480,7 +491,7 @@ export function measure(history, g, { paths = [], top = 10, maxCommitFiles = 40,
 // --------------------------------------------------------------------------------------------- report
 
 const short = (s) => s.slice(0, 7);
-const CANNOT_SEE = "What this survey cannot see: what the program does when it runs; dynamic imports, reflection and anything wired up by a framework or by configuration; imports in languages other than JavaScript and TypeScript; code in other repositories that depends on this one; and anything that happened before the window. Co-change describes this sample of commits and never shows that one change caused another. A file nobody changes is not a problem however ugly it is, so it does not rank here.";
+const CANNOT_SEE = "What this survey cannot see: what the program does when it runs; dynamic imports, reflection and anything wired up by a framework or by configuration; imports in languages other than JavaScript, TypeScript and Swift (Swift links are names read from the text, and import cycles, pass-through modules and duplicates are not worked out for it); code in other repositories that depends on this one; and anything that happened before the window. Co-change describes this sample of commits and never shows that one change caused another. A file nobody changes is not a problem however ugly it is, so it does not rank here.";
 
 /** The measures as a report with stated limits and an evidence block bundle.mjs accepts. */
 export function report(root, history, m, g) {
@@ -544,7 +555,7 @@ export function toText(r) {
   out.push("", `2. Hidden coupling: files that change together with nothing in the code saying why (${shown(r.coupling, r.couplingTotal)}; at least ${r.options.minShared} shared commits; left out: ${cd.linked} pair(s) the code explains, ${cd.sourceAndTest} pair(s) of a test and the code it changed with)`);
   if (!r.coupling.length) out.push("  none at this support");
   for (const c of r.coupling) out.push(`  [${c.id}] ${c.a} + ${c.b}: together in ${c.shared} of the ${c.either} commits that touched either (${c.aCommits} and ${c.bCommits} of ${c.counted}; ${c.lift}x what their separate rates predict); no import, read, run or mention found · ${c.commits.map(short).join(" ")}`);
-  out.push("", "3. Dependency shape (JavaScript and TypeScript imports)");
+  out.push("", "3. Dependency shape (JavaScript and TypeScript imports; Swift files count as imported by the files that use their declarations)");
   out.push(`  Import cycles (${shown(r.cycles, r.cyclesTotal)})`);
   if (!r.cycles.length) out.push("    none found");
   for (const c of r.cycles) {

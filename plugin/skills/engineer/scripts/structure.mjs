@@ -10,22 +10,25 @@
 //              of variables bound to them, new URL(.., import.meta.url))
 //   generates  a script writes it, or its own header says which script generated it
 //   runs       a command runs it: package.json scripts, CI steps, shell lines, child processes in scripts
+//   uses       a Swift file names a type or top-level function this file declares, where the language lets it see
+//              one: the same module, or a module it imports (swift.mjs; read from the text, not compiled)
 //   mentions   a literal or a doc names its path, with no read, write or run worked out
 //   same-name, shared-text   inferred: another file defines the same name, or repeats a long piece of its text
 // Reach follows import, reads, generates and runs; mentions and inferred links are listed, never followed.
-// Not seen: computed paths, framework routing and dispatch, other languages' imports, network and runtime
-// behavior. A missing link is not proof of independence.
+// Not seen: computed paths, framework routing and dispatch, imports in languages other than JS, TS and Swift,
+// Swift members reached through a value, network and runtime behavior. A missing link is not proof of independence.
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { SWIFT, swiftScan, swiftEdges } from "./swift.mjs";
 
 const P = path.posix;
 const CODE = /\.(m?[jt]sx?|c[jt]s)$/;
 const RUNNABLE = /\.(m?[jt]sx?|c[jt]s|sh|bash|zsh|py|rb|ps1)$/;
-const TEXT = /\.(md|mdx|json|jsonc|ya?ml|toml|sh|bash|txt|html?|css|svg|py|rb|go|rs|env\.example|gitignore|gitattributes)$|(^|\/)(Dockerfile|Makefile|\.github\/[^/]+\/[^/]+)$/;
-const KINDS = ["import", "reads", "generates", "runs", "mentions"];
-const FOLLOW = new Set(["import", "reads", "generates", "runs"]);
+const TEXT = /\.(md|mdx|json|jsonc|ya?ml|toml|sh|bash|txt|html?|css|svg|py|rb|go|rs|swift|xcconfig|xctestplan|resolved|env\.example|gitignore|gitattributes)$|(^|\/)(Dockerfile|Makefile|\.github\/[^/]+\/[^/]+)$/;
+const KINDS = ["import", "uses", "reads", "generates", "runs", "mentions"];
+const FOLLOW = new Set(["import", "uses", "reads", "generates", "runs"]);
 const MAX_BYTES = 2_000_000;
 
 // ---------------------------------------------------------------------------------------------- tokens
@@ -838,7 +841,7 @@ function generatedHeader(repo, file, src) {
 
 export function buildGraph(root) {
   const repo = new Repo(root);
-  const edges = [], effects = new Map(), code = new Map();
+  const edges = [], effects = new Map(), code = new Map(), swift = new Map();
   let parsed = 0, scanned = 0;
   for (const file of repo.files) {
     const isCode = CODE.test(file) && !file.endsWith(".d.ts");
@@ -865,17 +868,19 @@ export function buildGraph(root) {
       edges.push(...a.edges.filter((e) => e.kind !== "mentions"), ...analyzeText(repo, file, src));
       scanned++;
     } else {
+      if (SWIFT.test(file)) swift.set(file, swiftScan(src));
       edges.push(...analyzeText(repo, file, src));
       scanned++;
     }
   }
+  edges.push(...swiftEdges(swift));
   // one edge per kind, pair and line
   const seen = new Set(), uniq = [];
   for (const e of edges) { const k = `${e.kind}\0${e.from}\0${e.to}\0${e.line}`; if (!seen.has(k)) { seen.add(k); uniq.push(e); } }
   // a mention on the same line as a stronger edge between the same pair adds nothing
   const strong = new Set(uniq.filter((e) => e.kind !== "mentions").map((e) => `${e.from}\0${e.to}\0${e.line}`));
   const final = uniq.filter((e) => e.kind !== "mentions" || !strong.has(`${e.from}\0${e.to}\0${e.line}`));
-  return { repo, edges: final, effects, code, parsed, scanned };
+  return { repo, edges: final, effects, code, swift, parsed, scanned };
 }
 
 const inside = (p, targets) => targets.some((t) => (t.endsWith("/") ? p.startsWith(t) : p === t));
@@ -1001,6 +1006,18 @@ export function entryOf(repo, file) {
 
 // ------------------------------------------------------------------------------------------- the query
 
+/** --symbol for a Swift file: the files that name that declaration, and what depends on them. */
+function swiftSymbol(g, targets, file, symbol, depth) {
+  const decls = g.swift.get(file).decls.filter((d) => d.name === symbol);
+  if (!decls.length) throw new Error(`${file} does not declare ${symbol} at its top level (or it is private)`);
+  const uses = g.edges.filter((e) => e.kind === "uses" && e.from === file && e.names.some((n) => n.imported === symbol))
+    .map((e) => ({ ...e, basis: e.basis.replace(/^names [^;]*/, `names ${symbol}`), uses: [e.names.find((n) => n.imported === symbol).line] }));
+  const first = uses.map((u) => ({ path: u.to, depth: 1, through: [], kind: "uses", at: loc(u) })), firstSet = new Set(first.map((x) => x.path));
+  const rest = walk(g, [...firstSet], "down", Math.max(0, depth - 1)).filter((r) => !firstSet.has(r.path) && r.path !== file).map((r) => ({ ...r, depth: r.depth + 1, through: [r.start, ...r.through] }));
+  const effects = [];
+  return { targets, symbol, defined: decls.map((d) => `${file}:${d.line}`), consumers: uses, dependencies: g.edges.filter((e) => e.to === file && e.from !== file), effects, inferred: [], derivedCopies: {}, symbolUses: uses, entries: [], reach: { down: [...first, ...rest], up: walk(g, targets, "up", depth) } };
+}
+
 export function query(g, rawTargets, { symbol = null, depth = 3 } = {}) {
   const repo = g.repo;
   const targets = rawTargets.map((t) => (repo.kind(t.replace(/\/$/, "")) === "dir" ? t.replace(/\/?$/, "/") : t));
@@ -1016,7 +1033,8 @@ export function query(g, rawTargets, { symbol = null, depth = 3 } = {}) {
   if (symbol) {
     if (fileTargets.length !== 1) throw new Error("--symbol needs exactly one file");
     const file = fileTargets[0], info = g.code.get(file);
-    if (!info) throw new Error(`${file} is not a JS/TS file this tool parses`);
+    if (!info && g.swift.has(file)) return swiftSymbol(g, targets, file, symbol, depth);
+    if (!info) throw new Error(`${file} is not a JS/TS or Swift file this tool parses`);
     const defs = info.defs.filter((d) => d.name === symbol);
     if (!defs.length) throw new Error(`${file} does not define ${symbol}`);
     defined = defs.map((d) => `${file}:${d.line}`);
@@ -1086,10 +1104,11 @@ export function query(g, rawTargets, { symbol = null, depth = 3 } = {}) {
 // ------------------------------------------------------------------------------------------ evidence
 
 const loc = (e) => `${e.kind === "generates" && !e.basis.startsWith("named in") ? e.from : e.to}:${e.line}`;
-const KIND_WORDS = { import: "imports", reads: "reads", generates: "generates", runs: "runs", mentions: "names", "same-name": "has the same name as", "shared-text": "repeats text from" };
+const KIND_WORDS = { import: "imports", uses: "uses", reads: "reads", generates: "generates", runs: "runs", mentions: "names", "same-name": "has the same name as", "shared-text": "repeats text from" };
 
 function summaryOf(e) {
   if (e.kind === "import") return `${e.to} imports ${e.from} (${e.basis})`;
+  if (e.kind === "uses") return `${e.to} uses ${e.from} (${e.basis})`;
   if (e.kind === "reads") return `${e.to} reads ${e.from} (${e.basis})`;
   if (e.kind === "generates") return `${e.from} generates ${e.to} (${e.basis})`;
   if (e.kind === "runs") return `${e.to} runs ${e.from} (${e.basis})`;
@@ -1106,7 +1125,7 @@ export function report(g, q, { limit = 25 } = {}) {
   const consumerIds = q.consumers.map((e) => ({ e, id: add(e, "consumer") }));
   const depIds = q.dependencies.map((e) => ({ e, id: add(e, "dependency") }));
   const infIds = q.inferred.map((e) => ({ e, id: add(e, "inferred") }));
-  const coverage = `Tracked files at ${repo.revision === "working-tree" ? `the working tree (HEAD ${repo.head ? repo.head.slice(0, 12) : "none"}, ${repo.changed} tracked file(s) changed)` : `revision ${repo.revision.slice(0, 12)}`}: ${g.parsed} JS/TS files tokenized, ${g.scanned} other text files scanned for paths. Imports resolve relative paths and tsconfig/jsconfig paths; reads, writes and runs are worked out only from literal paths, path.join/resolve of them and variables bound to them, and functions that wrap them one level deep. Not seen: computed paths, framework routing, other languages' imports, network calls' targets and runtime behavior. A missing relationship is not proof that none exists.`;
+  const coverage = `Tracked files at ${repo.revision === "working-tree" ? `the working tree (HEAD ${repo.head ? repo.head.slice(0, 12) : "none"}, ${repo.changed} tracked file(s) changed)` : `revision ${repo.revision.slice(0, 12)}`}: ${g.parsed} JS/TS files tokenized, ${g.swift.size ? `${g.swift.size} Swift files read for declarations and the names they use, ` : ""}${g.scanned} other text files scanned for paths. ${g.swift.size ? "Swift links are worked out from the text, not compiled: a file uses another when it names a top-level declaration it can see (same module, or an imported module, by the Swift Package Manager folder layout); members reached through a value, extensions of outside types, overloads and macro expansions are not followed, and files outside a package layout are matched by name alone. " : ""}Imports resolve relative paths and tsconfig/jsconfig paths; reads, writes and runs are worked out only from literal paths, path.join/resolve of them and variables bound to them, and functions that wrap them one level deep. Not seen: computed paths, framework routing, other languages' imports, network calls' targets and runtime behavior. A missing relationship is not proof that none exists.`;
   const subjects = new Map();
   const subj = (p) => { if (!p || escapes(p)) return null; const dir = p.endsWith("/"); if (!subjects.has(p)) subjects.set(p, { kind: dir ? "directory" : "file", key: p, label: P.basename(p.replace(/\/$/, "")) + (dir ? "/" : "") }); return p; };
   for (const t of q.targets) subj(t);
@@ -1116,7 +1135,7 @@ export function report(g, q, { limit = 25 } = {}) {
   const reachId = `o${++next}`;
   const byDepth = {};
   for (const r of q.reach.down) byDepth[r.depth] = (byDepth[r.depth] || 0) + 1;
-  observations.push({ id: reachId, locator: q.targets.join(", ").slice(0, 900), subjects: q.targets.map(subj).filter(Boolean), kind: "reach", summary: `${q.reach.down.length} file(s) depend on ${q.targets.join(", ")}${q.symbol ? ` (${q.symbol})` : ""} through import, reads, generates or runs, within ${Object.keys(byDepth).length ? Math.max(...Object.keys(byDepth).map(Number)) : 0} step(s)`, details: { byDepth, files: q.reach.down.slice(0, 200).map((r) => r.path) } });
+  observations.push({ id: reachId, locator: q.targets.join(", ").slice(0, 900), subjects: q.targets.map(subj).filter(Boolean), kind: "reach", summary: `${q.reach.down.length} file(s) depend on ${q.targets.join(", ")}${q.symbol ? ` (${q.symbol})` : ""} through import${g.swift.size ? ", uses" : ""}, reads, generates or runs, within ${Object.keys(byDepth).length ? Math.max(...Object.keys(byDepth).map(Number)) : 0} step(s)`, details: { byDepth, files: q.reach.down.slice(0, 200).map((r) => r.path) } });
   q.effects.slice(0, 100).forEach((x) => observations.push({ id: `o${++next}`, locator: `${x.path}:${x.line}`, subjects: [subj(x.path), x.target && subj(x.target)].filter(Boolean), kind: `effect:${x.kind}`, summary: `${x.path}:${x.line} ${x.kind}${x.target ? ` ${x.target}` : ""}${x.detail ? ` (${x.detail})` : ""} when it runs`, details: { ...x } }));
   return {
     tool: "structure",
@@ -1137,7 +1156,7 @@ export function report(g, q, { limit = 25 } = {}) {
     limit,
     evidence: {
       scope: "repository-snapshot",
-      method: `structure.mjs read the tracked files of the checkout and worked out import, reads, generates and runs relationships with file:line anchors${q.symbol ? `, then narrowed them to the symbol ${q.symbol}` : ""}. Nothing was executed.`,
+      method: `structure.mjs read the tracked files of the checkout and worked out import, ${g.swift.size ? "uses, " : ""}reads, generates and runs relationships with file:line anchors${q.symbol ? `, then narrowed them to the symbol ${q.symbol}` : ""}. Nothing was executed.`,
       limits: coverage,
       subjects: [...subjects.values()],
       observations,
@@ -1173,7 +1192,7 @@ export function toText(r) {
   section("Consumers: who depends on it", r.consumers);
   section("Dependencies: what it depends on", r.dependencies);
   out.push("", `Side effects when it runs (${r.effects.length})`);
-  if (!r.effects.length) out.push("  none found in JS/TS code");
+  if (!r.effects.length) out.push(r.targets.some((t) => SWIFT.test(t)) ? "  not worked out for Swift: read the file" : "  none found in JS/TS code");
   for (const x of r.effects.slice(0, lim)) out.push(`  ${x.kind.padEnd(8)} ${x.path}:${x.line}${x.target ? ` -> ${x.target}` : ""}${x.detail ? ` (${x.detail})` : ""}  ${x.text}`);
   out.push("", `Inferred, not followed (${r.inferred.length})`);
   if (!r.inferred.length) out.push("  none found");

@@ -40,6 +40,8 @@ Match their words to the closest row. Go straight to the narrow prompt; `PG00` i
 
 `D`, `R`, `A`, `P`, `G`, `I` and `M` IDs are investigations and thinking prompts from `/engineer`; their one-line summaries are at the end of `references/prompts.md`. Use one of them instead of a PG prompt when the routing table names it and it fits better, rather than running both.
 
+When they hand over SQL that has not run yet (a migration file, a migrations folder, a schema definition), the pick is `PG17` and its first evidence is `scripts/review.mjs`: run it on the files, open the lines it names, and follow `references/review.md`. It needs no database.
+
 If their words could mean two different jobs, ask the one question that separates them and stop. Otherwise do not interview them. If the problem is not in PostgreSQL (application code, a UI, another database engine), say `/engineer` fits better and stop.
 
 ## Then do it
@@ -63,6 +65,7 @@ Open a reference when the work needs it:
 
 - `references/reconciliation.md`: disputed figures, lineage, grain and join fan-out, the bridge, missing versus zero.
 - `references/as-of.md`: what was known when, corrections, knowledge cutoffs, time zones, ties, identity over time.
+- `references/review.md`: reviewing a migration before it runs: the reviewer's rules, the PostgreSQL documentation behind each, and what it cannot see.
 - `references/running-queries.md`: running read-only queries with the scripts, what a read-only transaction does and does not stop (checked on a real server), and turning results into evidence.
 
 ## Scripts
@@ -70,6 +73,7 @@ Open a reference when the work needs it:
 The scripts in `scripts/` need only Node (and psql for `run.mjs` to reach a database). Call them by full path.
 
 - `run.mjs plan.json --out result.json` runs named queries (the builders `relationships`, `grain`, `fanout`, `coverage`, `asOf`, `visibility`, `functions`, or a SELECT you write) as one statement in a READ ONLY transaction with a statement timeout, a lock timeout and a row cap, through `psql`, and saves the rows with the database, role, server version and snapshot time. Without psql, `--print` gives the script for the host's own SQL tool.
+- `review.mjs <file.sql | folder>... [--context <earlier migrations>]` reads migration and schema files, no database needed, and reports statements that rewrite or lock an existing table, destroy data, break running code or leave rows exposed, each with file, line, rule and the safer form. It ends with what it could not judge, such as table size.
 - `bridge.mjs` computes an exact bridge, its residual, and net versus gross per key.
 - `bundle.mjs draft.json` turns saved results into an evidence bundle and checks it against the contract in `evidence.mjs`.
 
