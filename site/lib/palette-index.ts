@@ -3,8 +3,8 @@ import { createHash } from "node:crypto";
 import { listed, skills, fixes, areas, getGroup, copyText, copyLabel, kindLabel, skillInstall } from "./content";
 import { promptDoc, skillDoc } from "./search";
 import { INSTALL_MESSAGE, authEnabled } from "./site";
-import { STEPS } from "./start";
-import { LESSONS } from "./lessons";
+import { STEPS, LESSONS } from "./start";
+
 import type { Entry } from "./search";
 
 const lc = (...xs: unknown[]) => xs.flat(2).filter(Boolean).join(" ").toLowerCase();
@@ -13,7 +13,6 @@ const lc = (...xs: unknown[]) => xs.flat(2).filter(Boolean).join(" ").toLowerCas
 const PAGES: { ref: string; title: string; href: string; summary: string; aka: string }[] = [
   { ref: "install", title: "Install Agent Kit", href: "/install", summary: "One message to paste into any agent, or the commands for each agent by hand.", aka: "setup add plugin marketplace npx get started download" },
   { ref: "start", title: "Start", href: "/start", summary: "A step-by-step first project with a coding agent, from nothing to a working app.", aka: "beginner tutorial guide new first time onboarding" },
-  { ref: "learn", title: "Learn", href: "/learn", summary: "Short lessons on asking a coding agent for good work.", aka: "lessons tutorial guide course" },
   { ref: "prompts", title: "Prompts", href: "/prompts", summary: "The prompt library: commands, investigations, recipes and ways of working.", aka: "library browse all" },
   { ref: "skills", title: "Skills", href: "/skills", summary: "Every command in the plugin, grouped by what it is for.", aka: "library browse all commands plugin kits" },
   { ref: "fix", title: "Fix a problem", href: "/fix", summary: "Pick the symptom you see and get the prompts to try first, in order.", aka: "symptom broken debug troubleshoot" },
@@ -47,8 +46,8 @@ function entries(): Entry[] {
     fields: [[lc(s.slug), 60], [lc(s.title), 40], [lc("start guide"), 10], [lc(s.goal), 10], [lc(s.body), 2]],
   });
   for (const l of LESSONS) out.push({
-    kind: "guide", ref: `learn/${l.slug}`, title: l.title, summary: l.idea[0] || "", href: `/learn/${l.slug}`, meta: "Lesson",
-    fields: [[lc(l.slug), 60], [lc(l.title), 40], [lc("lesson learn"), 10], [lc(l.idea), 3]],
+    kind: "guide", ref: `learn/${l.slug}`, title: l.title, summary: l.goal, href: `/learn/${l.slug}`, meta: "Lesson",
+    fields: [[lc(l.slug), 60], [lc(l.title), 40], [lc("lesson learn"), 10], [lc(l.goal), 10], [lc(l.body), 2]],
   });
   for (const a of areas) out.push({
     kind: "area", ref: a.slug, title: a.title, summary: a.blurb || `${a.prompts.length} prompts.`, href: `/prompts/${a.slug}`,

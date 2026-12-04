@@ -29,7 +29,9 @@ const config: NextConfig = {
     const toSite = ["/sign-in/:path*", "/account", "/collections/:path*"].map((source) => ({
       source, has: vercelHost, destination: `${SITE_URL}${source}`, permanent: false,
     }));
-    return [...toSite, ...idRedirects(), ...goneRedirects()];
+    // The lessons are part of the Start guide now; their hub is a section of /start.
+    const guide = [{ source: "/learn", destination: "/start#lessons", permanent: true }];
+    return [...toSite, ...guide, ...idRedirects(), ...goneRedirects()];
   },
   // Preview and *.vercel.app hosts serve the same pages as www.atlasscope.dev; keep them out of search results.
   async headers() {

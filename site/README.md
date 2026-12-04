@@ -30,7 +30,7 @@ Home and Install share the Horizon stage (`app/(stage)/`, `components/stage/`, `
 | `/` | Shared cinematic stage with the Install handoff. |
 | `/install` | Agent-specific install commands, test status, and next steps. |
 | `/start`, `/start/<step>` | Eight-step guide from no coding agent to a deployed reading-list app (untested with first-time users). |
-| `/learn`, `/learn/<lesson>` | Five short lessons on working with a coding agent. |
+| `/learn/<lesson>` | Five short lessons after the first app; `/learn` redirects to `/start#lessons`. |
 | `/prompts`, `/prompts/<slug>` | Hub, area pages, and one page per library entry. Old IDs (`/prompts/A01`) redirect. |
 | `/skills`, `/skills/<name>` | Every skill in the plugin, grouped by what it is for, with its full `SKILL.md` and install commands. `/kits` and the old skill addresses redirect here. |
 | `/fix`, `/fix/<problem>` | Symptom pages that list the prompts to try first. |

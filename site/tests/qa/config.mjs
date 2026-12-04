@@ -2,8 +2,7 @@
 // Everything here is browser emulation. It is not a physical iPhone, iPad or Mac, and the Chromium
 // projects are not Safari. Reports carry these labels so nobody mistakes one for the other.
 import { devices } from "playwright";
-import { STEPS } from "../../lib/start.ts";
-import { LESSONS } from "../../lib/lessons.ts";
+import { STEPS, LESSONS } from "../../lib/start.ts";
 
 // Apple-first, then one non-Apple desktop so cross-platform regressions still show.
 export const DEVICES = [
@@ -35,7 +34,6 @@ export function routeSample(data) {
     { path: "/install", family: "install", owner: "Install" },
     { path: "/start", family: "guide", owner: "Guides" },
     step && { path: `/start/${step.slug}`, family: "guide", owner: "Guides" },
-    { path: "/learn", family: "guide", owner: "Guides" },
     lesson && { path: `/learn/${lesson.slug}`, family: "guide", owner: "Guides" },
     { path: "/fix", family: "guide", owner: "Guides" },
     fix && { path: `/fix/${fix.slug}`, family: "guide", owner: "Guides" },
