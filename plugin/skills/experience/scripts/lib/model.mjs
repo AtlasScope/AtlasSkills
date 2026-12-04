@@ -101,7 +101,13 @@ export function buildModel(root, { maxFiles } = {}) {
       const call = ref.expr.match(/^(\w+)\s*\(/);
       const b = call && bindings.get(f)?.get(call[1]);
       const h = b ? scans.get(b.file)?.urlHelpers?.[b.imported] : call ? s.urlHelpers?.[call[1]] : null;
-      if (h) { ref.target = h.templates[0]; ref.via = `${b ? rel(root, b.file) : rel(root, f)}:${h.line} (${call[1]})`; ref.expr = null; }
+      if (h) { ref.target = h.templates[0]; ref.via = `${b ? rel(root, b.file) : rel(root, f)}:${h.line} (${call[1]})`; ref.expr = null; continue; }
+      // routes.about(): a member of an object of route builders, imported or in this file
+      const member = ref.expr.match(/^(\w+)\.(\w+)\s*\([^()]*\)$/);
+      if (!member) continue;
+      const ob = bindings.get(f)?.get(member[1]);
+      const o = (ob ? scans.get(ob.file)?.urlObjects?.[ob.imported] : s.urlObjects?.[member[1]])?.[member[2]];
+      if (o) { ref.target = o.templates[0]; ref.via = `${ob ? rel(root, ob.file) : rel(root, f)}:${o.line} (${member[1]}.${member[2]})`; ref.expr = null; }
     }
   }
 

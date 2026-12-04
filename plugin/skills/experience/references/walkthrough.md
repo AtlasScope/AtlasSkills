@@ -1,6 +1,6 @@
 # Walkthrough reference
 
-Formats and guidance for the Walkthrough skill.
+Formats and guidance for the Walkthrough job.
 
 ## Five labels
 

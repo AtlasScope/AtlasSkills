@@ -15,7 +15,10 @@ const USAGE = `Usage: node page-check.mjs <page.html | https://...> [--kind land
 A URL is fetched only when --allow-network is given. Without it the script works offline.`;
 
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
-const BLOCK = new Set(['p', 'div', 'section', 'article', 'header', 'footer', 'main', 'aside', 'nav', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'ul', 'ol', 'td', 'th', 'tr', 'table', 'form', 'button', 'br', 'blockquote', 'figure', 'figcaption', 'label', 'dt', 'dd', 'details', 'summary']);
+const BLOCK = new Set(['p', 'div', 'section', 'article', 'header', 'footer', 'main', 'aside', 'nav', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'ul', 'ol', 'td', 'th', 'tr', 'table', 'form', 'button', 'br', 'blockquote', 'figure', 'figcaption', 'label', 'dt', 'dd', 'details', 'summary', 'pre', 'dialog']);
+// Controls that open, close or switch something on the page. They are not what the page asks the visitor to do.
+const UTILITY_LABEL = /^(?:(?:open|close|toggle|show|hide)\s+)?(?:(?:main|site|mobile)\s+)?(?:menu|navigation|nav|search|sidebar)$|^(?:close|dismiss|back|cancel|skip to (?:main )?content|copy|copied)$/i;
+const isUtility = (a, label) => 'aria-expanded' in a || 'aria-haspopup' in a || 'aria-pressed' in a || 'aria-selected' in a || /^(tab|switch|menuitem|option)$/.test(a.role || '') || UTILITY_LABEL.test(label);
 const FINE_CLASS = /fine-?print|disclaimer|footnote|legal|terms|small-?print|caption|muted|asterisk/i;
 const BUTTON_CLASS = /(^|[\s_-])(btn|button|cta)([\s_-]|$)/i;
 const TIMER_ATTR = /count-?down|timer|time-?left|deadline|expires?-?in/i;
@@ -52,6 +55,7 @@ export function readPage(html) {
   const timers = [];       // elements whose class or id says countdown
   const labelsFor = new Map();
   const stack = [];
+  let hasMain = false;
   let current = '';
   const flush = () => { const t = squash(current); if (t) sentences.push(t); current = ''; };
   const ctx = () => ({
@@ -59,6 +63,7 @@ export function readPage(html) {
     footer: stack.some((e) => e.name === 'footer'),
     fine: stack.some((e) => e.fine),
     hidden: stack.some((e) => e.hidden),
+    code: stack.some((e) => e.name === 'pre' || e.name === 'code' || e.name === 'kbd' || e.name === 'samp'),
   });
 
   const re = /<\/?[a-zA-Z][^>]*>|[^<]+|</g;
@@ -73,7 +78,7 @@ export function readPage(html) {
       const startWord = words.length;
       for (const w of squash(text).split(' ')) words.push(w);
       chunks.push({ text: squash(text), fine: c.fine || /^\s*[*†]/.test(text), line: lineAt(html, m.index), startWord });
-      current += text;
+      if (!c.code) current += text; // commands and code samples are not prose to grade
       for (const e of stack) if (e.collect) e.text += text;
       continue;
     }
@@ -86,6 +91,7 @@ export function readPage(html) {
       for (const e of stack.splice(i)) finish(e);
       continue;
     }
+    if (name === 'main') hasMain = true;
     const a = attrs(tok);
     const line = lineAt(html, m.index);
     const style = a.style || '';
@@ -93,7 +99,7 @@ export function readPage(html) {
     const el = {
       name, a, line, text: '', startWord: words.length,
       fine: name === 'small' || name === 'sup' || name === 'footer' || FINE_CLASS.test(a.class || '') || (fontPx && Number(fontPx[1]) <= 11),
-      hidden: 'hidden' in a || /display\s*:\s*none|visibility\s*:\s*hidden/i.test(style) || a['aria-hidden'] === 'true' && name !== 'span',
+      hidden: 'hidden' in a || /display\s*:\s*none|visibility\s*:\s*hidden/i.test(style) || a['aria-hidden'] === 'true' && name !== 'span' || name === 'dialog' && !('open' in a),
       collect: name === 'a' || name === 'button' || name === 'label',
     };
     if (TIMER_ATTR.test(`${a.class || ''} ${a.id || ''}`) || Object.keys(a).some((k) => /^data-(count-?down|deadline|end|expires?|timer)/.test(k))) {
@@ -119,8 +125,8 @@ export function readPage(html) {
     const label = squash(e.text) || squash(e.a['aria-label'] || '');
     if (!label) return;
     const cls = e.a.class || '';
-    const c = { nav: false, footer: false, fine: false, hidden: e.hidden };
-    for (const s of stack) { if (s.name === 'nav' || s.name === 'footer') c.nav = true; if (s.name === 'footer') c.footer = true; if (s.fine) c.fine = true; if (s.hidden) c.hidden = true; }
+    const c = { nav: false, footer: false, fine: false, hidden: e.hidden, main: false, utility: isUtility(e.a, label) };
+    for (const s of stack) { if (s.name === 'main' || s.a.role === 'main') c.main = true; if (s.name === 'nav' || s.name === 'footer') c.nav = true; if (s.name === 'footer') c.footer = true; if (s.fine) c.fine = true; if (s.hidden) c.hidden = true; }
     clickables.push({
       kind: e.name === 'a' ? 'link' : 'button', label, href: e.a.href ?? null, line: e.line, wordAt: e.startWord,
       buttonLike: e.name === 'button' || BUTTON_CLASS.test(cls) || e.a.role === 'button',
@@ -132,7 +138,7 @@ export function readPage(html) {
     cb.label = cb.inLabel?.done ?? (cb.id && labelsFor.get(cb.id)) ?? squash(words.slice(cb.wordAt, cb.wordAt + 18).join(' '));
     delete cb.inLabel;
   }
-  return { words, chunks, sentences, clickables: clickables.filter((c) => !c.hidden), checkboxes: checkboxes.filter((c) => !c.hidden), timers, scripts };
+  return { hasMain, words, chunks, sentences, clickables: clickables.filter((c) => !c.hidden), checkboxes: checkboxes.filter((c) => !c.hidden), timers, scripts };
 }
 
 // Newline offsets are found once per document, then each lookup is a binary search.
@@ -205,12 +211,17 @@ export function checkPage(html, { kind = 'landing', maxGrade = 9 } = {}) {
   const quote = (s, n = 110) => (s.length > n ? `${s.slice(0, n - 3)}...` : s);
 
   // Actions
-  const actions = page.clickables.filter((c) => c.buttonLike && !c.nav && !SHAME.test(c.label));
+  // Where the page marks its main content, the header's buttons (search, sign in, the menu) are the site's, not this page's ask.
+  const asks = page.clickables.filter((c) => c.buttonLike && !c.nav && !c.utility && !SHAME.test(c.label));
+  const headerOnly = page.hasMain && asks.length > 0 && !asks.some((c) => c.main);
+  const actions = headerOnly ? [] : asks.some((c) => c.main) ? asks.filter((c) => c.main) : asks;
   const labels = new Map();
-  for (const a of actions) { const k = a.label.toLowerCase(); if (!labels.has(k)) labels.set(k, a); }
+  // Two buttons to one address are one action, whatever each is called.
+  for (const a of actions) { const k = a.href && !/^(#|javascript:)/i.test(a.href) ? `href:${a.href.replace(/[?#].*$/, '').replace(/\/$/, '')}` : `label:${a.label.toLowerCase()}`; if (!labels.has(k)) labels.set(k, a); }
   const distinct = [...labels.values()];
   const ev = distinct.map((a) => `line ${a.line}: "${quote(a.label, 60)}"${a.href ? ` -> ${quote(a.href, 50)}` : ''}`);
-  if (distinct.length === 0) add('problem', 'no-action', 'No call to action found', 'The page has no button or button-styled link outside the navigation. A visitor who is convinced has nothing to press. (Links styled as buttons by a stylesheet alone cannot be seen from the markup.)');
+  if (headerOnly) add('check', 'no-action-in-main', 'No button found in the main content', `The only buttons the markup shows are in the site header (${[...new Set(asks.map((a) => `"${quote(a.label, 40)}"`))].slice(0, 6).join(', ')}). If the page's own call to action is a link styled as a button by a stylesheet, it cannot be seen from the markup: look at the page and count what it asks for.`);
+  else if (distinct.length === 0) add('problem', 'no-action', 'No call to action found', 'The page has no button or button-styled link outside the navigation. A visitor who is convinced has nothing to press. (Links styled as buttons by a stylesheet alone cannot be seen from the markup.)');
   else if (distinct.length === 1) add('ok', 'one-action', 'One primary action', `Every button asks for the same thing: "${distinct[0].label}".`, ev);
   else if (distinct.length === 2) add('check', 'two-actions', 'Two different actions', 'Two different button labels. Fine if one is clearly secondary (quieter, second). If they look equal, the visitor has to choose before they have decided to act.', ev);
   else add('problem', 'many-actions', `${distinct.length} different actions compete`, 'A page that asks for several things at equal volume gets less of each. Pick the one action this page exists for and make the rest plainly secondary or remove them.', ev);

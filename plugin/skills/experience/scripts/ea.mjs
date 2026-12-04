@@ -94,7 +94,8 @@ async function main() {
         const model = buildModel(root);
         const pages = model.routes.filter((r) => r.kind === 'page');
         if (!pages.length) { console.log(`ea brief: no routes found under ${root}. If the app lives elsewhere (monorepo package, other folder), run: ea map <app-root> --out <dir>`); break; }
-        const day = new Date().toISOString().slice(0, 10);
+        const now = new Date(); // the local day, the one `date +%F` gives, so the map lands beside the rest of the day's output
+        const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
         const base = opts.out ? path.resolve(opts.out) : fs.existsSync(path.join(root, '.artifacts')) ? path.join(root, '.artifacts', 'experience-architecture', day) : path.join(root, '.experience-architecture', day);
         let dir = path.join(base, 'map');
         try { fs.mkdirSync(dir, { recursive: true }); } catch { dir = fs.mkdtempSync(path.join((await import('node:os')).tmpdir(), 'ea-map-')); }
@@ -249,8 +250,9 @@ async function main() {
       break;
     }
     default:
-      process.stdout.write(HELP);
-      if (cmd && cmd !== 'help' && cmd !== '--help') process.exitCode = 1;
+      // An older copy of this toolkit earlier on PATH lacks the newer commands: say which file answered.
+      if (cmd && cmd !== 'help' && cmd !== '--help' && cmd !== '-h') { console.error(`ea: unknown command "${cmd}" in ${fileURLToPath(import.meta.url)}. Run "ea help" for the list; if a command the skill names is missing, an older copy of ea is being found first.`); process.exitCode = 1; }
+      else process.stdout.write(HELP);
   }
 }
 

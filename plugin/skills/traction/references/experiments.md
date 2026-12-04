@@ -57,7 +57,7 @@ Where the threshold comes from: the figure at which the business works (from pri
 
 ## Size it
 
-For a test with a rate (sign-ups per visitor, payers per trial), run `scripts/experiment.mjs plan` with the baseline and the smallest change that would alter the decision. It returns the people needed per group and the days at the traffic given.
+For a test with a rate (sign-ups per visitor, payers per trial), run `scripts/experiment.mjs plan` with the baseline and the smallest change that would alter the decision. It returns the people needed per group and the days at the traffic given. The baseline has to be a rate this product measured. With none, do not size the test on a guessed one: say which count would give the baseline and how long collecting it takes, and plan a test that needs no rate (a pre-registered yes or no, a concierge run) in the meantime.
 
 - If the answer is weeks you can afford, run a split test.
 - If it is months, a split test is the wrong tool. Test a bolder change, move to a step with more traffic, or use a qualitative rung from the table.

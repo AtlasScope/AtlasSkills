@@ -34,7 +34,7 @@ Options change the organising idea, not the spacing. Include one **conservative*
 
 1. The idea in two sentences, and which causes it removes.
 2. A proposal JSON in `<out>/proposals/<id>.json`, marking absorbed pages, new destinations and retirements.
-3. `ea sitemap <proposal>` → `<out>/sitemap-proposed-<id>.mmd`.
+3. `ea sitemap <proposal>` prints the site map; save what it prints as `<out>/sitemap-proposed-<id>.mmd`.
 4. The state rules for its key screens, each derived from what users expect (`<skill>/references/state-ownership.md`).
 5. Tradeoffs: what existing users relearn, how many URLs move (a draft mapping through `ea migrate` counts them), engineering size, risks to hard constraints, and what it makes possible.
 

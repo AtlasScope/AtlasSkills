@@ -28,7 +28,7 @@ Choose the journeys: the job the complaint is about, the job done most often, an
 
 Do each journey as the person in the brief, starting where they would start.
 
-- Where the session can start a fresh sub-agent, give it only the URL, the role, the job and the record format, and let it do the pass. That is a **cold pass**. A pass you make yourself after seeing any source is **source-informed**; say which this was.
+- Where the session can start a fresh sub-agent, give it only the URL, the role, the job, the record format and how to capture (run `ea journey` from the app root, where the project's Playwright is found, writing to the output folder), and let it do the pass. That is a **cold pass**. A pass you make yourself after seeing any source is **source-informed**; say which this was.
 - Use what is on screen: visible text, layout, and the names assistive technology would read. Reach pages by the controls a person would use.
 - Capture each state at desktop and phone width (`ea journey <spec> --screenshots`, or the session's browser tools) and look at the images. Add a narrow width such as `560x900` when the product is used beside another app.
 - After each step, fill one observation record (`walkthrough.md`): what the screen says it is for, what draws the eye first, what you would do next and why, what happened, and whether you could tell you were finished.
