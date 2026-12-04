@@ -22,6 +22,34 @@ const RAW_HTML_OPEN = /^\s*<(script|style|pre|svg)\b/i;
 const BOLD_LABEL = /^\s*(?:(?:[-*+]|\d{1,9}[.)])\s+)?(?:\*\*|__)([^*_\n]{1,48}?)(?::(?:\*\*|__)|(?:\*\*|__):|(?:\*\*|__)\s+[-\u2013\u2014]\s)/;
 
 /** Remove inline Markdown from one line, leaving readable text and placeholders. */
+// Removes HTML comments and tags so prose can be measured. It is not a sanitiser and its result is never
+// rendered. It scans rather than substitutes, and repeats until nothing changes, so removing one tag cannot
+// leave another assembled from its neighbours. A comment opener with no closer is dropped on its own.
+function stripMarkup(text) {
+  let s = text;
+  for (let before = null; before !== s;) {
+    before = s;
+    let out = '';
+    for (let i = 0; i < s.length;) {
+      if (s[i] !== '<') { out += s[i++]; continue; }
+      if (s.startsWith('<!--', i)) {
+        const a = s.indexOf('-->', i + 4);
+        const b = s.indexOf('--!>', i + 4);
+        if (a === -1 && b === -1) { i += 4; continue; }
+        i = b !== -1 && (a === -1 || b < a) ? b + 4 : a + 3;
+        continue;
+      }
+      const name = s[i + 1] === '/' ? s[i + 2] : s[i + 1];
+      const close = s.indexOf('>', i + 1);
+      const nested = s.indexOf('<', i + 1);
+      if (name && /[A-Za-z]/.test(name) && close !== -1 && (nested === -1 || nested > close)) { i = close + 1; continue; }
+      out += s[i++];
+    }
+    s = out;
+  }
+  return s;
+}
+
 export function cleanInline(line) {
   let s = line;
   s = s.replace(/(`+)(?!`)(.+?)\1(?!`)/g, CODE);
@@ -35,12 +63,7 @@ export function cleanInline(line) {
     return URL + (tail ? tail[0] : '');
   });
   s = s.replace(/\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b/g, URL);
-  // This strips markup so prose can be measured; it is not a sanitiser and its result is never rendered.
-  // Repeat until nothing changes, so removing one tag cannot leave another assembled from its neighbours.
-  for (let before = null; before !== s;) {
-    before = s;
-    s = s.replace(/<!--[\s\S]*?--!?>/g, '').replace(/<\/?[A-Za-z][^<>]*>/g, '').replace(/<!--/g, '');
-  }
+  s = stripMarkup(s);
   s = s.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&(?:[a-z]+|#\d+);/gi, ' ');
   s = s.replace(/(\*\*|__)(?=\S)(.+?)(?<=\S)\1/g, '$2');
   s = s.replace(/(?<![\w*])\*(?=\S)([^*]+?)(?<=\S)\*(?![\w*])/g, '$1');
