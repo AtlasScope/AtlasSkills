@@ -39,6 +39,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { git, repoName, inside, refuseLinks, makeCopy, placeFolders, environment, runCommand, scrubPaths, clip, stopOnSignal, envNote, defaultTimeout, checkXcodeCopy } from "./case.mjs";
 import { folderArg } from "./repeat.mjs";
+import { readLog } from "./xcode.mjs";
 
 const USAGE = 'Usage: node redgreen.mjs [--tests <path>...] [--base <rev>] [--timeout <s>] [--link <path>]... [--copy <path>]... [--root <repo>] [--keep] [--with-secrets] [--json] (--run "<command>" | -- <program> [args...])';
 
@@ -73,7 +74,6 @@ const NOT_A_CHECK = [
   [/missingEntitlement|errSecMissingEntitlement|-34018\b/, "a missing entitlement: an unsigned build carries none, so the keychain or app group refused before any check"],
   [/xcodebuild: error: |Unable to find a (destination|device) matching|Could not resolve package dependencies/, "xcodebuild could not start (project, scheme, destination or packages)"],
   [/command not found|is not recognized as an internal or external command/, "a command it needs is missing"],
-  [NO_TEST, "no test ran"],
 ];
 
 /** Why a failed run is not evidence of a failed check, or null when nothing in it says so. A heuristic. */
@@ -86,6 +86,8 @@ export function notACheck({ exit, error, stdout = "", stderr = "" }) {
     // the line that states the error, before the source line or stack frame that only repeats its name
     if (hits.length) return { reason, line: (hits.find((l) => /error\b.*[:\]]/i.test(l) && !/^(throw|at) /.test(l)) ?? hits[0]).slice(0, 240) };
   }
+  // "no test ran" only when no runner counted one: XCTest's "Executed 0 tests" sits beside Swift Testing's own count
+  if (ranNothing({ stdout, stderr })) return { reason: "no test ran", line: lines.find((l) => NO_TEST.test(l))?.slice(0, 240) ?? null };
   if (exit === 126 || exit === 127) return { reason: "the command itself could not be started", line: null };
   return null;
 }
@@ -155,7 +157,10 @@ export async function redgreen(root, options) {
       const res = await runCommand(o.run, { cwd: dir, env: environment(o.secrets ? "inherit" : "guarded"), timeout: o.timeout });
       const dirs = [fs.realpathSync(dir), dir];
       const full = { stdout: scrubPaths(res.stdout, dirs), stderr: scrubPaths(res.stderr, dirs) };
-      return { full, exit: res.exit, signal: res.signal, error: res.error, ms: res.ms, stdout: clip(full.stdout), stderr: clip(full.stderr), revision: copy.revision, ...(o.keep ? { copy: dir } : {}) };
+      // a build or test log of thousands of lines: name the first error and the failed tests, at file:line
+      const read = SWIFT_RUN.test(runText(o.run)) ? readLog(`${full.stdout}\n${full.stderr}`) : null;
+      const found = read ? { status: read.status, errors: read.errors.slice(0, 3), tests: read.tests.slice(0, 6), setup: read.setup.map((x) => x.why), executed: read.executed } : undefined;
+      return { full, found, exit: res.exit, signal: res.signal, error: res.error, ms: res.ms, stdout: clip(full.stdout), stderr: clip(full.stderr), revision: copy.revision, ...(o.keep ? { copy: dir } : {}) };
     };
     const red = await run("red", (dir) => {
       const copy = makeCopy(root, base, dir);
@@ -182,6 +187,13 @@ export async function redgreen(root, options) {
 
 const short = (s) => (s ? s.slice(0, 7) : "?");
 const runText = (r) => (Array.isArray(r) ? r.join(" ") : r);
+const SWIFT_RUN = /\bxcodebuild\b|\bswift\s+(test|build)\b/;
+const foundText = (f) => !f ? [] : [
+  `    read from the log: ${f.status}${f.executed != null ? `, ${f.executed} test(s) ran` : ""}`,
+  ...f.errors.map((e) => `    error ${e.file ? `${e.file}:${e.line}` : ""} ${e.message}`.slice(0, 240)),
+  ...f.tests.map((t) => `    failed ${t.test} ${t.file ? `${t.file}:${t.line}` : ""}: ${t.message}`.slice(0, 240)),
+  ...f.setup.map((w) => `    from how it ran: ${w}`),
+];
 const ended = (r) => `${r.error ?? (r.signal ? `stopped by ${r.signal}` : `exit ${r.exit}`)} in ${r.ms} ms`;
 
 export function report(root, out) {
@@ -233,8 +245,8 @@ export function toText(r) {
   const out = [`${r.title} · ${r.repository}`, "", r.verdict, ""];
   out.push(`Test files (${r.tests.length}): ${r.tests.slice(0, 12).map((t) => `${t.path}${t.deleted ? " (deleted)" : ""}`).join(", ")}${r.tests.length > 12 ? ", ..." : ""}`);
   out.push(r.changeFiles.length ? `The change (${r.changeFiles.length} other file(s) that differ from ${r.base.ref}): ${r.changeFiles.slice(0, 12).join(", ")}${r.changeFiles.length > 12 ? ", ..." : ""}` : `Nothing but the test files differs from ${r.base.ref}: both runs had the same code under test. If the change is already committed, give the commit before it with --base.`);
-  out.push("", `[o1] red, without the change (${r.base.ref} ${short(r.base.sha)} + the test files): ${ended(r.red)}${r.red.copy ? ` · kept at ${r.red.copy}` : ""}`, ...tail(r.red, r.outcome === "proved" || r.outcome === "red-not-evidence" ? 14 : 4));
-  out.push(`[o2] green, with the change (working tree): ${ended(r.green)}${r.green.copy ? ` · kept at ${r.green.copy}` : ""}`, ...tail(r.green, r.outcome === "fails-with-change" ? 14 : 4));
+  out.push("", `[o1] red, without the change (${r.base.ref} ${short(r.base.sha)} + the test files): ${ended(r.red)}${r.red.copy ? ` · kept at ${r.red.copy}` : ""}`, ...foundText(r.red.found), ...tail(r.red, r.red.found ? 4 : r.outcome === "proved" || r.outcome === "red-not-evidence" ? 14 : 4));
+  out.push(`[o2] green, with the change (working tree): ${ended(r.green)}${r.green.copy ? ` · kept at ${r.green.copy}` : ""}`, ...foundText(r.green.found), ...tail(r.green, r.green.found ? 4 : r.outcome === "fails-with-change" ? 14 : 4));
   out.push("", `Limits: ${r.coverage}`);
   return out.join("\n");
 }

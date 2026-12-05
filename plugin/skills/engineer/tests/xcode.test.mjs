@@ -10,7 +10,7 @@ import { parsePlist, readProject, readScheme, xcodeProjects, xcodeModules, readL
 import { swiftFunctions, swiftScan, swiftEdges } from "../scripts/swift.mjs";
 import { buildGraph, query, report } from "../scripts/structure.mjs";
 import { survey, toText } from "../scripts/survey.mjs";
-import { ranNothing, notACheck } from "../scripts/redgreen.mjs";
+import { ranNothing, notACheck, classify } from "../scripts/redgreen.mjs";
 import { defaultTimeout, checkXcodeCopy } from "../scripts/case.mjs";
 
 const git = (dir, ...args) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", ...args], { cwd: dir, encoding: "utf8" });
@@ -210,6 +210,11 @@ test("a test log: Swift Testing beside an empty XCTest run, and a failure that c
   // the same mix must not read as "no test ran" to redgreen, and an entitlement failure is not a check
   assert.equal(ranNothing({ stdout: TEST_RUN }), false);
   assert.equal(ranNothing({ stdout: "Executed 0 tests, with 0 failures\n** TEST SUCCEEDED **" }), true);
+  // a red run whose Swift Testing tests failed on their assertion is evidence, whatever XCTest's empty summary says
+  const red = TEST_RUN.replace(/.*missingEntitlement.*\n.*\n/, "");
+  assert.equal(notACheck({ exit: 65, stdout: red }), null);
+  assert.equal(classify({ exit: 65, stdout: red }, { exit: 0, stdout: "Test run with 3 tests in 2 suites passed after 0.03 seconds.\n** TEST SUCCEEDED **" }).outcome, "proved");
+  assert.match(notACheck({ exit: 65, stdout: "Executed 0 tests, with 0 failures\n** TEST FAILED **" }).reason, /no test ran/);
   assert.match(notACheck({ exit: 65, stdout: "✘ Test seedsAreSaved() recorded an issue at SeedStoreTests.swift:49:6: Caught error: .missingEntitlement" }).reason, /entitlement/);
   // XCTest prints a failure as an error on the test's line
   const x = readLog("/w/GardenTests/PlotTests.swift:8: error: -[GardenTests.PlotTests testTotal] : XCTAssertEqual failed: (\"2\") is not equal to (\"3\")\nExecuted 1 test, with 1 failure (1 unexpected) in 0.01 (0.01) seconds\n** TEST FAILED **", { root: "/w" });
