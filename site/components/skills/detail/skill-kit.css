@@ -32,9 +32,15 @@
 .ip { min-width: 0; border: 0; border-radius: var(--radius-xl); background: var(--glass-bg); box-shadow: var(--glass-rim), var(--glass-shadow); }
 .ip-head { position: sticky; top: var(--header-h); z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); border-bottom: 1px solid var(--c-line); border-radius: var(--radius-xl) var(--radius-xl) 0 0; background: var(--c-raised); box-shadow: inset 0 1px 0 oklch(100% 0 0 / .06); }
 .ip-title { margin: 0 auto 0 0; font: var(--weight-semibold) var(--type-sm)/1.3 var(--font-body); letter-spacing: -0.01em; color: var(--c-fg); }
-.ip-tabs { order: 3; flex: 1 0 100%; display: flex; gap: 2px; padding: 2px; border-radius: var(--radius-md); background: var(--c-fill); }
+.ip-tabs { position: relative; order: 3; flex: 1 0 100%; display: flex; gap: 2px; padding: 2px; border-radius: var(--radius-md); background: var(--c-fill); }
 .ip-tab { flex: 1 1 0; min-width: 0; min-height: var(--control-h-sm); padding: 0 var(--space-3); border: 0; border-radius: calc(var(--radius-md) - 2px); background: transparent; color: var(--c-fg-3); font: var(--weight-medium) var(--type-xs)/1.2 var(--font-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
 .ip-tab[aria-selected="true"] { background: var(--c-surface); color: var(--c-fg); box-shadow: var(--shadow-1); }
+/* Once the panel has measured its tabs, one pill sits under the chosen tab and slides to the next choice.
+   tab pill connect: x old → new + width · slow · out · reduced: jumps. Without script the chosen tab draws its own pill, as above. */
+.ip-thumb { position: absolute; top: 2px; bottom: 2px; left: 0; width: var(--w); border-radius: calc(var(--radius-md) - 2px); background: var(--c-surface); box-shadow: var(--shadow-1);
+  transform: translateX(var(--x)); transition: transform var(--dur-slow) var(--ease-out), width var(--dur-slow) var(--ease-out); pointer-events: none; }
+.ip-tabs:has(.ip-thumb) .ip-tab { position: relative; z-index: 1; }
+.ip-tabs:has(.ip-thumb) .ip-tab[aria-selected="true"] { background: transparent; box-shadow: none; }
 @media (hover: hover) and (pointer: fine) { .ip-tab:not([aria-selected="true"]):hover { color: var(--c-fg); } }
 .ip-copywrap { display: inline-flex; align-items: center; gap: var(--space-2); }
 .ip-copy { min-width: 7.5rem; min-height: var(--control-h-sm); } /* the lit key: .btn--brand */
@@ -133,7 +139,7 @@
   .sd-eyebrow .lic { display: inline-flex; align-items: center; min-height: var(--tap); margin-block: calc((var(--tap) - 1lh) / -2); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ip-copy, .ip-tab, .sd-toc a { transition: none; }
+  .ip-copy, .ip-tab, .ip-thumb, .sd-toc a { transition: none; }
 }
 
 /* The description's trigger rules, written for the agent, kept on the page behind a disclosure. */
