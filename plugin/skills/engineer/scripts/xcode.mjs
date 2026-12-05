@@ -372,7 +372,7 @@ export function resultText(r) {
     if (r.errors.length > 6) out.push(`  and ${r.errors.length - 6} more`);
   }
   if (r.tests.length) {
-    out.push("", `Failed tests (${r.tests.length}${r.failedCount != null && r.failedCount !== r.tests.length ? `; the runner counted ${r.failedCount}` : ""}):`);
+    out.push("", `Failed checks (${r.tests.length}${r.failedCount != null && r.failedCount !== r.tests.length ? `, in ${r.failedCount} failed test(s)` : ""}):`);
     for (const t of r.tests.slice(0, 15)) out.push(`  ${t.test}  ${at(t)}`, `    ${t.message}`);
     if (r.tests.length > 15) out.push(`  and ${r.tests.length - 15} more`);
   }
