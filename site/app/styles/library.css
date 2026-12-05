@@ -74,6 +74,11 @@
 .prow--best { border-color: color-mix(in oklab, var(--f) 55%, var(--c-line)); background: linear-gradient(180deg, color-mix(in oklab, var(--f) 14%, var(--c-surface)), var(--c-surface) 70%); }
 .lc__kind, .prow__kind { display: inline-flex; align-items: center; min-height: 20px; padding: 0 var(--space-2); border-radius: var(--radius-pill);
   background: color-mix(in oklab, var(--f) 14%, transparent); color: var(--f); font-weight: var(--weight-semibold); } /* 20px: a label, smaller than a control */
+/* The kind pill carries the card's light: a dot in the family colour, dim until the card is pointed at or focused.
+   kind dot express: opacity .45 → 1 + glow, the LED's flicker once · 520ms · reduced: lit at once, no flicker (base.css) */
+.lc__kind::before, .prow__kind::before { content: ""; flex: none; width: 5px; height: 5px; margin-right: 6px; border-radius: 50%; background: currentColor; opacity: .45;
+  transition: opacity var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
+:is(.lc, .prow):has(.stretch:focus-visible) :is(.lc__kind, .prow__kind)::before { opacity: 1; box-shadow: 0 0 6px color-mix(in oklab, var(--f) 70%, transparent); animation: led-on 520ms steps(1, end) 1; }
 .lc:has(.stretch:focus-visible), .prow:has(.stretch:focus-visible), .srow:has(.stretch:focus-visible) { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 .card-copy.btn { border-color: color-mix(in oklab, var(--f) 40%, transparent); background: color-mix(in oklab, var(--f) 12%, var(--c-surface)); box-shadow: none; color: var(--c-fg); font-weight: var(--weight-semibold); }
 .card-copy.btn .i { color: var(--f); }
@@ -82,6 +87,7 @@
 @media (hover: hover) and (pointer: fine) {
   .lc:has(.stretch:hover), .prow:has(.stretch:hover), .srow:has(.stretch:hover), .symptoms li a:hover {
     border-color: color-mix(in oklab, var(--f, var(--c-edge)) 50%, var(--c-line-2)); box-shadow: var(--shadow-2); transform: translateY(calc(-1px * var(--travel))); }
+  :is(.lc, .prow):has(.stretch:hover) :is(.lc__kind, .prow__kind)::before { opacity: 1; box-shadow: 0 0 6px color-mix(in oklab, var(--f) 70%, transparent); animation: led-on 520ms steps(1, end) 1; }
   .card-copy.btn:hover { border-color: var(--f); background: color-mix(in oklab, var(--f) 22%, var(--c-surface)); }
 }
 

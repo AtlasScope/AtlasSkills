@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { CopyButton } from "@/components/CopyButton";
 import { FloatingCopy } from "@/components/ui/FloatingCopy";
 
@@ -31,6 +31,19 @@ export function InstallPanel({ id, title, options }: { id: string; title: string
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const wrap = useRef<HTMLSpanElement>(null);
   const o = options[sel];
+  // Where the pill sits: the chosen tab's left edge and width inside the tab strip, measured again when the strip resizes.
+  const strip = useRef<HTMLDivElement>(null);
+  const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
+  useLayoutEffect(() => {
+    const s = strip.current;
+    if (!s) return;
+    const place = () => { const t = tabs.current[sel]; if (t) setPill((p) => (p && p.x === t.offsetLeft && p.w === t.offsetWidth ? p : { x: t.offsetLeft, w: t.offsetWidth })); };
+    place();
+    if (!("ResizeObserver" in window)) return;
+    const ro = new ResizeObserver(place);
+    ro.observe(s);
+    return () => ro.disconnect();
+  }, [sel, options.length]);
 
   useEffect(() => {
     const el = root.current;
@@ -74,7 +87,8 @@ export function InstallPanel({ id, title, options }: { id: string; title: string
       <div className="ip-head">
         <h2 id={`${id}-h`} className="ip-title">{title}</h2>
         {options.length > 1 && (
-          <div className="ip-tabs" role="tablist" aria-label={`Ways to ${title.toLowerCase()}`}>
+          <div ref={strip} className="ip-tabs" role="tablist" aria-label={`Ways to ${title.toLowerCase()}`}>
+            {pill && <span className="ip-thumb" aria-hidden="true" style={{ "--x": `${pill.x}px`, "--w": `${pill.w}px` } as CSSProperties} />}
             {options.map((x, i) => (
               <button
                 key={x.id} ref={(b) => { tabs.current[i] = b; }} type="button" role="tab" id={`${id}-tab-${x.id}`}

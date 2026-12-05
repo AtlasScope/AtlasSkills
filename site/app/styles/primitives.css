@@ -20,7 +20,9 @@
 .btn[aria-pressed="true"] { background: var(--c-warm-soft); border-color: var(--c-warm); }
 .btn[aria-pressed="true"] .i { color: var(--c-warm); }
 .btn[data-copied] .i { display: none; }
-.btn[data-copied]::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--c-signal); } /* 7px: the .led size */
+.btn[data-copied]::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--c-signal); animation: copy-dot var(--dur-base) var(--ease-out); } /* 7px: the .led size */
+/* copy dot answer: scale 0 → 1 (a small overshoot) + opacity 0 → 1 · base · out · from its centre · reduced: appears at once (base.css) */
+@keyframes copy-dot { from { opacity: 0; transform: scale(0); } 60% { opacity: 1; transform: scale(1.35); } }
 /* Quiet controls answer a hover with the brand only at their edge. */
 @media (hover: hover) and (pointer: fine) { .btn:hover { background: var(--c-raised); border-color: var(--c-brand-line); } }
 @media (hover: hover) and (pointer: fine) { .btn--primary:hover { background: var(--c-primary-hover); border-color: transparent; } }
