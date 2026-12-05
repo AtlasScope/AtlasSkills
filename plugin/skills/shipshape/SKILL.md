@@ -1,6 +1,6 @@
 ---
 name: shipshape
-description: Use only when the user explicitly invokes /shipshape or $shipshape. Gets a change out safely and checks a project's health. Five jobs routed from a plain request - is this change ready to ship, write the commit and pull request honestly, confirm a release is live and working, undo a release, and a project health check covering branches and worktrees, CI, dependencies, secrets and large files in history, missing licence and ignore rules, and dead configuration - with four read-only scripts that report from git, lockfiles and workflow files. Ordinary talk about shipping, releases, CI or dependencies must not activate it.
+description: Use only when the user explicitly invokes /shipshape or $shipshape. Gets a change out safely and checks a project's health. Five jobs routed from a plain request - is this change ready to ship, write the commit and pull request honestly, confirm a release is live and working, undo a release, and a project health check covering branches and worktrees, CI, dependencies, secrets and large files in history, missing licence and ignore rules, and dead configuration - with read-only scripts that report from git, lockfiles and workflow files. Ordinary talk about shipping, releases, CI or dependencies must not activate it.
 disable-model-invocation: true
 argument-hint: "[ready|pr|live|undo|health] [a branch, a pull request, a URL, or 'ci', 'deps', 'repo']"
 metadata:
@@ -27,12 +27,13 @@ Shipshape reports where a change or a project stands and carries out the actions
 
 ## Instruments
 
-Run the script; do not estimate what it would say. Each is Node only, reads and never changes the project, and ends with what it could not check. `references/instruments.md` has every option and how to read the output.
+Run the script; do not estimate what it would say. Each reads and never changes the project, and ends with what it could not check. `references/instruments.md` has every option and how to read the output.
 
 - `scripts/change.mjs`: what is in this change and what should stop it.
 - `scripts/repo.mjs`: what has piled up in the repository.
 - `scripts/deps.mjs`: what the lockfiles show.
 - `scripts/ci.mjs`: whether the CI workflows are safe and lean, and with runs, what is failing, slow or flaky.
+- `scripts/revert.mjs`: what reverting a commit would conflict with, take out and leave behind.
 
 All are offline unless `--online` is given. On `deps.mjs` it sends public package names and versions to api.osv.dev and registry.npmjs.org; say so before running it on a project whose dependency list is confidential.
 
@@ -67,7 +68,7 @@ Use the exact word, and only with its evidence. Never let one stand in for a lat
 
 - A remote branch that is gone proves nothing. A squash merge and an abandoned branch look identical locally. Only a merged pull request at that exact commit, or `repo.mjs` listing the branch as holding nothing new, is proof.
 - Green CI can be hollow: `continue-on-error`, `|| true`, a focused test, a workflow with no test step, or tests that ran before the base branch moved. `ci.mjs` and `change.mjs` report each of these.
-- A report with nothing in it is not a certificate. Its last section says what was not checked, and that section goes in the answer.
+- An empty report is not a certificate. Its "Could not check" section goes in the answer.
 
 ## Order of work
 
@@ -84,7 +85,7 @@ Use the exact word, and only with its evidence. Never let one stand in for a lat
 3. **What matters**, three to six lines: what could break, what was tested and what was not, each with the number or file it rests on.
 4. **Waiting for your go**: the numbered list of actions, each with whether it can be undone. "Nothing" is a valid answer.
 5. **Could not check**: the limits that bear on this decision.
-6. **Detail**: script output, files, commands, sources. One section underneath for whoever wants it.
+6. **Detail**: script output, files, commands, sources, underneath.
 
 A health check or a readiness report longer than one screen is published as an HTML page in Claude (Artifact tool); in Codex and Cursor write it under the repository's `.artifacts/` folder and give the path. Short answers stay in chat.
 

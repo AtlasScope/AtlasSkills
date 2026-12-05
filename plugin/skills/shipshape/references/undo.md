@@ -2,6 +2,10 @@
 
 Users are affected, so speed matters, and so does not making it worse. The order is: stop the harm, say what is still wrong, then fix properly.
 
+## Look before choosing
+
+Run `node scripts/revert.mjs <commit or #PR>` first. It reports, without changing anything, whether a revert of that commit conflicts on the branch and where, which later commits changed the same files, and the migrations, version lines, lockfiles and generated files in it. Do not trial the revert in the user's working tree.
+
 ## Decide between rolling back and fixing forward
 
 Recommend rolling back unless one of these holds:
@@ -17,6 +21,7 @@ Put it as one recommendation with its trade-off and one question. Do not present
 | Undo | What it does | What it leaves |
 |---|---|---|
 | Turn the feature flag off | Hides the behaviour without a deploy | The code and any data it already wrote |
+| Switch the feature off in code | When there is no flag and later work built on it (`revert.mjs` shows conflicts or many later commits), a small change that closes its entry points, shipped like a revert | The code, its tables and its data, ready to switch back on |
 | Redeploy or promote the previous build on the host | Puts the last good version back in minutes | The main branch still contains the bad change, so the next deploy brings it back unless it is reverted too |
 | Revert the commit or pull request | A new commit that reverses the change, shipped the normal way | Runs through CI, so it is slower; history keeps both commits |
 
@@ -27,7 +32,10 @@ Use the host's rollback first when it exists, then revert on the branch so the t
 - `git revert` records new commits that reverse earlier ones and needs a clean working tree. It does not delete history.
 - Reverting a merge commit needs the mainline parent named (`-m 1` for the branch that was merged into). Git then treats that merge's changes as unwanted for good: merging the same branch again later brings nothing back until the revert is itself reverted. Tell the user this at the time, and write it in the revert's message.
 - On GitHub, reverting a merged pull request creates a new pull request that reverses the merge commit. That pull request must itself be merged to finish.
-- A revert can conflict when later commits touched the same lines. Resolve it by restoring the old behaviour, and say that the revert was not clean.
+- A revert can conflict when later commits touched the same lines. Resolve it by restoring the old behaviour, and say that the revert was not clean. Name each later commit whose work the revert also takes out, and what of it was kept.
+- **Migrations stay.** A revert deletes the migration files the commit added, but where they ran the schema is still there, and a later migration may build on them. Keep the files. Dropping the tables or columns is a new migration and a decision about the data that the user makes.
+- **Versions go forward.** Where the repository versions its releases, a revert sets the version back, and installed copies never update to a lower one. Raise it past the current version in every place the repository keeps it.
+- **Generated files and lockfiles are rebuilt** with the repository's own commands from the reverted source, never merged by hand. Then run its offline checks on the result.
 
 ## What a rollback does not undo
 
