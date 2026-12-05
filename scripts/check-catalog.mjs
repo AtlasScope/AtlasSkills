@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { drift } from "./sync-page.mjs";
+import { drift, unbranded } from "./sync-page.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => JSON.parse(fs.readFileSync(path.join(root, p), "utf8"));
@@ -59,10 +59,20 @@ for (const p of claude.plugins) {
     if (m.name !== p.name) fail(`${mf}: name is ${m.name}, catalog says ${p.name}`);
     if (p.version && m.version !== p.version) fail(`${mf}: version ${m.version}, catalog says ${p.version}`);
     if (p.description && m.description !== p.description) fail(`${mf}: description differs from the catalog`);
-    // No hooks and no install-time settings: nothing in the plugin runs or starts unless a command is typed.
+    // Hooks are not declared in a manifest (the one page check lives in hooks/, checked below), and no install-time settings.
     if (m.hooks || m.userConfig) fail(`${mf}: the plugin ships no hooks and no install-time settings`);
   }
-  if (exists(`${dir}/hooks`)) fail(`${dir}/hooks: the plugin ships no hooks`);
+  // One hook only, approved as an exception to "nothing runs unless typed": the page check, after a write or an
+  // artifact publish, which speaks only about pages an Agent Kit command made. Anything more is a product decision.
+  if (exists(`${dir}/hooks`)) {
+    const files = fs.readdirSync(path.join(root, dir, "hooks")).sort().join(",");
+    if (files !== "hooks.json,page-check.mjs") fail(`${dir}/hooks: holds ${files}; only the page check (hooks.json, page-check.mjs) is allowed`);
+    else {
+      const h = JSON.parse(fs.readFileSync(path.join(root, dir, "hooks/hooks.json"), "utf8")).hooks || {};
+      const cmds = Object.values(h).flat().flatMap((e) => e.hooks || []).map((x) => x.command);
+      if (Object.keys(h).join() !== "PostToolUse" || cmds.length !== 1 || !/page-check\.mjs/.test(cmds[0])) fail(`${dir}/hooks/hooks.json: only the PostToolUse page check is allowed`);
+    }
+  }
   // Each skill folder has a SKILL.md whose name matches the folder.
   const sdir = path.join(root, dir, "skills");
   // The plugin directory lists only the plugin folder and blocks one without a README of 40+ words.
@@ -99,6 +109,7 @@ for (const p of claude.plugins) {
 
 // A skill outside Keen that publishes to the AtlasScope page carries an exact copy of Keen's page files.
 drift(root).forEach(fail);
+unbranded(root).forEach(fail);
 
 if (problems.length) {
   console.error(problems.map((p) => `- ${p}`).join("\n"));

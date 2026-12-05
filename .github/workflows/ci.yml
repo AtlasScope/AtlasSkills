@@ -55,7 +55,7 @@ jobs:
           [ "$skillshape" = true ] && routing=true
           checker=$(has '^(library/(check\.mjs|build\.mjs|template\.html)$|scripts/build_(database_)?references\.mjs$|tests/library/)')
           public=$(has '^(plugin/|library/library\.json$|scripts/check-public|[A-Z]+\.md$)')
-          catalog=$(has '^(\.claude-plugin/|\.agents/|\.cursor-plugin/|scripts/(check-catalog|sync-page)|tests/sync-page|plugin/(\.(claude|codex|cursor)-plugin/plugin\.json$|README\.md$|skills/[^/]+/(SKILL\.md|agents/openai\.yaml|scripts/(worksheet|evidence|decision-page)\.mjs|references/(evidence|decision-page)\.md|assets/decision-page\.html)$))')
+          catalog=$(has '^(\.claude-plugin/|\.agents/|\.cursor-plugin/|scripts/(check-catalog|sync-page)|tests/sync-page|plugin/(\.(claude|codex|cursor)-plugin/plugin\.json$|README\.md$|skills/[^/]+/(SKILL\.md|agents/openai\.yaml|scripts/(worksheet|evidence|decision-page)\.mjs|references/(evidence|decision-page)\.md|assets/(decision-page|atlasscope-header)\.html)$|hooks/)|tests/hooks/)')
           [ "$skillshape" = true ] && catalog=true
           skilltests() { has "^plugin/skills/$1/(scripts|src|tests)/"; }
           motion=$(skilltests motion)
@@ -98,6 +98,7 @@ jobs:
         run: |
           node scripts/check-catalog.mjs
           node --test tests/sync-page.test.mjs
+          node --test tests/hooks/*.test.mjs
 
       - name: Check the prompt library
         if: steps.changes.outputs.library == 'true'
