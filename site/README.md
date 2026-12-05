@@ -37,7 +37,7 @@ Home and Install share the Horizon stage (`app/(stage)/`, `components/stage/`, `
 | `/index.md`, `/prompts.md`, `/skills.md`, `/fix.md`, and `/<section>/<slug>.md` | Markdown twins of the library index and item pages, for agents. |
 | `/llms.txt`, `/llms-full.txt`, `/sitemap.xml`, `/robots.txt` | Search and AI crawler files. Every crawler is allowed. |
 | `/mcp`, `/mcp-setup` | Public read-only MCP server and its setup page. |
-| `/about`, `/privacy`, `/terms` | About AtlasScope, plus draft Privacy and Terms pages (`Draft, 10 Nov 2026`). |
+| `/about`, `/privacy`, `/terms` | About AtlasScope, plus draft Privacy (`5 Dec 2026`) and Terms (`10 Nov 2026`) pages. |
 | `/account`, `/collections/<id>` | Starred items and collections (needs Clerk and Neon). |
 
 Library pages are static. Clerk's middleware (`proxy.ts`) runs only on `/account`, `/collections`, `/sign-in`, and `/api`.
@@ -52,6 +52,10 @@ Without Clerk keys, the site builds and runs with accounts hidden. To turn them 
 Then create the tables once: `vercel env pull .env.local && npm run db:migrate`. The schema is `db/schema.sql`, and rerunning it is safe.
 
 Sign-in methods (GitHub, Google, email code) are switched on in the Clerk dashboard, not in code.
+
+## Return visits
+
+`/api/visit` records page views in Neon `page_views` (time, random visitor id, path without query, country, referrer host) so weekly and monthly unique and returning visitors can be counted; Vercel Web Analytics only tells visitors apart within a day. The rules are in `lib/visits.ts` and described on `/privacy`: the `ak_vid` id is set by default outside the EU, EEA, UK and Switzerland, only after a yes on the banner inside them (or when the country is unknown), and never with "Do not track me", a banner no, Global Privacy Control or a bot. It records only on the production deployment; previews and local servers answer without storing anything. Rows older than 13 months are pruned as views come in. Apply the table with `npm run db:migrate` before deploying the code that writes to it.
 
 ## MCP server limits
 

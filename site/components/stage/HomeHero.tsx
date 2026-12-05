@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { COPIED_KEY, clearHandoff, saveHandoff } from "../install-choice";
 import { HERO, INSTALL_MESSAGE, SITE } from "@/lib/site";
+import { DoNotTrack } from "../Visits";
 
 // The homepage's words: what Agent Kit is, in a headline and one line, and one action. The view from orbit behind
 // them is the stage's (components/stage/Stage.tsx), which also plays the move to the install page.
@@ -71,6 +72,7 @@ export function HomeHero() {
         <li><Link href="/about">About</Link></li>
         <li><Link href="/privacy">Privacy</Link></li>
         <li><Link href="/terms">Terms</Link></li>
+        <li><DoNotTrack /></li>
         <li><a href={`${SITE.repo}/blob/main/CREDITS.md`}>Credits</a></li>
         <li><Link href="/horizon/about">About this view</Link></li>
       </ul>
