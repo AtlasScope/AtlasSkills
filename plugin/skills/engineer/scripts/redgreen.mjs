@@ -15,7 +15,7 @@
 //   --run       the command that runs those tests, as a command line for the shell; after -- the program and
 //               its arguments are passed as they are. Narrow it to the tests in question: a whole suite that is
 //               already red for another reason proves nothing
-//   --timeout   seconds per run (default 120)
+//   --timeout   seconds per run (default 120; 1200 for xcodebuild, 600 for swift build or test)
 //   --link/--copy  an ignored folder such as node_modules, linked or copied in from the checkout (path, or path=from)
 //
 // One of four results, and the exit code says which:
@@ -37,8 +37,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { git, repoName, inside, refuseLinks, makeCopy, placeFolders, environment, runCommand, scrubPaths, clip, stopOnSignal, envNote } from "./case.mjs";
+import { git, repoName, inside, refuseLinks, makeCopy, placeFolders, environment, runCommand, scrubPaths, clip, stopOnSignal, envNote, defaultTimeout, checkXcodeCopy } from "./case.mjs";
 import { folderArg } from "./repeat.mjs";
+import { readLog } from "./xcode.mjs";
 
 const USAGE = 'Usage: node redgreen.mjs [--tests <path>...] [--base <rev>] [--timeout <s>] [--link <path>]... [--copy <path>]... [--root <repo>] [--keep] [--with-secrets] [--json] (--run "<command>" | -- <program> [args...])';
 
@@ -53,8 +54,13 @@ export function isTestPath(p) {
 // Output that says no test ran at all. Swift's runners say so and still exit 0 when a filter matches nothing.
 const NO_TEST = /no tests? (ran|found|to run)|No tests found|collected 0 items|\[no test files\]|0 tests? (ran|executed)|No matching test cases were run|Executed 0 tests|Test run with 0 tests/i;
 const ANSI = /\x1b\[[0-9;?]*[ -/]*[@-~]/g;
-/** Did a run that ended well say it ran no tests? */
-export const ranNothing = ({ stdout = "", stderr = "" }) => NO_TEST.test(`${stderr}\n${stdout}`.replace(ANSI, ""));
+/** Did a run that ended well say it ran no tests? XCTest and Swift Testing count apart: an XCTest "Executed 0 tests" beside a Swift Testing "Test run with 8 tests" means 8 ran. */
+export const ranNothing = ({ stdout = "", stderr = "" }) => {
+  const text = `${stderr}\n${stdout}`.replace(ANSI, "");
+  const counts = [...text.matchAll(/Executed (\d+) tests?|Test run with (\d+) tests?/g)].map((m) => +(m[1] ?? m[2]));
+  if (counts.some((n) => n > 0)) return false;
+  return NO_TEST.test(text);
+};
 
 // Output that says the run stopped before any check could fail: [pattern, what it means].
 const NOT_A_CHECK = [
@@ -65,8 +71,9 @@ const NOT_A_CHECK = [
   [/error\[E\d{4}\]|could not compile|unresolved import|error: cannot find (macro|function|value|type|struct|trait)/, "the Rust code did not compile"],
   [/error: cannot find symbol|error: package \S+ does not exist|COMPILATION ERROR|Compilation failed|ClassNotFoundException|NoClassDefFoundError/, "the Java code did not compile or load"],
   [/error: no such module|error: cannot find '[^']+' in scope|error: cannot find type|error: value of type .* has no member|^error: Build failed|error: emit-module command failed|\*\* (TEST )?BUILD FAILED \*\*|Testing cancelled because the build failed|error: Unable to find a (destination|device) matching/, "the Swift code did not compile, or xcodebuild could not start the tests"],
+  [/missingEntitlement|errSecMissingEntitlement|-34018\b/, "a missing entitlement: an unsigned build carries none, so the keychain or app group refused before any check"],
+  [/xcodebuild: error: |Unable to find a (destination|device) matching|Could not resolve package dependencies/, "xcodebuild could not start (project, scheme, destination or packages)"],
   [/command not found|is not recognized as an internal or external command/, "a command it needs is missing"],
-  [NO_TEST, "no test ran"],
 ];
 
 /** Why a failed run is not evidence of a failed check, or null when nothing in it says so. A heuristic. */
@@ -79,6 +86,8 @@ export function notACheck({ exit, error, stdout = "", stderr = "" }) {
     // the line that states the error, before the source line or stack frame that only repeats its name
     if (hits.length) return { reason, line: (hits.find((l) => /error\b.*[:\]]/i.test(l) && !/^(throw|at) /.test(l)) ?? hits[0]).slice(0, 240) };
   }
+  // "no test ran" only when no runner counted one: XCTest's "Executed 0 tests" sits beside Swift Testing's own count
+  if (ranNothing({ stdout, stderr })) return { reason: "no test ran", line: lines.find((l) => NO_TEST.test(l))?.slice(0, 240) ?? null };
   if (exit === 126 || exit === 127) return { reason: "the command itself could not be started", line: null };
   return null;
 }
@@ -115,7 +124,8 @@ export function checkOptions(o) {
 }
 
 export async function redgreen(root, options) {
-  const o = checkOptions({ base: "HEAD", tests: null, timeout: 120, link: [], copy: [], keep: false, ...options });
+  const o = checkOptions({ base: "HEAD", tests: null, timeout: defaultTimeout(options.run), link: [], copy: [], keep: false, ...options });
+  checkXcodeCopy(root, o.run, o);
   let base;
   try { base = git(root, ["rev-parse", "--verify", "--end-of-options", `${o.base}^{commit}`]).trim(); } catch { throw new Error(`--base ${o.base} is not a commit in this repository`); }
   const changed = changedFiles(root, base);
@@ -147,7 +157,10 @@ export async function redgreen(root, options) {
       const res = await runCommand(o.run, { cwd: dir, env: environment(o.secrets ? "inherit" : "guarded"), timeout: o.timeout });
       const dirs = [fs.realpathSync(dir), dir];
       const full = { stdout: scrubPaths(res.stdout, dirs), stderr: scrubPaths(res.stderr, dirs) };
-      return { full, exit: res.exit, signal: res.signal, error: res.error, ms: res.ms, stdout: clip(full.stdout), stderr: clip(full.stderr), revision: copy.revision, ...(o.keep ? { copy: dir } : {}) };
+      // a build or test log of thousands of lines: name the first error and the failed tests, at file:line
+      const read = SWIFT_RUN.test(runText(o.run)) ? readLog(`${full.stdout}\n${full.stderr}`) : null;
+      const found = read ? { status: read.status, errors: read.errors.slice(0, 3), tests: read.tests.slice(0, 6), setup: read.setup.map((x) => x.why), executed: read.executed } : undefined;
+      return { full, found, exit: res.exit, signal: res.signal, error: res.error, ms: res.ms, stdout: clip(full.stdout), stderr: clip(full.stderr), revision: copy.revision, ...(o.keep ? { copy: dir } : {}) };
     };
     const red = await run("red", (dir) => {
       const copy = makeCopy(root, base, dir);
@@ -174,6 +187,13 @@ export async function redgreen(root, options) {
 
 const short = (s) => (s ? s.slice(0, 7) : "?");
 const runText = (r) => (Array.isArray(r) ? r.join(" ") : r);
+const SWIFT_RUN = /\bxcodebuild\b|\bswift\s+(test|build)\b/;
+const foundText = (f) => !f ? [] : [
+  `    read from the log: ${f.status}${f.executed != null ? `, ${f.executed} test(s) ran` : ""}`,
+  ...f.errors.map((e) => `    error ${e.file ? `${e.file}:${e.line}` : ""} ${e.message}`.slice(0, 240)),
+  ...f.tests.map((t) => `    failed ${t.test} ${t.file ? `${t.file}:${t.line}` : ""}: ${t.message}`.slice(0, 240)),
+  ...f.setup.map((w) => `    from how it ran: ${w}`),
+];
 const ended = (r) => `${r.error ?? (r.signal ? `stopped by ${r.signal}` : `exit ${r.exit}`)} in ${r.ms} ms`;
 
 export function report(root, out) {
@@ -225,8 +245,8 @@ export function toText(r) {
   const out = [`${r.title} · ${r.repository}`, "", r.verdict, ""];
   out.push(`Test files (${r.tests.length}): ${r.tests.slice(0, 12).map((t) => `${t.path}${t.deleted ? " (deleted)" : ""}`).join(", ")}${r.tests.length > 12 ? ", ..." : ""}`);
   out.push(r.changeFiles.length ? `The change (${r.changeFiles.length} other file(s) that differ from ${r.base.ref}): ${r.changeFiles.slice(0, 12).join(", ")}${r.changeFiles.length > 12 ? ", ..." : ""}` : `Nothing but the test files differs from ${r.base.ref}: both runs had the same code under test. If the change is already committed, give the commit before it with --base.`);
-  out.push("", `[o1] red, without the change (${r.base.ref} ${short(r.base.sha)} + the test files): ${ended(r.red)}${r.red.copy ? ` · kept at ${r.red.copy}` : ""}`, ...tail(r.red, r.outcome === "proved" || r.outcome === "red-not-evidence" ? 14 : 4));
-  out.push(`[o2] green, with the change (working tree): ${ended(r.green)}${r.green.copy ? ` · kept at ${r.green.copy}` : ""}`, ...tail(r.green, r.outcome === "fails-with-change" ? 14 : 4));
+  out.push("", `[o1] red, without the change (${r.base.ref} ${short(r.base.sha)} + the test files): ${ended(r.red)}${r.red.copy ? ` · kept at ${r.red.copy}` : ""}`, ...foundText(r.red.found), ...tail(r.red, r.red.found ? 4 : r.outcome === "proved" || r.outcome === "red-not-evidence" ? 14 : 4));
+  out.push(`[o2] green, with the change (working tree): ${ended(r.green)}${r.green.copy ? ` · kept at ${r.green.copy}` : ""}`, ...foundText(r.green.found), ...tail(r.green, r.green.found ? 4 : r.outcome === "fails-with-change" ? 14 : 4));
   out.push("", `Limits: ${r.coverage}`);
   return out.join("\n");
 }
@@ -254,7 +274,7 @@ export function parseArgs(argv) {
 async function main(argv) {
   const { json, help, root: from, ...o } = parseArgs(argv);
   if (help) { console.log(USAGE); return 0; }
-  checkOptions({ timeout: 120, ...o });
+  checkOptions({ timeout: defaultTimeout(o.run), ...o });
   const cwd = process.cwd();
   const root = fs.realpathSync(git(from ? path.resolve(from) : cwd, ["rev-parse", "--show-toplevel"]).trim());
   // test paths are given from where the command is typed; the repository wants them from its top

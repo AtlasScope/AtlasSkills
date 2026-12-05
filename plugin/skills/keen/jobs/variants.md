@@ -33,7 +33,7 @@ Most people cannot say what they want from a design until they see something the
 
 ## Rules
 
-- **Different in kind.** If a stranger could not tell two versions apart at thumbnail size, they are one version.
+- **Different in kind.** Write each version's structure in one line before building (what comes first, how the part divides). Two matching lines, or two versions a stranger could not tell apart at thumbnail size, are one version.
 - **Real, not mocked.** Each version runs in the real product with real content, so what the person picks is what they get.
 - **Every version is one you would ship.** No straw options built to make the favourite look good.
 - **Every version passes the basics.** Readable text, controls big enough to press, nothing scrolling sideways. Measure with `node <skill-dir>/scripts/measure.mjs`, running what it prints inside the page.

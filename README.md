@@ -85,6 +85,8 @@ Before version 3.0.0, Agent Kit was five plugins: `design-kit`, `motion-kit`, `e
 
 On 4 Dec 2026, version 3.1.0 from a clone, in headless Claude Code sessions: `/agent-kit:keen audit` on a static page read its page and measuring references when it reached them, measured the page and published its live page; `/agent-kit:engineer hunt` found and fixed a planted bug with tests; `/agent-kit:method ask` wrote a questionnaire and passed its checker.
 
+On 4 Dec 2026, version 3.2.0, on copies of real projects and public data: Shipshape's revert check ran on two repositories; Traction's funnel and retention readers read the UCI Online Retail II and Online Shoppers exports; Database's migration reviewer was hand-checked on 104 findings from real migration folders (96 correct, 6 false alarms, 2 badly explained); Engineer built and tested a native Xcode app from the command line and proved a test-first fix; Keen's new-screen work was compared before and after on three briefs. Traction's experiment reader has not been run on a real experiment, and no signed Xcode build was run.
+
 Installing straight from GitHub on a machine that has never had Agent Kit, Gemini CLI and GitHub Copilot are documented but untested.
 
 ### Working from a local clone

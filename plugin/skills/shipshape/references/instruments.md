@@ -1,6 +1,6 @@
 # The instruments
 
-Four scripts in `scripts/`. Node only, no packages to install. Each reads the project and prints a report; none writes a file, changes a ref, or runs a command that could. `--json` gives the same report as data. `--help` prints usage. Exit code 0 means it ran, whatever it found; 2 means the input or options were wrong, with the reason on the error stream.
+Five scripts in `scripts/`. Node only, no packages to install. Each reads the project and prints a report; none writes a file, changes a ref, or runs a command that could. `--json` gives the same report as data. `--help` prints usage. Exit code 0 means it ran, whatever it found; 2 means the input or options were wrong, with the reason on the error stream.
 
 Every report has the same parts: a summary, findings in four groups (Needs attention, Worth a look, Minor, For information), and "Could not check". Each finding has a short id in brackets that is stable across runs and appears as `id` in the JSON. Lists longer than twelve are cut in text and complete in JSON. Anything shaped like a credential is masked before printing, in both forms, down to a public prefix and a length.
 
@@ -80,7 +80,17 @@ gh run list --workflow FILE --branch DEFAULT --limit N --json attempt,conclusion
 
 From runs it reports per workflow: the main branch failing now, as "failing N runs in a row" back to the last pass ("at least N" when the runs read end before one is found; a saved export cannot say, so it always reads "at least" when no pass is in it); one in five or more finished runs failing, over at least five; flaky, meaning a run that passed only on a later attempt or one commit with both a pass and a failure; and slow, meaning the median first-try pass takes longer than `--slow-minutes`. Times run from start to last update and include waiting for a machine. Cancelled and skipped runs count as neither pass nor failure.
 
-## Limits common to all four
+## Revert check
+
+```text
+node scripts/revert.mjs COMMIT|#PR [--repo DIR] [--onto REF] [--json]
+```
+
+Reports what reverting one commit on `--onto` (default `HEAD`) would do. `#N` finds the commit whose message ends "(#N)" (a squash merge) or starts "Merge pull request #N". It reports: the commit not being on the branch; a merge commit, which needs `-m 1`; the files a revert conflicts in, each with the later commits that changed it; every later commit that changed the commit's files; migrations in it, which a revert deletes but does not undo, and later migrations in the same folder; version lines it moved, with the value now; lockfiles and generated files; uncommitted changes in the way.
+
+The trial revert is `git merge-tree --write-tree` with the commit as the base, writing to a temporary object folder that is deleted, so the repository, the working tree and the refs are untouched. It needs git 2.40 or later and says so when it cannot run. It cannot see later code that uses what the commit added without touching its files, or whether the result builds.
+
+## Limits common to all
 
 - Thresholds (30 days, 5 MiB, 500 lines, 10 minutes, 2 years) are conventions chosen here, each changeable by its option. Say so when one decides a finding.
 - The credential scan knows common key formats and names that say "secret". It does not find a secret in another shape and cannot tell whether one is still valid.

@@ -2,13 +2,13 @@
 
 How Keen thinks when the work calls for an idea, not a repair. Load this for `create`, for `bolder`, and for any request where Keen's stance is reinvent or experiment. The jobs say what to do. This file says how to decide.
 
-Everything here is an instrument for judgment, not a procedure. Stances, analogy, parallel concepts and the direction ledger exist to help you make a better decision when the decision is hard. When it is not, skip them: a clear refine needs no announced stance, no exploration and no ledger entry, only good work. Never perform a step so the report can say it was done. The measure of the result is the result.
+These are instruments for hard decisions. A clear refine needs no announced stance, no exploration and no ledger entry, only good work. Never perform a step so the report can say it was done.
 
 ## What good looks like
 
 A strong interface has one idea, and every decision carries it. The idea is about the product's subject, not about interfaces: a tide planner that reads like an Admiralty table, a budgeting tool built on the ledger's ruled column, a music app paced like a record sleeve. When the idea is right, a stranger seeing the first screen at thumbnail size can tell what the product is about and that nobody else made it.
 
-Generated interfaces fail in one way above all: every choice is the middle choice, so nothing is wrong and nothing belongs to anyone. `scripts/fingerprint.mjs` can spot a dozen of those habits on a real page. Treat it as a smoke alarm: it catches a few common failures and cannot see excellence. Removing every default from a page with no idea leaves a page with no idea, and a fine page may keep a default on purpose.
+Generated interfaces fail in one way above all: every choice is the middle choice, so nothing is wrong and nothing belongs to anyone. `scripts/fingerprint.mjs` spots a dozen of those habits; it is a smoke alarm and cannot see an idea.
 
 ## Four stances
 
@@ -25,62 +25,56 @@ How to tell them apart: read the commitments (see [direction.md](direction.md)).
 
 ## Finding the idea
 
-Ideas come from many places: the content itself (the data often wants to be drawn), a hard constraint, the person's own words, the product's world. Analogy is one reliable route, described below, not a required one. What does not work is starting from other interfaces. Looking at other apps first is the surest way to make another app: showing designers examples makes them copy the examples' features, even the flawed ones (Jansson and Smith, "Design fixation", 1991). So look at the subject first and at screens last, if at all.
+Ideas come from the content (the data often wants to be drawn), a hard constraint, the person's words, the product's world. Analogy is one reliable route, described below. Starting from other interfaces does not work: designers shown examples copy their features, even the flawed ones (Jansson and Smith, "Design fixation", 1991). Look at the subject first and at screens last, if at all.
 
 1. **Name the product's world.** What objects, places, trades, documents and instruments surround what this product does? A tide planner lives near charts, tide tables, harbour notices, lighthouse lists, wetsuits, the shoreline.
 2. **Transfer structure, not surface.** Analogy works when it carries relations, not looks (Gentner, "Structure-mapping", 1983). A tide table is useful because it is a dense grid read by row and column with one number that matters circled in pencil. That structure (dense grid, one mark) is the transferable idea; the parchment colour is not.
-3. **Write the idea as one sentence** with a source and a structural move: "The day as a tide table: a dense typographic grid where the one swimmable window is the only thing in colour." If the sentence describes styling ("dark and modern"), it is not an idea yet.
+3. **Write the idea as one sentence** with a source and a structural move: "The day as a tide table: a dense typographic grid where the one swimmable window is the only thing in colour." If the sentence describes styling ("dark and modern"), it is not an idea yet. If it describes one component ("votes shown as a grid of teams"), it is a feature; the idea is what the whole page becomes.
 4. **Check that it is owned.** Could a competitor use this idea unchanged? If yes, push it closer to this product's specifics.
+
+Mine the product's own material before choosing anything: the words its people use, its real numbers and their range, the documents and objects it replaces, its rhythm (a weekly reset, a deadline, a season). The idea and every value come from there. A source world is useful only when it explains that material.
 
 ## Exploring before committing
 
-Explore when you genuinely do not know which direction is right and the work is big enough to deserve the answer: a new product, a first screen with no direction, a reinvent. Then build two or three concepts before choosing. Comparing parallel prototypes produces better and more varied results than refining one in sequence (Dow et al., "Parallel prototyping leads to better design results", ACM TOCHI 2010). If one idea is clearly right, build it. For routine work (refine, one component, a clear brief), execute directly.
+A new product, a first screen with no direction or a reinvent gets two or three concepts before choosing: parallel prototypes beat refining one in sequence (Dow et al., "Parallel prototyping leads to better design results", ACM TOCHI 2010). The first idea feeling obviously right is the reason to test it against another, not to skip. Routine work (refine, one component, a clear brief) is built directly.
 
-- **Independent.** Each concept starts from the brief alone, from a different source world, without seeing the others. If the tool can start subagents, give each one a concept to build in parallel; otherwise build them one after another without revisiting the earlier ones.
+- **Independent and equal.** Each concept starts from the same brief, from a different idea, without seeing the others. Every explorer gets the same real material you have (the data, numbers, words and states, not only names); a concept starved of material becomes a list. If you build one yourself, it gets the same brief and no more.
 - **Working, not drawn.** Each is a running prototype with real content at phone and desktop width: one screen, the first one, built well enough to judge type, colour and structure. Rough edges are fine; placeholder text is not.
-- **Different in kind.** The concepts must disagree about structure (what comes first, how the page is divided, what carries the meaning), not about palette. If two would look alike at thumbnail size, replace one.
+- **Different in kind.** Before building, write each concept's structure in one line: what fills the first screen and how the page divides. Two lines that match (two equal columns, a list under a heading) are one concept; replace one. Palette is not a difference.
 - **One can be the brave one.** When there are three, let one take the experiment stance, so the person sees how far the idea could go.
 
-Judge them side by side, small and large. These questions help:
-
-1. Does the first screen say what the product is about before any word is read?
-2. Is it owned: would it look wrong on a competitor?
-3. Does it hold at 390 wide with the longest real content?
-4. Does the idea scale to the screens that would follow, or is it a poster?
-5. Would the people who use it choose it over the obvious version, and keep choosing it on the hundredth visit?
+Judge them side by side, small and large, with the tests under Judging your own work, and ask two more: does the idea scale to the screens that follow, or is it a poster? Would its people keep choosing it on the hundredth visit? "It keeps the current look" is not a reason to win when the person asked for a new direction.
 
 ## Committing
 
 Pick one and build it fully. Do not average the concepts: a blend of three ideas is no idea. Take at most one specific detail from a losing concept, and only if it serves the winner's sentence.
 
-Commit, don't poll. When the person is present, show the concepts on the Keen page with the winner already built and the others one press away; they can switch, but nothing waits on them. When the work set a direction worth keeping, record it in DESIGN.md as proposed ([direction.md](direction.md)).
+Commit, don't poll: show the winner built and the others one press away; nothing waits on the person. Record a direction worth keeping in DESIGN.md as proposed ([direction.md](direction.md)).
 
 ## Making it
 
-- **Derive, do not pick.** Every value comes from the idea: the type scale from the content's real range, the palette from the source world's materials, the grid from the content's natural unit. A value with no reason is a default.
+- **Derive, do not pick, and write it down.** Before building, write one line each for type, colour, composition and imagery: the decision, and the piece of the product's material it comes from ("Faces: a condensed grotesque with tabular figures, because the screen is the manufacturer's load chart and its columns must fit a phone"). A line that would read the same for another product, or that nobody could disagree with ("a clean, readable sans"), is a default: change it, or say why it is deliberately neutral. The common failure is an idea living in one component while the rest is defaulted.
 - **One loud thing.** Each screen gets one element that carries the idea at full strength. Everything else serves it by stepping back.
-- **Real material.** Real content, real numbers, real edge cases. Ideas that only work with lorem ipsum are posters. When the content has to be invented for a demonstration, the page says so where a visitor will see it, so nobody mistakes a sample for a service.
-- **Draw with code when the idea needs a picture.** A procedural surface (a tide curve computed from real harmonics, a field drawn from the data) belongs to the product in a way stock imagery and gradients never can. See [craft/procedural.md](craft/procedural.md).
+- **Real material.** Real content, numbers and edge cases. Invented demonstration content is labelled where a visitor sees it.
+- **Draw with code when the idea needs a picture.** A surface computed from the product's data belongs to it in a way stock imagery never can ([craft/procedural.md](craft/procedural.md)).
 - **The floor holds.** Contrast, tap size, readable sizes, no sideways scroll, reduced motion. A direction that needs to break them is the wrong direction. Measure with `scripts/measure.mjs`.
 
 ## Judging your own work
 
-Work as a conversation with the material: make, look, revise (Schön, *The Reflective Practitioner*, 1983). After the first build, and before showing anyone:
+Work as a conversation with the material: make, look, revise (Schön, *The Reflective Practitioner*, 1983). After the first build, and before showing anyone, run these tests on the screenshots, not on your memory of the code. Each can fail, and a usability fix does not answer a failed design test.
 
-1. Look at it at 300 pixels wide. Is the idea visible? If not, it is not yet carried, and the fix is usually a decision, not more size.
-2. Use it as its person would, with the longest and emptiest real content. Does it still do its job quickly?
-3. Find the weakest part and redo it once. It is usually the second screen of scroll, the footer or the empty state, where attention ran out.
-4. Ask what you would cut. If nothing, ask again.
+1. **First screen.** At 300 pixels wide, before any scroll or input, what is the one loud thing? If it is a heading, a form, an empty state or a banner, the idea is not on the first screen: fail. A tool that starts empty shows a worked example until the person types.
+2. **Swap.** Describe the page in two sentences of type, colour, layout and imagery, without the product's name or its content words. Name another product that description fits. If one comes easily, fail: the idea lives only in the content. Change a derivation line, not the copy.
+3. **Disagreement.** Read the derivation lines aloud. Each must be a choice a good designer could argue against. A line nobody would argue with is a default.
+4. **Use.** Use it as its person would, with the longest and emptiest real content. Does it still do its job quickly?
 
-The fingerprint and measure scripts can run here as checks for habits and for the accessibility floor. Neither one judges the design.
+A restrained page passes the swap test on proportion and one precise detail, not on decoration; an idea that fights the content loses to clean typography. Write each verdict in a word (pass or fail) with the one-line reason. On a fail, revise and run that test again; a second fail is reported as a fail, not reworded. Then find the weakest part and redo it once.
 
-## Restraint
-
-Know when not to. An idea that fights the content loses to clean typography every time. If the product is a reading surface, a data tool or a moment of stress, the idea lives in proportion, rhythm and one precise detail, and the most ambitious result looks almost plain. Say when you chose this, so it is not mistaken for doing nothing.
+The fingerprint and measure scripts can run here as checks for habits and for the accessibility floor. Neither one judges the design, and an empty fingerprint never passes the swap test.
 
 ## The craft cards
 
-Load a card only when a decision touches it. Each is short and names its sources.
+`create` reads type and colour before writing its derivation, since it decides both; otherwise load a card only when a decision touches it.
 
 | Card | Load when deciding |
 |---|---|

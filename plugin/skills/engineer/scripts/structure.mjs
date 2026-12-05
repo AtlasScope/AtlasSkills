@@ -22,6 +22,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { SWIFT, swiftScan, swiftEdges } from "./swift.mjs";
+import { xcodeProjects, xcodeModules } from "./xcode.mjs";
 
 const P = path.posix;
 const CODE = /\.(m?[jt]sx?|c[jt]s)$/;
@@ -873,14 +874,16 @@ export function buildGraph(root) {
       scanned++;
     }
   }
-  edges.push(...swiftEdges(swift));
+  // Xcode targets say which module a Swift file is in; a generated project Git ignores is read from disk
+  const xcode = swift.size ? xcodeProjects(repo.root, repo.files) : [];
+  edges.push(...swiftEdges(swift, { modules: xcodeModules(xcode) }));
   // one edge per kind, pair and line
   const seen = new Set(), uniq = [];
   for (const e of edges) { const k = `${e.kind}\0${e.from}\0${e.to}\0${e.line}`; if (!seen.has(k)) { seen.add(k); uniq.push(e); } }
   // a mention on the same line as a stronger edge between the same pair adds nothing
   const strong = new Set(uniq.filter((e) => e.kind !== "mentions").map((e) => `${e.from}\0${e.to}\0${e.line}`));
   const final = uniq.filter((e) => e.kind !== "mentions" || !strong.has(`${e.from}\0${e.to}\0${e.line}`));
-  return { repo, edges: final, effects, code, swift, parsed, scanned };
+  return { repo, edges: final, effects, code, swift, xcode, parsed, scanned };
 }
 
 const inside = (p, targets) => targets.some((t) => (t.endsWith("/") ? p.startsWith(t) : p === t));
@@ -1126,7 +1129,7 @@ export function report(g, q, { limit = 25 } = {}) {
   const consumerIds = q.consumers.map((e) => ({ e, id: add(e, "consumer") }));
   const depIds = q.dependencies.map((e) => ({ e, id: add(e, "dependency") }));
   const infIds = q.inferred.map((e) => ({ e, id: add(e, "inferred") }));
-  const coverage = `Tracked files at ${repo.revision === "working-tree" ? `the working tree (HEAD ${repo.head ? repo.head.slice(0, 12) : "none"}, ${repo.changed} tracked file(s) changed)` : `revision ${repo.revision.slice(0, 12)}`}: ${g.parsed} JS/TS files tokenized, ${g.swift.size ? `${g.swift.size} Swift files read for declarations and the names they use, ` : ""}${g.scanned} other text files scanned for paths. ${g.swift.size ? "Swift links are worked out from the text, not compiled: a file uses another when it names a top-level declaration it can see (same module, or an imported module, by the Swift Package Manager folder layout); members reached through a value, extensions of outside types, overloads and macro expansions are not followed, and files outside a package layout are matched by name alone. " : ""}Imports resolve relative paths and tsconfig/jsconfig paths; reads, writes and runs are worked out only from literal paths, path.join/resolve of them and variables bound to them, and functions that wrap them one level deep. Not seen: computed paths, framework routing, other languages' imports, network calls' targets and runtime behavior. A missing relationship is not proof that none exists.`;
+  const coverage = `Tracked files at ${repo.revision === "working-tree" ? `the working tree (HEAD ${repo.head ? repo.head.slice(0, 12) : "none"}, ${repo.changed} tracked file(s) changed)` : `revision ${repo.revision.slice(0, 12)}`}: ${g.parsed} JS/TS files tokenized, ${g.swift.size ? `${g.swift.size} Swift files read for declarations and the names they use, ` : ""}${g.scanned} other text files scanned for paths. ${g.swift.size ? `Swift links are worked out from the text, not compiled: a file uses another when it names a top-level declaration it can see (same module, or an imported module${g.xcode?.length ? `; modules from the targets of ${g.xcode.map((x) => `${x.project}${x.tracked ? "" : " (untracked, read from disk)"}`).join(", ")} and the Swift Package Manager folder layout` : ", by the Swift Package Manager folder layout"}); members reached through a value, extensions of outside types, overloads and macro expansions are not followed, and files no target or package places are matched by name alone. ` : ""}Imports resolve relative paths and tsconfig/jsconfig paths; reads, writes and runs are worked out only from literal paths, path.join/resolve of them and variables bound to them, and functions that wrap them one level deep. Not seen: computed paths, framework routing, other languages' imports, network calls' targets and runtime behavior. A missing relationship is not proof that none exists.`;
   const subjects = new Map();
   const subj = (p) => { if (!p || escapes(p)) return null; const dir = p.endsWith("/"); if (!subjects.has(p)) subjects.set(p, { kind: dir ? "directory" : "file", key: p, label: P.basename(p.replace(/\/$/, "")) + (dir ? "/" : "") }); return p; };
   for (const t of q.targets) subj(t);

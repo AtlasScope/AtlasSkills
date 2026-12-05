@@ -2,6 +2,9 @@
 // able to change the repository, so the instruments cannot delete, push, merge or rewrite.
 import { spawnSync, spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { UsageError } from './cli.mjs';
 
 const only = (...first) => (args) => first.includes(args[0]);
@@ -28,34 +31,55 @@ const READ_ONLY = {
   remote: only('get-url'),
 };
 
-export function assertReadOnly(args) {
+// `scratch` is a throwaway object folder. Only merge-tree needs one: it writes the merged tree as
+// objects, and with a scratch folder those land there instead of in the repository.
+export function assertReadOnly(args, scratch = null) {
   const [sub, ...rest] = args;
-  const ok = READ_ONLY[sub];
-  if (!ok || !ok(rest)) throw new Error(`Refused: "git ${args.slice(0, 2).join(' ')}" is not on the read-only list.`);
+  if (sub === 'merge-tree') {
+    if (!scratch || !rest.includes('--write-tree')) throw new Error('Refused: merge-tree runs only with --write-tree and a scratch object folder.');
+  } else {
+    const ok = READ_ONLY[sub];
+    if (!ok || !ok(rest)) throw new Error(`Refused: "git ${args.slice(0, 2).join(' ')}" is not on the read-only list.`);
+  }
   if (rest.some((a) => a === '--output' || a.startsWith('--output='))) throw new Error('Refused: --output would write a file.');
 }
 
-function command(repo, args) {
-  assertReadOnly(args);
+function command(repo, args, scratch = null) {
+  assertReadOnly(args, scratch);
   // No pager, no optional index refresh, no repository-configured file watcher, raw path names.
   const base = ['--no-pager', '--no-optional-locks', '-c', 'core.fsmonitor=false', '-c', 'core.quotepath=false', '-C', repo];
   const env = { ...process.env, GIT_OPTIONAL_LOCKS: '0', GIT_TERMINAL_PROMPT: '0', LC_ALL: 'C', GIT_PAGER: 'cat' };
+  if (scratch) Object.assign(env, { GIT_OBJECT_DIRECTORY: scratch.objects, GIT_ALTERNATE_OBJECT_DIRECTORIES: scratch.alternate });
   return { argv: [...base, ...args], env };
 }
 
-// Returns stdout, or null when git exits non-zero and allowFail is set.
+// Returns stdout, or null when git exits non-zero and allowFail is set. Exit codes in opts.okCodes
+// also return stdout (merge-tree exits 1 when it finds conflicts).
 export function git(repo, args, opts = {}) {
-  const { argv, env } = command(repo, args);
+  const { argv, env } = command(repo, args, opts.scratch);
   const r = spawnSync('git', argv, { env, encoding: 'utf8', maxBuffer: 1024 * 1024 * 1024, input: opts.input });
   if (r.error) {
     if (r.error.code === 'ENOENT') throw new UsageError('git is not installed or not on the PATH.');
     throw r.error;
   }
-  if (r.status !== 0) {
+  if (r.status !== 0 && !(opts.okCodes || []).includes(r.status)) {
     if (opts.allowFail) return null;
     throw new Error(`git ${args.join(' ')} failed: ${(r.stderr || '').trim()}`);
   }
   return r.stdout;
+}
+
+// A trial three-way merge with nothing written to the repository: merge-tree's objects go to a
+// temporary folder, which is deleted afterwards. Returns the conflicted paths, or null when this
+// git cannot do it (merge-tree --write-tree --merge-base needs git 2.40).
+export function trialMerge(repo, { base, ours, theirs }) {
+  const objects = mkdtempSync(join(tmpdir(), 'shipshape-objects-'));
+  try {
+    const alternate = gitLine(repo, ['rev-parse', '--path-format=absolute', '--git-path', 'objects']);
+    const out = git(repo, ['merge-tree', '--write-tree', '--name-only', '--no-messages', `--merge-base=${base}`, ours, theirs],
+      { scratch: { objects, alternate }, okCodes: [1], allowFail: true });
+    return out === null ? null : [...new Set(out.split('\n').slice(1).filter(Boolean))];
+  } finally { rmSync(objects, { recursive: true, force: true }); }
 }
 
 export const gitOk = (repo, args) => git(repo, args, { allowFail: true }) !== null;

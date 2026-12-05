@@ -76,6 +76,25 @@ test("in a browser, a stock landing page is fingerprinted as stock", { skip: bro
   } finally { await browser.close(); }
 });
 
+// A comparison table: hatched near misses and columns ruled with hard inset shadows. Neither is decoration.
+const RULED_PAGE = `<!doctype html><html lang="en"><body style="margin:0;font-family:Georgia,serif;background:#fff;color:#111">
+<h1 style="font-size:60px;margin:0">Two pass</h1><div style="display:flex">${["A", "B", "C"].map((t, i) => `<div style="width:300px;height:200px;box-shadow:inset 3px 0 #111,inset -3px 0 #111;${i === 2 ? "background:repeating-linear-gradient(135deg,#fff 0 7px,#e9ebee 7px 9px)" : ""}">${t}</div>`).join("")}</div>
+<div style="width:300px;height:100px;background:repeating-linear-gradient(45deg,#111 0 2px,#fff 2px 6px)"></div></body></html>`;
+
+test("in a browser, hatching and hard inset rules are not read as gradients or soft shadows", { skip: browserSkip }, async () => {
+  const browser = await launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    await page.setContent(RULED_PAGE);
+    const f = await page.evaluate(pageScript());
+    assert.equal(f.colour.gradients, 0);
+    assert.equal(f.form.shadowShare, 0);
+    await page.setContent(GENERIC_PAGE);
+    const g = await page.evaluate(pageScript());
+    assert.ok(g.form.shadowShare > 0.25, "a blurred card shadow still counts");
+  } finally { await browser.close(); }
+});
+
 // A page whose colour and lettering live in a drawing: the fingerprint must see them.
 const DRAWN_PAGE = `<!doctype html><html lang="en"><body style="margin:0;font-family:Georgia,serif;background:#faf8f1;color:#141a1f">
 <h1 style="font-size:64px;margin:0 0 8px">07:45</h1>

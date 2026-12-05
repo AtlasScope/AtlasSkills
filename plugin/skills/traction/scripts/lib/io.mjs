@@ -30,9 +30,11 @@ export function parseCsv(text) {
   return rows;
 }
 
-// Rows as objects keyed by lower-cased, trimmed header names.
+// Rows as objects keyed by lower-cased, trimmed header names. Lines starting with # before the header are
+// report titles and date ranges that some analytics tools write above the table; they are skipped.
 export function csvObjects(text) {
   const rows = parseCsv(text);
+  while (rows.length && /^\s*#/.test(rows[0][0])) rows.shift();
   if (rows.length === 0) throw new UsageError('The file is empty.');
   const header = rows[0].map((h) => h.trim().toLowerCase());
   return {
@@ -53,14 +55,21 @@ export function readText(path) {
   }
 }
 
+// Column names are matched without case, spaces or punctuation, so "Customer ID", "customer_id" and
+// "CustomerID" are one name. Returns the header's own key.
+const key = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+export function findColumn(header, candidates) {
+  for (const c of candidates) { const hit = header.find((h) => key(h) === key(c)); if (hit !== undefined) return hit; }
+  return undefined;
+}
 export function pickColumn(header, wanted, candidates, what) {
   if (wanted) {
-    const w = wanted.toLowerCase();
-    if (!header.includes(w)) throw new UsageError(`No column named "${wanted}". Columns found: ${header.join(', ')}.`);
-    return w;
+    const hit = findColumn(header, [wanted]);
+    if (hit === undefined) throw new UsageError(`No column named "${wanted}". Columns found: ${header.join(', ')}.`);
+    return hit;
   }
-  const hit = candidates.find((c) => header.includes(c));
-  if (!hit) throw new UsageError(`Cannot find the ${what} column. Columns found: ${header.join(', ')}. Expected one of: ${candidates.join(', ')}.`);
+  const hit = findColumn(header, candidates);
+  if (hit === undefined) throw new UsageError(`Cannot find the ${what} column. Columns found: ${header.join(', ')}. Expected one of: ${candidates.join(', ')}.`);
   return hit;
 }
 

@@ -104,6 +104,10 @@ test('secrets: redactDeep reaches nested values and keys', () => {
 test('git guard: only reading commands pass', () => {
   for (const ok of [['log', '--all'], ['diff', '--numstat', 'a', 'b'], ['worktree', 'list', '--porcelain'], ['stash', 'list'], ['config', '--get', 'remote.origin.url'], ['symbolic-ref', '-q', '--short', 'HEAD'], ['remote', 'get-url', 'origin'], ['for-each-ref', 'refs/heads']]) assert.doesNotThrow(() => assertReadOnly(ok));
   for (const bad of [['push'], ['branch', '-D', 'x'], ['worktree', 'prune'], ['worktree', 'remove', 'x'], ['stash', 'drop'], ['stash', 'pop'], ['config', 'user.name', 'x'], ['symbolic-ref', 'HEAD', 'refs/heads/x'], ['symbolic-ref', '-d', 'HEAD'], ['remote', 'remove', 'origin'], ['reset', '--hard'], ['checkout', 'main'], ['gc'], ['fetch'], ['merge', 'x'], ['commit', '-m', 'x'], ['clean', '-fd'], ['update-ref', 'x', 'y'], ['tag', '-d', 'v1'], ['diff', '--output=/tmp/x'], ['log', '--output', 'x']]) assert.throws(() => assertReadOnly(bad), /Refused/, bad.join(' '));
+  // merge-tree writes objects, so it runs only into a scratch object folder.
+  assert.throws(() => assertReadOnly(['merge-tree', '--write-tree', 'a', 'b']), /Refused/);
+  assert.throws(() => assertReadOnly(['merge-tree', 'a', 'b'], { objects: '/x', alternate: '/y' }), /Refused/);
+  assert.doesNotThrow(() => assertReadOnly(['merge-tree', '--write-tree', 'a', 'b'], { objects: '/x', alternate: '/y' }));
 });
 
 test('no script runs git or gh except through the guarded helpers and the fixed gh calls', () => {
@@ -113,7 +117,9 @@ test('no script runs git or gh except through the guarded helpers and the fixed 
   for (const f of files) {
     const src = readFileSync(f, 'utf8');
     if (!f.endsWith('lib/git.mjs')) assert.ok(!/spawn(Sync)?\(\s*['"]git['"]/.test(src), `${f} starts git directly`);
-    assert.ok(!/\b(writeFileSync|writeFile|appendFileSync|rmSync|rmdirSync|unlinkSync|renameSync|mkdirSync|copyFileSync|createWriteStream|execSync|execFileSync)\b/.test(src), `${f} can write files or run a shell`);
+    // The one exception: git.mjs deletes the temporary object folder it made for a trial merge.
+    const checked = f.endsWith('lib/git.mjs') ? src.replace("rmSync(objects, { recursive: true, force: true })", '').replace('import { mkdtempSync, rmSync }', '') : src;
+    assert.ok(!/\b(writeFileSync|writeFile|appendFileSync|rmSync|rmdirSync|unlinkSync|renameSync|mkdirSync|copyFileSync|createWriteStream|execSync|execFileSync)\b/.test(checked), `${f} can write files or run a shell`);
     for (const m of src.matchAll(/import \{([^}]+)\} from 'node:child_process'/g)) assert.ok(m[1].split(',').every((n) => ['spawn', 'spawnSync'].includes(n.trim())), `${f} imports more than spawn`);
     for (const m of [...src.matchAll(/spawnSync\('gh', \[([^\]]+)\]/g), ...src.matchAll(/\bgh\(\[([^\]]+)\]/g)]) gh.push(m[1].split(',').slice(0, 2).map((s) => s.trim().replace(/'/g, '')).join(' '));
   }
