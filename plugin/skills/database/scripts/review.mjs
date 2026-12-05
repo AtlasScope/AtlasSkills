@@ -4,12 +4,13 @@
 // with its file, line, rule, why it matters and the safer form. Reads files only: no database, no network,
 // nothing written. Every rule is grounded in the PostgreSQL documentation; references/review.md cites the page.
 //
-//   node review.mjs <file.sql | folder>... [--context <file|folder>]... [--transactional] [--exposed <schema,...>]
-//                   [--json]
+//   node review.mjs <file.sql | folder>... [--context <file|folder>]... [--transactional] [--lock-timeout]
+//                   [--exposed <schema,...>] [--json]
 //
 //   --context        earlier migrations or the schema file. Read for what already exists (tables, indexes,
 //                    constraints, policies) and never reported on.
 //   --transactional  the migration runner wraps each file in one transaction (so CONCURRENTLY cannot work).
+//   --lock-timeout   the migration runner sets lock_timeout itself before it runs a file.
 //   --exposed        schemas served straight to clients by a data API (Supabase, PostgREST): a table created
 //                    there without row level security is reported. Switched on for `public` when the files
 //                    themselves name the anon or authenticated roles or auth.uid().
@@ -130,7 +131,7 @@ export const RULES = {
   "no-lock-timeout": {
     kind: "lock", title: "No lock_timeout before statements that need strong locks",
     why: "lock_timeout is off by default, so a statement that needs a lock held by a long transaction waits without limit. Requests that conflict with the lock it is waiting for wait behind it.",
-    safer: "SET lock_timeout = '5s' (a value the application can tolerate) at the top of the migration and retry on timeout.",
+    safer: "SET lock_timeout = '5s' (a value the application can tolerate) at the top of the migration, or in the runner for every file, and retry on timeout.",
     doc: "runtime-config-client.html#GUC-LOCK-TIMEOUT" },
   "rls-no-policy": {
     kind: "security", title: "Row level security enabled with no policy",
@@ -310,6 +311,23 @@ function defaultCalls(def) {
 // ------------------------------------------------------------------------------------------------ the review
 
 const LOCK_TIMEOUT_CALL = /set_config\s*\(\s*'lock_timeout'\s*,\s*'(?!0')/i;
+const CLIENT_ROLES = new Set(["public", "anon", "authenticated"]);
+
+/** An index entry: its columns, whether it is unique, and whether a foreign key lookup can use it. */
+function indexEntry(cols, { unique = false, where = "" } = {}) {
+  const ix = cols.slice();
+  ix.unique = unique;
+  // A partial index serves `col = $1` only when its predicate follows from that: `col IS NOT NULL` terms.
+  const terms = where.trim() ? where.split(/\s+AND\s+/i).map((s) => s.trim().replace(/^\(\s*|\s*\)$/g, "")) : [];
+  ix.notNull = terms.map((s) => { const m = new RegExp(`^(${NAME})\\s+IS\\s+NOT\\s+NULL$`, "i").exec(s); return m ? bare(m[1]) : null; });
+  ix.partial = terms.length > 0;
+  return ix;
+}
+/** Parent columns named after REFERENCES, or null when it names only the table (its primary key). */
+function refColumns(text) {
+  const m = new RegExp(`\\bREFERENCES\\s+${QNAME}\\s*\\(`, "i").exec(text);
+  return m ? columnList(parenGroup(text, m.index + m[0].length - 1).inner) : null;
+}
 
 class Review {
   constructor(options = {}) {
@@ -324,6 +342,8 @@ class Review {
     this.signals = false;
     this.dynamicRls = 0; //  the last file (by order) where run-time SQL enables row security on names it builds
     this.dynamicPolicy = 0;
+    this.dynamicAt = [];
+    this.withheld = new Set(); // where run-time SQL sets row security or policies on names the reviewer cannot read
     this.revokedSchemas = new Set();
   }
 
@@ -346,7 +366,7 @@ class Review {
 
   /** Read one file: update what exists, and report on it when it is one of the files under review. */
   file(shown, text, report) {
-    const file = { shown, report, order: (this.order = (this.order || 0) + 1), statements: 0, renames: [], dropped: new Set(), lockTimeout: false, needsLock: [], inTx: false };
+    const file = { shown, report, order: (this.order = (this.order || 0) + 1), statements: 0, renames: [], dropped: new Set(), lockTimeout: !!this.options.lockTimeout, needsLock: [], inTx: false, nullColumns: new Set() };
     const masked = scan(text).masked;
     if (/`[^`\n]+`/.test(masked) || /\b(AUTOINCREMENT|PRAGMA\s+\w+|ENGINE\s*=\s*\w+|UNSIGNED\b)/i.test(masked)) {
       if (report) this.skipped.push({ file: shown, why: "does not look like PostgreSQL (backquoted names, AUTOINCREMENT, PRAGMA or ENGINE=)" });
@@ -469,6 +489,15 @@ class Review {
       else if (!/^(SCHEMA|SEQUENCE|FUNCTION|ROUTINE|PROCEDURE|ALL|DATABASE|TYPE|DOMAIN|LANGUAGE)\b/i.test(m[1])) for (const p of splitTop(m[1])) { const id = parseName(p.text); if (this.tables.has(id.key)) this.tables.get(id.key).revoked = true; }
       return;
     }
+    // A grant to a client role opens the table to it again, whatever an earlier REVOKE ALL closed.
+    if ((m = /^GRANT\s+(.+?)\s+ON\s+(?:TABLE\s+)?(.+?)\s+TO\s+(.+?)(?:\s+WITH\s+GRANT\s+OPTION)?$/i.exec(f))) {
+      const roles = m[3].toLowerCase().split(/\s*,\s*/).map((r) => r.replace(/"/g, "").replace(/^group\s+/, ""));
+      if (!roles.some((r) => CLIENT_ROLES.has(r))) return;
+      const all = /^ALL\s+TABLES\s+IN\s+SCHEMA\s+(.+)$/i.exec(m[2]);
+      if (all) for (const p of splitTop(all[1])) this.revokedSchemas.delete(bare(p.text));
+      else if (!/^(SCHEMA|SEQUENCE|FUNCTION|ROUTINE|PROCEDURE|ALL|DATABASE|TYPE|DOMAIN|LANGUAGE|FOREIGN|LARGE|PARAMETER|TABLESPACE)\b/i.test(m[2])) for (const p of splitTop(m[2])) { const t = this.tables.get(parseName(p.text).key); if (t) t.revoked = false; }
+      return;
+    }
     if ((m = new RegExp(`^CREATE\\s+POLICY\\s+${NAME}\\s+ON\\s+(${QNAME})`, "i").exec(f))) { this.table(m[1]).policies += 1; return; }
     if ((m = new RegExp(`^DROP\\s+POLICY\\s+(?:IF\\s+EXISTS\\s+)?${NAME}\\s+ON\\s+(${QNAME})`, "i").exec(f))) { const t = this.table(m[1]); t.policies = Math.max(0, t.policies - 1); return; }
     if ((m = new RegExp(`^CREATE\\s+(?:OR\\s+REPLACE\\s+)?(?:CONSTRAINT\\s+)?TRIGGER\\s+${NAME}\\s+.*?\\bON\\s+(${QNAME})`, "i").exec(f))) { if (!this.isNew(parseName(m[1]).key, file)) this.needsLock(ctx); return; }
@@ -485,19 +514,29 @@ class Review {
   // A DO block runs as one transaction. Its body is PL/pgSQL: review the SQL statements it holds directly.
   doBody(ctx, b) {
     const st = ctx.statement;
+    const lineBase = st.bodyLine(b);
+    const lineOf = (offset) => lineBase + 1 + (b.text.slice(0, offset).match(/\n/g) || []).length;
+    // A loop over a written list of names runs known statements: read them as if each were written out.
+    const { expanded, rest } = expandLoops(b.text);
+    for (const e of expanded) {
+      const sub = { text: e.text, flat: collapse(e.text), line: lineOf(e.at), lineAt: () => lineOf(e.at), raw: e.text, bodies: [], bodyLine: () => 0 };
+      sub.snippet = snippet(sub.flat);
+      this.statement({ file: ctx.file, statement: sub, inDo: true });
+    }
     const inner = scan(b.text);
-    if (/\bEXECUTE\b/i.test(inner.masked)) this.unknowns.dynamic += 1;
-    if (/\bEXECUTE\b[^;]*\bENABLE\s+ROW\s+LEVEL\s+SECURITY\b/i.test(b.text)) this.dynamicRls = Math.max(this.dynamicRls, ctx.file.order);
-    if (/\bEXECUTE\b[^;]*\bCREATE\s+POLICY\b/i.test(b.text)) this.dynamicPolicy = Math.max(this.dynamicPolicy, ctx.file.order);
+    if (/\bEXECUTE\b/i.test(scan(rest).masked)) this.unknowns.dynamic += 1;
+    const unread = (re) => { const m = re.exec(rest); return m ? lineOf(m.index) : 0; };
+    const rlsLine = unread(/\bEXECUTE\b[^;]*\bENABLE\s+ROW\s+LEVEL\s+SECURITY\b/i);
+    const policyLine = unread(/\bEXECUTE\b[^;]*\bCREATE\s+POLICY\b/i);
+    if (rlsLine) { this.dynamicRls = Math.max(this.dynamicRls, ctx.file.order); this.dynamicAt.push({ file: ctx.file.shown, line: rlsLine, what: "row security" }); }
+    if (policyLine) { this.dynamicPolicy = Math.max(this.dynamicPolicy, ctx.file.order); this.dynamicAt.push({ file: ctx.file.shown, line: policyLine, what: "policies" }); }
     // SQL built at run time is not reviewed, but a table it plainly creates is new in this file all the same.
     for (const made of b.text.matchAll(new RegExp(`\\bEXECUTE\\s+(?:format\\s*\\(\\s*)?'\\s*CREATE\\s+(?:(?:TEMP|TEMPORARY|UNLOGGED)\\s+)?(?:TABLE|MATERIALIZED\\s+VIEW)\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?(${QNAME})(?=[\\s('])`, "gi"))) {
       const id = parseName(made[1]);
       this.tables.delete(id.key); this.unknowns.unseen.delete(id.key);
       Object.assign(this.table(made[1]), { createdIn: ctx.file, line: st.line, temp: true, snippet: st.snippet });
     }
-    const lineBase = st.bodyLine(b);
-    const lineOf = (offset) => lineBase + 1 + (b.text.slice(0, offset).match(/\n/g) || []).length;
-    const starter = /(?:^|\b(?:THEN|BEGIN|ELSE|LOOP|DECLARE)\s+)((?:ALTER|CREATE|DROP|TRUNCATE|DELETE|UPDATE|REINDEX|VACUUM|CLUSTER|REFRESH)\b[\s\S]*)$/i;
+    const starter = /(?:^|\b(?:THEN|BEGIN|ELSE|LOOP|DECLARE)\s+)((?:ALTER|CREATE|DROP|TRUNCATE|DELETE|UPDATE|REINDEX|VACUUM|CLUSTER|REFRESH|GRANT|REVOKE)\b[\s\S]*)$/i;
     for (const piece of inner.statements) {
       const m = starter.exec(piece.text);
       if (!m) {
@@ -543,16 +582,16 @@ class Review {
       const text = collapse(item.text);
       const at = st.lineAt(group.start + item.at + (item.text.length - item.text.trimStart().length));
       let c;
-      if ((c = /^(?:CONSTRAINT\s+\S+\s+)?(PRIMARY\s+KEY|UNIQUE)\b/i.exec(text))) { const g = parenGroup(text, c[0].length); if (g) t.indexes.push(columnList(g.inner)); continue; }
-      if ((c = /^(?:CONSTRAINT\s+(\S+)\s+)?FOREIGN\s+KEY\b/i.exec(text))) { const g = parenGroup(text, c[0].length); const r = new RegExp(`\\bREFERENCES\\s+(${QNAME})`, "i").exec(text); if (g && r) t.fks.push({ name: c[1] && bare(c[1]), cols: columnList(g.inner), ref: parseName(r[1]).key, file, line: at, snippet: snippet(text) }); continue; }
+      if ((c = /^(?:CONSTRAINT\s+\S+\s+)?(PRIMARY\s+KEY|UNIQUE)\b/i.exec(text))) { const g = parenGroup(text, c[0].length); if (g) t.indexes.push(indexEntry(columnList(g.inner), { unique: true })); continue; }
+      if ((c = /^(?:CONSTRAINT\s+(\S+)\s+)?FOREIGN\s+KEY\b/i.exec(text))) { const g = parenGroup(text, c[0].length); const r = new RegExp(`\\bREFERENCES\\s+(${QNAME})`, "i").exec(text); if (g && r) t.fks.push({ name: c[1] && bare(c[1]), cols: columnList(g.inner), ref: parseName(r[1]).key, refCols: refColumns(text), file, line: at, snippet: snippet(text) }); continue; }
       if (/^(CONSTRAINT|CHECK|EXCLUDE|LIKE)\b/i.test(text)) continue;
       const col = new RegExp(`^(${NAME})\\s+([\\s\\S]*)$`).exec(text);
       if (!col) continue;
       const name = bare(col[1]);
       const top = topLevel(col[2]);
-      if (/\b(PRIMARY\s+KEY|UNIQUE)\b/i.test(top)) t.indexes.push([name]);
+      if (/\b(PRIMARY\s+KEY|UNIQUE)\b/i.test(top)) t.indexes.push(indexEntry([name], { unique: true }));
       const r = new RegExp(`\\bREFERENCES\\s+(${QNAME})`, "i").exec(top);
-      if (r) t.fks.push({ cols: [name], ref: parseName(r[1]).key, file, line: at, snippet: snippet(text) });
+      if (r) t.fks.push({ cols: [name], ref: parseName(r[1]).key, refCols: refColumns(col[2]), file, line: at, snippet: snippet(text) });
     }
   }
 
@@ -561,7 +600,9 @@ class Review {
     const f = st.flat;
     const t = this.table(m[4], file);
     const g = parenGroup(f, m[0].length);
-    if (g) t.indexes.push(columnList(g.inner));
+    const where = g ? (/^\s*(?:INCLUDE\s*\([^)]*\)\s*)?(?:WITH\s*\([^)]*\)\s*)?(?:TABLESPACE\s+\S+\s*)?(?:NULLS\s+(?:NOT\s+)?DISTINCT\s*)?WHERE\b([\s\S]*)$/i.exec(f.slice(g.end)) || [])[1] || "" : "";
+    const cols = g ? columnList(g.inner) : [];
+    if (g) t.indexes.push(indexEntry(cols, { unique: !!m[1], where }));
     if (m[3]) this.indexes.set(bare(m[3]), { table: t.key, file });
     if (t.createdIn === file) return;
     if (m[2]) {
@@ -569,7 +610,9 @@ class Review {
       if (ctx.inTx) this.add("concurrently-in-transaction", LEVEL.hazard, ctx, t.key, ctx.txWhy);
       return;
     }
-    this.add("create-index", LEVEL.hazard, ctx, t.key, m[1] ? "a unique index also fails if existing rows hold duplicates" : "");
+    // A column added in this file with no default is null in every existing row, and nulls never collide.
+    const allNull = cols.some((col) => file.nullColumns.has(`${t.key}.${col}`));
+    this.add("create-index", LEVEL.hazard, ctx, t.key, m[1] && !allNull ? "a unique index also fails if existing rows hold duplicates" : "");
     this.needsLock(ctx);
   }
 
@@ -635,14 +678,15 @@ class Review {
         const g = parenGroup(c[3]);
         if (kind === "FOREIGN KEY") {
           const r = new RegExp(`\\bREFERENCES\\s+(${QNAME})`, "i").exec(c[3]);
-          if (g && r) t.fks.push({ name, cols: columnList(g.inner), ref: parseName(r[1]).key, file, line: at, snippet: snippet(a), existing: !fresh });
-          if (!notValid) hit("add-foreign-key", LEVEL.hazard, t.key, name);
+          if (g && r) t.fks.push({ name, cols: columnList(g.inner), ref: parseName(r[1]).key, refCols: refColumns(c[3]), file, line: at, snippet: snippet(a), existing: !fresh });
+          const allNull = g && columnList(g.inner).every((col) => col && file.nullColumns.has(`${t.key}.${col}`));
+          if (!notValid) hit("add-foreign-key", LEVEL.hazard, t.key, [name, allNull && "its columns were added in this file and are null in every row, so it cannot fail, but the whole table is still read"].filter(Boolean).join(": "));
         } else if (kind === "CHECK") {
           if (name) t.checks.set(name, { expr: g ? collapse(g.inner) : "", valid: !notValid });
           if (!notValid) hit("add-check", LEVEL.hazard, t.key, name);
         } else if (kind === "UNIQUE" || kind === "PRIMARY KEY") {
-          if (/^\s*USING\s+INDEX\b/i.test(c[3])) { const ix = /^\s*USING\s+INDEX\s+(\S+)/i.exec(c[3]); const known = ix && this.indexes.get(bare(ix[1])); if (!known && g) t.indexes.push(columnList(g.inner)); } else {
-            if (g) t.indexes.push(columnList(g.inner));
+          if (/^\s*USING\s+INDEX\b/i.test(c[3])) { const ix = /^\s*USING\s+INDEX\s+(\S+)/i.exec(c[3]); const known = ix && this.indexes.get(bare(ix[1])); if (!known && g) t.indexes.push(indexEntry(columnList(g.inner), { unique: true })); } else {
+            if (g) t.indexes.push(indexEntry(columnList(g.inner), { unique: true }));
             hit("add-unique", LEVEL.hazard, t.key, name);
           }
         }
@@ -660,9 +704,16 @@ class Review {
         else if (calls.volatile.length) hit("add-column-rewrite", LEVEL.hazard, `${t.key}.${col}`, `default calls ${calls.volatile.join(", ")}(), which is volatile`);
         else if (calls.unknown.length) hit("add-column-default-unknown", LEVEL.check, `${t.key}.${col}`, `default calls ${calls.unknown.join(", ")}()`);
         if (/\bNOT\s+NULL\b/i.test(top) && !calls.has && !generated && !/\bGENERATED\b/i.test(top)) hit("add-column-not-null-no-default", LEVEL.hazard, `${t.key}.${col}`);
-        if (/\b(PRIMARY\s+KEY|UNIQUE)\b/i.test(top)) t.indexes.push([col]);
+        if (!calls.has && !generated) file.nullColumns.add(`${t.key}.${col}`);
+        // Constraints written on the new column are added like ADD CONSTRAINT, under the ADD COLUMN lock.
+        const empty = !calls.has && !generated ? "; the new column is null in every row, so it cannot fail, but the whole table is still read" : "";
+        if (/\bCHECK\s*\(/i.test(top)) hit("add-check", LEVEL.hazard, `${t.key}.${col}`, `CHECK on the added column: existing rows are scanned under ACCESS EXCLUSIVE${empty}`);
+        if (/\b(PRIMARY\s+KEY|UNIQUE)\b/i.test(top)) { t.indexes.push(indexEntry([col], { unique: true })); hit("add-unique", LEVEL.hazard, `${t.key}.${col}`, "UNIQUE on the added column builds its index under ACCESS EXCLUSIVE"); }
         const r = new RegExp(`\\bREFERENCES\\s+(${QNAME})`, "i").exec(top);
-        if (r) t.fks.push({ cols: [col], ref: parseName(r[1]).key, file, line: at, snippet: snippet(a), existing: !fresh });
+        if (r) {
+          t.fks.push({ cols: [col], ref: parseName(r[1]).key, refCols: refColumns(def), file, line: at, snippet: snippet(a), existing: !fresh });
+          hit("add-foreign-key", LEVEL.hazard, `${t.key}.${col}`, `REFERENCES on the added column: the table is scanned to check it${empty}`);
+        }
         continue;
       }
       if ((c = new RegExp(`^ALTER\\s+(?:COLUMN\\s+)?(${NAME})\\s+(?:SET\\s+DATA\\s+)?TYPE\\s+([\\s\\S]+)$`, "i").exec(a))) {
@@ -700,6 +751,32 @@ class Review {
     if (locks && !fresh) this.needsLock(ctx);
   }
 
+  /** Can the lookup `WHERE fk1 = $1 AND fk2 = $2 ...` use this index? Partial ones only behind `fk IS NOT NULL`. */
+  usable(ix, fk) { return !ix.partial || ix.notNull.every((col) => col && fk.cols.includes(col)); }
+
+  /**
+   * Does an index find a parent's referencing rows without reading the table? Yes when its leading columns are
+   * all the key's columns; or when they are some of them and either make the index unique, or point at columns
+   * that are unique on the parent (as `source_id` in `(user_id, source_id) REFERENCES sources (user_id, id)` does),
+   * so each value matches the rows of one parent only.
+   */
+  covered(t, fk) {
+    const parent = this.tables.get(fk.ref);
+    const parentUnique = parent ? parent.indexes.filter((ix) => ix.unique && !ix.partial) : [];
+    const refCols = fk.refCols || (parentUnique[0] && parentUnique[0].length === fk.cols.length ? parentUnique[0] : null);
+    return t.indexes.some((ix) => {
+      if (!this.usable(ix, fk)) return false;
+      let k = 0;
+      while (k < ix.length && fk.cols.includes(ix[k])) k += 1;
+      if (!k) return false;
+      if (k >= fk.cols.length) return true;
+      if (ix.unique && ix.length === k) return true;
+      if (!refCols) return false;
+      const lead = ix.slice(0, k).map((col) => refCols[fk.cols.indexOf(col)]);
+      return parentUnique.some((u) => u.every((col) => lead.includes(col)));
+    });
+  }
+
   /** What only shows once every file is read: indexes for foreign keys, policies for row security, validation. */
   finish() {
     const exposed = this.options.exposed || (this.signals ? ["public"] : null);
@@ -707,13 +784,18 @@ class Review {
     for (const t of this.tables.values()) {
       for (const fk of t.fks) {
         if (fk.cols.includes(null) || !fk.cols.length) continue;
-        const covered = t.indexes.some((ix) => ix.length >= fk.cols.length && fk.cols.every((col) => ix.slice(0, fk.cols.length).includes(col)));
-        if (covered) continue;
+        if (this.covered(t, fk)) continue;
         const unseen = !t.createdIn;
-        this.add("foreign-key-no-index", LEVEL.check, at(fk.file, fk.line, fk.snippet), `${t.key} (${fk.cols.join(", ")})`, `references ${fk.ref}${unseen ? "; no index on these columns in the files read, the table itself was created elsewhere" : ""}`);
+        const inside = t.indexes.find((ix) => this.usable(ix, fk) && fk.cols.every((col) => ix.includes(col)));
+        const notes = [`references ${fk.ref}`];
+        if (inside) notes.push(`an index on (${inside.join(", ")}) holds these columns but does not lead with them; PostgreSQL 18 and later can skip-scan it when its first column has few distinct values`);
+        if (unseen) notes.push("no index on these columns in the files read, the table itself was created elsewhere");
+        this.add("foreign-key-no-index", LEVEL.check, at(fk.file, fk.line, fk.snippet), `${t.key} (${fk.cols.join(", ")})`, notes.join("; "));
       }
       const shut = t.revoked || this.revokedSchemas.has(t.schema || "public"); // the API roles hold no grant: closed on purpose
       const order = t.createdIn ? t.createdIn.order : 0;
+      if (t.rls && t.policies === 0 && t.rlsAt && !shut && t.rlsAt.file.order <= this.dynamicPolicy && t.rlsAt.file.report) this.withheld.add(t.key);
+      if (exposed && t.createdIn && t.createdIn.report && !t.temp && !t.matview && !t.rls && !shut && order <= this.dynamicRls && exposed.includes(t.schema || "public")) this.withheld.add(t.key);
       if (t.rls && t.policies === 0 && t.rlsAt && !shut && t.rlsAt.file.order > this.dynamicPolicy) this.add("rls-no-policy", LEVEL.check, at(t.rlsAt.file, t.rlsAt.line, t.rlsAt.snippet), t.key, t.createdIn ? "" : "no policy in the files read; the table was created elsewhere");
       if (exposed && t.createdIn && !t.temp && !t.matview && !t.rls && !shut && order > this.dynamicRls && exposed.includes(t.schema || "public")) this.add("rls-off-exposed", LEVEL.hazard, at(t.createdIn, t.line, t.snippet), t.key);
       for (const [name, p] of t.pending) this.add("not-valid-not-validated", LEVEL.check, at(p.file, p.line, p.snippet), t.key, name);
@@ -733,13 +815,18 @@ class Review {
       "Whether released code still uses what is dropped or renamed, and whether a backup exists.",
     ];
     if (unseen.length) could.push(`What already exists on ${unseen.length} table${unseen.length === 1 ? "" : "s"} changed here but created elsewhere (${list(unseen)}): their indexes, constraints, policies and column types. Pass the earlier migrations or the schema with --context.`);
+    if (!this.options.lockTimeout && this.findings.some((f) => f.rule === "no-lock-timeout")) could.push("Whether the migration runner sets lock_timeout itself (look for it in the runner's code or settings). If it does, the no-lock-timeout notes do not apply; rerun with --lock-timeout.");
     if (!this.options.transactional && u.concurrently) could.push("Whether the migration runner wraps each file in a transaction. If it does, the CONCURRENTLY statements here fail; rerun with --transactional to have them reported.");
     if (u.ifNotExists.size) could.push(`Whether ${u.ifNotExists.size} table${u.ifNotExists.size === 1 ? "" : "s"} made with CREATE TABLE IF NOT EXISTS already exist (${list([...u.ifNotExists])}). They were treated as new and empty; if one exists, the statements on it were not reviewed as changes to a live table.`);
     if (u.dynamic) could.push(`SQL built at run time: ${u.dynamic} DO block${u.dynamic === 1 ? "" : "s"} use EXECUTE, and the statements they build were not read.`);
     if (u.functionBodies) could.push(`What ${u.functionBodies} function or procedure bod${u.functionBodies === 1 ? "y does" : "ies do"} when called: bodies run later, so the statements inside them were not reviewed.`);
     if (!exposed) could.push("Whether any schema is served straight to clients by a data API (Supabase, PostgREST). If one is, rerun with --exposed <schema> to check that its new tables have row level security.");
-    else could.push(`Grants. Schemas treated as exposed: ${exposed.join(", ")}${this.options.exposed ? "" : " (the files name the anon or authenticated roles or auth.uid())"}. GRANT statements are not read; only REVOKE ALL from public, or from anon and authenticated, counts as closing a table.`);
-    if (this.dynamicRls || this.dynamicPolicy) could.push("Which tables the run-time SQL covers: row security or policies are set by EXECUTE on names built at run time, so tables created up to that file were not reported for missing row security or policies.");
+    else could.push(`Grants. Schemas treated as exposed: ${exposed.join(", ")}${this.options.exposed ? "" : " (the files name the anon or authenticated roles or auth.uid())"}. A table there counts as open to the client roles, as Supabase's default privileges make it, until REVOKE ALL takes it from public, or from anon and authenticated; a later GRANT to one of them opens it again. Grants of single privileges or columns are not weighed.`);
+    if (this.dynamicAt.length) {
+      const where = this.dynamicAt.map((d) => `${d.what} at ${clean(d.file)} line ${d.line}`).join(", ");
+      const tables = [...this.withheld];
+      could.push(`Which tables run-time SQL covers: ${where} is set by EXECUTE on names built while it runs. ${tables.length ? `Not judged for row security or policies because of it: ${list(tables, 12)}. Check relrowsecurity in pg_class and pg_policies on the database, or write the names out (a FOREACH over a written ARRAY[...] is read).` : "Every table it could cover already has row security and policies in the files, so nothing was withheld."}`);
+    }
     for (const s of this.skipped) could.push(`${clean(s.file)}: skipped, ${s.why}.`);
     const byRule = {};
     for (const f of this.findings) byRule[f.rule] = (byRule[f.rule] || 0) + 1;
@@ -756,6 +843,31 @@ class Review {
   }
 }
 
+/**
+ * `FOREACH v IN ARRAY ARRAY['a', 'b'] LOOP ... EXECUTE format('... %I ...', v); ... END LOOP`: the names are written
+ * in the file, so each EXECUTE is a known statement per name. Returns those statements with their offsets, and the
+ * body with the expanded EXECUTEs blanked so only what stays unknown is counted as run-time SQL.
+ */
+export function expandLoops(body) {
+  const expanded = [];
+  let rest = body;
+  const loop = /\bFOREACH\s+([A-Za-z_]\w*)\s+IN\s+ARRAY\s+ARRAY\s*\[([^\]]*)\]\s*LOOP\b([\s\S]*?)\bEND\s+LOOP\b/gi;
+  for (const m of body.matchAll(loop)) {
+    const items = splitTop(m[2]).map((p) => /^\s*'((?:[^']|'')*)'\s*$/.exec(p.text));
+    if (!items.length || items.some((x) => !x)) continue;
+    const names = items.map((x) => x[1].replace(/''/g, "'"));
+    const bodyAt = m.index + m[0].length - /END\s+LOOP$/i.exec(m[0])[0].length - m[3].length;
+    for (const e of m[3].matchAll(/\bEXECUTE\s+format\s*\(\s*'((?:[^']|'')*)'\s*,\s*([A-Za-z_]\w*)\s*\)\s*;/gi)) {
+      const template = e[1].replace(/''/g, "'");
+      if (e[2].toLowerCase() !== m[1].toLowerCase() || (template.match(/%/g) || []).length !== 1 || !/%I/.test(template)) continue;
+      const at = bodyAt + e.index;
+      for (const name of names) expanded.push({ at, text: template.replace("%I", /^[a-z_][a-z0-9_$]*$/.test(name) ? name : `"${name.replace(/"/g, '""')}"`) });
+      rest = rest.slice(0, at) + " ".repeat(e[0].length) + rest.slice(at + e[0].length);
+    }
+  }
+  return { expanded, rest };
+}
+
 const clean = (s) => String(s).replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, " ");
 const list = (items, max = 6) => items.slice(0, max).map(clean).join(", ") + (items.length > max ? `, and ${items.length - max} more` : "");
 /** The start of a statement for the report: comments and string contents are already blanked; cut and cleaned. */
@@ -765,8 +877,8 @@ function snippet(flat) { const s = clean(flat).replace(/'\s+'/g, "'…'").replac
  * Review SQL sources. `sources` and `context` are lists of { file, text }; context is read for what exists and
  * never reported on. Order matters: earlier entries run first.
  */
-export function review(sources, { context = [], transactional = false, exposed = null } = {}) {
-  const r = new Review({ transactional, exposed });
+export function review(sources, { context = [], transactional = false, lockTimeout = false, exposed = null } = {}) {
+  const r = new Review({ transactional, lockTimeout, exposed });
   const reported = new Set(sources.map((s) => s.file));
   for (const c of context) if (!reported.has(c.file)) r.file(c.file, c.text, false);
   for (const s of sources) r.file(s.file, s.text, true);
@@ -819,11 +931,12 @@ export function render(result) {
 }
 
 function main(argv) {
-  const opts = { paths: [], context: [], transactional: false, exposed: null, json: false };
+  const opts = { paths: [], context: [], transactional: false, lockTimeout: false, exposed: null, json: false };
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
     if (a === "--json") opts.json = true;
     else if (a === "--transactional") opts.transactional = true;
+    else if (a === "--lock-timeout") opts.lockTimeout = true;
     else if (a === "--context") opts.context.push(argv[++i]);
     else if (a === "--exposed") opts.exposed = String(argv[++i] || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
     else if (a === "--help" || a === "-h") opts.help = true;
@@ -831,14 +944,14 @@ function main(argv) {
     else opts.paths.push(a);
   }
   if (opts.help || !opts.paths.length || opts.context.includes(undefined)) {
-    console.log("Usage: node review.mjs <file.sql | folder>... [--context <file|folder>]... [--transactional] [--exposed <schema,...>] [--json]");
+    console.log("Usage: node review.mjs <file.sql | folder>... [--context <file|folder>]... [--transactional] [--lock-timeout] [--exposed <schema,...>] [--json]");
     return opts.help ? 0 : 2;
   }
   const shown = (p) => { const rel = path.relative(process.cwd(), p); return rel && !rel.startsWith("..") ? rel : p; };
   const read = (p) => ({ file: shown(p), text: fs.readFileSync(p, "utf8") });
   const main = collect(opts.paths);
   const ctx = collect(opts.context);
-  const result = review(main.files.map(read), { context: ctx.files.map(read), transactional: opts.transactional, exposed: opts.exposed });
+  const result = review(main.files.map(read), { context: ctx.files.map(read), transactional: opts.transactional, lockTimeout: opts.lockTimeout, exposed: opts.exposed });
   for (const s of main.skipped) { result.skipped.push(s); result.couldNotJudge.push(`${clean(shown(s.file))}: skipped, ${s.why}.`); }
   console.log(opts.json ? JSON.stringify(result, null, 2) : render(result));
   return 0;

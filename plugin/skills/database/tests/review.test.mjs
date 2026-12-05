@@ -65,6 +65,21 @@ test("rewrites and long ACCESS EXCLUSIVE locks on an existing table", () => {
   assert.deepEqual(rules("VACUUM FULL users; REINDEX TABLE users; LOCK TABLE users; LOCK TABLE users IN SHARE MODE; REINDEX TABLE CONCURRENTLY users;"), ["exclusive-maintenance", "exclusive-maintenance", "exclusive-maintenance"]);
 });
 
+// Real migrations added columns with the constraint written on the column. PostgreSQL then checks existing rows
+// (CHECK, REFERENCES) or builds the index (UNIQUE) under the ADD COLUMN lock; checked on PostgreSQL 18.
+test("constraints written on an added column are checked like ADD CONSTRAINT", () => {
+  assert.deepEqual(rules("ALTER TABLE accounts ADD COLUMN plan text CHECK (plan IN ('free', 'paid'));"), ["add-check"]);
+  assert.match(only("ALTER TABLE accounts ADD COLUMN plan text CHECK (plan IN ('free', 'paid'));", "add-check")[0].note, /null in every row, so it cannot fail/);
+  assert.doesNotMatch(only("ALTER TABLE accounts ADD COLUMN prefs jsonb NOT NULL DEFAULT '{}' CHECK (jsonb_typeof(prefs) = 'object');", "add-check")[0].note, /cannot fail/);
+  assert.deepEqual(rules("ALTER TABLE accounts ADD COLUMN ext_id text UNIQUE;"), ["add-unique"]);
+  assert.deepEqual(rules("ALTER TABLE items ADD COLUMN list_id uuid REFERENCES lists (id); CREATE INDEX CONCURRENTLY ON items (list_id);"), ["add-foreign-key"]);
+  assert.deepEqual(rules("ALTER TABLE accounts ADD COLUMN plan text;"), []);
+  assert.match(only("ALTER TABLE notes ADD COLUMN task_id uuid; ALTER TABLE notes ADD CONSTRAINT fk FOREIGN KEY (task_id) REFERENCES tasks (id);", "add-foreign-key")[0].note, /^fk: its columns were added in this file/);
+  // a unique index on a column just added cannot meet duplicates: every row holds null there
+  assert.equal(only("ALTER TABLE notes ADD COLUMN task_id uuid; CREATE UNIQUE INDEX ON notes (user_id, task_id) WHERE task_id IS NOT NULL;", "create-index")[0].note, "");
+  assert.match(only("CREATE UNIQUE INDEX ON notes (user_id, task_id);", "create-index")[0].note, /duplicates/);
+});
+
 test("SET NOT NULL is quiet once a validated check proves the column", () => {
   const safe = `ALTER TABLE users ADD CONSTRAINT email_set CHECK (email IS NOT NULL) NOT VALID;
     ALTER TABLE users VALIDATE CONSTRAINT email_set;
@@ -103,6 +118,17 @@ test("a foreign key needs an index that leads with its columns, wherever the ind
   const f = only("ALTER TABLE kids ADD COLUMN owner_id bigint REFERENCES owners (id);", "foreign-key-no-index");
   assert.equal(f.length, 1);
   assert.match(f[0].note, /created elsewhere/);
+  // a partial index serves the lookup only when its condition follows from it (checked on PostgreSQL 18)
+  assert.deepEqual(rules("CREATE TABLE kids (id int, parent_id int REFERENCES parents (id)); CREATE INDEX ON kids (parent_id) WHERE parent_id IS NOT NULL;"), []);
+  assert.deepEqual(rules("CREATE TABLE kids (id int, parent_id int REFERENCES parents (id), state text); CREATE UNIQUE INDEX ON kids (parent_id) WHERE state = 'open';"), ["foreign-key-no-index"]);
+  // composite keys (owner, id): covered when the leading indexed column is unique on the child or points at the parent's key
+  const parents = "CREATE TABLE parents (owner_id int, id int PRIMARY KEY, UNIQUE (owner_id, id));";
+  assert.deepEqual(rules(`${parents} CREATE TABLE kids (owner_id int, parent_id int, n int, PRIMARY KEY (parent_id, n), FOREIGN KEY (owner_id, parent_id) REFERENCES parents (owner_id, id));`), []);
+  assert.deepEqual(rules(`${parents} CREATE TABLE kids (owner_id int PRIMARY KEY, parent_id int, FOREIGN KEY (owner_id, parent_id) REFERENCES parents (owner_id, id));`), []);
+  const owner = only(`${parents} CREATE TABLE kids (id int PRIMARY KEY, owner_id int, parent_id int, FOREIGN KEY (owner_id, parent_id) REFERENCES parents (owner_id, id)); CREATE INDEX ON kids (owner_id, id);`, "foreign-key-no-index");
+  assert.equal(owner.length, 1);
+  const inside = only(`${parents} CREATE TABLE kids (id int, owner_id int, parent_id int, FOREIGN KEY (parent_id) REFERENCES parents (id)); CREATE INDEX ON kids (owner_id, parent_id);`, "foreign-key-no-index");
+  assert.match(inside[0].note, /does not lead with them; PostgreSQL 18/);
   // a dropped foreign key is gone, by its given or its default name
   assert.deepEqual(rules("CREATE TABLE kids (parent_id bigint REFERENCES parents (id)); ALTER TABLE kids DROP CONSTRAINT kids_parent_id_fkey;"), []);
 });
@@ -132,6 +158,9 @@ test("lock_timeout: one note per file, quiet once it is set", () => {
   assert.equal(only("DO $$ BEGIN PERFORM set_config('lock_timeout', '5s', true); DROP TABLE a; END $$;", "no-lock-timeout").length, 0);
   assert.equal(only("DO $$ BEGIN\n  SET LOCAL lock_timeout = '5s';\n  ALTER TABLE a ADD COLUMN x int;\nEND $$;", "no-lock-timeout").length, 0);
   assert.equal(only("CREATE TABLE t (id int); CREATE INDEX ON t (id); SELECT 1;", "no-lock-timeout").length, 0);
+  // a runner that sets lock_timeout itself, named by --lock-timeout; otherwise the report asks
+  assert.equal(only("ALTER TABLE a ADD COLUMN x int;", "no-lock-timeout", { lockTimeout: true }).length, 0);
+  assert.match(run("ALTER TABLE a ADD COLUMN x int;").couldNotJudge.join("\n"), /runner sets lock_timeout itself/);
 });
 
 test("row level security", () => {
@@ -147,10 +176,33 @@ test("row level security", () => {
   assert.deepEqual(rules("CREATE TABLE a (id int); CREATE TABLE private.b (id int);", { exposed: ["public"] }), ["rls-off-exposed"]);
   assert.deepEqual(rules("CREATE TABLE a (id int); GRANT SELECT ON a TO anon;"), ["rls-off-exposed"]);
   assert.deepEqual(rules("CREATE TABLE a (id int); ALTER TABLE a ENABLE ROW LEVEL SECURITY; CREATE POLICY p ON a TO authenticated USING (owner = auth.uid());"), []);
-  // row security switched on by run-time SQL cannot be matched to tables, so nothing is claimed
-  const dynamic = run("CREATE TABLE a (id int); DO $$ DECLARE t text; BEGIN FOREACH t IN ARRAY ARRAY['a'] LOOP EXECUTE format('alter table %I enable row level security', t); END LOOP; END $$;", { exposed: ["public"] });
+  // a grant to a client role opens a revoked table again
+  assert.deepEqual(rules("CREATE TABLE a (id int); REVOKE ALL ON a FROM public, anon, authenticated; GRANT SELECT ON a TO authenticated;", { exposed: ["public"] }), ["rls-off-exposed"]);
+  assert.deepEqual(rules("CREATE TABLE a (id int); REVOKE ALL ON a FROM public, anon, authenticated; GRANT ALL ON a TO service_role;", { exposed: ["public"] }), []);
+  // row security switched on by run-time SQL over names it builds cannot be matched to tables: named, not claimed
+  const dynamic = run("CREATE TABLE a (id int);\nDO $$ DECLARE t text; BEGIN\nFOR t IN SELECT tablename FROM pg_tables LOOP\nEXECUTE format('alter table %I enable row level security', t);\nEND LOOP; END $$;", { exposed: ["public"] });
   assert.deepEqual(dynamic.findings, []);
-  assert.match(dynamic.couldNotJudge.join("\n"), /run-time SQL covers/);
+  assert.match(dynamic.couldNotJudge.join("\n"), /row security at m\.sql line 4 .*Not judged .*: a\./);
+});
+
+// A real Supabase project enabled row security and revoked the API roles in one loop over a written list of
+// tables; the reviewer used to abstain on every table. The names are in the file, so it now answers.
+test("row security set in a loop over a written list of tables is read", () => {
+  const loop = `CREATE TABLE app_items (id int); CREATE TABLE app_notes (id int); CREATE TABLE app_extra (id int);
+    DO $$ DECLARE t text; BEGIN
+      FOREACH t IN ARRAY ARRAY['app_items', 'app_notes'] LOOP
+        EXECUTE format('alter table public.%I enable row level security', t);
+        EXECUTE format('revoke all on public.%I from anon, authenticated', t);
+        EXECUTE format('grant all on public.%I to service_role', t);
+      END LOOP;
+    END $$;
+    GRANT SELECT ON app_notes TO authenticated;
+    CREATE POLICY own ON app_notes FOR SELECT TO authenticated USING (id = 1);`;
+  const r = run(loop, { exposed: ["public"] });
+  assert.deepEqual(r.findings.filter((f) => f.rule !== "no-lock-timeout").map((f) => [f.rule, f.object]), [["rls-off-exposed", "app_extra"]]);
+  assert.doesNotMatch(r.couldNotJudge.join("\n"), /run-time|DO blocks? uses? EXECUTE/);
+  // the loop's statements are reviewed like written ones: row security on, no policy, and the client roles granted
+  assert.deepEqual(rules("DO $$ DECLARE t text; BEGIN FOREACH t IN ARRAY ARRAY['app_items'] LOOP EXECUTE format('alter table %I enable row level security', t); END LOOP; END $$; GRANT SELECT ON app_items TO anon;"), ["rls-no-policy"]);
 });
 
 test("SECURITY DEFINER needs a search_path, on the definition or by ALTER FUNCTION", () => {
