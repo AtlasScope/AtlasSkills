@@ -5,11 +5,11 @@ import { INSTALL_MESSAGE, type Agent } from "@/lib/site";
 import { InstallPaths, Ext, type Place } from "./InstallPaths";
 import { AgentMark } from "./AgentMark";
 import { HANDOFF_EVENT } from "./stage/HomeHero";
-import { AGENT_KEY, COPIED_KEY, FALLBACK, FRESH_MS, OPEN, OS_SCRIPT, SHOWN, commandFor, device, lastAgent, markOS, readHandoff, type Device } from "./install-choice";
+import { AGENT_KEY, COPIED_KEY, FALLBACK, FRESH_MS, OPEN, OS_SCRIPT, SHOWN, TILES, commandFor, device, lastAgent, markOS, readHandoff, type Device } from "./install-choice";
 
 // The install page: a short welcome. Two ways on, side by side (a free account, and a drawer that introduces the site:
-// InstallPaths), then a panel with Claude Code, Codex and Grok Build. On a Mac or Windows PC each tile opens that desktop
-// app with the install message (INSTALL_MESSAGE, also copied by the homepage's Install button) typed in and not sent.
+// InstallPaths), then a panel with Codex, Claude Code, Grok Build, Antigravity and T3 Code. On a Mac or Windows PC each tile
+// opens that desktop app with the install message (INSTALL_MESSAGE, also copied by the homepage's Install button) typed in and not sent.
 // A tile that opens a website copies the message too, since it has to be pasted there. A chip above it all flashes Copied after a copy.
 // The page's heading is for screen readers. Under the panel, two small chips go back to the homepage and copy the
 // message again. Under them, one panel with two tabs: the commands it installs, and the terminal commands for each agent. The message shows,
@@ -165,9 +165,16 @@ export function InstallPage({ places, groupLines, account, children }: { places:
   };
   const many = agent.steps.length > 1;
   // The agents with something to open, and the one just opened.
-  // The tiles run Codex, Claude Code, Grok Build: Claude in the middle, between the two quieter colours.
-  const openable = ["codex", "claude", "cursor"].map((id) => SHOWN.find((a) => a.id === id)).filter((a): a is Agent => Boolean(a && OPEN[a.id]));
+  const openable = TILES.filter((a) => OPEN[a.id]);
   const went = openable.find((a) => a.label === opened);
+  // A tap answers twice: a ripple of the agent's colour from the finger at once, then the tile stays lit and the others
+  // dim (the spotlight) while the line under them says where it went.
+  const ripple = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    const t = e.currentTarget, r = t.getBoundingClientRect(), s = document.createElement("span");
+    s.className = "inst__ripple"; s.setAttribute("aria-hidden", "true");
+    s.style.left = `${(e.clientX || r.left + r.width / 2) - r.left}px`; s.style.top = `${(e.clientY || r.top + r.height / 2) - r.top}px`;
+    t.append(s); setTimeout(() => s.remove(), 900);
+  };
   // The message's status line answers the message; the command's answers inside the disclosure, next to it.
   const msgNote = note && (note.kind === "message" || note.kind === "blocked") ? note : null;
   const cmdNote = note && (note.kind === "copied" || note.kind === "failed") ? note : null;
@@ -191,20 +198,20 @@ export function InstallPage({ places, groupLines, account, children }: { places:
             <span className="inst__rim" aria-hidden="true" />
             {trace > 0 && <><span className="inst__trace" key={`t${trace}`} aria-hidden="true" /><span className="inst__bloom" key={`b${trace}`} aria-hidden="true" /></>}
             {blocked && <pre className="inst__say" ref={msg}>{INSTALL_MESSAGE}</pre>}
-            {/* Three equal choices, each lit in its own colour. An app link leaves this page where it is; a website opens
-                in a new tab. */}
-            <div className="inst__agents" role="group" aria-label="Open your agent">
+            {/* Five equal white choices; a tile takes its agent's colour only when tapped. An app link leaves this page
+                where it is; a website opens in a new tab. */}
+            <div className="inst__agents" data-went={went ? "" : undefined} role="group" aria-label="Open your agent">
               {openable.map((a) => {
-                const o = OPEN[a.id], app = on === "desktop";
+                const o = OPEN[a.id], app = on === "desktop" || (on === "phone" && Boolean(o.phoneApp));
                 return (
-                  <a key={a.id} className="inst__agent" data-a-light={a.id} href={app ? o.app(INSTALL_MESSAGE) : (on === "phone" && o.phone) || o.web} target={app ? undefined : "_blank"} rel="noopener noreferrer" onClick={(e) => { setOpened(a.label); void copyMessage(); if (app && FIREFOX()) { e.preventDefault(); launch(e.currentTarget.href); } }}>
+                  <a key={a.id} className="inst__agent" data-a-light={a.id} data-on={went?.id === a.id || undefined} href={app ? o.app(INSTALL_MESSAGE) : (on === "phone" && o.phone) || o.web} target={app ? undefined : "_blank"} rel="noopener noreferrer" onClick={(e) => { ripple(e); setOpened(a.label); void copyMessage(); if (app && FIREFOX()) { e.preventDefault(); launch(e.currentTarget.href); } }}>
                     <AgentMark id={a.id} /><span>{a.label}</span><Ext /><span className="sr">{app ? " (opens the app)" : " (opens in a new tab)"}</span>
                   </a>
                 );
               })}
             </div>
             <p className="inst__opened" aria-live="polite">
-              {went && (on === "desktop"
+              {went && (on === "desktop" || (on === "phone" && OPEN[went.id].phoneApp)
                 ? <>Opening {went.label} with the message filled in. Send it there.<span className="inst__help">Nothing opened? {OPEN[went.id].help.map(([label, href], n) => <span key={href}>{n > 0 && " or "}<a href={href} target="_blank" rel="noopener noreferrer">{label}</a></span>)}.</span></>
                 : <>{went.label} opens in a new tab. {blocked ? "Copy the message above and paste" : "Paste the message"} {blocked ? "it " : ""}there.</>)}
             </p>
