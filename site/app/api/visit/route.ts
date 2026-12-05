@@ -7,6 +7,19 @@ export const dynamic = "force-dynamic";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const cookie = { path: "/", sameSite: "lax" as const, secure: process.env.NODE_ENV === "production", maxAge: COOKIE_DAYS * 86_400 };
 
+// Abuse limits for this public write: VISIT_PER_MINUTE page views a minute per IP on each running instance, and
+// VISIT_DAILY_CAP rows a UTC day across all instances (checked in the insert). Past either, views are dropped quietly.
+const num = (v: string | undefined, d: number) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? Math.floor(n) : d; };
+const hits = new Map<string, { n: number; reset: number }>();
+function overIpLimit(req: NextRequest) {
+  const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || req.headers.get("x-real-ip") || "unknown";
+  const now = Date.now();
+  let h = hits.get(ip);
+  if (!h || h.reset <= now) { h = { n: 0, reset: now + 60_000 }; hits.set(ip, h); }
+  if (hits.size > 5000) for (const [k, v] of hits) if (v.reset <= now) hits.delete(k);
+  return ++h.n > num(process.env.VISIT_PER_MINUTE, 30);
+}
+
 // Page views count only on the production site, with its database. Previews and local servers answer but store nothing.
 const recording = () => process.env.VERCEL_ENV === "production" && !!process.env.DATABASE_URL;
 
@@ -34,7 +47,7 @@ export async function POST(req: NextRequest) {
     if (gpc) res.cookies.delete(ID_COOKIE);
     return res;
   }
-  if (!recording() || !path) return res;
+  if (!recording() || !path || overIpLimit(req)) return res;
 
   let id = req.cookies.get(ID_COOKIE)?.value;
   if (!id || !UUID.test(id)) {
@@ -44,7 +57,9 @@ export async function POST(req: NextRequest) {
   try {
     const db = sql();
     await db`insert into page_views (visitor_id, path, country, referrer_host)
-             values (${id}, ${path}, ${country && /^[A-Z]{2}$/.test(country) ? country : null}, ${referrerHost(body?.ref, req.headers.get("host"))})`;
+             select ${id}, ${path}, ${country && /^[A-Z]{2}$/.test(country) ? country : null}, ${referrerHost(body?.ref, req.headers.get("host"))}
+             where (select count(*) from page_views where at >= date_trunc('day', now() at time zone 'UTC') at time zone 'UTC')
+                   < ${num(process.env.VISIT_DAILY_CAP, 20_000)}`;
     // Keep 13 months: about one view in 500 clears older rows, so no scheduled job is needed.
     if (Math.random() < 0.002) await db.query(`delete from page_views where at < now() - interval '${KEEP_MONTHS} months'`);
   } catch (e) {
