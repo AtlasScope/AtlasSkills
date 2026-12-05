@@ -30,7 +30,12 @@
 .gcards .is-done a { border-color: color-mix(in oklab, var(--c-signal) 30%, var(--c-line)); }
 .gcards .is-done .gcards__n { border-color: var(--c-signal); color: var(--c-signal); }
 @media (hover: hover) and (pointer: fine) { .gcards a:hover { border-color: var(--c-edge); box-shadow: var(--shadow-2); transform: translateY(calc(-1px * var(--travel))); } }
-@media (max-width: 40rem) { .gcards { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); } .gcards a { padding: var(--space-3) var(--space-4); } }
+/* Phones: a flat list on hairlines, as the library's rows (library.css). */
+@media (max-width: 40rem) {
+  .gcards { grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid var(--c-line); }
+  .gcards a { padding: var(--space-3) 0; border: 0; border-bottom: 1px solid var(--c-line); border-radius: 0; background: none; }
+  .gcards .is-done a { border-color: var(--c-line); }
+}
 
 /* Step and lesson page: one reading column */
 .gp { max-width: 44rem; }

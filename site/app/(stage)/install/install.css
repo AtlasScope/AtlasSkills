@@ -335,12 +335,10 @@ html:not([data-os="mac"], [data-os="linux"]) .inst__keys [data-os="other"], html
   .inst pre.inst__say { padding: 18px 16px 4px; font-size: 1rem; line-height: 1.58; }
   .inst pre { font-size: 0.75rem; padding: 12px 14px; }
   .inst__line { white-space: pre-wrap; overflow-wrap: anywhere; padding-left: 2ch; text-indent: -2ch; }
-  /* The kit cards become one row to swipe, the next card peeking in at the edge. */
-  .inst__view.inst__kits { padding-inline: 0; }
-  .inst__kits ul { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 10px; padding: 0 10px 4px; scrollbar-width: none; overscroll-behavior-x: contain; }
-  .inst__kits ul::-webkit-scrollbar { display: none; }
-  .inst__kits li { flex: 0 0 78%; scroll-snap-align: start; }
-  .inst__by, .inst__kitnote { margin-inline: 14px; }
+  /* The kit cards become a list on hairlines. */
+  .inst__kits ul { gap: 0; }
+  .inst__kits li + li { border-top: 1px solid var(--line); }
+  .inst__kits li > a { padding: 14px 4px; border-radius: 0; background: none; box-shadow: none; }
 }
 /* Large screens: a wider column and larger type. */
 @media (min-width: 1800px) and (min-height: 1000px) {

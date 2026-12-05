@@ -45,7 +45,7 @@
 .mcp-url__label { color: var(--c-fg-3); font-size: var(--type-xs); }
 .mcp-url .cmdline { font-size: var(--type-sm); }
 .mcp-url .cmdline code { overflow-wrap: normal; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
-.doc__text .block pre { font-size: var(--type-xs); }
+.doc__text .block pre { font-size: var(--type-xs); white-space: pre; overflow-wrap: normal; overflow-x: auto; } /* config keeps its indentation */
 .doc__text .facts { margin: 0; }
 
 /* 404: the code in small mono above the title, then the library's front doors as rows. */
