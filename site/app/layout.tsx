@@ -16,7 +16,7 @@ const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", dis
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: { default: `${SITE.name} ${SITE.byline}`, template: `%s · ${SITE.name}` },
-  description: `${counts.skills} skills and ${counts.prompts} prompts for Claude Code, Codex, Cursor and any agent that reads Agent Skills.`,
+  description: `${counts.skills} skills and ${counts.prompts} prompts for Claude Code, Codex, Grok Build and any agent that reads Agent Skills.`,
   openGraph: { siteName: SITE.name, type: "website" },
   alternates: { types: { "text/markdown": "/index.md" } },
 };

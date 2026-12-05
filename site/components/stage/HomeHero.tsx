@@ -57,7 +57,7 @@ export function HomeHero() {
       <script type={typeof window === "undefined" ? undefined : "text/plain"} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: LOADED + EARLY }} />
       <div className="hero__msg">
         <h1 id="hero-h">{lines.map((w, i) => <span key={i} className="hero__w" style={{ "--i": i } as React.CSSProperties}>{w}{i < lines.length - 1 ? " " : ""}</span>)}</h1>
-        <p className="hero__lede">Skills and prompts for Claude Code, Codex and Cursor.</p>
+        <p className="hero__lede">Skills and prompts for Claude Code, Codex and Grok Build.</p>
         <div className="hero__cta">
           <Link className="launch__go" href="/install" onClick={install} onPointerMove={aim}>
             <span className="launch__fx" aria-hidden="true" />

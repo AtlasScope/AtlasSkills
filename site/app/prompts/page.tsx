@@ -12,7 +12,7 @@ import "./prompts.css";
 
 export const metadata: Metadata = {
   title: "Prompts for AI coding agents",
-  description: `${counts.prompts} copyable prompts, commands and recipes for Claude Code, Codex and Cursor, grouped by the problem you have: something broken or slow, data, design, shipping, product, and working with your agent.`,
+  description: `${counts.prompts} copyable prompts, commands and recipes for Claude Code, Codex and Grok Build, grouped by the problem you have: something broken or slow, data, design, shipping, product, and working with your agent.`,
   alternates: { canonical: "/prompts", types: { "text/markdown": "/prompts.md" } },
 };
 
@@ -34,7 +34,7 @@ export default function Prompts() {
       <JsonLd data={crumbs} />
       <header className="plib__head">
         <h1>Prompts</h1>
-        <p className="plib__lead">{counts.prompts} prompts for Claude Code, Codex and Cursor. Pick your problem, copy one, paste it into your agent.</p>
+        <p className="plib__lead">{counts.prompts} prompts for Claude Code, Codex and Grok Build. Pick your problem, copy one, paste it into your agent.</p>
       </header>
       <LibraryFilter
         tiles={tiles}

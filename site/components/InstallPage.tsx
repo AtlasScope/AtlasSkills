@@ -8,7 +8,7 @@ import { HANDOFF_EVENT } from "./stage/HomeHero";
 import { AGENT_KEY, COPIED_KEY, FALLBACK, FRESH_MS, OPEN, OS_SCRIPT, SHOWN, commandFor, device, lastAgent, markOS, readHandoff, type Device } from "./install-choice";
 
 // The install page: a short welcome. Two ways on, side by side (a free account, and a drawer that introduces the site:
-// InstallPaths), then a panel with Claude Code, Codex and Cursor. On a Mac or Windows PC each tile opens that desktop
+// InstallPaths), then a panel with Claude Code, Codex and Grok Build. On a Mac or Windows PC each tile opens that desktop
 // app with the install message (INSTALL_MESSAGE, also copied by the homepage's Install button) typed in and not sent.
 // A tile that opens a website copies the message too, since it has to be pasted there. A chip above it all flashes Copied after a copy.
 // The page's heading is for screen readers. Under the panel, two small chips go back to the homepage and copy the
@@ -165,7 +165,7 @@ export function InstallPage({ places, groupLines, account, children }: { places:
   };
   const many = agent.steps.length > 1;
   // The agents with something to open, and the one just opened.
-  // The tiles run Codex, Claude Code, Cursor: Claude in the middle, between the two quieter colours.
+  // The tiles run Codex, Claude Code, Grok Build: Claude in the middle, between the two quieter colours.
   const openable = ["codex", "claude", "cursor"].map((id) => SHOWN.find((a) => a.id === id)).filter((a): a is Agent => Boolean(a && OPEN[a.id]));
   const went = openable.find((a) => a.label === opened);
   // The message's status line answers the message; the command's answers inside the disclosure, next to it.

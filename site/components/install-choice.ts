@@ -13,10 +13,11 @@ export const lastAgent = (): Agent => {
 export const commandFor = (a: Agent) => a.steps.join("\n");
 // What each agent's tile opens ("Any agent" has no site, so no tile). `web` is the agent's own site. `app` is its
 // desktop app's link, which opens a new chat with the text typed in and not sent (claude://code/new,
-// codex://threads/new, Cursor's prompt deeplink, each documented by its maker). A page can't ask whether an app is
+// codex://threads/new, Grok Build's prompt deeplink, each documented by its maker; Grok Build is Cursor renamed and
+// keeps Cursor's cursor:// scheme and cursor.com addresses, per docs.grok.com/build/agents-window/reference/deeplinks). A page can't ask whether an app is
 // installed, so after an app link the page also offers `help`. A phone gets `phone` or `web`: apps open only from the
 // paths their makers list (/.well-known/apple-app-site-association, assetlinks.json). claude.ai/code already is one;
-// Cursor's is cursor.com/agents. ChatGPT's app opens from no Codex address that also has a web page.
+// Grok Build's is cursor.com/agents. ChatGPT's app opens from no Codex address that also has a web page.
 export type Open = { web: string; phone?: string; app: (text: string) => string; help: [label: string, href: string][] };
 export const OPEN: Record<string, Open> = {
   claude: { web: "https://claude.ai/code", app: (t) => `claude://code/new?q=${encodeURIComponent(t)}`, help: [["Get the app", "https://claude.ai/download"], ["use the web", "https://claude.ai/code"]] },

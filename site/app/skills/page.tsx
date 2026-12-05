@@ -8,7 +8,7 @@ import { browseGroups, browseSkills } from "@/components/skills/browse/data";
 import "@/components/skills/browse/browse.css";
 
 export const metadata: Metadata = {
-  title: "Agent skills for Claude Code, Codex and Cursor",
+  title: "Agent skills for Claude Code, Codex and Grok Build",
   description: `One plugin with ${counts.skills} agent skills for design, writing, product and engineering, each with its full SKILL.md.`,
   alternates: { canonical: "/skills", types: { "text/markdown": "/skills.md" } },
 };

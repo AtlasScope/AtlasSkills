@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ name: str
   const s = getSkill(name);
   if (!s) return {};
   return {
-    title: { absolute: `${s.name}: agent skill for Claude Code, Codex and Cursor` },
+    title: { absolute: `${s.name}: agent skill for Claude Code, Codex and Grok Build` },
     description: clip([skillLead(s), describe(s.description).more].filter(Boolean).join(" ")),
     alternates: { canonical: `/skills/${name}`, types: { "text/markdown": `/skills/${name}.md` } },
   };
