@@ -21,7 +21,9 @@
 .btn[aria-pressed="true"] .i { color: var(--c-warm); }
 .btn[data-copied] .i { display: none; }
 .btn[data-copied]::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--c-signal); animation: copy-dot var(--dur-base) var(--ease-out); } /* 7px: the .led size */
-/* copy dot answer: scale 0 → 1 (a small overshoot) + opacity 0 → 1 · base · out · from its centre · reduced: appears at once (base.css) */
+/* copy dot answer: scale 0 → 1 (a small overshoot) + opacity 0 → 1 · base · out · from its centre · reduced: appears at once.
+   The site-wide reduced-motion rule (base.css) selects elements only, so a pseudo-element's animation is switched off here. */
+@media (prefers-reduced-motion: reduce) { .btn[data-copied]::before { animation: none; } }
 @keyframes copy-dot { from { opacity: 0; transform: scale(0); } 60% { opacity: 1; transform: scale(1.35); } }
 /* Quiet controls answer a hover with the brand only at their edge. */
 @media (hover: hover) and (pointer: fine) { .btn:hover { background: var(--c-raised); border-color: var(--c-brand-line); } }

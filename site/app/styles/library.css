@@ -75,7 +75,9 @@
 .lc__kind, .prow__kind { display: inline-flex; align-items: center; min-height: 20px; padding: 0 var(--space-2); border-radius: var(--radius-pill);
   background: color-mix(in oklab, var(--f) 14%, transparent); color: var(--f); font-weight: var(--weight-semibold); } /* 20px: a label, smaller than a control */
 /* The kind pill carries the card's light: a dot in the family colour, dim until the card is pointed at or focused.
-   kind dot express: opacity .45 → 1 + glow, the LED's flicker once · 520ms · reduced: lit at once, no flicker (base.css) */
+   kind dot express: opacity .45 → 1 + glow, the LED's flicker once · 520ms · reduced: lit at once, no flicker.
+   The site-wide reduced-motion rule (base.css) selects elements only, so the pseudo-element is switched off below. */
+@media (prefers-reduced-motion: reduce) { .lc__kind::before, .prow__kind::before { transition: none; animation: none !important; } }
 .lc__kind::before, .prow__kind::before { content: ""; flex: none; width: 5px; height: 5px; margin-right: 6px; border-radius: 50%; background: currentColor; opacity: .45;
   transition: opacity var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
 :is(.lc, .prow):has(.stretch:focus-visible) :is(.lc__kind, .prow__kind)::before { opacity: 1; box-shadow: 0 0 6px color-mix(in oklab, var(--f) 70%, transparent); animation: led-on 520ms steps(1, end) 1; }
