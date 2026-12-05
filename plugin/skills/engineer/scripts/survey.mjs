@@ -22,9 +22,12 @@
 // out of every count. Lock files, vendored and build folders, minified files, binaries, generated files and
 // prose documents are not surveyed. History is pinned to --rev; file sizes and the import graph are read from
 // the checkout, so they describe the checkout when it differs from --rev. Imports are worked out for JS and
-// TypeScript; for Swift, which files name each other's declarations (swift.mjs), which feeds fan-in, "a test
-// refers to it" and hidden coupling but not cycles or pass-through modules. In other languages none of these
-// are seen, and a pair can look uncoupled when it is not. Indentation misreads dense one-line code as simple.
+// TypeScript; for Swift, which files name each other's declarations (swift.mjs, with modules from Xcode targets
+// and the package layout), which feeds fan-in, "a test refers to it", hidden coupling and a module import table;
+// Swift duplicates are identical function bodies and same-named top-level declarations, and a Swift pass-through
+// is a type whose methods nearly all forward one call to the same property. Swift has no import cycles to find
+// (modules cannot import each other in a loop). In other languages none of these are seen, and a pair can look
+// uncoupled when it is not. Indentation misreads dense one-line code as simple.
 // Not seen at all: runtime behavior, dynamic imports and reflection, consumers in other repositories, anything
 // before the window. A file nobody changes is not a problem however ugly it is, and never ranks here.
 import fs from "node:fs";
@@ -34,6 +37,8 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { buildGraph, relations, generatedFiles, bodyRange, entryOf, repoName } from "./structure.mjs";
 import { lift, generatedPaths } from "./history.mjs";
+import { swiftFunctions, modulesOf } from "./swift.mjs";
+import { xcodeModules } from "./xcode.mjs";
 
 const P = path.posix;
 const CODE = /\.(m?[jt]sx?|c[jt]s|py|rb|go|rs|java|kts?|swift|c|h|cc|cpp|hpp|cs|php|sh|bash|zsh|ps1|lua|scala|exs?|erl|clj|dart|vue|svelte|astro|sql|s?css|sass|less|html?)$/i;
@@ -358,6 +363,26 @@ export function measure(history, g, { paths = [], top = 10, maxCommitFiles = 40,
     if (!best || best[1] / total < 0.8 || f.lines > 80 || info.defs.filter((d) => !d.exported).length > 2) continue;
     passThrough.push({ path: file, at: `${file}:${line}`, target: best[0], forwarded: best[1], exports: total, importers: fanIn(file), commits: f.commits });
   }
+  // Swift: a type whose methods are, nearly all, one call on the same stored property
+  const swiftFns = new Map();
+  for (const file of g.swift.keys()) if (files.has(file)) swiftFns.set(file, swiftFunctions(repo.read(file) || ""));
+  for (const [file, fns] of swiftFns) {
+    if (isTest(file)) continue;
+    const byType = new Map();
+    for (const fn of fns) {
+      if (!fn.type || fn.name === "init" || fn.access === "private" || fn.access === "fileprivate") continue;
+      const k = `${fn.type.kind} ${fn.type.name}:${fn.type.line}`;
+      if (!byType.has(k)) byType.set(k, { type: fn.type, fns: [] });
+      byType.get(k).fns.push(fn);
+    }
+    for (const { type, fns: list } of byType.values()) {
+      const to = new Map();
+      for (const fn of list) if (fn.forwards) to.set(fn.forwards, (to.get(fn.forwards) || 0) + 1);
+      const best = [...to].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
+      if (list.length < 3 || !best || best[1] / list.length < 0.8) continue;
+      passThrough.push({ path: file, at: `${file}:${type.line}`, target: `its \`${best[0]}\` property`, swift: `${type.kind} ${type.name}`, forwarded: best[1], exports: list.length, importers: fanIn(file), commits: files.get(file).commits });
+    }
+  }
   passThrough.sort((a, b) => b.commits - a.commits || b.importers - a.importers || byPath(a, b));
   const passTop = passThrough.slice(0, top).map((p, i) => ({ id: `p${i + 1}`, ...p }));
 
@@ -379,6 +404,17 @@ export function measure(history, g, { paths = [], top = 10, maxCommitFiles = 40,
       if (!blocks.has(key)) blocks.set(key, []);
       blocks.get(key).push({ path: file, line: d.line, name: d.name, size });
     }
+  }
+  // Swift: function and initializer bodies, and top-level declarations of one name in several modules
+  for (const [file, fns] of swiftFns) {
+    if (isTest(file)) continue;
+    for (const fn of fns) {
+      if (fn.size < 50 || fn.endLine - fn.line < 4) continue;
+      const key = crypto.createHash("sha1").update(fn.body).digest("hex");
+      if (!blocks.has(key)) blocks.set(key, []);
+      blocks.get(key).push({ path: file, line: fn.line, name: fn.type ? `${fn.type.name}.${fn.name}` : fn.name, size: fn.size });
+    }
+    for (const d of g.swift.get(file).decls) if (d.name.length >= 6) { if (!names.has(d.name)) names.set(d.name, []); names.get(d.name).push({ path: file, line: d.line, size: 0, key: null }); }
   }
   const imports = (a, b) => importers.get(b)?.has(a);
   // one finding per set of files: three copies of a module are one thing to fix, not forty
@@ -415,6 +451,34 @@ export function measure(history, g, { paths = [], top = 10, maxCommitFiles = 40,
   duplicates.sort((a, b) => b.size - a.size || b.count - a.count || b.files.length - a.files.length || a.files[0].localeCompare(b.files[0]));
   const few = Math.min(top, 5);
   const duplicatesTop = duplicates.slice(0, few).map((d, i) => ({ id: `d${i + 1}`, ...d }));
+
+  // Swift modules: which module imports which, and how much of it the importing files are seen to use
+  const xmods = xcodeModules(g.xcode || []), projectModules = new Set();
+  const modOf = (f) => modulesOf(f, xmods);
+  for (const f of g.swift.keys()) for (const m of modOf(f) || []) projectModules.add(m);
+  const modPairs = new Map();
+  for (const [file, scan] of g.swift) {
+    if (!files.has(file)) continue;
+    for (const imp of scan.imports) {
+      if (!projectModules.has(imp.module)) continue;
+      for (const m of modOf(file) || ["(no module)"]) {
+        if (m === imp.module) continue;
+        const k = `${m}\0${imp.module}`;
+        if (!modPairs.has(k)) modPairs.set(k, { from: m, to: imp.module, files: new Set(), using: new Set(), testable: false, tests: true });
+        const x = modPairs.get(k);
+        x.files.add(file);
+        if (imp.testable) x.testable = true;
+        if (!isTest(file)) x.tests = false;
+      }
+    }
+  }
+  for (const e of g.edges) {
+    if (e.kind !== "uses" || !/import (\w+)$/.test(e.basis)) continue;
+    const to = /import (\w+)$/.exec(e.basis)[1];
+    for (const m of modOf(e.to) || ["(no module)"]) modPairs.get(`${m}\0${to}`)?.using.add(e.to);
+  }
+  const moduleImports = [...modPairs.values()].map((x) => ({ from: x.from, to: x.to, files: x.files.size, using: x.using.size, testable: x.testable, testsOnly: x.tests, unused: [...x.files].filter((f) => !x.using.has(f)).sort() }))
+    .sort((a, b) => a.testsOnly - b.testsOnly || a.from.localeCompare(b.from) || a.to.localeCompare(b.to));
 
   // Measure 5: knowledge risk, only where it says something the whole repository does not already say.
   const lead = [...allAuthors].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
@@ -475,6 +539,7 @@ export function measure(history, g, { paths = [], top = 10, maxCommitFiles = 40,
     entries.push({ kind: "duplicate", payoff: Math.min(1, d.commits / maxCommits) * (d.kind === "block" ? Math.min(1, d.size / 400) : 0.2), sentence: `${what}, so a fix to one copy can miss the others: merge them into one module the others import, or, if the copies are deliberate, have one script keep them in step.`, anchors: d.largest[0].at, measures: ["duplicated definition"], findings: [d.id] });
   }
   for (const p of passTop) {
+    if (p.swift) { entries.push({ kind: "pass-through", payoff: (p.commits / maxCommits) * 0.3, sentence: `${p.swift} in ${p.path} forwards ${p.forwarded} of its ${p.exports} methods to ${p.target} and changed in ${p.commits} commits: a candidate for removal unless it isolates a vendor, a permission or a test seam (a heuristic; read it).`, anchors: [p.at], measures: ["pass-through module"], findings: [p.id] }); continue; }
     entries.push({ kind: "pass-through", payoff: (p.commits / maxCommits) * 0.3, sentence: `${p.path} mostly passes on what ${p.target} exports (${p.forwarded} of ${p.exports} exports) and still changed in ${p.commits} commits: a candidate for removal, pointing its ${p.importers} importer(s) at ${p.target} (a heuristic; check what else it does).`, anchors: [p.at, p.target], measures: ["pass-through module"], findings: [p.id] });
   }
   // At most three of one kind, so seven hotspots cannot crowd out a cycle or a hidden pair; then strictly by payoff.
@@ -495,6 +560,7 @@ export function measure(history, g, { paths = [], top = 10, maxCommitFiles = 40,
     cycles: cyclesTop, cyclesTotal: cycles.length,
     foundations: foundationsTop, foundationsTotal: foundations.length,
     passThrough: passTop, passThroughTotal: passThrough.length,
+    moduleImports,
     duplicates: duplicatesTop, duplicatesTotal: duplicates.length,
     knowledge: { note: knowledgeNote, files: knowledge },
   };
@@ -503,7 +569,7 @@ export function measure(history, g, { paths = [], top = 10, maxCommitFiles = 40,
 // --------------------------------------------------------------------------------------------- report
 
 const short = (s) => s.slice(0, 7);
-const CANNOT_SEE = "What this survey cannot see: what the program does when it runs; dynamic imports, reflection and anything wired up by a framework or by configuration; imports in languages other than JavaScript, TypeScript and Swift (Swift links are names read from the text, and import cycles, pass-through modules and duplicates are not worked out for it); code in other repositories that depends on this one; and anything that happened before the window. Co-change describes this sample of commits and never shows that one change caused another. A file nobody changes is not a problem however ugly it is, so it does not rank here.";
+const CANNOT_SEE = "What this survey cannot see: what the program does when it runs; dynamic imports, reflection and anything wired up by a framework or by configuration; imports in languages other than JavaScript, TypeScript and Swift (Swift links, duplicate bodies and pass-through types are read from the text without compiling: members reached through a value, protocol conformances, overloads, macros and #if branches are not followed); code in other repositories that depends on this one; and anything that happened before the window. Co-change describes this sample of commits and never shows that one change caused another. A file nobody changes is not a problem however ugly it is, so it does not rank here.";
 
 /** The measures as a report with stated limits and an evidence block bundle.mjs accepts. */
 export function report(root, history, m, g) {
@@ -568,7 +634,7 @@ export function toText(r) {
   if (!r.coupling.length) out.push("  none at this support");
   for (const c of r.coupling) out.push(`  [${c.id}] ${c.a} + ${c.b}: together in ${c.shared} of the ${c.either} commits that touched either (${c.aCommits} and ${c.bCommits} of ${c.counted}; ${c.lift}x what their separate rates predict); no import, read, run or mention found · ${c.commits.map(short).join(" ")}`);
   out.push("", "3. Dependency shape (JavaScript and TypeScript imports; Swift files count as imported by the files that use their declarations)");
-  out.push(`  Import cycles (${shown(r.cycles, r.cyclesTotal)})`);
+  out.push(`  Import cycles (${shown(r.cycles, r.cyclesTotal)}${r.moduleImports?.length ? "; JS/TS only: Swift modules cannot import each other in a loop, the build refuses it" : ""})`);
   if (!r.cycles.length) out.push("    none found");
   for (const c of r.cycles) {
     out.push(`    [${c.id}] ${c.size} files, touched by ${c.commits} commits: ${c.files.slice(0, 6).join(", ")}${c.size > 6 ? ", ..." : ""}`);
@@ -579,7 +645,13 @@ export function toText(r) {
   for (const f of r.foundations) out.push(`    [${f.id}] ${f.path}: imported by ${f.fanIn} files, ${f.commits} commits · e.g. ${f.importers.slice(0, 3).join(", ")}${f.tested ? "" : " · no test refers to it"}`);
   out.push(`  Pass-through candidates: modules that mostly hand on one other module's exports (${shown(r.passThrough, r.passThroughTotal)}; a heuristic)`);
   if (!r.passThrough.length) out.push("    none found");
-  for (const p of r.passThrough) out.push(`    [${p.id}] ${p.at}: ${p.forwarded} of ${p.exports} exports come from ${p.target} · ${p.importers} importer(s), ${p.commits} commits`);
+  for (const p of r.passThrough) out.push(`    [${p.id}] ${p.at}: ${p.swift ? `${p.swift}: ${p.forwarded} of ${p.exports} methods are one call on ${p.target}` : `${p.forwarded} of ${p.exports} exports come from ${p.target}`} · ${p.importers} importer(s), ${p.commits} commits`);
+  if (r.moduleImports?.length) {
+    out.push(`  Swift modules: what each imports from this repository (uses are names read from the text, so "none seen" can be an extension member or operator)`);
+    const fromTests = r.moduleImports.filter((x) => x.testsOnly);
+    if (fromTests.length) out.push(`    test targets: ${[...new Set(fromTests.map((x) => x.from))].length} import ${[...new Set(fromTests.map((x) => x.to))].join(", ")}${fromTests.some((x) => x.testable) ? ` (@testable: ${[...new Set(fromTests.filter((x) => x.testable).map((x) => x.to))].join(", ")})` : ""}`);
+    for (const x of r.moduleImports.filter((y) => !y.testsOnly)) out.push(`    ${x.from} -> ${x.to}${x.testable ? " (@testable)" : ""}: imported in ${x.files} file(s), names seen used in ${x.using}${x.unused.length && x.unused.length < x.files ? `; none seen in ${x.unused.slice(0, 2).join(", ")}${x.unused.length > 2 ? ", ..." : ""}` : x.using ? "" : "; none seen in any"}`);
+  }
   out.push("", `4. Duplicated definitions (${shown(r.duplicates, r.duplicatesTotal)} set(s) of files, largest first)`);
   if (!r.duplicates.length) out.push("  none found");
   for (const d of r.duplicates) {

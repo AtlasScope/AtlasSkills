@@ -17,7 +17,7 @@
 //   --all-parents   search every commit between good and bad, through merged branches, the way `git bisect` picks
 //                   them. The default follows the first-parent line only: one step per merge or squashed pull
 //                   request on the branch, which is usually what broke it and takes fewer runs
-//   --timeout       seconds per command (default 120); a run that times out counts as a failure
+//   --timeout       seconds per command (default 120; 1200 for xcodebuild, 600 for swift build or test); a run that times out counts as a failure
 //   --link/--copy   an ignored folder such as node_modules, linked or copied in from the checkout (path, or path=from)
 //
 // The command's exit code decides, as with `git bisect run`: 0 is good, 125 means "this commit cannot be tested"
@@ -37,7 +37,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { git, repoName, makeCopy, placeFolders, environment, runCommand, scrubPaths, clip, stopOnSignal, envNote } from "./case.mjs";
+import { git, repoName, makeCopy, placeFolders, environment, runCommand, scrubPaths, clip, stopOnSignal, envNote, defaultTimeout, checkXcodeCopy } from "./case.mjs";
 import { folderArg, ruleOfThree } from "./repeat.mjs";
 
 const USAGE = 'Usage: node bisect.mjs --good <rev> --bad <rev> [--runs <n>] [--setup "<command>"] [--all-parents] [--timeout <s>] [--link <path>]... [--copy <path>]... [--root <repo>] [--keep] [--with-secrets] [--json] (--run "<command>" | -- <program> [args...])';
@@ -86,7 +86,8 @@ export function checkOptions(o) {
 }
 
 export async function bisect(root, options) {
-  const o = checkOptions({ runs: 1, timeout: 120, setup: null, allParents: false, link: [], copy: [], keep: false, ...options });
+  const o = checkOptions({ runs: 1, timeout: defaultTimeout(options.run), setup: null, allParents: false, link: [], copy: [], keep: false, ...options });
+  checkXcodeCopy(root, o.run, o);
   const resolve = (ref, what) => { try { return git(root, ["rev-parse", "--verify", "--end-of-options", `${ref}^{commit}`]).trim(); } catch { throw new Error(`--${what} ${ref} is not a commit in this repository`); } };
   const good = resolve(o.good, "good"), bad = resolve(o.bad, "bad");
   if (good === bad) throw new Error("--good and --bad are the same commit");
@@ -289,7 +290,7 @@ export function parseArgs(argv) {
 async function main(argv) {
   const { json, help, root: from, ...o } = parseArgs(argv);
   if (help) { console.log(USAGE); return 0; }
-  checkOptions({ runs: 1, timeout: 120, setup: null, ...o });
+  checkOptions({ runs: 1, timeout: defaultTimeout(o.run), setup: null, ...o });
   const root = fs.realpathSync(git(from ? path.resolve(from) : process.cwd(), ["rev-parse", "--show-toplevel"]).trim());
   stopOnSignal();
   const r = report(root, await bisect(root, o));

@@ -17,7 +17,7 @@
 //                                         on a linked node_modules, because the link leads out of the clone
 //     "env": "guarded",                   the default: the environment without credential-like variables;
 //                                         "inherit" passes everything, "minimal" only PATH, HOME, temp and locale
-//     "timeout": 120,                     seconds per step
+//     "timeout": 120,                     seconds per step (default 120; 1200 for xcodebuild, 600 for swift build/test)
 //     "steps": [
 //       { "id": "fresh", "run": ["node", "library/check.mjs"], "expect": { "exit": 0, "unchanged": true, "writes": 0 } },
 //       { "id": "stale", "change": [{ "append": "path/in/repo.md", "text": "STALE\n" }], "run": ["node", "library/check.mjs"],
@@ -353,6 +353,44 @@ export function scrubPaths(text, dirs) {
 export const clip = (t) => (t.length > OUTPUT_MAX ? `${t.slice(0, 1000)}\n... (${t.length - OUTPUT_MAX} characters left out) ...\n${t.slice(-(OUTPUT_MAX - 1000))}` : t);
 
 /** Put the folders named in "link" and "copy" (ignored ones such as node_modules) into a copy. */
+// Apple builds take minutes, not seconds: a cold xcodebuild of a small app is about a minute and a large one far
+// longer, and every throwaway copy starts cold. Without a --timeout, those commands get a longer default.
+const SLOW = /\bxcodebuild\b|\bswift\s+(test|build)\b/;
+/** The timeout in seconds a command gets when none is given: 1200 for xcodebuild, 600 for swift build or test, else 120. */
+export function defaultTimeout(run) {
+  const text = Array.isArray(run) ? run.join(" ") : String(run ?? "");
+  return /\bxcodebuild\b/.test(text) ? 1200 : SLOW.test(text) ? 600 : 120;
+}
+
+/**
+ * The copies hold tracked files only. An Xcode project Git ignores (generated from project.yml or Project.swift)
+ * is missing from them, and xcodebuild fails there for a reason that has nothing to do with the code. Refuse
+ * before spending two cold builds on it, and say what to pass.
+ */
+export function checkXcodeCopy(root, run, spec) {
+  const text = Array.isArray(run) ? run.join(" ") : String(run ?? "");
+  if (!/\bxcodebuild\b/.test(text)) return;
+  // which project the command opens: the one it names, else what sits in the folder it runs in. A command that
+  // changes folder first (cd Packages/Kit && xcodebuild ...) opens something this cannot see, so it is let through.
+  const named = [...text.matchAll(/-(?:project|workspace)\s+["']?([^\s"']+)/g)].map((m) => path.posix.normalize(m[1]).replace(/\/+$/, ""));
+  if (!named.length && /(^|[;&|(]\s*)cd\s/.test(text)) return;
+  const brought = [...(spec.link || []), ...(spec.copy || [])].map((l) => (typeof l === "string" ? l : l.path).replace(/\/+$/, ""));
+  const tracked = new Set(git(root, ["ls-files", "-z", "--cached"]).split("\0").filter(Boolean).map((f) => f.split("/").slice(0, -1).join("/")));
+  const missing = [];
+  const walk = (rel, depth) => {
+    let ents = [];
+    try { ents = fs.readdirSync(path.join(root, rel), { withFileTypes: true }); } catch { return; }
+    for (const e of ents) {
+      if (!e.isDirectory() || [".git", "node_modules", ".build", "DerivedData", "Pods"].includes(e.name)) continue;
+      const p = rel ? `${rel}/${e.name}` : e.name;
+      if (/\.(xcodeproj|xcworkspace)$/.test(e.name)) { if (!tracked.has(p) && !brought.includes(p) && (named.length ? named.includes(p) : !rel)) missing.push(p); }
+      else if (named.length && depth < 3 && !e.name.startsWith(".")) walk(p, depth + 1);
+    }
+  };
+  walk("", 0);
+  if (missing.length) throw new Error(`${missing.join(", ")} ${missing.length > 1 ? "are" : "is"} not tracked by Git (generated or ignored), so the throwaway copies would not have ${missing.length > 1 ? "them" : "it"} and xcodebuild would fail there. Pass ${missing.map((m) => `--copy ${m}`).join(" ")} (copy rather than link, since xcodebuild writes into the project), plus any other ignored file the build needs (\`git status --ignored\` lists them; a generated Info.plist or entitlements file is common).`);
+}
+
 export function placeFolders(root, dir, spec) {
   for (const how of ["link", "copy"]) for (const l of spec[how] || []) {
     const rel = typeof l === "string" ? l : l.path;
@@ -393,7 +431,7 @@ async function runStep(dir, spec, step, variant, logFile, home) {
   fs.writeFileSync(logFile, "");
   const env = { ...environment(spec.env || "guarded", home), ENGINEER_CASE_LOG: logFile, NODE_OPTIONS: `--require=${JSON.stringify(TRACER)}` };
   const cwd = step.cwd ? inside(dir, step.cwd) : dir;
-  const timeout = (spec.timeout || 120) * 1000;
+  const timeout = (spec.timeout || defaultTimeout(step.run)) * 1000;
   const started = process.hrtime.bigint();
   const res = await execute(step.run, { cwd, env, timeout, logFile });
   const ms = Number((process.hrtime.bigint() - started) / 1000000n);
@@ -462,6 +500,7 @@ async function runStep(dir, spec, step, variant, logFile, home) {
 
 export async function runCase(root, spec, { keep = false } = {}) {
   validate(spec);
+  for (const step of spec.steps) checkXcodeCopy(root, step.run, spec);
   const base = fs.mkdtempSync(path.join(os.tmpdir(), "engineer-case-"));
   const variants = [["baseline", spec.baseline], ...(spec.candidate ? [["candidate", spec.candidate]] : [])];
   const out = { variants: {}, steps: spec.steps.map((s) => ({ id: s.id, run: s.run, change: s.change || [], expect: s.expect || {}, results: {} })) };

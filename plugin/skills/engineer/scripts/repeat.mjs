@@ -12,7 +12,7 @@
 //                 copy and happen one after another, as they would in a checkout
 //   --parallel    k copies running at once, to bring out contention for ports, files or shared services
 //   --until-fail  stop at the first failure and keep that copy and its full output (the paths are printed)
-//   --timeout     seconds per run (default 120); a run that times out counts as a failure
+//   --timeout     seconds per run (default 120; 1200 for xcodebuild, 600 for swift build or test); a run that times out counts as a failure
 //   --env         set a variable for every run, such as a seed or a clock setting. Each run also gets
 //                 ENGINEER_REPEAT_RUN, its number starting at 1
 //   --link/--copy an ignored folder such as node_modules, linked or copied in from the checkout (path, or path=from)
@@ -35,7 +35,7 @@ import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { git, repoName, makeCopy, placeFolders, environment, runCommand, scrubPaths, clip, stopOnSignal, envNote } from "./case.mjs";
+import { git, repoName, makeCopy, placeFolders, environment, runCommand, scrubPaths, clip, stopOnSignal, envNote, defaultTimeout, checkXcodeCopy } from "./case.mjs";
 
 const USAGE = 'Usage: node repeat.mjs [--runs <n>] [--ref <rev|working-tree>] [--fresh] [--parallel <k>] [--until-fail] [--timeout <s>] [--env KEY=VALUE]... [--link <path>]... [--copy <path>]... [--root <repo>] [--keep] [--with-secrets] [--json] (--run "<command>" | -- <program> [args...])';
 const ERROR_LINE = /\b\w*(Error|Exception)\b|\berror\b|\bnot ok\b|✖|✗|\bfail(ed|ure|ures|s|ing)?\b|\bpanic|\bassert|\bfatal\b|\btraceback\b/i;
@@ -143,7 +143,8 @@ export function checkOptions(o) {
 
 /** Run the command opts.runs times in throwaway copies of root and return every run, in order. */
 export async function repeat(root, options) {
-  const o = checkOptions({ runs: 20, ref: "working-tree", fresh: false, parallel: 1, untilFail: false, timeout: 120, env: {}, link: [], copy: [], keep: false, ...options });
+  const o = checkOptions({ runs: 20, ref: "working-tree", fresh: false, parallel: 1, untilFail: false, timeout: defaultTimeout(options.run), env: {}, link: [], copy: [], keep: false, ...options });
+  checkXcodeCopy(root, o.run, o);
   const base = fs.mkdtempSync(path.join(os.tmpdir(), "engineer-repeat-"));
   const results = [], keepers = new Set();
   let next = 0, stop = false, copyInfo = null, leftovers = null, kept = null;
@@ -291,7 +292,7 @@ export function parseArgs(argv) {
 async function main(argv) {
   const { json, help, root: from, ...o } = parseArgs(argv);
   if (help) { console.log(USAGE); return 0; }
-  checkOptions({ runs: 20, parallel: 1, timeout: 120, ...o });
+  checkOptions({ runs: 20, parallel: 1, timeout: defaultTimeout(o.run), ...o });
   const root = fs.realpathSync(git(from ? path.resolve(from) : process.cwd(), ["rev-parse", "--show-toplevel"]).trim());
   stopOnSignal();
   const r = report(root, await repeat(root, o));
