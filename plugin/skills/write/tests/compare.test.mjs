@@ -314,3 +314,55 @@ test('facts: a bare enumeration marker is list structure, not a number', () => {
   const { lost } = compareFacts('The job does three things: (1) it reads the file, (2) it checks the dates, (3) it writes the totals.\n', 'The job does three things. First, it reads the file. Second, it checks the dates. Third, it writes the totals.\n');
   assert.deepEqual(lost, []);
 });
+
+test('tighten checks: a run of short subject-first sentences is located by line, listed and never failed', () => {
+  const before = '# Rules\n\nSummaries are labelled and an editor approves the daily note before it goes out, while public copy stays plain.\n';
+  const after = '# Rules\n\nSummaries are labelled on publication. An editor approves the daily note. It goes out after that. Public copy stays plain.\n';
+  const g = tightenGates(before, after);
+  assert.equal(g.ok, true);
+  assert.equal(g.check.choppy.length, 1);
+  assert.equal(g.check.choppy[0].line, 3);
+  assert.equal(g.check.choppy[0].sentences, 4);
+  assert.equal(g.check.choppy[0].inOriginal, false);
+  assert.match(renderGates(g), /line 3, 4 sentences of/);
+  // A sentence that opens on its condition breaks the run, and so does a long one.
+  const varied = tightenGates(before, '# Rules\n\nSummaries are labelled on publication. An editor approves the daily note. Once approved, it goes out. Public copy stays plain.\n');
+  assert.equal(varied.check.choppy.length, 0);
+});
+
+test('tighten checks: a run already in the original is marked as such', () => {
+  const text = 'The desk opens at nine. The queue starts at ten. The lead signs off at noon. The board closes at five.\n';
+  const g = tightenGates(text, text);
+  assert.equal(g.check.choppy.length, 1);
+  assert.equal(g.check.choppy[0].inOriginal, true);
+});
+
+test('tighten checks: an adverb leaned on four times is listed with its lines; three times is not', () => {
+  const before = 'The audit remains open.\n\nThe second site remains unchecked.\n\nThe ledger remains partial.\n\nThe request remains unsent.\n';
+  const after = 'The audit is still open.\n\nThe second site is still unchecked.\n\nThe ledger is still partial.\n\nThe request is still unsent.\n';
+  const g = tightenGates(before, after);
+  const still = g.check.crutch.find((c) => c.word === 'still');
+  assert.equal(still.count, 4);
+  assert.equal(still.before, 0);
+  assert.deepEqual(still.lines, [1, 3, 5, 7]);
+  assert.equal(g.ok, true);
+  assert.match(renderGates(g), /one word leaned on: "still" 0 -> 4/);
+  const three = tightenGates(before, after.replace('The request is still unsent.', 'Nobody has sent the request.'));
+  assert.equal(three.check.crutch.length, 0);
+  // An edit that thins a word the original leaned on is not listed for it.
+  const thinned = tightenGates(after, before.replace('remains', 'is still'));
+  assert.equal(thinned.check.crutch.find((c) => c.word === 'still'), undefined);
+});
+
+test('tighten checks: a list item grown into a paragraph is listed with its sentence counts', () => {
+  const before = '- **Archive** keeps reports for a year, with the source of each.\n- **Feed** lists new items.\n';
+  const after = '- **Archive** keeps reports. It keeps them for a year. Each one names its source.\n- **Feed** lists new items.\n';
+  const g = tightenGates(before, after);
+  const item = g.check.grewItems.find((i) => i.paragraph);
+  assert.ok(item);
+  assert.equal(item.sentencesBefore, 1);
+  assert.equal(item.sentencesAfter, 3);
+  assert.equal(item.line, 1);
+  assert.equal(g.ok, true);
+  assert.match(renderGates(g), /1 -> 3 sentences/);
+});
