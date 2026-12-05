@@ -134,9 +134,9 @@ html[data-auth] .sheet__acct--in { display: grid; }
 .foot__brand p { max-width: 36ch; line-height: 1.55; text-wrap: pretty; }
 .foot__group h2 { margin: 0 0 var(--space-3); color: var(--c-fg); font: var(--weight-semibold) var(--type-xs)/1.3 var(--font-body); letter-spacing: 0; }
 .foot__group ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
-.foot__group a { display: inline-flex; align-items: center; min-height: 30px; color: var(--c-fg-3); text-decoration: none; transition: color var(--dur-fast) var(--ease-out); }
-@media (hover: hover) and (pointer: fine) { .foot__group a:hover, .foot__logo:hover { color: var(--c-fg); } }
-@media (pointer: coarse) { .foot__logo { min-height: 44px; } .foot__group a { min-height: 44px; } }
+.foot__group a, .foot__group .dnt { display: inline-flex; align-items: center; min-height: 30px; color: var(--c-fg-3); text-decoration: none; transition: color var(--dur-fast) var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .foot__group a:hover, .foot__group button.dnt:hover, .foot__logo:hover { color: var(--c-fg); } }
+@media (pointer: coarse) { .foot__logo { min-height: 44px; } .foot__group a, .foot__group .dnt { min-height: 44px; } }
 @media (max-width: 60rem) { .foot { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8); } }
 @media (max-width: 60rem) { .foot__brand { grid-column: 1 / -1; } }
 /* Phones: the lockup, then every link in two columns without the group titles. */
@@ -145,6 +145,16 @@ html[data-auth] .sheet__acct--in { display: grid; }
 /* The footer keeps the full lockup on phones; the header swaps to the symbol alone. */
 @media (max-width: 720px) { .foot .aslogo--full { display: block; } }
 @media (max-width: 720px) { .foot .aslogo--mark { display: none; } }
+/* "Do not track me" (components/Visits.tsx) is a button that reads as one more footer link; once off it is plain text. */
+.dnt { padding: 0; border: 0; background: none; font: inherit; text-align: start; }
+button.dnt { cursor: pointer; }
+/* The opt-in banner, shown only where an id needs a yes first. Allow and Don't allow carry equal weight. */
+.consent { position: fixed; z-index: 40; inset: auto var(--space-4) max(var(--space-4), env(safe-area-inset-bottom)) auto; display: grid; gap: var(--space-3);
+  width: min(26rem, calc(100vw - 2 * var(--space-4))); padding: var(--space-4); border: 1px solid var(--c-line); border-radius: var(--radius-lg);
+  background: var(--c-surface); color: var(--c-fg-2); box-shadow: var(--shadow-3); font-size: var(--type-sm); line-height: 1.5; }
+.consent p { margin: 0; text-wrap: pretty; }
+.consent a { color: var(--c-fg); }
+.consent__actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
 /* The homepage is one screen: no footer under it (its legal links sit at the foot of the hero, components/stage/HomeHero.tsx). */
 body:has(main.home) .foot { display: none; }
 /* The old one-line footer, kept for any page that still renders it. */

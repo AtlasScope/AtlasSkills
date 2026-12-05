@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
+import { Visits } from "@/components/Visits";
 import { SITE, authEnabled } from "@/lib/site";
 import { counts } from "@/lib/content";
 import { AuthGate } from "@/components/auth/AuthGate";
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </AuthGate>
         <Analytics />
+        <Visits />
       </body>
     </html>
   );

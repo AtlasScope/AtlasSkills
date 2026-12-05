@@ -1,4 +1,4 @@
--- Agent Kit account data (Neon Postgres). Apply with `npm run db:migrate`; every statement is safe to rerun.
+-- Agent Kit data (Neon Postgres). Apply with `npm run db:migrate`; every statement is safe to rerun.
 -- user_id is the Clerk user id. Prompts are stored by library id (A01), skills by folder name, so renamed titles keep working.
 
 create extension if not exists pgcrypto;
@@ -30,3 +30,17 @@ create table if not exists mcp_usage (
   day    date primary key,
   calls  integer not null default 0
 );
+
+-- Page views for weekly and monthly unique and returning visitors (app/api/visit, lib/visits.ts). visitor_id is the
+-- random id in the ak_vid cookie, set only as /privacy describes; no IP address, user agent or account is stored.
+-- path has no query string; referrer_host is another site's host name only. Rows older than 13 months are removed.
+create table if not exists page_views (
+  id             bigint generated always as identity primary key,
+  at             timestamptz not null default now(),
+  visitor_id     uuid not null,
+  path           text not null check (char_length(path) between 1 and 300),
+  country        text check (country ~ '^[A-Z]{2}$'),
+  referrer_host  text check (char_length(referrer_host) <= 255)
+);
+create index if not exists page_views_at_idx on page_views (at);
+create index if not exists page_views_visitor_idx on page_views (visitor_id, at);

@@ -61,9 +61,9 @@
 /* A soft pool of shade only behind the row of links, not a band across the picture. */
 .hero__foot::before { content: ""; position: absolute; z-index: -1; inset: -18px -48px 0; pointer-events: none;
   background: radial-gradient(50% 60% at 50% 60%, oklch(0% 0 0 / .68), oklch(0% 0 0 / 0) 100%); }
-.hero__foot a { display: inline-flex; align-items: center; min-height: 32px; color: oklch(100% 0 0 / .9); text-shadow: var(--halo); text-decoration: none; transition: color var(--dur-fast) var(--ease-out); }
-@media (hover: hover) and (pointer: fine) { .hero__foot a:hover { color: #fff; } .hero__new a:hover svg { transform: translateX(2px); } }
-@media (pointer: coarse) { .hero__foot { gap: 0 8px; } .hero__foot a { min-height: var(--tap); padding-inline: 6px; } }
+.hero__foot a, .hero__foot .dnt { display: inline-flex; align-items: center; min-height: 32px; color: oklch(100% 0 0 / .9); text-shadow: var(--halo); text-decoration: none; transition: color var(--dur-fast) var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .hero__foot a:hover, .hero__foot button.dnt:hover { color: #fff; } .hero__new a:hover svg { transform: translateX(2px); } }
+@media (pointer: coarse) { .hero__foot { gap: 0 8px; } .hero__foot a, .hero__foot .dnt { min-height: var(--tap); padding-inline: 6px; } }
 
 /* ---- Install Agent Kit: the signature object. ----
    A neon tile over the planet: 84px tall, soft corners, cyan type. Its edge is a thin ring of green, white and blue

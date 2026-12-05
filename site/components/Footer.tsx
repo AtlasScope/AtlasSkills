@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AtlasScopeLogo } from "./AtlasScopeLogo";
 import { SITE } from "@/lib/site";
+import { DoNotTrack } from "./Visits";
 
 // The site footer: the AtlasScope lockup with one line on licenses, then three short groups of links.
 const GROUPS: { title: string; links: [string, string][] }[] = [
@@ -23,6 +24,7 @@ export function Footer() {
             {g.links.map(([label, href]) => (
               <li key={label}>{href.startsWith("/") && !href.endsWith(".txt") ? <Link href={href}>{label}</Link> : <a href={href}>{label}</a>}</li>
             ))}
+            {g.title === "AtlasScope" && <li><DoNotTrack /></li>}
           </ul>
         </nav>
       ))}
