@@ -108,6 +108,12 @@
   .sd-jump a { display: flex; align-items: center; min-height: 40px; /* 44px on touch, below */ font-size: var(--type-sm); line-height: 1.35; color: var(--c-fg-2); text-decoration: none; }
 }
 @media (max-width: 40rem) {
+  /* The skill's own text runs to many screens, so on a phone it comes after the prompts, files and credit. */
+  .sd-body { display: contents; }
+  .sd-body > .sd-head, .sd-rail, .sd-doc { grid-area: auto; }
+  .sd > .section { order: 1; }
+  .sd-foot { order: 2; }
+  .sd-doc { order: 3; }
   .sd-prose { font-size: var(--type-sm); line-height: 1.65; }
   .sd-prose pre, .sd-prose table { margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
   .sd-prose pre { border-radius: 0; border-inline: 0; }

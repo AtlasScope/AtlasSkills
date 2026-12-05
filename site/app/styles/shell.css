@@ -125,8 +125,9 @@ html[data-auth] .sheet__acct--in { display: grid; }
 @media (pointer: coarse) { .wordmark { min-width: 44px; min-height: 44px; } }
 @media (pointer: coarse) { .links a { min-height: 40px; } }
 @media (pointer: coarse) { .nav__end .btn--sm, .nav__end .btn--ghost { min-width: 44px; min-height: 44px; } }
-/* Footer: lockup and license line, then three groups of links. A hairline above, nothing else. */
-.foot { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: var(--space-10); margin-top: var(--space-8);
+/* Footer: lockup and license line, then three groups of links. A hairline above, nothing else. Positioned so it paints
+   above the install page's fixed sky (Stage.tsx), which otherwise covers its text. */
+.foot { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: var(--space-10); margin-top: var(--space-8);
   padding-block: var(--space-12) max(var(--space-16), env(safe-area-inset-bottom)); border-top: 1px solid var(--c-line); color: var(--c-fg-3); font-size: var(--type-sm); }
 .foot__brand { display: grid; gap: var(--space-4); align-content: start; }
 .foot__logo { display: inline-flex; align-items: center; width: max-content; color: var(--c-fg); }
@@ -138,7 +139,9 @@ html[data-auth] .sheet__acct--in { display: grid; }
 @media (pointer: coarse) { .foot__logo { min-height: 44px; } .foot__group a { min-height: 44px; } }
 @media (max-width: 60rem) { .foot { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8); } }
 @media (max-width: 60rem) { .foot__brand { grid-column: 1 / -1; } }
-@media (max-width: 40rem) { .foot { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); } }
+/* Phones: the lockup, then every link in two columns without the group titles. */
+@media (max-width: 40rem) { .foot { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-4); padding-top: var(--space-8); } }
+@media (max-width: 40rem) { .foot__brand { margin-bottom: var(--space-4); } .foot__group, .foot__group ul { display: contents; } .foot__group h2 { display: none; } }
 /* The footer keeps the full lockup on phones; the header swaps to the symbol alone. */
 @media (max-width: 720px) { .foot .aslogo--full { display: block; } }
 @media (max-width: 720px) { .foot .aslogo--mark { display: none; } }
