@@ -159,8 +159,9 @@ export function readPage({ oklch }) {
     const r = el.getBoundingClientRect();
     const area = Math.min(r.width, vw) * Math.min(r.height, vh * 3);
     addPaint(rgba(s.backgroundColor), area);
+    // A repeating gradient is a pattern (hatching, ruling), not a decorative blend: its colours count, it does not.
     if (/gradient\(/.test(s.backgroundImage)) {
-      gradients += 1;
+      if (/(^|[^-])(linear|radial|conic)-gradient\(/.test(s.backgroundImage)) gradients += 1;
       if (s.backgroundClip === "text" || s.webkitBackgroundClip === "text") gradientText = true;
       for (const m of s.backgroundImage.matchAll(/(rgba?\([^)]*\)|oklch\([^)]*\)|color\([^)]*\)|#[0-9a-f]{3,8})/gi)) addPaint(rgba(m[1]), area / 3);
     }
@@ -203,7 +204,9 @@ export function readPage({ oklch }) {
   const round = (x) => Math.round(x * 1000) / 1000;
   const lights = swatches.map((s) => s.l);
 
-  // Form: boxes are elements that paint an edge (fill different from the page, border or shadow).
+  // Form: boxes are elements that paint an edge (fill different from the page, border or shadow). Only a soft
+  // shadow (blurred, not inset) counts as one; a hard inset or offset shadow is a rule drawn another way.
+  const softShadow = (v) => v !== "none" && v.split(/,(?![^(]*\))/).some((part) => !/inset/.test(part) && parseFloat((part.replace(/\([^)]*\)/g, "").match(/-?[\d.]+px/g) || [])[2] || "0") > 0);
   const page = rgba(getComputedStyle(document.body).backgroundColor);
   const radii = new Map();
   let boxes = 0;
@@ -219,7 +222,7 @@ export function readPage({ oklch }) {
     if (!edged || r.width < 80 || r.height < 40 || el.matches("button, a, input, select, textarea")) continue;
     boxes += 1;
     boxEls.push(el);
-    if (s.boxShadow !== "none") shadowed += 1;
+    if (softShadow(s.boxShadow)) shadowed += 1;
     radii.set(s.borderTopLeftRadius, (radii.get(s.borderTopLeftRadius) || 0) + 1);
   }
   const topRadius = [...radii.entries()].sort((a, b) => b[1] - a[1])[0] || ["0px", 0];
