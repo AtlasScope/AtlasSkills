@@ -1,6 +1,6 @@
 # The workspace
 
-Read this when a page offers built versions of the same thing (`variants`, and `create` when it explored). The page itself is described in [page.md](page.md).
+Read this when a page offers built versions of the same thing (`variants`, and `create` when it explored), or drawn arrangements of a screen to choose between (`shape`). For `shape`, a view's `apply` writes the brief for that arrangement and `workspace.mjs` is not needed: nothing in the project changes until the brief is written. The page itself is described in [page.md](page.md).
 
 When the choice is between built versions of the same thing, the page holds a workspace: the original and each alternative, shown large and running, one at a time or two side by side, at phone or desktop size. In the version in view the person can type what should change, point at a part and say what should change there, or move the few values the version offers and watch it change; one button applies it. This is where they compare, steer and choose without leaving the page, and without needing the words for what they see.
 

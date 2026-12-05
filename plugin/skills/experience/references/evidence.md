@@ -88,4 +88,4 @@ The person asking may be a solo developer or a product owner who knows the busin
 - **Describe options as what using the product would feel like,** then what changes for existing users and roughly what it costs (small, medium, large, and what drives the size).
 - **Say what was proven and what was not,** in one sentence each. No hedging stacks, no invented certainty.
 
-The chat reply is short: what is happening to users, why, what you recommend, and the one decision you need. The report holds the rest.
+The chat reply is short: what is happening to users, why, what you recommend, and the one decision you need. The report holds the rest. When the owner has options to choose between, or the run goes on to another skill, the reply is two or three lines and the link to the one decision page (`decision-page.md`), and the options are shown there, drawn in the product's look, not described in chat.

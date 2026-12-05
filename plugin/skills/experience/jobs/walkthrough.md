@@ -68,7 +68,7 @@ The output folder is `.experience-architecture/<YYYY-MM-DD>-<slug>/` at the app 
 
 Run `ea refs <output-dir>/walkthrough.md --root .` when the report cites code.
 
-In chat, follow "Talking to the owner" in `evidence.md`: the read, the one decision you need, the report path. Write it plainly; the labels live in the evidence record.
+In chat, follow "Talking to the owner" in `evidence.md`: the read, the one decision you need, the report path. Write it plainly; the labels live in the evidence record. When the direction is a choice the owner has to make, or another skill runs next, present it on the one decision page instead (`<skill>/references/decision-page.md`), with `walkthrough.md` as a detail file.
 
 ## 8. Carry on, or stop
 

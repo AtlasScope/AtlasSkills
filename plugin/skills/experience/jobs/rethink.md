@@ -46,7 +46,16 @@ Write `<out>/consolidation.md`: one row per current page, one column per option 
 
 Run `ea refs <out>/rethink.md --root .` first and fix every reference it marks wrong.
 
-Lead with the recommendation. Then one short paragraph per option, written as what using the product would feel like ("You'd open a customer and see everything about them on one page; the separate Activity and Notes pages go away"), what changes for current users, and the size of the work. Say why the losers lost and what would change your mind. Ask for the decision in one question. Keep framework vocabulary out of this part; the report holds it.
+The choice is presented on one decision page, built as `<skill>/references/decision-page.md` says, and nowhere else. When the request goes on to another skill (`/keen` to design the screens), leave the page to it and hand it the output folder. Otherwise build it now:
+
+- **The title is the recommendation**, as a plain sentence about the product ("The front page should lead to more than two doors").
+- **Why** is two to four of the measurements from step 3, each led by its number: clicks to a core task, pages with no way in, menus missing a destination.
+- **The decision** is one question with the recommendation in it, and says how to reply.
+- **The picture** is the screen the decision changes most (usually the entry page), drawn in the product's real look: Today, then each option, at phone and desk width, switched in place. Draw it from the app's own styles, assets and current content. The clickable site-map prototype is a detail file, not the picture.
+- **The size table** has one row per option: what using the product would feel like, what changes for current users, the size of the work, and how many URLs move (from the draft mapping).
+- **Detail**: why the other options lost and what would change your mind, the hard constraints kept, earlier decisions this reverses, and the paths of `rethink.md`, `consolidation.md`, the site maps and the prototype.
+
+Keep framework vocabulary out of everything above the detail; the report holds it. The chat reply is two or three lines and the page's link.
 
 ## 6. Plan the move
 
@@ -58,4 +67,4 @@ Change the app only when the owner has picked an option and explicitly asked you
 
 ## Output
 
-`<out>/` holds `rethink.md` (diagnosis summary, constraints, page verdicts, options, recommendation), `proposals/`, `sitemap-proposed-*.mmd`, `consolidation.md`, `prototype.html` and `migration/`.
+`<out>/` holds `rethink.md` (diagnosis summary, constraints, page verdicts, options, recommendation), `proposals/`, `sitemap-proposed-*.mmd`, `consolidation.md`, `prototype.html` and `migration/`. These are detail files. What the owner is given is the one decision page from step 5, which links to them.

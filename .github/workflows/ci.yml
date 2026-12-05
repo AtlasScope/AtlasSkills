@@ -55,11 +55,13 @@ jobs:
           [ "$skillshape" = true ] && routing=true
           checker=$(has '^(library/(check\.mjs|build\.mjs|template\.html)$|scripts/build_(database_)?references\.mjs$|tests/library/)')
           public=$(has '^(plugin/|library/library\.json$|scripts/check-public|[A-Z]+\.md$)')
-          catalog=$(has '^(\.claude-plugin/|\.agents/|\.cursor-plugin/|scripts/(check-catalog|sync-page)|tests/sync-page|plugin/(\.(claude|codex|cursor)-plugin/plugin\.json$|README\.md$|skills/[^/]+/(SKILL\.md|agents/openai\.yaml|scripts/(worksheet|evidence)\.mjs|references/evidence\.md)$))')
+          catalog=$(has '^(\.claude-plugin/|\.agents/|\.cursor-plugin/|scripts/(check-catalog|sync-page)|tests/sync-page|plugin/(\.(claude|codex|cursor)-plugin/plugin\.json$|README\.md$|skills/[^/]+/(SKILL\.md|agents/openai\.yaml|scripts/(worksheet|evidence|decision-page)\.mjs|references/(evidence|decision-page)\.md|assets/decision-page\.html)$))')
           [ "$skillshape" = true ] && catalog=true
           skilltests() { has "^plugin/skills/$1/(scripts|src|tests)/"; }
           motion=$(skilltests motion)
           keen=$(skilltests '(keen|studio)')
+          # The decision page test also reads the skills' text and the template, which live outside scripts/ and tests/.
+          [ "$(has '^plugin/skills/(keen|experience)/(SKILL\.md|jobs/(shape|rethink)\.md|references/decision-page\.md|assets/)')" = true ] && keen=true
           engineer=$(skilltests engineer)
           database=$(skilltests database)
           node_only=$(skilltests '(shipshape|method|traction|write)')

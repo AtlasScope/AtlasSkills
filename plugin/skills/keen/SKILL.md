@@ -170,6 +170,8 @@ Every job that has something to show or a next step ends on the Keen page: one l
 
 A job that changes nothing visible and has no next step reports in text only.
 
+**One run, one page.** When Keen is one of several skills in a run (Experience, then Keen), or the run ends with the person choosing what the product should be, the run ends on one decision page instead: read [references/decision-page.md](references/decision-page.md). Keen then adds no Keen page of its own; its drawn options and findings go into that one page, drawn in the product's real look.
+
 - **Show the result on the live page, inside the tool the person is already using**, in your own browser panel. Open it for them. Do not ask them to open anything.
 - **Never hand over a file.** Do not write an HTML file, a report file or a page file into the project, and do not give the person a path to find. A screen that `create` builds is the work itself and belongs in the project.
 - **Look at the page yourself before you say it is ready**, and confirm Start is there.

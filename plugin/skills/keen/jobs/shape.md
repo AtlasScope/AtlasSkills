@@ -1,6 +1,6 @@
 # shape
 
-Plans a screen or feature that does not exist yet, before any of it is built. The result is a short brief and three rough layouts to choose from.
+Plans a screen or feature that does not exist yet, before any of it is built. The result is a short brief and three arrangements to choose from, drawn the way the product looks.
 
 Interactive. Writes one file, the brief, after a yes. Builds nothing.
 
@@ -23,19 +23,18 @@ Read PRODUCT.md and DESIGN.md. Look at two or three screens the product already 
 2. **Write the screen's job in one sentence.** "A returning customer reorders last month's box in two taps." If the sentence needs "and", it is two screens. Say so and ask which comes first.
 3. **List the content, ranked.** Everything the person needs to see or do, in three groups: needed to do the job, helpful, and can wait for another screen. Use real examples from the product where they exist, with a realistic longest and shortest case. Nothing goes on the list because screens of this kind usually have it.
 4. **Walk the path.** Number the steps from arriving to done. Then name the states this screen will have: nothing yet, loading, a failure, too much, not allowed. One line each on what the person sees.
-5. **Sketch three arrangements that differ in kind**, not in decoration. They should disagree about what comes first or how the work is split, for example one long page, a step at a time, or a list beside a detail. Draw each as a plain grey wireframe: boxes, real labels, no colour, no styling, at phone width first. Draw them in a temporary folder outside the project, as whatever you can turn into a picture fastest (a throwaway page opened in the browser is fine), and take one screenshot of each. The pictures are what the person sees; the throwaway files are not handed over. For each, one line on what it is best at and one on what it costs.
+5. **Draw three arrangements that differ in kind**, not in decoration. They should disagree about what comes first or how the work is split, for example one long page, a step at a time, or a list beside a detail. Draw each in the product's real look when it has one (a DESIGN.md, a design system, real assets or a running app): its colours, type, logo, imagery and real content, so the person sees what users would see. A project with no visual system yet gets plain grey drawings, and the page says so. Draw phone width first, then desk width. Draw them in a temporary folder outside the project, each as one self-contained page, and capture each at both widths. When the screen already exists, capture it too as Today. For each, one line on what it is best at and one on what it costs.
 6. **Recommend one** and say why in two lines, tied to the job sentence.
-7. **Show it** on the Keen page.
+7. **Show it** on the Keen page, as a workspace (see `references/workspace.md`): one view per arrangement, Today first when the screen exists, switched in place at phone or desktop size. When shape is one part of a run that chains skills, show it on the run's one decision page instead (`references/decision-page.md`), with the same drawings.
    - `verdict`: the job sentence.
-   - `shots`: the three sketches, captioned A, B and C with each one's name.
-   - `steps`: one per arrangement, the recommended one marked suggested. The label is the arrangement's name, the why is what it is best at and what it costs, and the command is `/keen shape <screen>: write the brief for arrangement A (<its name>)`.
+   - `workspace`: `brief` is the job sentence; each view is `live` (the drawing), its `phone` and `desktop` captures, a four-word name, and a `bet` saying what it is best at and what it costs. Mark the recommended one `suggested`. Its `apply` is `/keen shape <screen>: write the brief for arrangement A (<its name>)`; Today's is `/keen shape <screen>: keep it as it is`.
    - `also`: the content needed to do the job, most important first. The path and the states go under `details` now and into the brief next.
-   - No `problems`.
-8. **When they pick, write the brief.** The pick arrives as that command, from the page or typed. Write it to `docs/design/<screen>.md`, or wherever the project already keeps this kind of note. It holds the job sentence, the ranked content, the path, the states and the chosen arrangement with its sketch. Under 60 lines. This is the file the build reads.
+   - No `problems`, and no `steps` for the arrangements.
+8. **When they pick, write the brief.** The pick arrives as that command, from the page or typed. Write it to `docs/design/<screen>.md`, or wherever the project already keeps this kind of note. It holds the job sentence, the ranked content, the path, the states and the chosen arrangement with its drawing. Under 60 lines. This is the file the build reads.
 
 ## Rules
 
-- **No visual design.** No colours, fonts or polish in the sketches. Anything that looks finished gets judged on how it looks, and the question here is what goes where.
+- **The product's look, not new styling.** The drawings use the look the product already has, so the person judges what users would see. Do not invent a new look here: no colours, fonts or polish the product does not already use, because a fresh style gets judged on taste and the question here is what goes where. Only a project with no visual system yet is drawn in plain grey.
 - **Real content only.** A sketch with placeholder text hides the problems real text causes. If the real content does not exist yet, write the most realistic example you can and mark it as made up.
 - **Small first.** Draw the phone arrangement before the wide one. What survives at 390 wide is what matters.
 - **Count the steps.** Each arrangement says how many taps the job takes. Fewer is better only when nothing needed is hidden to get there.
