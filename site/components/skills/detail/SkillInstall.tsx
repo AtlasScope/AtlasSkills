@@ -11,7 +11,7 @@ export function SkillInstall({ s }: { s: Skill }) {
   return (
     <InstallPanel id="install" title="Install" options={[
       { id: "plugin", label: "Agent Kit", text: AGENTS.find((a) => a.id === "claude")!.steps.join("\n"), copyName: "Copy the Claude Code commands that install Agent Kit",
-        note: <>Claude Code, with every other Agent Kit command. {s.typedOnly ? <>Then type {cc} to run it.</> : <>It starts automatically, or type {cc}.</>} Codex, Cursor and the paste-in message are on the <Link className="lic" href="/install">install page</Link>.</> },
+        note: <>Claude Code, with every other Agent Kit command. {s.typedOnly ? <>Then type {cc} to run it.</> : <>It starts automatically, or type {cc}.</>} Codex, Grok Build and the paste-in message are on the <Link className="lic" href="/install">install page</Link>.</> },
       { id: "skill", label: "This skill", text: skillInstall(s), copyName: `Copy the command that installs ${s.name}`,
         note: <>Any agent. Installs this skill alone. {run}</> },
     ]} />

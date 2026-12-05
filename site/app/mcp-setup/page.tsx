@@ -5,7 +5,7 @@ import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Use Agent Kit from your agent (MCP server)",
-  description: "Add Agent Kit’s read-only MCP server to Claude Code, Codex, Cursor or ChatGPT to search and fetch every prompt and skill from inside your agent.",
+  description: "Add Agent Kit’s read-only MCP server to Claude Code, Codex, Grok Build or ChatGPT to search and fetch every prompt and skill from inside your agent.",
   alternates: { canonical: "/mcp-setup" },
 };
 
@@ -13,7 +13,7 @@ const url = `${SITE.url}/mcp`;
 const CLIENTS: [string, string, string][] = [
   ["Claude Code", "Run once in a terminal.", `claude mcp add --transport http agent-kit ${url}`],
   ["Codex", "Add to `~/.codex/config.toml`.", `[mcp_servers.agent-kit]\nurl = "${url}"`],
-  ["Cursor", "Add to `.cursor/mcp.json` in a project, or `~/.cursor/mcp.json` for every project.", JSON.stringify({ mcpServers: { "agent-kit": { url } } }, null, 2)],
+  ["Grok Build", "Add to `.cursor/mcp.json` in a project, or `~/.cursor/mcp.json` for every project.", JSON.stringify({ mcpServers: { "agent-kit": { url } } }, null, 2)],
   ["ChatGPT", "In Settings, Apps and connectors, turn on developer mode, create a connector and paste this URL. No sign-in is needed.", url],
   ["Any other agent", "Any client that supports remote MCP servers over Streamable HTTP can use the URL. For a client that only runs local servers, use `mcp-remote`.", `npx -y mcp-remote ${url}`],
 ];

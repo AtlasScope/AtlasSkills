@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ problem: 
   const first = f.prompts.map(getPrompt).filter(Boolean).slice(0, 3).map((p) => p!.t.toLowerCase());
   return {
     title: { absolute: `${f.title}: how to find the cause with an AI agent` },
-    description: `${f.prompts.length} prompts to paste into Claude Code, Codex or Cursor when ${f.scope === "database" ? "your database shows this" : "your app shows this"}, starting with ${first.join(", ")}.`.slice(0, 160),
+    description: `${f.prompts.length} prompts to paste into Claude Code, Codex or Grok Build when ${f.scope === "database" ? "your database shows this" : "your app shows this"}, starting with ${first.join(", ")}.`.slice(0, 160),
     alternates: { canonical: `/fix/${problem}`, types: { "text/markdown": `/fix/${problem}.md` } },
   };
 }

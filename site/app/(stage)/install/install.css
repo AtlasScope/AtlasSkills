@@ -92,7 +92,7 @@
 .inst__msg kbd { height: 1.7em; min-width: 1.7em; font-size: .75rem; }
 
 /* The agents: three equal tiles in the homepage button's family. Each has its own light (--ag, --ag-hi): Claude Code
-   warm, Codex and Cursor white. A lit rim brighter at the top, a glow of its colour inside and out; hover
+   warm, Codex and Grok Build white. A lit rim brighter at the top, a glow of its colour inside and out; hover
    charges it. */
 .inst__agents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 18px 18px 18px; }
 .inst__agent { --ag: oklch(80% .1 212); --ag-hi: oklch(93% .07 210); --charge: 0;

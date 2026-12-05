@@ -49,7 +49,7 @@ for (const size of SIZES) {
     assert.equal(await clip(page), INSTALL_MESSAGE);
     await page.locator(".inst__note", { hasText: "Message copied" }).waitFor();
     await page.locator(".inst__chip", { hasText: "Copied" }).waitFor();
-    assert.equal(await page.locator(".inst__agent").count(), 3, "Claude Code, Codex and Cursor can be opened");
+    assert.equal(await page.locator(".inst__agent").count(), 3, "Claude Code, Codex and Grok Build can be opened");
     assert.equal(await page.getByText(INSTALL_MESSAGE).isVisible(), false, "still folded after copying");
     // No visible heading: it is for screen readers, however the page is reached.
     assert.ok((await page.locator(".inst h1").boundingBox()).height <= 1);
@@ -152,14 +152,14 @@ test("phone: Install pressed before the page's scripts start still copies and ar
   release();
   await page.waitForLoadState("networkidle");
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), INSTALL_MESSAGE);
-  // On a phone, Cursor's button opens its app when installed (cursor.com/agents is in its app links).
-  assert.equal(await page.locator(".inst__agent", { hasText: "Cursor" }).getAttribute("href"), "https://cursor.com/agents");
+  // On a phone, Grok Build's button opens its app when installed (cursor.com/agents is in its app links).
+  assert.equal(await page.locator(".inst__agent", { hasText: "Grok Build" }).getAttribute("href"), "https://cursor.com/agents");
   await ctx.close();
 });
 
 // On a Mac or Windows PC each tile opens that desktop app with the message typed in; elsewhere it opens the website.
 const message = encodeURIComponent(INSTALL_MESSAGE);
-const APPS = { "Claude Code": `claude://code/new?q=${message}`, Codex: `codex://threads/new?prompt=${message}`, Cursor: `cursor://anysphere.cursor-deeplink/prompt?text=${message}` };
+const APPS = { "Claude Code": `claude://code/new?q=${message}`, Codex: `codex://threads/new?prompt=${message}`, "Grok Build": `cursor://anysphere.cursor-deeplink/prompt?text=${message}` };
 for (const [os, userAgent] of [["Mac", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15"], ["Windows", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"]]) {
   test(`${os}: each agent tile opens its desktop app with the message, and offers a way on if nothing opens`, async () => {
     const { page, ctx, errors } = await open({ ...SIZES[0], userAgent }, "/install");

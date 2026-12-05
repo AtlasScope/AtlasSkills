@@ -46,7 +46,7 @@ export const AGENTS: Agent[] = [
   agent({ id: "codex", label: "Codex", steps: [`codex plugin marketplace add ${SITE.repoSlug}`, `codex plugin add ${PLUGIN}@agent-kit`],
     check: "Start a new session and type $agent-kit:keen with what you want, or type $ and pick it from the list.",
     tested: "codex-cli 0.172.0, 3 Dec 2026", testedScope: "Installing from a clone and running three of the commands was tested" }),
-  agent({ id: "cursor", label: "Cursor", steps: [`npx skills add ${SITE.repoSlug} -a cursor`],
+  agent({ id: "cursor", label: "Grok Build", steps: [`npx skills add ${SITE.repoSlug} -a cursor`],
     check: "Copies the skill folders into this project’s .agents/skills. Type /keen in a new chat.",
     tested: "cursor-agent 2026.12.02, 3 Dec 2026", testedScope: "Copying the skills and running two of the commands was tested" }),
   agent({ id: "gemini", label: "Gemini CLI", steps: [`npx skills add ${SITE.repoSlug} -a gemini-cli`], check: "Copies the skill folders into this project.", tested: null }),
@@ -57,7 +57,7 @@ export const AGENTS: Agent[] = [
 const INSTALL_SECTIONS: [string, string, string][] = [
   ["claude", "Claude Code", "You are Claude Code if you are Anthropic's coding agent, in a terminal, the desktop app or an editor."],
   ["codex", "Codex", "You are Codex if you are OpenAI's coding agent, in its app, its CLI or an editor."],
-  ["cursor", "Cursor", "You are Cursor if you are the agent inside the Cursor editor or the cursor-agent CLI."],
+  ["cursor", "Grok Build (formerly Cursor)", "You are Grok Build if you are the agent inside the Grok Build editor (called Cursor until November 2026), its CLI or the cursor-agent CLI."],
   ["any", "Any other agent", "Use this if none of the sections above is you."],
 ];
 export function installMd() {

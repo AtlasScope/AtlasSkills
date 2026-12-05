@@ -89,7 +89,7 @@ export function llmsTxt() {
   const top = listed.filter((p) => p.sec === "inv" || p.sec === "db").filter((p) => (p as { imp?: string }).imp === "H" || p.id === "PG00").slice(0, 40);
   return [
     `# ${SITE.name}`, "",
-    `> One plugin with ${counts.skills} skills, and ${counts.prompts} prompts, for AI coding agents (Claude Code, Codex, Cursor and any agent that reads Agent Skills). Every page is public and has a markdown twin at the same URL plus .md.`, "",
+    `> One plugin with ${counts.skills} skills, and ${counts.prompts} prompts, for AI coding agents (Claude Code, Codex, Grok Build and any agent that reads Agent Skills). Every page is public and has a markdown twin at the same URL plus .md.`, "",
     `Install: \`${AGENTS[0].cmd}\`. Public read-only MCP server: ${u("/mcp")}. Everything in one file: ${u("/llms-full.txt")}.`, "",
     "## Fix a problem", "", ...fixes.map((f) => `- [${f.title}](${u(`/fix/${f.slug}.md`)})`), "",
     "## Prompt areas", "", ...areas.filter((a) => ["work", "inv", "plan"].includes(a.sec)).map((a) => `- [${a.title}](${u(`/prompts/${a.slug}.md`)}): ${a.prompts.length} prompts`), "",
