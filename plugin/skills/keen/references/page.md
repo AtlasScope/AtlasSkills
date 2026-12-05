@@ -108,7 +108,7 @@ Rules:
 - **What a page holds depends on the job.** Never invent a problem, a pin or a picture to fill a slot.
   - A job that reports (critique, audit): `problems`, each pinned on a screenshot. The picture does the explaining; the words only name what to look at.
   - A job that edits: no `problems`. Two shots of the same view at the same size, captioned "Before" and "After", in that order, without pins (the phone pair, showing the first screen or the part that changed and not the whole length of the page; add the wide pair only when the change shows differently there); that is what a job file means by "before and after side by side". Use `changes` for up to five things a person would notice, each as what it was and what it is now.
-  - A job that offers choices in words (shape): one shot per choice and one step per choice. No `problems`.
+  - A job that offers arrangements of a screen not yet built (shape): a `workspace` with one view per arrangement, each a live drawing in the product's look, and Today first when the screen exists. No `problems`, and no `steps` for the choices themselves.
   - A job that offers built versions of the same part (variants, and create when it explored): a `workspace`, described in [workspace.md](workspace.md). No `problems`, and no `steps` for the choices themselves.
   - A job with no screen to show (init, document): no screenshot. The headline says what was written, and `also` lists what the person should check.
 - `details` has no limit and is the only place for commands, file names and exact values.

@@ -24,7 +24,7 @@ Open: <what is unknown or not established>
 |---|---|---|
 | Understand | Walkthrough | Brief, observations and what must be preserved are written |
 | Explain | Diagnose, at the depth the open questions need | Each cause that shapes the direction is established or marked open |
-| Direction | Rethink, widened by `levels.md` | The owner can see the direction on a real screen with real content and has agreed it, or it is small enough to need no decision |
+| Direction | Rethink, widened by `levels.md` | The owner can see the direction on a real screen with real content, on the one decision page (`decision-page.md`), and has agreed it, or it is small enough to need no decision |
 | Build | The implementation rules in Rethink step 7, applied to one complete journey | Entry, action, result and way back work, with their empty and error states; what the new surface replaces is removed and its links redirect |
 | Verify | Verify | The brief's jobs are repeated on the changed app, each preserved item is checked, and before and after captures are paired |
 

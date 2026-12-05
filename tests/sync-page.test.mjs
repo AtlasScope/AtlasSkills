@@ -5,7 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { FILES, KEEN, drift, syncPage } from "../scripts/sync-page.mjs";
+import { FILES, DECISION_FILES, KEEN, drift, syncPage } from "../scripts/sync-page.mjs";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -29,4 +29,19 @@ test("a drifted copy of the page is reported with the command that fixes it, and
   assert.deepEqual(drift(root), []);
   assert.throws(() => syncPage(path.join(root, KEEN), root), /Keen itself/);
   assert.throws(() => syncPage(path.join(root, "plugin"), root), /not a skill folder/);
+});
+
+test("a skill that carries the decision page rule must carry its template and check, matching Keen's", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "sync-decision-"));
+  for (const rel of DECISION_FILES) fs.cpSync(path.join(repo, KEEN, rel), path.join(root, KEEN, rel));
+  const skill = "plugin/skills/probe";
+  fs.mkdirSync(path.join(root, skill, "references"), { recursive: true });
+  fs.writeFileSync(path.join(root, skill, "SKILL.md"), "---\nname: probe\n---\n");
+  fs.copyFileSync(path.join(repo, KEEN, "references/decision-page.md"), path.join(root, skill, "references/decision-page.md"));
+  assert.deepEqual(drift(root), [
+    `${skill}/scripts/decision-page.mjs is missing. Run: node scripts/sync-page.mjs ${skill} decision`,
+    `${skill}/assets/decision-page.html is missing. Run: node scripts/sync-page.mjs ${skill} decision`,
+  ]);
+  assert.deepEqual(syncPage(path.join(root, skill), root, DECISION_FILES), DECISION_FILES);
+  assert.deepEqual(drift(root), []);
 });

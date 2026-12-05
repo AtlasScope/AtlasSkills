@@ -3367,7 +3367,7 @@
    "steps": [
     [
      "/keen shape",
-     "write the brief and choose from three rough layouts"
+     "write the brief and choose from three layouts drawn in the product's look"
     ],
     [
      "/keen variants <component>",
@@ -3378,7 +3378,7 @@
      "finish the one you picked"
     ]
    ],
-   "p": "Explore before committing. See real options instead of arguing about one.\nRun these in order, and check in with me between steps:\n1. /keen shape: write the brief and choose from three rough layouts\n2. /keen variants <component>: two or three real versions beside the original\n3. /keen polish: finish the one you picked",
+   "p": "Explore before committing. See real options instead of arguing about one.\nRun these in order, and check in with me between steps:\n1. /keen shape: write the brief and choose from three layouts drawn in the product's look\n2. /keen variants <component>: two or three real versions beside the original\n3. /keen polish: finish the one you picked",
    "dmode": "Changes code"
   },
   {
@@ -5055,7 +5055,7 @@
      ],
      [
       "K:shape",
-      "plan the screen and choose from three rough layouts before writing code"
+      "plan the screen and choose from three layouts drawn in the product's look before writing code"
      ],
      [
       "Build from the brief",

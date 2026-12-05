@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Decision: the answer in a few words</title>
+<style>
+/* The decision page. See references/decision-page.md.
+   The frame below stays plain: one ground, one text face, hairlines. Do not add textures, grids, gradients or
+   the product's display type here. The product's own look goes only in the PRODUCT block further down, scoped
+   to [data-screen]. Keep every control at 44px or more. */
+:root{color-scheme:light dark;--bg:#f7f6f3;--ink:#16161a;--soft:#55555c;--dim:#77777e;--line:#dcdad4;--card:#efede8;--focus:#2f6fb0}
+@media(prefers-color-scheme:dark){:root{--bg:#141415;--ink:#f1efea;--soft:#b5b2ab;--dim:#8a8780;--line:#2e2e31;--card:#1d1d20;--focus:#8fb4e0}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2{margin:0;line-height:1.15;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(26px,4.2vw,38px)}h2{font-size:21px;margin-bottom:12px}
+p{margin:0 0 12px;max-width:62ch}
+.wrap{max-width:1180px;margin:auto;padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:clamp(24px,4vw,56px);align-items:start}
+.top.desk{grid-template-columns:minmax(0,1fr)}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+.lede{color:var(--soft);margin-top:12px}
+.why{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.why li{display:grid;grid-template-columns:minmax(64px,auto) 1fr;gap:12px;align-items:baseline;border-top:1px solid var(--line);padding-top:8px;font-size:15px;color:var(--soft)}
+.why b{color:var(--ink);font-size:20px;white-space:nowrap}
+.ask{margin-top:20px;border-radius:14px;padding:16px 18px;background:var(--ink);color:var(--bg)}
+.ask small{display:block;font-size:13px;font-weight:600;opacity:.75}
+.ask p{margin:4px 0 0;font-size:18px;font-weight:700;line-height:1.35}
+.ask .how{font-size:14px;font-weight:500;opacity:.8;margin-top:8px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:10px}
+.seg button{flex:1 1 auto;font:600 14px/1.2 inherit;font-family:inherit;color:var(--soft);background:transparent;border:0;border-radius:9px;padding:0 12px;min-height:44px;min-width:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.cap{margin-top:12px;font-size:15px;color:var(--soft)}.cap b{color:var(--ink)}
+.rec{display:inline-block;font-size:12px;font-weight:700;color:var(--bg);background:var(--ink);border-radius:99px;padding:1px 8px;margin-right:6px}
+.phone{width:100%;max-width:390px;margin:auto;border:1px solid var(--line);border-radius:34px;padding:9px;background:#050505}
+.phone>[data-screen]{border-radius:26px;overflow:hidden}
+.desk-frame{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#050505}
+.vp{position:relative;overflow:hidden}
+.vp>[data-screen]{width:1200px;transform-origin:0 0;position:absolute;top:0;left:0}
+.size{width:100%;border-collapse:collapse;font-size:15px}
+.size th,.size td{text-align:left;padding:12px 10px;border-top:1px solid var(--line);vertical-align:top}
+.size th{font-size:13px;color:var(--dim);font-weight:600;border:0}
+.size tr.pick td{background:color-mix(in srgb,var(--ink) 5%,transparent)}.size td:first-child{font-weight:700}
+.size small{display:block;color:var(--soft);font-weight:400;font-size:14px}
+@media(max-width:600px){.size thead{display:none}.size tr{display:grid;padding-block:8px;border-top:1px solid var(--line)}.size td{border:0;padding:3px 0 3px 7.5em;display:flow-root}.size td::before{content:attr(data-l);float:left;width:7em;margin-left:-7.5em;color:var(--dim);font-size:13px}.size td:first-child{padding-left:0}.size td:first-child::before{display:none}}
+[data-part=size]{margin-top:clamp(28px,4vw,48px)}[data-part=detail]{margin-top:28px}
+details{border-top:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details>:not(summary){color:var(--soft);font-size:15px}
+code{font-size:13px;overflow-wrap:anywhere}
+
+/* PRODUCT: the drawn screens only. Replace with the product's own colours, type and parts, taken from its files. */
+[data-screen]{background:#ffffff;color:#1b1b1f;font:15px/1.45 system-ui,sans-serif}
+[data-screen] .bar{display:flex;align-items:center;gap:8px;padding:14px;border-bottom:1px solid #e6e6ea;font-weight:700}
+[data-screen] .bar span{margin-left:auto;font-size:13px;font-weight:600;color:#55555c}
+[data-screen] .blk{margin:12px;padding:14px;border:1px solid #e6e6ea;border-radius:12px}
+[data-screen] .blk b{display:block}
+[data-screen] .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:24px}
+[data-screen] .grid .blk{margin:0}
+</style></head><body>
+<main class="wrap">
+<section class="top" id="top">
+ <div>
+  <h1 data-part="answer">The answer, as a plain sentence</h1>
+  <p class="lede">At most three sentences on what the users would get.</p>
+  <ul class="why" data-part="why">
+   <li><b>6 clicks</b><span>A measured fact, led by its number.</span></li>
+   <li><b>None</b><span>A second measured fact.</span></li>
+  </ul>
+  <div class="ask" data-part="decision"><small>The decision I need</small><p>One question, with the recommendation in it?</p><p class="how">Reply in chat: yes, or name another option from the switch.</p></div>
+ </div>
+ <div data-part="picture">
+  <div class="seg" role="group" aria-label="Which version" data-switch="option" id="opts"></div>
+  <div class="seg" role="group" aria-label="Screen size" data-switch="size" id="sizes"><button type="button" data-s="phone">Phone</button><button type="button" data-s="desk">Desk</button></div>
+  <div id="stage"></div>
+  <p class="cap" data-part="caption" id="cap" aria-live="polite"></p>
+ </div>
+</section>
+
+<section data-part="size">
+<h2>How big a change</h2>
+<table class="size">
+<thead><tr><th>Option</th><th>What changes</th><th>Work</th><th>Links that move</th></tr></thead>
+<tbody>
+<tr><td data-l="">Option A</td><td data-l="Changes">What changes, in plain words.<small>Its main cost.</small></td><td data-l="Work">About two days</td><td data-l="Links">None</td></tr>
+<tr class="pick"><td data-l="">Option B (recommended)</td><td data-l="Changes">What changes.</td><td data-l="Work">About a week</td><td data-l="Links">None</td></tr>
+</tbody></table>
+</section>
+
+<section data-part="detail">
+<details><summary>What happens after you say yes</summary><ol><li>The next step.</li></ol></details>
+<details><summary>Earlier decisions this reverses</summary><p>Each one, with its date. Or "None".</p></details>
+<details><summary>Not checked</summary><p>What could not be seen or tested.</p></details>
+<details><summary>Detail files</summary><p>Paths of the reports, proposals and maps this run wrote.</p></details>
+</section>
+</main>
+
+<script>
+{
+// One entry per version, Today first when the screen exists. phone() and desk() return the drawn screen's HTML.
+const SCREENS = [
+ { id: "today", label: "Today", caption: "<b>Today.</b> What the screen does now, and what that costs users.",
+   phone: () => `<div class="bar">Product<span>Sign in</span></div><div class="blk"><b>Today's first block</b>Real content here.</div>`,
+   desk: () => `<div class="bar">Product<span>Sign in</span></div><div class="grid"><div class="blk"><b>Block</b>Real content.</div><div class="blk"><b>Block</b>Real content.</div></div>` },
+ { id: "b", label: "Option B", recommended: true, caption: "<b>Option B.</b> What it is best at, and what it costs.",
+   phone: () => `<div class="bar">Product<span>Sign in</span></div><div class="blk"><b>The new first block</b>Real content.</div><div class="blk"><b>Second</b>Real content.</div>`,
+   desk: () => `<div class="bar">Product<span>Sign in</span></div><div class="grid"><div class="blk"><b>New block</b>Real content.</div><div class="blk"><b>Second</b>Real content.</div></div>` },
+];
+const opts = document.getElementById("opts"), sizes = document.getElementById("sizes");
+const stage = document.getElementById("stage"), cap = document.getElementById("cap"), top = document.getElementById("top");
+opts.innerHTML = SCREENS.map((s) => `<button type="button" data-v="${s.id}"${s.recommended ? " data-recommended" : ""}>${s.label}</button>`).join("");
+let v = (SCREENS.find((s) => s.recommended) || SCREENS[0]).id, size = "phone", ro = null;
+function render() {
+  const s = SCREENS.find((x) => x.id === v);
+  if (ro) { ro.disconnect(); ro = null; }
+  if (size === "phone") {
+    stage.innerHTML = `<div class="phone"><div data-screen inert>${s.phone()}</div></div>`;
+  } else {
+    stage.innerHTML = `<div class="desk-frame"><div class="vp"><div data-screen inert>${s.desk()}</div></div></div>`;
+    const vp = stage.querySelector(".vp"), dk = vp.firstElementChild;
+    const fit = () => { const k = vp.clientWidth / 1200; if (!k) return; dk.style.transform = `scale(${k})`; vp.style.height = dk.offsetHeight * k + "px"; };
+    ro = new ResizeObserver(fit); ro.observe(vp); dk.querySelectorAll("img").forEach((i) => i.addEventListener("load", fit)); fit();
+  }
+  cap.innerHTML = (s.recommended ? `<span class="rec">Recommended</span>` : "") + s.caption;
+  top.classList.toggle("desk", size === "desk");
+  opts.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
+  sizes.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.s === size)));
+}
+opts.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { v = b.dataset.v; render(); } });
+sizes.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { size = b.dataset.s; render(); } });
+render();
+}
+</script>
+</body></html>

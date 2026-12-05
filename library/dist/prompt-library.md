@@ -16,7 +16,7 @@ Give a product an original look, or find out what is wrong with a screen and fix
 
 **/keen document** Writes down the design the product already has, in a DESIGN.md that every later job reads: its colours, text sizes, spacing, shapes, components and the reasons behind them.
 
-**/keen shape** Plans a screen or feature that does not exist yet, before any of it is built. The result is a short brief and three rough layouts to choose from.
+**/keen shape** Plans a screen or feature that does not exist yet, before any of it is built. The result is a short brief and three arrangements to choose from, drawn the way the product looks.
 
 ### Find out what is wrong
 
@@ -169,7 +169,7 @@ If a command in these steps isn't installed, tell me which one and stop before t
 ```text
 Explore before committing. See real options instead of arguing about one.
 Run these in order, and check in with me between steps:
-1. /keen shape: write the brief and choose from three rough layouts
+1. /keen shape: write the brief and choose from three layouts drawn in the product's look
 2. /keen variants <component>: two or three real versions beside the original
 3. /keen polish: finish the one you picked
 
