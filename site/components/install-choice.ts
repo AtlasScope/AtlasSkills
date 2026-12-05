@@ -11,18 +11,29 @@ export const lastAgent = (): Agent => {
   try { const id = localStorage.getItem(AGENT_KEY)?.replace(/^t-/, ""); return SHOWN.find((a) => a.id === id) ?? SHOWN[0]; } catch { return SHOWN[0]; }
 };
 export const commandFor = (a: Agent) => a.steps.join("\n");
+// The install page's tiles, in order: the three agents with their own install commands, then Antigravity and T3 Code
+// (an app that runs most of the others), which take the paste-in message like any agent.
+export const TILES: { id: string; label: string }[] = [
+  { id: "codex", label: "Codex" }, { id: "claude", label: "Claude Code" }, { id: "cursor", label: "Grok Build" },
+  { id: "antigravity", label: "Antigravity" }, { id: "t3", label: "T3 Code" },
+];
 // What each agent's tile opens ("Any agent" has no site, so no tile). `web` is the agent's own site. `app` is its
 // desktop app's link, which opens a new chat with the text typed in and not sent (claude://code/new,
 // codex://threads/new, Grok Build's prompt deeplink, each documented by its maker; Grok Build is Cursor renamed and
 // keeps Cursor's cursor:// scheme and cursor.com addresses, per docs.grok.com/build/agents-window/reference/deeplinks). A page can't ask whether an app is
 // installed, so after an app link the page also offers `help`. A phone gets `phone` or `web`: apps open only from the
 // paths their makers list (/.well-known/apple-app-site-association, assetlinks.json). claude.ai/code already is one;
-// Grok Build's is cursor.com/agents. ChatGPT's app opens from no Codex address that also has a web page.
-export type Open = { web: string; phone?: string; app: (text: string) => string; help: [label: string, href: string][] };
+// Grok Build's is cursor.com/agents. ChatGPT's app opens from no Codex address that also has a web page. Antigravity's
+// link is antigravity://open?prompt= (antigravity.google/press) and it has no phone app. T3 Code's desktop and phone apps
+// both register t3code://new?prompt= (github.com/pingdotgg/t3code: apps/mobile/app.config.ts, apps/desktop), so a phone
+// gets that too (`phoneApp`); without the app installed, the page's help line offers the download.
+export type Open = { web: string; phone?: string; phoneApp?: boolean; app: (text: string) => string; help: [label: string, href: string][] };
 export const OPEN: Record<string, Open> = {
   claude: { web: "https://claude.ai/code", app: (t) => `claude://code/new?q=${encodeURIComponent(t)}`, help: [["Get the app", "https://claude.ai/download"], ["use the web", "https://claude.ai/code"]] },
   codex: { web: "https://chatgpt.com/codex", app: (t) => `codex://threads/new?prompt=${encodeURIComponent(t)}`, help: [["Get the app or use the web", "https://chatgpt.com/codex"]] },
   cursor: { web: "https://cursor.com", phone: "https://cursor.com/agents", app: (t) => `cursor://anysphere.cursor-deeplink/prompt?text=${encodeURIComponent(t)}`, help: [["Get the app", "https://cursor.com/download"], ["use the web", "https://cursor.com/agents"]] },
+  antigravity: { web: "https://antigravity.google", app: (t) => `antigravity://open?prompt=${encodeURIComponent(t)}`, help: [["Get the app", "https://antigravity.google/download"], ["use the web", "https://antigravity.google"]] },
+  t3: { web: "https://app.t3.codes", phoneApp: true, app: (t) => `t3code://new?prompt=${encodeURIComponent(t)}`, help: [["Get the app", "https://t3.codes/download"], ["use the web", "https://app.t3.codes"]] },
 };
 // Which of those a visitor gets: the desktop app on a Mac or Windows PC, the phone link on a phone, else the website
 // (Linux, and tablets: an iPad calls itself a Mac but has a touch screen).
