@@ -15,6 +15,7 @@ Standard library only.
 """
 import html
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -28,6 +29,10 @@ SEVERITIES = ["blocker", "material", "minor"]
 
 class ProofError(ValueError):
     pass
+
+
+# The AtlasScope header every Agent Kit page carries (assets/atlasscope-header.html, kept in step with Keen's).
+HEADER = re.sub(r"^<!--.*?-->\n", "", (Path(__file__).resolve().parent.parent / "assets" / "atlasscope-header.html").read_text(encoding="utf-8"), flags=re.S).replace("{{TOOL}}", "Viewport Proof")
 
 
 def esc(value):
@@ -100,7 +105,7 @@ def render(proof, verdict):
     w = out.append
     w("<!doctype html><html lang='en'><head><meta charset='utf-8'>")
     w("<meta name='viewport' content='width=device-width, initial-scale=1'>")
-    w(f"<title>{esc(title)}</title><style>{CSS}</style></head><body><main>")
+    w(f"<title>{esc(title)}</title><style>{CSS}</style></head><body>{HEADER}<main>")
     w(f"<header><p class='eyebrow'>Viewport production-readiness proof</p><h1>{esc(title)}</h1>")
     w(f"<p class='verdict {tone}'>{esc(label)}</p>")
     if proof.get("summary"):

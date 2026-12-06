@@ -10,7 +10,8 @@ import { browserSkip, launch } from "./browser.mjs";
 
 const keen = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const skills = path.dirname(keen);
-const TEMPLATE = fs.readFileSync(path.join(keen, "assets/decision-page.html"), "utf8");
+const RAW = fs.readFileSync(path.join(keen, "assets/decision-page.html"), "utf8");
+const TEMPLATE = RAW.replaceAll("{{TOOL}}", "Experience · Keen");
 
 test("a fact needs a number, in figures or words; a decision needs to say how to reply", () => {
   assert.equal(hasNumber("6 clicks to News"), true);
@@ -49,8 +50,9 @@ test("the template passes at 390 and 1280 wide; the bad page fails for each habi
       assert.deepEqual(r.options, ["Today", "Option B"]);
       assert.equal(await page.locator("[data-switch=option] [aria-pressed=true]").textContent(), "Option B", "switches put back");
     }
+    assert.match((await run(page, RAW, 390)).problems.join(" "), /still says \{\{TOOL\}\}/, "an unfilled header is caught");
     const bad = (await run(page, BAD, 390)).problems.join("\n");
-    for (const want of [/size part/, /decision part comes before|why part comes before/, /no number/, /how to reply/, /open when the page loads/,
+    for (const want of [/No AtlasScope header/, /size part/, /decision part comes before|why part comes before/, /no number/, /how to reply/, /open when the page loads/,
       /background picture/, /No switch between versions/, /2 drawn screens/, /under 44/, /scrolls inside the page/]) assert.match(bad, want);
   } finally { await browser.close(); }
 });

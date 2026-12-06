@@ -1,0 +1,17 @@
+{
+  "description": "Agent Kit page check: after a file is written or an artifact published, checks it only when it is a page an Agent Kit skill made (it carries the AtlasScope header or is a decision page). Every other file is left alone.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|mcp__.*publish_(version|files)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/page-check.mjs\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

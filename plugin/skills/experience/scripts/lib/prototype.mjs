@@ -16,6 +16,11 @@ export function flattenProposal(p) {
   return out;
 }
 
+import fs from 'node:fs';
+
+// The AtlasScope header every Agent Kit page carries (assets/atlasscope-header.html, kept in step with Keen's).
+const HEADER = fs.readFileSync(new URL('../../assets/atlasscope-header.html', import.meta.url), 'utf8').replace(/^<!--[\s\S]*?-->\n/, '').replaceAll('{{TOOL}}', 'Experience');
+
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 export function prototypeHtml(proposals) {
@@ -58,7 +63,7 @@ h1{font-size:24px;margin:0 0 12px;letter-spacing:-.01em}
 .bottom{display:flex;position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);z-index:6;overflow-x:auto}
 .bottom .navlink{flex:1;text-align:center;font-size:12px;padding:10px 6px;border-radius:0;white-space:nowrap}.bottom .navlink[aria-current=page]{background:var(--soft);color:var(--ink)}}
 </style></head><body>
-<div class="bar"><span class="brand" id="brand"></span><select id="pick" aria-label="Proposal"></select><span class="url" id="url"></span><button id="theme" aria-label="Toggle theme" style="background:none;border:1px solid var(--line);border-radius:6px;padding:4px 8px">◐</button></div>
+${HEADER}<div class="bar"><span class="brand" id="brand"></span><select id="pick" aria-label="Proposal"></select><span class="url" id="url"></span><button id="theme" aria-label="Toggle theme" style="background:none;border:1px solid var(--line);border-radius:6px;padding:4px 8px">◐</button></div>
 <div id="topnav" class="top"></div>
 <div class="shell"><nav id="side" class="side" aria-label="Primary"></nav><main id="main" tabindex="-1"></main></div>
 <nav id="bottom" class="bottom" aria-label="Primary (mobile)"></nav>
