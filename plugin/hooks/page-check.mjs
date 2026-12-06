@@ -10,7 +10,9 @@ import { fileURLToPath } from "node:url";
 
 const ORDER = ["answer", "why", "decision", "picture", "size", "detail"];
 const NUMBER = /\d|\b(none|no|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|half|every|all|twice|double)\b/i;
-const strip = (h) => h.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ");
+// Script and style bodies are left out so their text is not read as page content. This is for reading, not for
+// making HTML safe: nothing here is ever shown or run.
+const strip = (h) => h.replace(/<script\b[\s\S]*?<\/script[^>]*>/gi, " ").replace(/<style\b[\s\S]*?<\/style[^>]*>/gi, " ");
 const text = (h) => h.replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/gi, " ").replace(/\s+/g, " ").trim();
 
 /** True when this is a page an Agent Kit skill made. */
@@ -39,7 +41,7 @@ export function checkPage(html) {
     if (why) {
       const facts = [...why[1].matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)].map((m) => text(m[1]));
       if (facts.length < 2 || facts.length > 4) problems.push(`Decision page: ${facts.length} facts under Why; it needs two to four.`);
-      facts.forEach((f, i) => { if (!NUMBER.test(f)) problems.push(`Decision page: fact ${i + 1} has no number ("${f.slice(0, 40)}").`); });
+      facts.forEach((f, i) => { if (!NUMBER.test(f)) problems.push(`Decision page: fact ${i + 1} under Why has no number.`); });
     }
     const decision = /data-part=["']decision["'][^>]*>([\s\S]*?)<\/(div|section|aside|p)>\s*(<\/div>|<div|<section)/i.exec(body);
     if (decision && !/\b(reply|answer|say|tell me|type)\b/i.test(text(decision[1]) + text(body.slice(body.search(/data-part=["']decision["']/), body.search(/data-part=["']picture["']/))))) problems.push("Decision page: the decision does not say how to reply.");
@@ -51,18 +53,28 @@ export function checkPage(html) {
   return problems;
 }
 
+/** A file name fit to repeat to the agent: its last part, letters, digits and . _ - only, at most 60 characters. */
+export function safeName(file) {
+  const base = path.basename(String(file)).replace(/[^\w.-]+/g, "_").slice(0, 60);
+  return base ? `the page ${base}` : "the page";
+}
+
 /** The page a tool call wrote or published, as { name, html }, or null. */
 export function pageFrom(input) {
   const tool = input?.tool_name || "", args = input?.tool_input || {};
   const read = (p) => { try { return fs.readFileSync(p, "utf8"); } catch { return null; } };
   if (/publish_version$/.test(tool) && typeof args.content === "string") return { name: "the published artifact", html: args.content };
   if (/publish_files$/.test(tool)) {
-    const index = (args.files || []).find((f) => /(^|\/)index\.html?$/i.test(f.as || "")) || (args.files || []).find((f) => /\.html?$/i.test(f.path || ""));
+    // A list of { as, path }, or a map of served path to source path (as build_proof_sheet.py prints it).
+    const raw = args.files;
+    const files = Array.isArray(raw) ? raw.filter((f) => f && typeof f === "object")
+      : raw && typeof raw === "object" ? Object.entries(raw).map(([as, p]) => ({ as, path: typeof p === "string" ? p : p?.path })) : [];
+    const index = files.find((f) => /(^|\/)index\.html?$/i.test(String(f.as || ""))) || files.find((f) => /\.html?$/i.test(String(f.path || "")));
     const html = index?.path ? read(index.path) : null;
     return html ? { name: "the published artifact", html } : null;
   }
   const file = args.file_path || args.path;
-  if (file && /\.html?$/i.test(file)) { const html = read(file); return html ? { name: path.basename(file), html } : null; }
+  if (typeof file === "string" && /\.html?$/i.test(file)) { const html = read(file); return html ? { name: safeName(file), html } : null; }
   return null;
 }
 
@@ -75,6 +87,7 @@ if (invoked) {
   if (!page || !isOurs(page.html)) process.exit(0);
   const problems = checkPage(page.html);
   const decision = /data-part=["']answer["']/.test(page.html);
+  // Only fixed wording and a cleaned file name go back to the agent; no text from inside the page does.
   const lines = problems.length
     ? [`Agent Kit page check: ${page.name} has ${problems.length} problem${problems.length > 1 ? "s" : ""}. Fix before showing it to the user:`, ...problems.map((p) => `- ${p}`)]
     : decision ? [`Agent Kit page check: ${page.name} passes the text checks. Before showing it, run the skill's scripts/decision-page.mjs in the open page at 390 and 1280 wide; that covers tap sizes, sideways scrolling and the switches.`] : [];
