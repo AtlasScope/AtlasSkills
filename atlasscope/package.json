@@ -1,18 +1,18 @@
 {
-  "name": "@atlasscope/ledger",
-  "version": "0.2.0",
+  "name": "atlasscope",
+  "version": "0.3.0",
   "description": "Connect Claude Code, Codex and Gemini CLI to one shared task board. Lifecycle hooks keep it current, so no tokens are spent on bookkeeping.",
   "license": "MIT",
   "author": "AtlasScope",
-  "homepage": "https://github.com/AtlasScope/atlasskills/tree/main/ledger",
+  "homepage": "https://github.com/AtlasScope/atlasskills/tree/main/atlasscope",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/AtlasScope/atlasskills.git",
-    "directory": "ledger"
+    "directory": "atlasscope"
   },
   "type": "module",
   "bin": {
-    "ledger": "cli.mjs"
+    "atlasscope": "cli.mjs"
   },
   "files": [
     "cli.mjs",

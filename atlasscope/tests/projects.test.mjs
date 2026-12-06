@@ -15,7 +15,7 @@ test("origin comes from the git config, else the first remote", () => {
 });
 
 test("scanning finds repositories, worktrees and nested ones, and stops inside a repository", () => {
-  const root = mkdtempSync(join(tmpdir(), "ledger-scan-"));
+  const root = mkdtempSync(join(tmpdir(), "atlasscope-scan-"));
   try {
     const repo = (path, url) => {
       mkdirSync(join(root, path, ".git"), { recursive: true });

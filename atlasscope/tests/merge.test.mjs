@@ -16,18 +16,18 @@ test("hooks merge is idempotent and keeps other hooks and settings", () => {
   assert.deepEqual(once.hooks.PreToolUse, existing.hooks.PreToolUse);
   assert.equal(once.hooks.Stop.length, 2);
   assert.deepEqual(Object.keys(once.hooks).sort(), ["PreToolUse", "SessionEnd", "SessionStart", "Stop"]);
-  assert.match(once.hooks.SessionEnd[0].hooks[0].command, /\.ledger\/hook\.mjs" claude-code end$/);
+  assert.match(once.hooks.SessionEnd[0].hooks[0].command, /\.atlasscope\/hook\.mjs" claude-code end$/);
 });
 
 test("a hook that shares a group with ours survives removal", () => {
-  const shared = { hooks: { Stop: [{ hooks: [theirs, { type: "command", command: 'node "/h/.ledger/hook.mjs" codex heartbeat' }] }] } };
+  const shared = { hooks: { Stop: [{ hooks: [theirs, { type: "command", command: 'node "/h/.atlasscope/hook.mjs" codex heartbeat' }] }] } };
   assert.deepEqual(mergeHooks(shared, "codex", { remove: true }), { hooks: { Stop: [{ hooks: [theirs] }] } });
 });
 
 test("Gemini uses AfterAgent for turns and names its hooks", () => {
   const merged = mergeHooks({}, "gemini-cli");
   assert.deepEqual(Object.keys(merged.hooks), ["SessionStart", "AfterAgent", "SessionEnd"]);
-  assert.equal(merged.hooks.AfterAgent[0].hooks[0].name, "ledger-heartbeat");
+  assert.equal(merged.hooks.AfterAgent[0].hooks[0].name, "atlasscope-heartbeat");
 });
 
 test("uninstall gives back exactly what was there", () => {
@@ -42,17 +42,17 @@ test("MCP server entries replace ours and keep others", () => {
   const start = { theme: "dark", mcpServers: { other: { httpUrl: "x" } } };
   const once = mergeMcpServers(start, geminiMcp("https://l.test", "lk_1"));
   const twice = mergeMcpServers(once, geminiMcp("https://l.test", "lk_2"));
-  assert.equal(twice.mcpServers.ledger.headers.Authorization, "Bearer lk_2");
-  assert.equal(twice.mcpServers.ledger.httpUrl, "https://l.test/mcp");
+  assert.equal(twice.mcpServers.atlasscope.headers.Authorization, "Bearer lk_2");
+  assert.equal(twice.mcpServers.atlasscope.httpUrl, "https://l.test/mcp");
   assert.deepEqual(mergeMcpServers(twice, null, { remove: true }), start);
   assert.deepEqual(mergeMcpServers(mergeMcpServers({}, {}), null, { remove: true }), {});
 });
 
 test("Codex config.toml keeps other tables and replaces ours", () => {
-  const start = 'model = "gpt-5"\n\n[mcp_servers.other]\nurl = "https://o.test"\n\n[mcp_servers.ledgerish]\nurl = "x"\n';
+  const start = 'model = "gpt-5"\n\n[mcp_servers.other]\nurl = "https://o.test"\n\n[mcp_servers.atlasscopeish]\nurl = "x"\n';
   const once = mergeCodexToml(start, { url: "https://l.test", key: "lk_1" });
   const again = mergeCodexToml(once, { url: "https://l.test", key: "lk_2" });
-  assert.equal(again.match(/\[mcp_servers\.ledger\]/g).length, 1);
+  assert.equal(again.match(/\[mcp_servers\.atlasscope\]/g).length, 1);
   assert.match(again, /url = "https:\/\/l\.test\/mcp"\nhttp_headers = \{ Authorization = "Bearer lk_2" \}/);
   assert.doesNotMatch(again, /lk_1/);
   assert.equal(mergeCodexToml(again, { remove: true }), start);
@@ -60,16 +60,16 @@ test("Codex config.toml keeps other tables and replaces ours", () => {
 });
 
 test("Codex tables are matched by their decoded key, however they are spelled", () => {
-  assert.deepEqual(tomlHeader(`[ mcp_servers . "ledger" ] # ours`), ["mcp_servers", "ledger"]);
-  assert.deepEqual(tomlHeader(`[mcp_servers.'ledger'.env]`), ["mcp_servers", "ledger", "env"]);
+  assert.deepEqual(tomlHeader(`[ mcp_servers . "atlasscope" ] # ours`), ["mcp_servers", "atlasscope"]);
+  assert.deepEqual(tomlHeader(`[mcp_servers.'atlasscope'.env]`), ["mcp_servers", "atlasscope", "env"]);
   assert.deepEqual(tomlHeader(`[[a."b\\u0063"]]`), ["a", "bc"]);
-  for (const line of ["url = \"x\"", "[1, 2],", "[mcp_servers.ledger", '[a."b]']) assert.equal(tomlHeader(line), null, line);
-  for (const spelled of ['[mcp_servers."ledger"]', "[ mcp_servers.'ledger' ]", '[mcp_servers . ledger]']) {
-    const start = `model = "gpt-5"\n\n${spelled}\nurl = "old"\n\n[mcp_servers."ledger".env]\nA = "1"\n\n[mcp_servers."ledgerish"]\nurl = "x"\n`;
+  for (const line of ["url = \"x\"", "[1, 2],", "[mcp_servers.atlasscope", '[a."b]']) assert.equal(tomlHeader(line), null, line);
+  for (const spelled of ['[mcp_servers."atlasscope"]', "[ mcp_servers.'atlasscope' ]", '[mcp_servers . atlasscope]']) {
+    const start = `model = "gpt-5"\n\n${spelled}\nurl = "old"\n\n[mcp_servers."atlasscope".env]\nA = "1"\n\n[mcp_servers."atlasscopeish"]\nurl = "x"\n`;
     const merged = mergeCodexToml(start, { url: "https://l.test", key: "lk_1" });
     assert.doesNotMatch(merged, /url = "old"|A = "1"/, spelled);
-    assert.match(merged, /\[mcp_servers\."ledgerish"\]/);
-    assert.equal(merged.match(/^\[mcp_servers\.ledger\]$/gm).length, 1);
+    assert.match(merged, /\[mcp_servers\."atlasscopeish"\]/);
+    assert.equal(merged.match(/^\[mcp_servers\.atlasscope\]$/gm).length, 1);
   }
 });
 
@@ -82,7 +82,7 @@ test("only a plain http(s) sign-in link on the server's own origin is shown or o
 });
 
 test("backups never overwrite an earlier one, and are owner-only", () => {
-  const dir = mkdtempSync(join(tmpdir(), "ledger-backup-"));
+  const dir = mkdtempSync(join(tmpdir(), "atlasscope-backup-"));
   try {
     const path = join(dir, "settings.json");
     const first = writeBackup(path, "original", "20260101T000000");
@@ -98,8 +98,8 @@ test("backups never overwrite an earlier one, and are owner-only", () => {
 });
 
 test("the plugin is recognised by its id in enabledPlugins", () => {
-  assert.equal(pluginEnabled({ enabledPlugins: { "ledger@atlasscope": true } }), true);
-  assert.equal(pluginEnabled({ enabledPlugins: { "ledger@atlasscope": false, "atlasskills@atlasscope": true } }), false);
+  assert.equal(pluginEnabled({ enabledPlugins: { "atlasscope@atlasscope": true } }), true);
+  assert.equal(pluginEnabled({ enabledPlugins: { "atlasscope@atlasscope": false, "atlasskills@atlasscope": true } }), false);
   assert.equal(pluginEnabled({}), false);
 });
 

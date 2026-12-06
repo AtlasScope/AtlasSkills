@@ -110,9 +110,9 @@ Run `scripts/install-local.sh` on Mac or Linux to point Claude Code, Codex, and 
 
 You can also connect your agent to the read-only MCP server at `https://www.atlasscope.dev/mcp` to search and read prompts and skills without installing a plugin. See [atlasscope.dev/mcp-setup](https://www.atlasscope.dev/mcp-setup) for client configs.
 
-## Ledger
+## AtlasScope
 
-[`ledger/`](ledger/README.md) is a separate, opt-in tool: one task board shared by every coding agent you run. `npx @atlasscope/ledger connect` finds Claude Code, Codex and Gemini CLI, signs you in through the browser and adds session hooks and an MCP server, so each session reports itself without spending tokens. Claude Code users can install it as a plugin instead (`claude plugin install ledger@atlasscope`). Unlike AtlasSkills, it runs on its own and talks to a hosted service, so it is never part of the `agent-kit` plugin.
+[`atlasscope/`](atlasscope/README.md) is a separate, opt-in tool: one task board shared by every coding agent you run. `npx atlasscope connect` finds Claude Code, Codex and Gemini CLI, signs you in through the browser and adds session hooks and an MCP server, so each session reports itself without spending tokens. Claude Code users can install it as a plugin instead (`claude plugin install atlasscope@atlasscope`). Unlike AtlasSkills, it runs on its own and talks to a hosted service, so it is never part of the `atlasskills` plugin.
 
 ## Prompt library
 
@@ -137,8 +137,8 @@ node library/build.mjs
 ## Layout
 
 - `plugin/`: the installable plugin: manifests for Claude Code, Codex and Cursor, and one self-contained folder per skill under `plugin/skills/`, each with its own references, scripts and tests.
-- `ledger/`: the Ledger setup command, hooks and Claude Code plugin (also the `@atlasscope/ledger` npm package), with its tests.
-- `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json` and `.cursor-plugin/marketplace.json`: the catalogs that list the plugin. Ledger is listed only in the Claude Code catalog.
+- `atlasscope/`: the AtlasScope setup command, hooks and Claude Code plugin (also the `atlasscope` npm package), with its tests.
+- `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json` and `.cursor-plugin/marketplace.json`: the catalogs that list the plugin. AtlasScope is listed only in the Claude Code catalog.
 - `library/`: prompt library source (`library.json`, `template.html`, `copy.mjs`), editorial standard, shared build and check scripts, and public generated `dist/` exports.
 - `site/`: the Next.js website and MCP server.
 - `scripts/`: repo-wide checks, the generators for Engineer's and Database's references, and the optional local installer.

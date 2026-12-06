@@ -52,6 +52,6 @@ export async function until(check, ms = 5000) {
 /** The test process's environment without anything that would change the code's behaviour (running inside an agent). */
 export function cleanEnv(extra = {}) {
   const env = { ...process.env };
-  for (const name of Object.keys(env)) if (/^(LEDGER_|CLAUDE_|GEMINI_|CODEX_)/.test(name)) delete env[name];
+  for (const name of Object.keys(env)) if (/^(ATLASSCOPE_|CLAUDE_|GEMINI_|CODEX_)/.test(name)) delete env[name];
   return { ...env, ...extra };
 }

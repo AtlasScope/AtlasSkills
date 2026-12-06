@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// npx @atlasscope/ledger connect   (the package name and command come from lib/constants.mjs)
+// npx atlasscope connect   (the package name and command come from lib/constants.mjs)
 import { HELP, connect } from "./lib/connect.mjs";
 import { NAME } from "./lib/constants.mjs";
 

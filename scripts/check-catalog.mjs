@@ -21,10 +21,10 @@ const codexByName = new Map(codex.plugins.map((p) => [p.name, p]));
 // Catalog paths are POSIX on every OS; path.normalize would turn them into backslashes on Windows.
 const norm = (p) => path.posix.normalize(p).replace(/\/$/, "");
 
-// Ledger is a separate, opt-in Claude Code plugin whose job is to run on its own: session hooks that report to a
+// AtlasScope is a separate, opt-in Claude Code plugin whose job is to run on its own: session hooks that report to a
 // hosted task board, an MCP server and a habit skill the agent loads itself. Every other plugin keeps AtlasSkills'
 // promise: nothing runs or starts unless a command is typed.
-const ALWAYS_ON = new Set(["ledger"]);
+const ALWAYS_ON = new Set(["atlasscope"]);
 // A plugin with only a Claude Code manifest is listed only in the Claude Code catalog.
 const claudeOnly = (p) => !exists(`${norm(p.source)}/.codex-plugin/plugin.json`) && !exists(`${norm(p.source)}/.cursor-plugin/plugin.json`);
 
@@ -69,7 +69,7 @@ for (const p of claude.plugins) {
     if (p.version && m.version !== p.version) fail(`${mf}: version ${m.version}, catalog says ${p.version}`);
     if (p.description && m.description !== p.description) fail(`${mf}: description differs from the catalog`);
     // Hooks are not declared in a manifest (the one page check lives in hooks/, checked below), and no install-time
-    // settings. Ledger (ALWAYS_ON) is the separate, opt-in plugin whose whole job is session hooks.
+    // settings. AtlasScope (ALWAYS_ON) is the separate, opt-in plugin whose whole job is session hooks.
     if (!ALWAYS_ON.has(p.name) && (m.hooks || m.userConfig)) fail(`${mf}: the plugin ships no hooks and no install-time settings`);
   }
   // One hook only, approved as an exception to "nothing runs unless typed": the page check, after a write or an
