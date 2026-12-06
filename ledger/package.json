@@ -1,0 +1,38 @@
+{
+  "name": "@atlasscope/ledger",
+  "version": "0.1.0",
+  "description": "Connect Claude Code, Codex and Gemini CLI to one shared task board. Lifecycle hooks keep it current, so no tokens are spent on bookkeeping.",
+  "license": "MIT",
+  "author": "AtlasScope",
+  "homepage": "https://github.com/AtlasScope/agent-kit/tree/main/ledger",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AtlasScope/agent-kit.git",
+    "directory": "ledger"
+  },
+  "type": "module",
+  "bin": {
+    "ledger": "cli.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "lib/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\""
+  },
+  "keywords": [
+    "claude-code",
+    "codex",
+    "gemini-cli",
+    "mcp",
+    "hooks",
+    "agents",
+    "tasks"
+  ]
+}

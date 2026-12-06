@@ -20,7 +20,7 @@ Free, open, agent-agnostic and useful immediately. Keen is the flagship creative
 
 ## What It Is Today
 
-One installable plugin of original skills (design, motion, writing, product, engineering and working methods), a standalone prompt/recipe library, a public Next.js site, optional accounts and collections, and read-only MCP retrieval. Keen includes its creative kernel and local compare/revise/apply workspace. Actual capabilities, names, counts and versions come from manifests, skill files and library source, not this document.
+One installable plugin of original skills (design, motion, writing, product, engineering and working methods), a standalone prompt/recipe library, a public Next.js site, optional accounts and collections, and read-only MCP retrieval. Keen includes its creative kernel and local compare/revise/apply workspace. Ledger, separate and opt-in, is the open-source setup command, hooks and Claude Code plugin for a hosted task board shared by all of a person's coding agents. Actual capabilities, names, counts and versions come from manifests, skill files and library source, not this document.
 
 ## What's Next
 
