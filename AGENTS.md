@@ -7,7 +7,7 @@ Own the outcome. AtlasSkills gives people the creative and technical capabilitie
 - [PRODUCT.md](PRODUCT.md): what we ship, where it is going and the promises we keep.
 - [CONTRIBUTING.md](CONTRIBUTING.md): content, plugin compatibility, versions and generated releases.
 - [DESIGN.md](DESIGN.md) and [DESIGN-CONTRACT.md](DESIGN-CONTRACT.md): current site direction and actual shared interfaces.
-- `plugin/`: the one installable plugin: manifests and every shipped skill with its references, scripts and tests. `atlasscope/`: the separate, opt-in AtlasScope CLI, hooks and Claude Code plugin; its names live in `atlasscope/lib/constants.mjs`. `library/`: prompt and recipe source, standalone exports. `site/`: Next.js website and public read-only MCP; [operations](site/README.md).
+- `plugin/`: the one installable plugin: manifests and every shipped skill with its references, scripts and tests. `library/`: prompt and recipe source, standalone exports. `site/`: Next.js website and public read-only MCP; [operations](site/README.md).
 - `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json` and `.cursor-plugin/marketplace.json`: distribution catalogs. `CLAUDE.md` imports this file.
 
 Current code and explicit user direction outrank historical plans. Use the existing project Spaces for ongoing strategy and research when accessible; do not replicate them in the public repo. Git is the history.
