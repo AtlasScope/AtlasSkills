@@ -83,9 +83,9 @@ for (const size of SIZES) {
     const { page, ctx, errors } = await open(size, "/prompts");
     if (size.name === "phone") {
       await page.getByRole("button", { name: "Menu", exact: true }).click();
-      await page.getByRole("dialog").getByRole("link", { name: "Skills" }).click();
+      await page.getByRole("dialog").getByRole("link", { name: /^Skills/ }).click();
     } else {
-      await page.getByRole("banner").getByRole("link", { name: "Skills" }).click();
+      await page.getByRole("banner").getByRole("link", { name: /^Skills/ }).click();
     }
     await page.waitForURL(/\/skills$/);
     // Search opens from the header: the field-shaped button on a computer, the Search button on a phone.
@@ -289,7 +289,7 @@ test("tablet: the menu works and closes when the window widens", async () => {
   await page.getByRole("dialog").waitFor();
   await page.setViewportSize({ width: 1366, height: 1024 });
   await page.getByRole("dialog").waitFor({ state: "hidden" });
-  await page.getByRole("banner").getByRole("link", { name: "Skills" }).click();
+  await page.getByRole("banner").getByRole("link", { name: /^Skills/ }).click();
   await page.waitForURL(/\/skills$/);
   assert.deepEqual(errors, []);
   await ctx.close();
