@@ -1,0 +1,17 @@
+{
+  "name": "ledger",
+  "version": "0.1.0",
+  "description": "Ledger: one task board shared by every coding agent you run. Session hooks report each Claude Code session (repository, branch, start and end) without spending tokens, the MCP server lets the agent pick, claim, update and finish tasks, and a short skill teaches the habit. Unlike Agent Kit, it runs on its own and talks to a hosted service.",
+  "author": {
+    "name": "AtlasScope"
+  },
+  "homepage": "https://github.com/AtlasScope/agent-kit/tree/main/ledger",
+  "repository": "https://github.com/AtlasScope/agent-kit",
+  "license": "MIT",
+  "skills": "./skills/",
+  "network": {
+    "hosts": [
+      "ledger.atlasscope.dev"
+    ]
+  }
+}

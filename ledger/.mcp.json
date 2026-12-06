@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ledger": {
+      "type": "http",
+      "url": "https://ledger.atlasscope.dev/mcp"
+    }
+  }
+}

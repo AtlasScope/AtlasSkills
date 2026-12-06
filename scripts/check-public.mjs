@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const SCAN = ["README.md", "CREDITS.md", "GLOSSARY.md", "CONTRIBUTING.md", "SECURITY.md", "PRODUCT.md", "plugin", "library/library.json"];
+const SCAN = ["README.md", "CREDITS.md", "GLOSSARY.md", "CONTRIBUTING.md", "SECURITY.md", "PRODUCT.md", "plugin", "ledger", "library/library.json"];
 const SKIP = /node_modules|\/fixtures\/|\/tests\/|huevaluechroma|THIRD_PARTY\.md$/;
 const EXT = /\.(md|json|ya?ml|txt|sh|mjs|cjs|js)$/;
 const RULES = [

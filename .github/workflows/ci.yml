@@ -54,8 +54,8 @@ jobs:
           routing=$(has '^(library/library\.json$|tests/routing/|plugin/(\.claude-plugin/plugin\.json$|skills/[^/]+/(SKILL\.md$|agents/openai\.yaml$)))')
           [ "$skillshape" = true ] && routing=true
           checker=$(has '^(library/(check\.mjs|build\.mjs|template\.html)$|scripts/build_(database_)?references\.mjs$|tests/library/)')
-          public=$(has '^(plugin/|library/library\.json$|scripts/check-public|[A-Z]+\.md$)')
-          catalog=$(has '^(\.claude-plugin/|\.agents/|\.cursor-plugin/|scripts/(check-catalog|sync-page)|tests/sync-page|plugin/(\.(claude|codex|cursor)-plugin/plugin\.json$|README\.md$|skills/[^/]+/(SKILL\.md|agents/openai\.yaml|scripts/(worksheet|evidence|decision-page)\.mjs|references/(evidence|decision-page)\.md|assets/decision-page\.html)$))')
+          public=$(has '^(plugin/|ledger/|library/library\.json$|scripts/check-public|[A-Z]+\.md$)')
+          catalog=$(has '^(\.claude-plugin/|ledger/(\.claude-plugin/|hooks/|skills/|README\.md$)|\.agents/|\.cursor-plugin/|scripts/(check-catalog|sync-page)|tests/sync-page|plugin/(\.(claude|codex|cursor)-plugin/plugin\.json$|README\.md$|skills/[^/]+/(SKILL\.md|agents/openai\.yaml|scripts/(worksheet|evidence|decision-page)\.mjs|references/(evidence|decision-page)\.md|assets/decision-page\.html)$))')
           [ "$skillshape" = true ] && catalog=true
           skilltests() { has "^plugin/skills/$1/(scripts|src|tests)/"; }
           motion=$(skilltests motion)
@@ -66,14 +66,16 @@ jobs:
           database=$(skilltests database)
           node_only=$(skilltests '(shipshape|method|traction|write)')
           viewport=$(skilltests viewport-proof)
+          # Ledger's tests also read the Claude Code catalog entry it is listed under.
+          ledger=$(has '^(ledger/|\.claude-plugin/marketplace\.json$)')
           ea=$(has '^(plugin/(bin/|skills/experience/scripts/)|tests/experience/(tests/(data/|journeys/|proposals/|[^/]+\.test\.mjs$)|fixtures/(northwind|fernway|kestrel)/|package(-lock)?\.json$))')
-          [ "$all" = true ] && site=true build=true unit=true browser=true library=true routing=true checker=true public=true catalog=true motion=true keen=true engineer=true database=true node_only=true viewport=true ea=true
+          [ "$all" = true ] && site=true build=true unit=true browser=true library=true routing=true checker=true public=true catalog=true motion=true keen=true engineer=true database=true node_only=true viewport=true ea=true ledger=true
           # A required check always reports, but irrelevant changes need no checkout or install.
           checkout=false
-          for flag in "$site" "$library" "$routing" "$checker" "$public" "$catalog" "$motion" "$keen" "$engineer" "$database" "$node_only" "$viewport" "$ea"; do
+          for flag in "$site" "$library" "$routing" "$checker" "$public" "$catalog" "$motion" "$keen" "$engineer" "$database" "$node_only" "$viewport" "$ea" "$ledger"; do
             [ "$flag" = true ] && checkout=true
           done
-          for name in site build unit browser library routing checker public catalog motion keen engineer database node_only viewport ea checkout; do
+          for name in site build unit browser library routing checker public catalog motion keen engineer database node_only viewport ea ledger checkout; do
             echo "$name=${!name}" >> "$GITHUB_OUTPUT"
           done
 
@@ -170,6 +172,12 @@ jobs:
       - name: Test the viewport-proof scripts
         if: steps.changes.outputs.viewport == 'true'
         run: python3 -m unittest discover -s plugin/skills/viewport-proof/tests -p "test_*.py"
+
+      # Ledger's CLI and hooks: Node and git only. The tests use a throwaway home folder and a local stand-in for the
+      # hosted service, and change nothing outside them.
+      - name: Test the Ledger CLI and hooks
+        if: steps.changes.outputs.ledger == 'true'
+        run: node --test "ledger/tests/*.test.mjs"
 
       - name: Test the Experience toolkit
         if: steps.changes.outputs.ea == 'true'

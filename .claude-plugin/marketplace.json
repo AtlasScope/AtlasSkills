@@ -5,7 +5,7 @@
     "name": "AtlasScope"
   },
   "metadata": {
-    "description": "One plugin of original skills for AI coding agents: design, motion, writing, engineering, databases, shipping, navigation and product growth, and working methods. Every command runs only when you type it."
+    "description": "One plugin of original skills for AI coding agents: design, motion, writing, engineering, databases, shipping, navigation and product growth, and working methods. Every command runs only when you type it. Also Ledger, a separate Claude Code plugin that connects your sessions to a shared task board."
   },
   "plugins": [
     {
@@ -24,6 +24,20 @@
         "navigation",
         "product",
         "skills"
+      ]
+    },
+    {
+      "name": "ledger",
+      "description": "Ledger: one task board shared by every coding agent you run. Session hooks report each Claude Code session (repository, branch, start and end) without spending tokens, the MCP server lets the agent pick, claim, update and finish tasks, and a short skill teaches the habit. Unlike Agent Kit, it runs on its own and talks to a hosted service.",
+      "version": "0.1.0",
+      "source": "./ledger",
+      "category": "productivity",
+      "homepage": "https://github.com/AtlasScope/agent-kit/tree/main/ledger",
+      "tags": [
+        "tasks",
+        "hooks",
+        "mcp",
+        "sessions"
       ]
     }
   ]

@@ -21,10 +21,18 @@ const codexByName = new Map(codex.plugins.map((p) => [p.name, p]));
 // Catalog paths are POSIX on every OS; path.normalize would turn them into backslashes on Windows.
 const norm = (p) => path.posix.normalize(p).replace(/\/$/, "");
 
+// Ledger is a separate, opt-in Claude Code plugin whose job is to run on its own: session hooks that report to a
+// hosted task board, an MCP server and a habit skill the agent loads itself. Every other plugin keeps Agent Kit's
+// promise: nothing runs or starts unless a command is typed.
+const ALWAYS_ON = new Set(["ledger"]);
+// A plugin with only a Claude Code manifest is listed only in the Claude Code catalog.
+const claudeOnly = (p) => !exists(`${norm(p.source)}/.codex-plugin/plugin.json`) && !exists(`${norm(p.source)}/.cursor-plugin/plugin.json`);
+
 // Both catalogs list the same plugins at the same paths.
 for (const name of new Set([...claudeByName.keys(), ...codexByName.keys()])) {
   const c = claudeByName.get(name), x = codexByName.get(name);
   if (!c) { fail(`${name} is in the Codex catalog but not the Claude Code catalog`); continue; }
+  if (!x && claudeOnly(c)) continue;
   if (!x) { fail(`${name} is in the Claude Code catalog but not the Codex catalog`); continue; }
   if (norm(c.source) !== norm(x.source?.path || "")) fail(`${name}: catalogs point at different folders (${c.source} vs ${x.source?.path})`);
 }
@@ -34,6 +42,7 @@ const cursor = read(".cursor-plugin/marketplace.json");
 const cursorByName = new Map(cursor.plugins.map((p) => [p.name, p]));
 for (const name of new Set([...claudeByName.keys(), ...cursorByName.keys()])) {
   const c = claudeByName.get(name), u = cursorByName.get(name);
+  if (c && !u && claudeOnly(c)) continue;
   if (!c || !u) { fail(`${name} is missing from the ${c ? "Cursor" : "Claude Code"} catalog`); continue; }
   if (norm(c.source) !== norm(u.source)) fail(`${name}: Cursor catalog points at ${u.source}, Claude Code at ${c.source}`);
   if (c.version !== u.version) fail(`${name}: Cursor catalog says version ${u.version}, Claude Code says ${c.version}`);
@@ -60,9 +69,9 @@ for (const p of claude.plugins) {
     if (p.version && m.version !== p.version) fail(`${mf}: version ${m.version}, catalog says ${p.version}`);
     if (p.description && m.description !== p.description) fail(`${mf}: description differs from the catalog`);
     // No hooks and no install-time settings: nothing in the plugin runs or starts unless a command is typed.
-    if (m.hooks || m.userConfig) fail(`${mf}: the plugin ships no hooks and no install-time settings`);
+    if (!ALWAYS_ON.has(p.name) && (m.hooks || m.userConfig)) fail(`${mf}: the plugin ships no hooks and no install-time settings`);
   }
-  if (exists(`${dir}/hooks`)) fail(`${dir}/hooks: the plugin ships no hooks`);
+  if (!ALWAYS_ON.has(p.name) && exists(`${dir}/hooks`)) fail(`${dir}/hooks: the plugin ships no hooks`);
   // Each skill folder has a SKILL.md whose name matches the folder.
   const sdir = path.join(root, dir, "skills");
   // The plugin directory lists only the plugin folder and blocks one without a README of 40+ words.
@@ -78,11 +87,12 @@ for (const p of claude.plugins) {
     if (!fs.existsSync(file)) { fail(`${dir}/skills/${s} has no SKILL.md`); continue; }
     const n = frontmatterName(file);
     if (n !== s) fail(`${dir}/skills/${s}/SKILL.md: name is ${n ?? "missing"}, folder is ${s}`);
+    skills++;
+    if (ALWAYS_ON.has(p.name)) continue;
     // Every command runs only when typed, in Claude Code and in Codex.
     if (!/^disable-model-invocation: true$/m.test(fs.readFileSync(file, "utf8"))) fail(`${dir}/skills/${s}/SKILL.md: needs disable-model-invocation: true`);
     const yaml = path.join(full, "agents/openai.yaml");
     if (!fs.existsSync(yaml) || !/allow_implicit_invocation: false/.test(fs.readFileSync(yaml, "utf8"))) fail(`${dir}/skills/${s}/agents/openai.yaml: needs allow_implicit_invocation: false`);
-    skills++;
   }
 }
 

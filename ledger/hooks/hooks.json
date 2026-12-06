@@ -1,0 +1,8 @@
+{
+  "description": "Reports each session's start, turns and end to Ledger. The hook exits at once with no output; a detached copy sends the report.",
+  "hooks": {
+    "SessionStart": [{ "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/lib/hook.mjs\" claude-code start --plugin 2>/dev/null || true", "timeout": 10 }] }],
+    "Stop": [{ "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/lib/hook.mjs\" claude-code heartbeat --plugin 2>/dev/null || true", "timeout": 10 }] }],
+    "SessionEnd": [{ "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/lib/hook.mjs\" claude-code end --plugin 2>/dev/null || true", "timeout": 10 }] }]
+  }
+}

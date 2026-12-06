@@ -21,6 +21,7 @@ The first command stages and rebuilds all shipped outputs; the second checks rep
 - The site lists skills in the groups set in `site/scripts/catalog.mjs`, which also holds the redirects for removed pages; add a new skill there. Preserve the command and install contracts.
 - Agent Kit ships only original skills, written from the job and from primary sources. Do not add another author's skill, and do not make a skill or library entry call or recommend an outside plugin. Credit what shaped a skill in CREDITS.md; its table formats are parsed by the site.
 - Changing shipped plugin files requires bumping the version in the three plugin manifests, the Claude and Cursor marketplaces and library badges where applicable, then rebuilding library outputs. A removed public command is a breaking change.
+- Ledger (`ledger/`) is separate from the `agent-kit` plugin and the only plugin allowed hooks and a skill that loads on its own. Its version lives in `ledger/package.json`, `ledger/.claude-plugin/plugin.json` and its Claude Code catalog entry; bump all three when shipped Ledger files change. Run `node --test "ledger/tests/*.test.mjs"`.
 - Address the person running the skill as "the user". Public content must be portable and free of personal setup or secret information.
 
 ## Verify the outcome
