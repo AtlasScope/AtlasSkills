@@ -42,7 +42,7 @@ The drawn screens are pictures, not working controls: mark the screen's containe
 
 ## The page's own frame
 
-Keep the report apart from the product. The frame is plain: one quiet ground, one readable text face, hairlines instead of boxes, no textures, grids, gradients, paintings or display lettering. The product's look appears only inside the drawn screens. A report dressed as the product reads as a copy of it, and both get harder to read.
+Keep the report apart from the product. The frame carries the AtlasScope header (the wordmark and the names of the skills that ran, such as "Experience · Keen") and is otherwise plain: one quiet ground, one readable text face, hairlines instead of boxes, no textures, grids, gradients, paintings or display lettering. The product's look appears only inside the drawn screens. A report dressed as the product reads as a copy of it, and both get harder to read.
 
 ## Built for a phone
 
@@ -53,7 +53,7 @@ Keep the report apart from the product. The frame is plain: one quiet ground, on
 
 ## Build and check it
 
-Start from `<skill-dir>/assets/decision-page.html`. It already has the frame, the order, both switches, the caption and the collapsed detail, and it meets the phone rules. Replace its sample words, fill the table, and draw each option's screen in its `SCREENS` list.
+Start from `<skill-dir>/assets/decision-page.html`. It already has the AtlasScope header (replace `{{TOOL}}` with the skills that ran), the frame, the order, both switches, the caption and the collapsed detail, and it meets the phone rules. Replace its sample words, fill the table, and draw each option's screen in its `SCREENS` list.
 
 Before publishing, open the page in a browser and run the checker: `node <skill-dir>/scripts/decision-page.mjs` prints a script, which you hand whole and unchanged to the tool's way of running JavaScript in the open page. Run it at 390 wide and again at 1280 wide. It flips through every option at both sizes and returns `problems` and `notes`. Fix every problem and run it again until there are none. Then look at each option yourself at both sizes, as the person will.
 

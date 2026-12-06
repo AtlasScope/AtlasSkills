@@ -4,6 +4,7 @@
 //
 //   node scripts/sync-page.mjs <skill-dir>            copy Keen's page files into that skill (scripts/ and references/)
 //   node scripts/sync-page.mjs <skill-dir> decision   copy the decision page instead: its rule, template and check
+//   node scripts/sync-page.mjs <skill-dir> brand      copy the AtlasScope header every page a skill makes carries
 //
 // scripts/check-catalog.mjs fails when any copy differs from Keen's.
 import fs from "node:fs";
@@ -16,9 +17,11 @@ export const KEEN = `${SKILLS}/keen`;
 export const FILES = ["scripts/worksheet.mjs", "scripts/evidence.mjs", "references/evidence.md"];
 // The decision page a run that chains skills ends on (references/decision-page.md). A skill carries it when it has the rule.
 export const DECISION_FILES = ["references/decision-page.md", "scripts/decision-page.mjs", "assets/decision-page.html"];
+export const BRAND_FILES = ["assets/atlasscope-header.html"];
 const GROUPS = [
   { files: FILES, marker: "scripts/evidence.mjs", arg: "" },
   { files: DECISION_FILES, marker: "references/decision-page.md", arg: " decision" },
+  { files: BRAND_FILES, marker: "assets/atlasscope-header.html", arg: " brand" },
 ];
 
 /** Copy Keen's page files into a skill folder. Returns the files written, relative to the skill. */
@@ -54,9 +57,36 @@ export function drift(root = repo) {
   return out;
 }
 
+/**
+ * Every file in a skill that builds an HTML page and does not carry the AtlasScope header. A page builder either
+ * writes the header itself (data-atlasscope) or reads assets/atlasscope-header.html, which the skill must then carry.
+ */
+export function unbranded(root = repo) {
+  const out = [];
+  const skills = path.join(root, SKILLS);
+  const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
+    const p = path.join(dir, d.name);
+    if (d.isDirectory()) return d.name === "tests" || d.name === "node_modules" ? [] : walk(p);
+    return /\.(mjs|js|cjs|py|html)$/.test(d.name) ? [p] : [];
+  });
+  if (!fs.existsSync(skills)) return out;
+  for (const skill of fs.readdirSync(skills, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)) {
+    const dir = path.join(skills, skill);
+    for (const file of walk(dir)) {
+      const text = fs.readFileSync(file, "utf8");
+      if (!/<!doctype html/i.test(text)) continue;
+      const rel = path.relative(root, file);
+      if (text.includes("atlasscope-header.html")) {
+        if (!fs.existsSync(path.join(dir, "assets/atlasscope-header.html"))) out.push(`${rel} reads the AtlasScope header, but ${SKILLS}/${skill} does not carry it. Run: node scripts/sync-page.mjs ${SKILLS}/${skill} brand`);
+      } else if (!text.includes("data-atlasscope")) out.push(`${rel} builds a page without the AtlasScope header. Read assets/atlasscope-header.html into it (node scripts/sync-page.mjs ${SKILLS}/${skill} brand).`);
+    }
+  }
+  return out;
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href) {
   const target = process.argv[2];
   if (!target) { console.error("Usage: node scripts/sync-page.mjs <skill-dir>"); process.exit(2); }
-  const files = process.argv[3] === "decision" ? DECISION_FILES : FILES;
+  const files = { decision: DECISION_FILES, brand: BRAND_FILES }[process.argv[3]] || FILES;
   try { for (const rel of syncPage(target, repo, files)) console.log(`COPIED: ${rel}`); } catch (error) { console.error(error.message); process.exit(1); }
 }

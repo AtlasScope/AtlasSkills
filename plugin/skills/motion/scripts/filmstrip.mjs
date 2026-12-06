@@ -228,10 +228,12 @@ function watchReverse() {
 }
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+// The AtlasScope header every Agent Kit page carries (assets/atlasscope-header.html, kept in step with Keen's).
+const HEADER = fs.readFileSync(new URL("../assets/atlasscope-header.html", import.meta.url), "utf8").replace(/^<!--[\s\S]*?-->\n/, "").replaceAll("{{TOOL}}", "Motion");
 function sheetHtml(meta, frames, cols) {
   const rows = meta.animations.map((a) => `<tr><td>${esc(a.target)}</td><td>${esc(a.kind)}${a.name ? ` · ${esc(a.name)}` : ""}</td><td>${esc(a.properties.join(", "))}</td><td>${a.delay ? a.delay + " + " : ""}${a.duration}ms${a.iterations === "infinite" ? " ∞" : ""}</td><td>${esc(a.keyframeEasing && a.easing === "linear" ? a.keyframeEasing : a.easing)}</td><td>${a.layout.length ? "layout: " + esc(a.layout.join(", ")) : a.discrete ? "switch" : a.composited ? "compositor" : "paint"}</td></tr>`).join("");
   return `<!doctype html><meta charset="utf8"><style>
-body{margin:0;padding:20px;font:13px/1.4 ui-sans-serif,system-ui,sans-serif;background:#f4f3ef;color:#111}
+body{margin:0;font:13px/1.4 ui-sans-serif,system-ui,sans-serif;background:#f4f3ef;color:#111}.sheet{padding:20px}
 h1{font-size:15px;margin:0 0 2px}p{margin:0 0 14px;color:#444}
 .g{display:grid;grid-template-columns:repeat(${cols},1fr);gap:10px}
 figure{margin:0;background:#fff;border:1px solid #c9c5ba;border-radius:6px;overflow:hidden}
@@ -239,10 +241,10 @@ figure.same{opacity:.55}img{display:block;width:100%}
 figcaption{padding:4px 8px;font:600 12px ui-monospace,monospace;border-top:1px solid #e2dfd6;display:flex;justify-content:space-between}
 table{border-collapse:collapse;margin-top:16px;width:100%;font:12px ui-monospace,monospace}
 td,th{text-align:left;padding:4px 10px 4px 0;border-top:1px solid #d8d4c9;vertical-align:top}th{color:#555}
-</style><h1>${esc(meta.action)} · ${meta.windowMs}ms in ${frames.length} frames${meta.reducedMotion ? " · reduced motion" : ""}</h1>
+</style>${HEADER}<div class="sheet"><h1>${esc(meta.action)} · ${meta.windowMs}ms in ${frames.length} frames${meta.reducedMotion ? " · reduced motion" : ""}</h1>
 <p>${esc(meta.url)} · ${meta.viewport.width}×${meta.viewport.height} · ${esc(meta.note)}</p>
 <div class="g">${meta.before ? `<figure><img src="${meta.before}"><figcaption><span>before</span><span></span></figcaption></figure>` : ""}${frames.map((f) => `<figure class="${f.same ? "same" : ""}"><img src="${f.file}"><figcaption><span>${f.t}ms</span><span>${f.same ? "no change" : f.pct + "%"}</span></figcaption></figure>`).join("")}</div>
-${rows ? `<table><tr><th>Target</th><th>Kind</th><th>Properties</th><th>Time</th><th>Easing</th><th>Cost</th></tr>${rows}</table>` : ""}`;
+${rows ? `<table><tr><th>Target</th><th>Kind</th><th>Properties</th><th>Time</th><th>Easing</th><th>Cost</th></tr>${rows}</table>` : ""}</div>`;
 }
 
 async function settle(page) {

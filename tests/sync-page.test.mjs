@@ -45,3 +45,20 @@ test("a skill that carries the decision page rule must carry its template and ch
   assert.deepEqual(syncPage(path.join(root, skill), root, DECISION_FILES), DECISION_FILES);
   assert.deepEqual(drift(root), []);
 });
+
+test("a skill that builds a page without the AtlasScope header is caught", async () => {
+  const { unbranded } = await import("../scripts/sync-page.mjs");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "sync-brand-"));
+  const skill = "plugin/skills/probe";
+  fs.mkdirSync(path.join(root, skill, "scripts"), { recursive: true });
+  fs.writeFileSync(path.join(root, skill, "scripts/page.mjs"), "export const page = () => `<!doctype html><body>hi</body>`;\n");
+  assert.match(unbranded(root)[0], /builds a page without the AtlasScope header/);
+  fs.writeFileSync(path.join(root, skill, "scripts/page.mjs"), "const h = 'atlasscope-header.html';\nexport const page = () => `<!doctype html><body>${h}</body>`;\n");
+  assert.match(unbranded(root)[0], /does not carry it/);
+  fs.mkdirSync(path.join(root, skill, "assets"));
+  fs.copyFileSync(path.join(repo, KEEN, "assets/atlasscope-header.html"), path.join(root, skill, "assets/atlasscope-header.html"));
+  assert.deepEqual(unbranded(root), []);
+  fs.mkdirSync(path.join(root, skill, "tests"));
+  fs.writeFileSync(path.join(root, skill, "tests/fixture.html"), "<!doctype html><p>a test page</p>");
+  assert.deepEqual(unbranded(root), [], "test fixtures are not pages a skill makes");
+});

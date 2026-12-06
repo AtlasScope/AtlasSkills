@@ -1059,7 +1059,7 @@ export function render(pages, { baseDir = process.cwd(), live = null } = {}) {
 <title>${esc(list.at(-1)?.title || "Keen")}</title>
 <style>${STYLE}</style>
 <body>
-<header class="top"><div class="in"><span class="brand"><svg viewBox="0 0 23 32" fill="currentColor" aria-hidden="true"><path d="M9.66 4L13.34 4L21.72 22.63A21.2 21.2 0 0 0 16.42 20.58L11.5 9.66L6.59 20.58A21.2 21.2 0 0 0 1.28 22.63ZM0 25.83A19.2 19.2 0 0 1 23 25.83L20.61 29.03A15.2 15.2 0 0 0 2.4 29.03Z"/></svg>AtlasScope</span><span class="tool">${esc(list.at(-1)?.area || "Keen")}</span><label class="pick" id="pick" hidden><select id="tabs" aria-label="Pages in this piece of work"></select></label><span class="state" id="state" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="statetext"></span></span></div></header>
+<header class="top" data-atlasscope="${esc(list.at(-1)?.area || "Keen")}"><div class="in"><span class="brand"><svg viewBox="0 0 23 32" fill="currentColor" aria-hidden="true"><path d="M9.66 4L13.34 4L21.72 22.63A21.2 21.2 0 0 0 16.42 20.58L11.5 9.66L6.59 20.58A21.2 21.2 0 0 0 1.28 22.63ZM0 25.83A19.2 19.2 0 0 1 23 25.83L20.61 29.03A15.2 15.2 0 0 0 2.4 29.03Z"/></svg>AtlasScope</span><span class="tool">${esc(list.at(-1)?.area || "Keen")}</span><label class="pick" id="pick" hidden><select id="tabs" aria-label="Pages in this piece of work"></select></label><span class="state" id="state" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="statetext"></span></span></div></header>
 <main>
 <div id="book">${html.map((h) => `<section class="page">${h}</section>`).join("\n")}</div>
 </main>

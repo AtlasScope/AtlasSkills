@@ -36,6 +36,12 @@ function check({ ORDER, hasNumber, saysHowToReply }) {
     const inScreen = (el) => !!el.closest("[data-screen]");
     const say = (el) => (el.getAttribute("aria-label") || el.textContent || el.tagName).trim().replace(/\s+/g, " ").slice(0, 40);
 
+    // The AtlasScope header, with the skill's name filled in.
+    const brand = document.querySelector("[data-atlasscope]");
+    if (!brand) problems.push("No AtlasScope header (assets/atlasscope-header.html, first inside the body).");
+    else if (/\{\{TOOL\}\}/.test(brand.outerHTML) || !brand.getAttribute("data-atlasscope").trim()) problems.push("The AtlasScope header still says {{TOOL}}: put the skill names there.");
+    else if (!brand.querySelector('svg[aria-label="AtlasScope"], svg title') && !/AtlasScope/.test(brand.textContent)) problems.push("The AtlasScope header has lost its wordmark.");
+
     // Order and presence.
     const found = ORDER.map((p) => [p, part(p)]);
     for (const [p, el] of found) if (!el) problems.push(`No ${p} part (an element with data-part="${p}").`);

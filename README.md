@@ -16,7 +16,7 @@ In Claude Code:
 
 ## What's inside
 
-One plugin, [`plugin/`](plugin/README.md), with 14 commands. Each runs only when you type it, and each runs on your own computer.
+One plugin, [`plugin/`](plugin/README.md), with 14 commands. Each runs only when you type it, and each runs on your own computer. In Claude Code one check also runs after a file is written or an artifact published, and only on pages an Agent Kit command made: it says what is missing (the AtlasScope header, a part of a decision page) and stays silent on every other file.
 
 | For | Commands | What they do |
 |---|---|---|

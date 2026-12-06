@@ -2,6 +2,8 @@
 
 One plugin with every Agent Kit skill. AtlasScope wrote all of them; none is borrowed and none needs another plugin. Each area is one command word. Typed alone, the word shows a short menu; typed with a request, it does the job. Nothing starts unless you type it, and every command runs on your own computer: no account, website or hosted service is needed.
 
+One thing runs without being typed, in Claude Code only: a page check (`hooks/page-check.mjs`). After a file is written or an artifact published, it looks at it only if it is a page an Agent Kit command made, recognised by the AtlasScope header every such page carries, and tells the agent what is missing. Every other file gets no output. It reads text, changes nothing and sends nothing anywhere.
+
 | Command | What it does |
 | --- | --- |
 | `/keen` | Design jobs (create, critique, audit, distill, polish and 17 more), each ending in plain English with proof you can look at |

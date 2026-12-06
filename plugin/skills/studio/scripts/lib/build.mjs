@@ -94,6 +94,8 @@ export function compile({ modules: wanted, keep = {} } = {}) {
   const own = (f) => !f.startsWith("studio/") && !f.startsWith("button/");
   const js = [`/* ---- studio/colour.mjs (the colour maths) ---- */\n${colourJs()}`, ...files.map((f) => `/* ---- ${f} ---- */\n${own(f) ? `(() => {\n${read(f)}\n})();` : read(f)}`)].join("\n");
   if (/<\/script/i.test(js) || /<\/style/i.test(css)) throw new Error("A src file contains a closing script or style tag.");
+  // Every Agent Kit page carries the AtlasScope header; the studio's is in studio/body.html.
+  if (!read("studio/body.html").includes("data-atlasscope")) throw new Error("studio/body.html lost its AtlasScope header (data-atlasscope).");
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">

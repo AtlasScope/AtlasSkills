@@ -11,7 +11,7 @@
     {
       "name": "agent-kit",
       "description": "Agent Kit in one plugin, every skill original. /keen for design jobs with proof, /studio to choose a look in a live page, /motion for interface motion, /write for prose that reads badly, /experience for navigation, links and page structure, /traction for whether people start, come back and pay, /engineer to understand and fix difficult code with evidence, /database for read-only PostgreSQL investigations, /shipshape for whether a change is ready and a project is healthy, and /ceo, /recommend, /harsh-review, /viewport-proof and /method for how the agent explains, decides, critiques, checks screens and works through a problem. Every command runs only when you type it, and everything runs on your own computer.",
-      "version": "3.3.0",
+      "version": "3.4.0",
       "source": "./plugin",
       "category": "engineering",
       "homepage": "https://github.com/AtlasScope/agent-kit/tree/main/plugin",
