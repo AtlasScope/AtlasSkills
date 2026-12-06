@@ -6,13 +6,13 @@
 // a test report per agent. Every file it changes is backed up first; running it again replaces its own entries only.
 
 import { execFileSync, spawn } from "node:child_process";
-import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, rmdirSync, rmSync, readdirSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, rmdirSync, rmSync, readdirSync, writeFileSync } from "node:fs";
 import { homedir, hostname } from "node:os";
 import { delimiter, dirname, join, resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
 import { CONFIG_DIR, DEFAULT_URL, ENV, MARKETPLACE, MARKETPLACE_REPO, NAME, PACKAGE, PRODUCT } from "./constants.mjs";
-import { TOOL_EVENTS, sendReport } from "./hook.mjs";
+import { TOOL_EVENTS, sameOrigin, savedKey, sendReport } from "./hook.mjs";
 import { applyEdits, defaultRoots, proposeProjects, scanRepos } from "./projects.mjs";
 
 const LIB = dirname(fileURLToPath(import.meta.url));
@@ -77,14 +77,84 @@ export const geminiMcp = (url, key) => ({ httpUrl: `${url}/mcp`, headers: { Auth
 
 const tomlString = (value) => JSON.stringify(String(value));
 
+const TOML_ESCAPES = { b: "\b", t: "\t", n: "\n", f: "\f", r: "\r", '"': '"', "\\": "\\" };
+
+/** The value of a TOML basic string's body, or null when an escape is invalid. */
+function unescapeToml(body) {
+  let out = "";
+  for (let i = 0; i < body.length; i++) {
+    if (body[i] !== "\\") {
+      out += body[i];
+      continue;
+    }
+    const next = body[++i];
+    if (TOML_ESCAPES[next]) out += TOML_ESCAPES[next];
+    else if (next === "u" || next === "U") {
+      const hex = body.slice(i + 1, i + (next === "u" ? 5 : 9));
+      if (!/^[0-9a-fA-F]+$/.test(hex) || hex.length !== (next === "u" ? 4 : 8)) return null;
+      out += String.fromCodePoint(parseInt(hex, 16));
+      i += hex.length;
+    } else return null;
+  }
+  return out;
+}
+
+/**
+ * The decoded key of a TOML table header line, as its components: [a."b c".'d'] gives ["a", "b c", "d"]. Bare keys,
+ * basic strings (with escapes) and literal strings; whitespace around dots is allowed. Null when the line isn't one.
+ */
+export function tomlHeader(line) {
+  const text = String(line);
+  let i = text.search(/\S/);
+  if (i < 0 || text[i] !== "[") return null;
+  const array = text[i + 1] === "[";
+  i += array ? 2 : 1;
+  const skip = () => {
+    while (text[i] === " " || text[i] === "\t") i++;
+  };
+  const parts = [];
+  for (;;) {
+    skip();
+    let part;
+    if (text[i] === '"') {
+      const match = text.slice(i).match(/^"((?:[^"\\]|\\.)*)"/);
+      if (!match) return null;
+      part = unescapeToml(match[1]);
+      if (part === null) return null;
+      i += match[0].length;
+    } else if (text[i] === "'") {
+      const end = text.indexOf("'", i + 1);
+      if (end < 0) return null;
+      part = text.slice(i + 1, end);
+      i = end + 1;
+    } else {
+      const match = text.slice(i).match(/^[A-Za-z0-9_-]+/);
+      if (!match) return null;
+      part = match[0];
+      i += part.length;
+    }
+    parts.push(part);
+    skip();
+    if (text[i] === ".") {
+      i++;
+      continue;
+    }
+    break;
+  }
+  if (!text.startsWith(array ? "]]" : "]", i)) return null;
+  i += array ? 2 : 1;
+  skip();
+  return i === text.length || text[i] === "#" || text[i] === "\r" ? parts : null;
+}
+
 /** Codex config.toml: drops our [mcp_servers.<name>] table (to the next table header) and appends a fresh one. */
 export function mergeCodexToml(text, { url, key, remove = false }) {
   const marker = `# ${PRODUCT} (${PACKAGE})`;
   const kept = [];
   let skipping = false;
   for (const line of String(text ?? "").split("\n")) {
-    const header = line.match(/^\s*\[\[?\s*([^\]]+?)\s*\]\]?\s*(#.*)?$/);
-    if (header) skipping = header[1] === `mcp_servers.${NAME}` || header[1].startsWith(`mcp_servers.${NAME}.`);
+    const header = tomlHeader(line);
+    if (header) skipping = header[0] === "mcp_servers" && header[1] === NAME;
     if (!skipping && line.trim() !== marker) kept.push(line);
   }
   let out = kept.join("\n").replace(/\s+$/, "");
@@ -127,11 +197,31 @@ export function parseArgs(argv) {
 
 // ---------- files ----------
 
+/** A sortable timestamp with milliseconds, for backup names. */
+const backupStamp = () => new Date().toISOString().replace(/[-:]/g, "").replace("Z", "");
+
+/**
+ * Saves `text` as a backup of `path`, owner-only (settings files can hold keys), under a name no earlier backup has:
+ * <path>.bak-<name>-<stamp>, then -2, -3... if that exists. An existing backup is never overwritten. Returns its path.
+ */
+export function writeBackup(path, text, stamp = backupStamp()) {
+  for (let n = 1; ; n++) {
+    const target = `${path}.bak-${NAME}-${stamp}${n > 1 ? `-${n}` : ""}`;
+    try {
+      writeFileSync(target, text, { mode: 0o600, flag: "wx" });
+      chmodSync(target, 0o600);
+      return target;
+    } catch (error) {
+      if (error.code !== "EEXIST" || n >= 1000) throw error;
+    }
+  }
+}
+
 /** Writes that back up once per run, skip unchanged content and only describe themselves in a dry run. */
 class Files {
   constructor(dry) {
     this.dry = dry;
-    this.stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\..*/, "");
+    this.stamp = backupStamp();
     this.backedUp = new Set();
   }
 
@@ -153,17 +243,19 @@ class Files {
     }
   }
 
-  writeText(path, text, { mode, backup = true } = {}) {
+  /** `secret` marks a file that holds a key: it, its backup and any folder created for it are owner-only. */
+  writeText(path, text, { mode, backup = true, secret = false } = {}) {
     const before = this.readText(path);
     if (before === text) return false;
     if (this.dry) {
       console.log(`  would ${before === null ? "create" : "update"} ${path}`);
       return true;
     }
-    mkdirSync(dirname(path), { recursive: true });
+    if (secret) mode = 0o600;
+    mkdirSync(dirname(path), secret ? { recursive: true, mode: 0o700 } : { recursive: true });
     const saveBackup = before !== null && backup && !this.backedUp.has(path); // the first copy is the original
     if (saveBackup) {
-      copyFileSync(path, `${path}.bak-${NAME}-${this.stamp}`);
+      writeBackup(path, before, this.stamp);
       this.backedUp.add(path);
     }
     writeFileSync(path, text, mode ? { mode } : undefined);
@@ -177,9 +269,9 @@ class Files {
   }
 
   /** Writes a JSON file through `change`, but never creates one just to say nothing. */
-  updateJson(path, change, { create = true } = {}) {
+  updateJson(path, change, { create = true, secret = false } = {}) {
     if (!create && !existsSync(path)) return false;
-    return this.writeJson(path, change(this.readJson(path)));
+    return this.writeJson(path, change(this.readJson(path)), { secret });
   }
 
   remove(path) {
@@ -224,10 +316,27 @@ async function request(method, url, { key, body, timeout = 15_000 } = {}) {
   return { status: response.status, body: await response.json().catch(() => ({})) };
 }
 
-function openBrowser(url) {
-  const [bin, args] = process.platform === "darwin" ? ["open", [url]] : process.platform === "win32" ? ["cmd", ["/c", "start", "", url]] : ["xdg-open", [url]];
+/**
+ * The sign-in link the server sent, if it is a plain http(s) link on that server's own origin; else null. It is shown
+ * to the person and opened in their browser, so it must not point anywhere else or carry anything but a URL.
+ */
+export function verifyUrl(value, server) {
+  if (typeof value !== "string") return null;
+  let url;
   try {
-    spawn(bin, args, { detached: true, stdio: "ignore", windowsHide: true }).on("error", () => {}).unref();
+    url = new URL(value);
+  } catch {
+    return null;
+  }
+  if (!/^https?:$/.test(url.protocol) || url.username || url.password || !sameOrigin(url.href, server)) return null;
+  return url.href;
+}
+
+/** Opens a link without a shell: nothing in it can be read as a command. */
+function openBrowser(url) {
+  const [bin, args] = process.platform === "darwin" ? ["open", [url]] : process.platform === "win32" ? ["rundll32.exe", ["url.dll,FileProtocolHandler", url]] : ["xdg-open", [url]];
+  try {
+    spawn(bin, args, { detached: true, stdio: "ignore", windowsHide: true, shell: false }).on("error", () => {}).unref();
   } catch {}
 }
 
@@ -239,7 +348,9 @@ async function signIn(url, requests, { browser }) {
   for (const item of requests) {
     const { status, body } = await request("POST", `${url}/api/v1/device/start`, { body: { tool: item.tool, account: item.account, machine: item.machine } });
     if (status >= 300 || !body.device_code || !body.verify_url) throw new Error(`${PRODUCT} answered ${status} when asked to start sign-in${body.error ? ` (${body.error})` : ""}.`);
-    started.push({ ...item, ...body });
+    const link = verifyUrl(body.verify_url, url);
+    if (!link) throw new Error(`${PRODUCT} sent a sign-in link that isn't a plain link on ${new URL(url).origin}, so it wasn't shown or opened.`);
+    started.push({ ...item, ...body, verify_url: link });
   }
   console.log(`\nSign in to ${PRODUCT} in your browser and confirm ${started.length === 1 ? "this code" : "each code"}:\n`);
   for (const item of started) console.log(`    ${item.user_code}    ${item.label}    ${item.verify_url}`);
@@ -278,12 +389,14 @@ function installTool(files, tool, { url, key, hooks, mcp }) {
     if (onPath("claude")) run(files, "claude", ["mcp", "remove", "--scope", "user", NAME], { quiet: true });
     return { hooks: `from the ${NAME} plugin`, mcp: `from the ${NAME} plugin` };
   }
-  if (hooks) files.updateJson(settingsPath, (settings) => mergeHooks(settings, tool));
+  // Gemini CLI's settings and Codex's config.toml hold the key in the MCP entry, so they are written owner-only.
+  const secret = tool === "gemini-cli" && mcp;
+  if (hooks) files.updateJson(settingsPath, (settings) => mergeHooks(settings, tool), { secret });
   if (!mcp) return status;
-  if (tool === "gemini-cli") files.updateJson(settingsPath, (settings) => mergeMcpServers(settings, geminiMcp(url, key)));
+  if (tool === "gemini-cli") files.updateJson(settingsPath, (settings) => mergeMcpServers(settings, geminiMcp(url, key)), { secret: true });
   else if (tool === "codex") {
     const path = home(".codex", "config.toml");
-    files.writeText(path, mergeCodexToml(files.readText(path), { url, key }));
+    files.writeText(path, mergeCodexToml(files.readText(path), { url, key }), { secret: true });
   } else if (!onPath("claude")) {
     console.log(`  claude isn't on PATH. To add the MCP server later, run:\n    claude ${claudeMcpCommand(url, "<key from ~/" + CONFIG_DIR + "/config.json>").map((arg) => (/\s/.test(arg) ? `"${arg}"` : arg)).join(" ")}`);
     status.mcp = "not added (claude isn't on PATH; command printed above)";
@@ -333,27 +446,40 @@ async function connectRepo(files, opts, config, url) {
     console.log(`\nRemoved. Commit the change, and delete ${ENV}_KEY from the cloud environment.`);
     return;
   }
-  files.copyHook(join(root, CONFIG_DIR));
-  files.updateJson(settingsPath, (settings) => mergeHooks(settings, "claude-code", { command: repoHookCommand }));
+  if (opts.hooks) {
+    files.copyHook(join(root, CONFIG_DIR));
+    files.updateJson(settingsPath, (settings) => mergeHooks(settings, "claude-code", { command: repoHookCommand }));
+  }
   if (opts.mcp) files.updateJson(mcpPath, (settings) => mergeMcpServers(settings, repoMcp(url)));
 
   const account = opts.account ?? process.env[`${ENV}_ACCOUNT`] ?? "cloud";
   const slot = `claude-code/${account}`;
-  let key = opts.keys["claude-code"] ?? config.keys?.[slot];
-  if (!key && !files.dry) {
+  let key = opts.keys["claude-code"] ?? keyFor(config, slot, url);
+  if (opts.keys["claude-code"]) {
+    config.keys = { ...config.keys, [slot]: { key, url } };
+    saveConfig(files, config);
+  } else if (!key && !files.dry) {
     const [signed] = await signIn(url, [{ tool: "claude-code", account, machine: "cloud", label: `Claude Code · cloud · ${account}` }], opts);
     key = signed.key;
-    config.keys = { ...config.keys, [slot]: key };
+    config.keys = { ...config.keys, [slot]: { key, url } };
     saveConfig(files, config);
   }
   const host = new URL(url).host;
-  console.log(`\nNext:\n  1. Commit ${CONFIG_DIR}/, .claude/settings.json${opts.mcp ? " and .mcp.json" : ""}.`);
-  console.log(`  2. In the cloud environment's settings, set ${ENV}_KEY=${key ?? "<key>"}${account !== "cloud" ? ` and ${ENV}_ACCOUNT=${account}` : ""}${url !== DEFAULT_URL ? ` and ${ENV}_URL=${url}` : ""}.`);
-  console.log(`  3. Allow network access to ${host}.`);
+  const commit = [...(opts.hooks ? [`${CONFIG_DIR}/`, ".claude/settings.json"] : []), ...(opts.mcp ? [".mcp.json"] : [])];
+  console.log(`\nNext:${commit.length ? `\n  1. Commit ${commit.join(", ").replace(/, ([^,]*)$/, " and $1")}.` : ""}`);
+  // The account is always spelled out, so the hook in the cloud reports the account this key was issued for.
+  console.log(`  ${commit.length ? 2 : 1}. In the cloud environment's settings, set ${ENV}_KEY=${key ?? "<key>"} and ${ENV}_ACCOUNT=${account}${url !== DEFAULT_URL ? ` and ${ENV}_URL=${url}` : ""}.`);
+  console.log(`  ${commit.length ? 3 : 2}. Allow network access to ${host}.`);
   console.log(`Local sessions in this repository are unaffected: the hooks run only in the cloud.`);
 }
 
 // ---------- main ----------
+
+/** The saved key for this slot, only if the server at `url` issued it; a key is never sent to another server. */
+function keyFor(config, slot, url) {
+  const saved = savedKey(config, slot);
+  return saved && sameOrigin(url, saved.url) ? saved.key : undefined;
+}
 
 function saveConfig(files, config) {
   const dir = configDir();
@@ -439,6 +565,8 @@ export async function connect(argv) {
   const configPath = join(configDir(), "config.json");
   const config = existsSync(configPath) ? files.readJson(configPath) : {};
   const url = (opts.url || process.env[`${ENV}_URL`] || config.url || DEFAULT_URL).replace(/\/+$/, "");
+  // Keys saved before each one recorded its server were issued by the server then in config.url.
+  for (const [slot, entry] of Object.entries(config.keys ?? {})) if (typeof entry === "string") config.keys[slot] = savedKey(config, slot);
   if (opts.repo) return connectRepo(files, opts, config, url);
 
   const machine = hostname().replace(/\.local$/, "");
@@ -465,18 +593,20 @@ export async function connect(argv) {
       const answer = ask && !opts.account ? (await ask.question(`Account label for ${TOOLS[tool].label} (e.g. personal, work) [${fallback}]: `)).trim() : "";
       const account = (answer || fallback).slice(0, 80);
       config.tools[tool] = { ...config.tools[tool], account };
-      if (opts.keys[tool]) config.keys[`${tool}/${account}`] = opts.keys[tool];
+      if (opts.keys[tool]) config.keys[`${tool}/${account}`] = { key: opts.keys[tool], url };
     }
     const label = (tool) => `${TOOLS[tool].label} · ${machine} · ${config.tools[tool].account}`;
     const slot = (tool) => `${tool}/${config.tools[tool].account}`;
+    const key = (tool) => keyFor(config, slot(tool), url);
 
-    const unsigned = tools.filter((tool) => !config.keys[slot(tool)]);
+    // A key saved for another server is left for that server; this one signs in afresh.
+    const unsigned = tools.filter((tool) => !key(tool));
     const fresh = new Set();
     if (unsigned.length && files.dry) console.log(`Would sign in for: ${unsigned.map(label).join("; ")}`);
     else if (unsigned.length) {
       const signed = await signIn(url, unsigned.map((tool) => ({ tool, account: config.tools[tool].account, machine, label: label(tool) })), opts);
       for (const item of signed) {
-        config.keys[slot(item.tool)] = item.key;
+        config.keys[slot(item.tool)] = { key: item.key, url };
         if (item.workspace) config.workspace = item.workspace;
         fresh.add(item.tool);
       }
@@ -488,20 +618,19 @@ export async function connect(argv) {
     const results = {};
     for (const tool of tools) {
       console.log(`\n${label(tool)}`);
-      results[tool] = installTool(files, tool, { url, key: config.keys[slot(tool)] ?? "<key>", hooks: opts.hooks, mcp: opts.mcp });
+      results[tool] = installTool(files, tool, { url, key: key(tool) ?? "<key>", hooks: opts.hooks, mcp: opts.mcp });
     }
 
-    const projects = opts.projects ? await addProjects(files, opts, url, config.keys[slot(tools[0])], ask) : "skipped";
+    const projects = opts.projects ? await addProjects(files, opts, url, key(tools[0]), ask) : "skipped";
     if (files.dry) return console.log("\nDry run: nothing was written or sent.");
 
     console.log(`\nTest report`);
     for (const tool of tools) {
-      const key = config.keys[slot(tool)];
       const body = { session_key: `${NAME}-connect-${machine}-${tool}`.slice(0, 200), tool, account: config.tools[tool].account, machine, surface: "local", summary: `Connected with ${NAME} connect.` };
       let session;
       try {
-        const answer = await sendReport(url, key, { ...body, event: "start" }, 10_000);
-        await sendReport(url, key, { ...body, event: "end" }, 10_000);
+        const answer = await sendReport(url, key(tool), { ...body, event: "start" }, 10_000);
+        await sendReport(url, key(tool), { ...body, event: "end" }, 10_000);
         session = `reached ${PRODUCT}${answer?.session?.id ? ` (session ${answer.session.id})` : ""}`;
       } catch (error) {
         session = `FAILED: ${error.message}`;

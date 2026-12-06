@@ -14,7 +14,7 @@ export async function fakeService() {
     const auth = req.headers.authorization ?? "";
     if (req.url === "/api/v1/device/start") {
       state.starts.push(body);
-      return send(200, { device_code: `dc-${body.tool}`, user_code: `CODE-${state.starts.length}`, verify_url: `http://example.test/verify?code=${state.starts.length}`, interval: 0.02, expires_in: 5 });
+      return send(200, { device_code: `dc-${body.tool}`, user_code: `CODE-${state.starts.length}`, verify_url: `http://${req.headers.host}/verify?code=${state.starts.length}`, interval: 0.02, expires_in: 5 });
     }
     if (req.url === "/api/v1/device/poll") {
       state.polls++;

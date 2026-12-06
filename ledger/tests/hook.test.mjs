@@ -51,6 +51,14 @@ test("the environment wins over the config file, and keys are per tool and accou
   assert.equal(settings("gemini-cli", { env: {}, config }).key, undefined);
 });
 
+test("a saved key goes only to the server that issued it, and cloud sessions default to the cloud account", () => {
+  const config = { url: "https://new.test", tools: { codex: { account: "work" } }, keys: { "codex/work": { key: "lk_w", url: "https://old.test" }, "claude-code/cloud": { key: "lk_c", url: "https://new.test" } } };
+  assert.deepEqual(settings("codex", { env: {}, config }), { url: "https://old.test", key: "lk_w", account: "work" });
+  assert.equal(settings("codex", { env: { LEDGER_URL: "https://other.test" }, config }).key, undefined);
+  assert.deepEqual(settings("claude-code", { env: { CLAUDE_CODE_REMOTE: "true" }, config }), { url: "https://new.test", key: "lk_c", account: "cloud" });
+  assert.equal(settings("claude-code", { env: {}, config }).account, "personal");
+});
+
 test("the hook exits at once with no output, and a detached copy sends a clean report", async () => {
   const service = await fakeService();
   const home = mkdtempSync(join(tmpdir(), "ledger-hook-"));

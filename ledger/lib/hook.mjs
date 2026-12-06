@@ -130,14 +130,37 @@ function readJsonFile(path) {
   }
 }
 
-/** Where to report, with which key, for which account. The environment wins over the config file. */
+const origin = (url) => {
+  try {
+    return new URL(url).origin;
+  } catch {
+    return null;
+  }
+};
+
+/** True when `url` is on the same origin (scheme, host and port) as `server`. */
+export const sameOrigin = (url, server) => Boolean(origin(url)) && origin(url) === origin(server);
+
+/**
+ * A saved key as { key, url }: the key and the server that issued it. Keys saved before the server was recorded are
+ * plain strings and count as issued by the config's own url.
+ */
+export function savedKey(config, slot) {
+  const entry = config?.keys?.[slot];
+  if (typeof entry === "string") return { key: entry, url: config.url ?? DEFAULT_URL };
+  return entry && typeof entry.key === "string" && typeof entry.url === "string" ? entry : null;
+}
+
+/**
+ * Where to report, with which key, for which account. The environment wins over the config file. A saved key goes
+ * only to the server that issued it; in a cloud session the account defaults to "cloud", as connect --repo signs in.
+ */
 export function settings(tool, { env = process.env, config = readJsonFile(join(DIR, "config.json")) } = {}) {
-  const account = env[`${ENV}_ACCOUNT`] || config.tools?.[tool]?.account || "personal";
-  return {
-    url: (env[`${ENV}_URL`] || config.url || DEFAULT_URL).replace(/\/+$/, ""),
-    key: env[`${ENV}_KEY`] || config.keys?.[`${tool}/${account}`],
-    account,
-  };
+  const account = env[`${ENV}_ACCOUNT`] || config.tools?.[tool]?.account || (env.CLAUDE_CODE_REMOTE === "true" ? "cloud" : "personal");
+  const saved = savedKey(config, `${tool}/${account}`);
+  const url = (env[`${ENV}_URL`] || saved?.url || config.url || DEFAULT_URL).replace(/\/+$/, "");
+  const key = env[`${ENV}_KEY`] || (saved && sameOrigin(url, saved.url) ? saved.key : undefined);
+  return { url, key, account };
 }
 
 /** The same session reported twice would be noise: the plugin's copy steps aside when connect's hooks are installed. */

@@ -57,7 +57,7 @@ A Claude Code cloud session starts from a fresh copy of your repository, so the 
 npx @atlasscope/ledger connect --repo path/to/your/repo
 ```
 
-This adds `.ledger/hook.mjs`, project hooks in `.claude/settings.json` that run only in the cloud, and a `ledger` entry in `.mcp.json` that reads its key from the environment. It signs you in for a cloud key and prints it. Commit the files, then in the cloud environment's settings set `LEDGER_KEY` to that key and allow network access to `ledger.atlasscope.dev`. `--repo <folder> --uninstall` takes it out again.
+This adds `.ledger/hook.mjs`, project hooks in `.claude/settings.json` that run only in the cloud, and a `ledger` entry in `.mcp.json` that reads its key from the environment. It signs you in for a cloud key and prints it. Commit the files, then in the cloud environment's settings set `LEDGER_KEY` to that key and `LEDGER_ACCOUNT` to the account it prints (`cloud` unless you pass `--account`), and allow network access to `ledger.atlasscope.dev`. `--repo <folder> --uninstall` takes it out again.
 
 ## What the hooks do and don't do
 

@@ -1,7 +1,10 @@
 // The settings merges: idempotent, keep everything that isn't ours, and remove only ours.
 import assert from "node:assert/strict";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
-import { mergeCodexToml, mergeHooks, mergeMcpServers, geminiMcp, parseArgs, pluginEnabled, repoHookCommand } from "../lib/connect.mjs";
+import { mergeCodexToml, mergeHooks, mergeMcpServers, geminiMcp, parseArgs, pluginEnabled, repoHookCommand, tomlHeader, verifyUrl, writeBackup } from "../lib/connect.mjs";
 
 const theirs = { type: "command", command: "say done" };
 const existing = { model: "opus", hooks: { Stop: [{ hooks: [theirs] }], PreToolUse: [{ matcher: "Bash", hooks: [theirs] }] } };
@@ -54,6 +57,44 @@ test("Codex config.toml keeps other tables and replaces ours", () => {
   assert.doesNotMatch(again, /lk_1/);
   assert.equal(mergeCodexToml(again, { remove: true }), start);
   assert.equal(mergeCodexToml(mergeCodexToml("", { url: "u", key: "k" }), { remove: true }), "");
+});
+
+test("Codex tables are matched by their decoded key, however they are spelled", () => {
+  assert.deepEqual(tomlHeader(`[ mcp_servers . "ledger" ] # ours`), ["mcp_servers", "ledger"]);
+  assert.deepEqual(tomlHeader(`[mcp_servers.'ledger'.env]`), ["mcp_servers", "ledger", "env"]);
+  assert.deepEqual(tomlHeader(`[[a."b\\u0063"]]`), ["a", "bc"]);
+  for (const line of ["url = \"x\"", "[1, 2],", "[mcp_servers.ledger", '[a."b]']) assert.equal(tomlHeader(line), null, line);
+  for (const spelled of ['[mcp_servers."ledger"]', "[ mcp_servers.'ledger' ]", '[mcp_servers . ledger]']) {
+    const start = `model = "gpt-5"\n\n${spelled}\nurl = "old"\n\n[mcp_servers."ledger".env]\nA = "1"\n\n[mcp_servers."ledgerish"]\nurl = "x"\n`;
+    const merged = mergeCodexToml(start, { url: "https://l.test", key: "lk_1" });
+    assert.doesNotMatch(merged, /url = "old"|A = "1"/, spelled);
+    assert.match(merged, /\[mcp_servers\."ledgerish"\]/);
+    assert.equal(merged.match(/^\[mcp_servers\.ledger\]$/gm).length, 1);
+  }
+});
+
+test("only a plain http(s) sign-in link on the server's own origin is shown or opened", () => {
+  const server = "https://l.test";
+  assert.equal(verifyUrl("https://l.test/verify?code=AB-12&x=1", server), "https://l.test/verify?code=AB-12&x=1");
+  for (const bad of ["https://evil.test/verify", "http://l.test/verify", "https://l.test:8443/verify", "https://u:p@l.test/verify", "javascript:alert(1)", "file:///etc/passwd", "not a url", null]) {
+    assert.equal(verifyUrl(bad, server), null, String(bad));
+  }
+});
+
+test("backups never overwrite an earlier one, and are owner-only", () => {
+  const dir = mkdtempSync(join(tmpdir(), "ledger-backup-"));
+  try {
+    const path = join(dir, "settings.json");
+    const first = writeBackup(path, "original", "20260101T000000");
+    const second = writeBackup(path, "later", "20260101T000000");
+    assert.notEqual(first, second);
+    assert.equal(readFileSync(first, "utf8"), "original");
+    assert.equal(readFileSync(second, "utf8"), "later");
+    assert.equal(readdirSync(dir).length, 2);
+    if (process.platform !== "win32") for (const file of [first, second]) assert.equal(statSync(file).mode & 0o777, 0o600);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("the plugin is recognised by its id in enabledPlugins", () => {

@@ -58,7 +58,8 @@ test("first run signs in, installs everything with backups, adds projects and te
 
   const config = JSON.parse(read(".ledger/config.json"));
   assert.equal(statSync(join(home, ".ledger/config.json")).mode & 0o777, 0o600);
-  assert.deepEqual(config.keys, { "claude-code/personal": "lk_dc-claude-code", "codex/personal": "lk_given", "gemini-cli/personal": "lk_dc-gemini-cli" });
+  const issued = (key) => ({ key, url: service.url });
+  assert.deepEqual(config.keys, { "claude-code/personal": issued("lk_dc-claude-code"), "codex/personal": issued("lk_given"), "gemini-cli/personal": issued("lk_dc-gemini-cli") });
   assert.ok(existsSync(join(home, ".ledger/hook.mjs")) && existsSync(join(home, ".ledger/constants.mjs")));
 
   const claude = JSON.parse(read(".claude/settings.json"));
@@ -73,6 +74,10 @@ test("first run signs in, installs everything with backups, adds projects and te
   assert.equal(backups(".claude").length, 1);
   assert.equal(readFileSync(join(home, ".claude", backups(".claude")[0]), "utf8"), claudeBefore);
   assert.equal(backups(".gemini").length, 1);
+  // Files that now hold a key, and their backups, are owner-only.
+  for (const file of [".codex/config.toml", ".gemini/settings.json", `.gemini/${backups(".gemini")[0]}`, `.codex/${backups(".codex").find((name) => name.startsWith("config.toml"))}`]) {
+    assert.equal(statSync(join(home, file)).mode & 0o777, 0o600, file);
+  }
 
   assert.deepEqual(service.state.projects.slice(1).map(({ name, repos }) => [name, repos]), [["app", ["github.com/me/app"]]], "acme/old is already a project; the token in the remote never leaves");
   assert.equal(service.state.sessions.length, 6);
@@ -128,7 +133,7 @@ test("--repo sets up cloud sessions in one repository, idempotently, and --unins
   writeFileSync(join(repo, ".mcp.json"), json({ mcpServers: { db: { command: "db" } } }));
   const out = await run("connect", "--repo", repo, "--no-browser", "--url", service.url);
   assert.equal(service.state.starts.at(-1).machine, "cloud");
-  assert.match(out, /LEDGER_KEY=lk_dc-claude-code/);
+  assert.match(out, /LEDGER_KEY=lk_dc-claude-code and LEDGER_ACCOUNT=cloud/);
   const settings = JSON.parse(readFileSync(join(repo, ".claude/settings.json"), "utf8"));
   assert.equal(settings.hooks.SessionStart[0].hooks[0].command, 'node "$CLAUDE_PROJECT_DIR/.ledger/hook.mjs" claude-code start --cloud-only');
   const mcp = JSON.parse(readFileSync(join(repo, ".mcp.json"), "utf8"));
@@ -141,8 +146,30 @@ test("--repo sets up cloud sessions in one repository, idempotently, and --unins
   assert.equal(service.state.starts.length, starts, "the saved cloud key is reused");
   assert.equal(readFileSync(join(repo, ".claude/settings.json"), "utf8") + readFileSync(join(repo, ".mcp.json"), "utf8"), snapshot);
 
+  // --no-hooks leaves the hook out of the repository.
+  const other = join(home, "code/old");
+  const bare = await run("connect", "--repo", other, "--no-hooks", "--no-browser", "--url", service.url);
+  assert.ok(!existsSync(join(other, ".ledger")) && !existsSync(join(other, ".claude")));
+  assert.ok(existsSync(join(other, ".mcp.json")));
+  assert.match(bare, /Commit \.mcp\.json\./);
+
   await run("connect", "--repo", repo, "--uninstall");
   assert.deepEqual(JSON.parse(readFileSync(join(repo, ".mcp.json"), "utf8")), { mcpServers: { db: { command: "db" } } });
   assert.deepEqual(JSON.parse(readFileSync(join(repo, ".claude/settings.json"), "utf8")), {});
   assert.ok(!existsSync(join(repo, ".ledger")));
+});
+
+test("a saved key never goes to another server: --url elsewhere signs in afresh", async () => {
+  const elsewhere = await fakeService();
+  try {
+    await run("connect", "--yes", "--no-browser", "--no-projects", "--tools", "codex", "--url", elsewhere.url);
+    assert.deepEqual(elsewhere.state.starts.map((start) => start.tool), ["codex"]);
+    assert.deepEqual(new Set(elsewhere.state.sessions.map(({ auth }) => auth)), new Set(["Bearer lk_dc-codex"]));
+    const config = JSON.parse(read(".ledger/config.json"));
+    assert.deepEqual(config.keys["codex/personal"], { key: "lk_dc-codex", url: elsewhere.url });
+    assert.deepEqual(config.keys["gemini-cli/personal"], { key: "lk_dc-gemini-cli", url: service.url }, "other keys keep their own server");
+    assert.doesNotMatch(read(".codex/config.toml"), /lk_given/);
+  } finally {
+    await elsewhere.close();
+  }
 });
