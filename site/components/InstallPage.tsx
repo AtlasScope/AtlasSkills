@@ -68,7 +68,7 @@ const CopyHint = () => (
     <span className="inst__touch"> Touch and hold it, then choose Copy.</span>
   </>
 );
-const tested = (a: Agent) => a.tested ? `${a.testedScope ?? "Tested"} with ${a.tested}.` : `Not tested with ${a.label} since Agent Kit became one plugin.`;
+const tested = (a: Agent) => a.tested ? `${a.testedScope ?? "Tested"} with ${a.tested}.` : `Not tested with ${a.label} since AtlasSkills became one plugin.`;
 const selectText = (el: Element | null) => {
   if (!el) return;
   try { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s?.removeAllRanges(); s?.addRange(r); } catch {}
@@ -186,7 +186,7 @@ export function InstallPage({ places, groupLines, account, children }: { places:
       <script type={typeof window === "undefined" ? undefined : "text/plain"} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: AGENT_SCRIPT + OS_SCRIPT }} />
       <div className="inst__in">
         <div className="inst__main">
-          <h1 ref={h1} tabIndex={-1} className="sr">Install Agent Kit</h1>
+          <h1 ref={h1} tabIndex={-1} className="sr">Install AtlasSkills</h1>
           {/* The chip that flashes after a copy, in the space above everything; the status line says it to screen
               readers. The first flash can start before scripts (data-got); later copies replay it. */}
           <div className="inst__flash"><span className="inst__chip" key={`c${Math.max(trace, 1)}`} data-on={trace > 0 || undefined} aria-hidden="true"><Check />Copied</span></div>

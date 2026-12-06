@@ -16,7 +16,7 @@ const handler = createMcpHandler(
   (server) => {
     server.registerTool("find", {
       title: "Find prompts and skills",
-      description: `Search Agent Kit's ${counts.prompts} prompts and ${counts.skills} skills with a task in plain words (for example "my API is slow" or "review typography"). Returns the best matches with links; fetch one with get_prompt or get_skill.`,
+      description: `Search AtlasSkills' ${counts.prompts} prompts and ${counts.skills} skills with a task in plain words (for example "my API is slow" or "review typography"). Returns the best matches with links; fetch one with get_prompt or get_skill.`,
       inputSchema: z.object({
         query: z.string().min(1).max(200),
         kind: z.enum(["prompt", "skill", "any"]).optional(),
@@ -66,7 +66,7 @@ const handler = createMcpHandler(
 
     server.registerTool("fix", {
       title: "Start from a symptom",
-      description: "List the problems Agent Kit has starting points for (\"tests are green but production keeps breaking\"), or, given one, the prompts to try first.",
+      description: "List the problems AtlasSkills has starting points for (\"tests are green but production keeps breaking\"), or, given one, the prompts to try first.",
       inputSchema: z.object({ problem: z.string().max(120).optional() }),
       annotations: READ,
     }, async ({ problem }) => {
@@ -78,7 +78,7 @@ const handler = createMcpHandler(
     // Recipes: added after the tools above, which are unchanged. Same ids and slugs as the website.
     server.registerTool("find_recipes", {
       title: "Find recipes",
-      description: `Search or list Agent Kit's recipes: a bigger job as prompts and commands in order ("a bug you can't explain", "before you ship a change"). Without a query, lists every recipe. Fetch one with get_recipe.`,
+      description: `Search or list AtlasSkills' recipes: a bigger job as prompts and commands in order ("a bug you can't explain", "before you ship a change"). Without a query, lists every recipe. Fetch one with get_recipe.`,
       inputSchema: z.object({
         query: z.string().max(200).optional(),
         limit: z.number().int().min(1).max(50).optional(),
@@ -102,8 +102,8 @@ const handler = createMcpHandler(
     });
   },
   {
-    serverInfo: { name: "agent-kit", version: "1.0.0" },
-    instructions: `Read-only access to the Agent Kit library (${SITE.url}). Use find first, then get_prompt or get_skill. Nothing here runs code or changes anything.`,
+    serverInfo: { name: "atlasskills", version: "1.0.0" },
+    instructions: `Read-only access to the AtlasSkills library (${SITE.url}). Use find first, then get_prompt or get_skill. Nothing here runs code or changes anything.`,
   },
 );
 

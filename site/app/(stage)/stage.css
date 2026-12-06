@@ -65,7 +65,7 @@
 @media (hover: hover) and (pointer: fine) { .hero__foot a:hover, .hero__foot button.dnt:hover { color: #fff; } .hero__new a:hover svg { transform: translateX(2px); } }
 @media (pointer: coarse) { .hero__foot { gap: 0 8px; } .hero__foot a, .hero__foot .dnt { min-height: var(--tap); padding-inline: 6px; } }
 
-/* ---- Install Agent Kit: the signature object. ----
+/* ---- Install AtlasSkills: the signature object. ----
    A neon tile over the planet: 84px tall, soft corners, cyan type. Its edge is a thin ring of green, white and blue
    light that turns slowly and swells and fades, and an aurora of green, cyan and violet light drifts inside it
    behind the words.

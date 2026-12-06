@@ -135,7 +135,7 @@ const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "agent-kit-db-"));
 test("a run result becomes a valid database-snapshot bundle with its digest and method", () => {
   const dir = tmp();
   try {
-    const result = { tool: "agent-kit database run.mjs", ran: { database: "app", role: "reader", server: "18.6", at: "2026-11-25T07:00:00.000000Z", read_only: "on", time_zone: "UTC", row_security: "on" }, limits: { statementTimeoutMs: 15000, lockTimeoutMs: 2000, rowCap: 500 }, script_sha256: "a".repeat(64), queries: [{ name: "tags", builder: "fanout", sql: "SELECT 1" }], results: { tags: { rows: [{ left_rows: 8, inner_join_rows: 8 }], truncated: false } } };
+    const result = { tool: "atlasskills database run.mjs", ran: { database: "app", role: "reader", server: "18.6", at: "2026-11-25T07:00:00.000000Z", read_only: "on", time_zone: "UTC", row_security: "on" }, limits: { statementTimeoutMs: 15000, lockTimeoutMs: 2000, rowCap: 500 }, script_sha256: "a".repeat(64), queries: [{ name: "tags", builder: "fanout", sql: "SELECT 1" }], results: { tags: { rows: [{ left_rows: 8, inner_join_rows: 8 }], truncated: false } } };
     fs.writeFileSync(path.join(dir, "snapshot.json"), JSON.stringify(result));
     const draft = {
       id: "demo", title: "Demo", project: { repository: "example/app", revision: "working-tree" }, producer: { capability: "database" },

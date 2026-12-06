@@ -4,7 +4,7 @@ description: Use only when the user explicitly invokes /database or $database. O
 disable-model-invocation: true
 metadata:
   short-description: Pick and run the right database investigation
-  author: AtlasScope/agent-kit
+  author: AtlasScope/atlasskills
 ---
 
 # Database
@@ -85,4 +85,4 @@ A short answer with no next step stays in the chat. When the result has next ste
 - Rebuilds, replays, pgTAP runs and migration tests go on a separate database the user names. If none exists, say so and stop at the plan.
 - Redact credentials and personal data from what you report. Use the least-privileged connection available; never print a connection string or put one on a command line.
 - On Supabase, check the current official guidance before acting: RLS on exposed schemas, `SECURITY DEFINER` functions and views (a view without `security_invoker` reads with its owner's rights, so the caller's row security does not apply), and differences between production, branches and local. If the `supabase` or `postgres-best-practices` skill is installed, follow its own instructions rather than quoting it from memory.
-- The tools in `references/prompts.md` are optional and Agent Kit installs none of them: check one is installed before relying on it, and run it only if the user agreed.
+- The tools in `references/prompts.md` are optional and AtlasSkills installs none of them: check one is installed before relying on it, and run it only if the user agreed.

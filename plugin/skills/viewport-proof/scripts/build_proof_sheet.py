@@ -31,7 +31,7 @@ class ProofError(ValueError):
     pass
 
 
-# The AtlasScope header every Agent Kit page carries (assets/atlasscope-header.html, kept in step with Keen's).
+# The AtlasScope header every AtlasSkills page carries (assets/atlasscope-header.html, kept in step with Keen's).
 HEADER = re.sub(r"^<!--.*?-->\n", "", (Path(__file__).resolve().parent.parent / "assets" / "atlasscope-header.html").read_text(encoding="utf-8"), flags=re.S).replace("{{TOOL}}", "Viewport Proof")
 
 

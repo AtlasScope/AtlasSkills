@@ -17,7 +17,7 @@ const deps = {
 const detail = (p) => recipeDetailMd(p, {
   promptMd: (x) => `# ${x.t}\n\nbody`, copyText: (x) => x.payload, copyLabel: (x) => (x.split ? "Copy step 1" : "Copy recipe"),
   getPrompt: (s) => data.prompts.find((x) => x.slug === s), getSkill: (n) => data.skills.find((s) => s.name === n), skillLead,
-  skillInstall: (n) => `npx skills add AtlasScope/agent-kit --skill ${n}`, siteUrl: URL_,
+  skillInstall: (n) => `npx skills add AtlasScope/atlasskills --skill ${n}`, siteUrl: URL_,
 });
 
 test("with no query every listed recipe comes back, with the ids the library uses", () => {
@@ -76,7 +76,7 @@ test("a prompt that is not a recipe is not one", () => {
 });
 
 // find's results, captured from the running server before recipes were added. Recipes only filter this
-// ranking, so these move only with a deliberate ranking change or when entries leave the library (every entry for something Agent Kit
+// ranking, so these move only with a deliberate ranking change or when entries leave the library (every entry for something AtlasSkills
 // does not ship did): since each entry's line became searchable,
 // a step chain that names slow APIs is fifth for "my API is slow".
 // /traction checks landing pages, so it joined the "landing page" results when it was added.

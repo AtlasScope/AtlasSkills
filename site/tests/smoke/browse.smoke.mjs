@@ -68,7 +68,7 @@ for (const size of SIZES) {
     await page.getByRole("button", { name: "clear the filter" }).click();
     assert.equal(await rows.count(), data.skills.length, "the empty state clears back to every skill");
 
-    for (const name of [/^Borrowed/, /^Filters/, "By author", "By kit"]) assert.equal(await page.getByRole("button", { name }).count(), 0, `no ${name} switch: every skill is Agent Kit's, in one plugin`);
+    for (const name of [/^Borrowed/, /^Filters/, "By author", "By kit"]) assert.equal(await page.getByRole("button", { name }).count(), 0, `no ${name} switch: every skill is AtlasSkills', in one plugin`);
 
     assert.ok((await sideScroll(page)) <= 1, "/skills scrolls sideways");
     assert.deepEqual(errors, []);

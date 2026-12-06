@@ -11,7 +11,7 @@ const lc = (...xs: unknown[]) => xs.flat(2).filter(Boolean).join(" ").toLowerCas
 
 // The site's main pages. `aka` holds the other words people type for them.
 const PAGES: { ref: string; title: string; href: string; summary: string; aka: string }[] = [
-  { ref: "install", title: "Install Agent Kit", href: "/install", summary: "One message to paste into any agent, or the commands for each agent by hand.", aka: "setup add plugin marketplace npx get started download" },
+  { ref: "install", title: "Install AtlasSkills", href: "/install", summary: "One message to paste into any agent, or the commands for each agent by hand.", aka: "setup add plugin marketplace npx get started download" },
   { ref: "start", title: "Start", href: "/start", summary: "A step-by-step first project with a coding agent, from nothing to a working app.", aka: "beginner tutorial guide new first time onboarding" },
   { ref: "prompts", title: "Prompts", href: "/prompts", summary: "The prompt library: commands, investigations, recipes and ways of working.", aka: "library browse all" },
   { ref: "skills", title: "Skills", href: "/skills", summary: "Every command in the plugin, grouped by what it is for.", aka: "library browse all commands plugin kits" },
@@ -19,7 +19,7 @@ const PAGES: { ref: string; title: string; href: string; summary: string; aka: s
   // Saved lists live on the account page, which exists only when sign-in is configured (see the filter below).
   { ref: "collections", title: "Collections", href: "/account", summary: "Prompts and skills you saved, in your own lists.", aka: "saved starred favorites bookmarks account" },
   { ref: "mcp-setup", title: "Use the library from your agent", href: "/mcp-setup", summary: "Connect the MCP server so your agent can search and fetch prompts itself.", aka: "mcp server connect" },
-  { ref: "about", title: "About", href: "/about", summary: "Who makes Agent Kit and how it is licensed.", aka: "credits authors license atlasscope" },
+  { ref: "about", title: "About", href: "/about", summary: "Who makes AtlasSkills and how it is licensed.", aka: "credits authors license atlasscope" },
 ];
 
 // Pages, then fixes, then prompts and skills: on a tie the earlier entry wins, so a query that is

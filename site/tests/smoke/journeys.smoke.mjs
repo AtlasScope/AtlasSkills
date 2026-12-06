@@ -54,7 +54,7 @@ for (const size of SIZES) {
     // The homepage is one screen. Install copies one message for any agent on the click and opens /install, which
     // flashes Copied and offers to open an agent. The message itself is never shown. It is the same on a phone and a computer.
     assert.ok(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight) <= 1, "the homepage does not scroll");
-    await page.locator(".launch__go", { hasText: "Install Agent Kit" }).click();
+    await page.locator(".launch__go", { hasText: "Install AtlasSkills" }).click();
     await page.waitForURL(/\/install$/);
     await page.locator(".inst__note", { hasText: "Message copied" }).waitFor();
     assert.equal(await clipboard(page), INSTALL_MESSAGE, "Install copies the message to paste into an agent");
@@ -72,8 +72,8 @@ for (const size of SIZES) {
       assert.equal(await clipboard(page), agent.steps.join("\n"), `${agent.label} tab copies every step`);
     }
     // Explore opens a drawer that goes straight to each part of the site.
-    await page.getByRole("button", { name: "Explore Agent Kit" }).click();
-    await page.getByRole("dialog", { name: "Explore Agent Kit" }).getByRole("link", { name: /^Prompts/ }).click();
+    await page.getByRole("button", { name: "Explore AtlasSkills" }).click();
+    await page.getByRole("dialog", { name: "Explore AtlasSkills" }).getByRole("link", { name: /^Prompts/ }).click();
     await page.waitForURL(/\/prompts$/);
     assert.deepEqual(errors, []);
     await ctx.close();
@@ -243,10 +243,10 @@ for (const size of SIZES) {
     await noSideScroll(page, path);
     const copy = page.locator("#install .ip-copy");
     await copy.click();
-    assert.equal(await clipboard(page), `claude plugin marketplace add AtlasScope/agent-kit\nclaude plugin install ${data.plugin.name}@agent-kit`);
+    assert.equal(await clipboard(page), `claude plugin marketplace add AtlasScope/atlasskills\nclaude plugin install ${data.plugin.name}@atlasscope`);
     await page.locator("#install").getByRole("tab").nth(1).click();
     await copy.click();
-    assert.equal(await clipboard(page), `npx skills add AtlasScope/agent-kit --skill ${s.name}`);
+    assert.equal(await clipboard(page), `npx skills add AtlasScope/atlasskills --skill ${s.name}`);
     assert.deepEqual(errors, []);
     await ctx.close();
   });

@@ -2,7 +2,7 @@
 
 ## Report a problem privately
 
-Use the **Report a vulnerability** button on this repository's [Security tab](https://github.com/AtlasScope/agent-kit/security). Please don't open a public issue for a security problem.
+Use the **Report a vulnerability** button on this repository's [Security tab](https://github.com/AtlasScope/atlasskills/security). Please don't open a public issue for a security problem.
 
 Examples of what to report:
 
@@ -14,4 +14,4 @@ Examples of what to report:
 
 A skill is written instructions. It runs with whatever permissions you've already given your coding agent: if your agent can edit files or run commands, a skill can ask it to. Every command waits to be typed, the plugin ships no hooks, and the database prompts default to read-only, but your agent's permission settings are what actually enforce that. Review what an agent proposes before approving changes to production systems.
 
-Every skill Agent Kit ships was written for it. None is copied from another author's repository, and none updates on its own.
+Every skill AtlasSkills ships was written for it. None is copied from another author's repository, and none updates on its own.

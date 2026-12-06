@@ -58,12 +58,12 @@ export function InstallPaths({ account, places, nudge }: { account: boolean; pla
           <Link className="inst__row inst__row--in" href="/account"><Star />Your collections</Link>
         </>
       )}
-      <button type="button" className="inst__row inst__explore" aria-haspopup="dialog" onClick={() => drawer.current?.showModal()}><Compass />Explore Agent Kit</button>
+      <button type="button" className="inst__row inst__explore" aria-haspopup="dialog" onClick={() => drawer.current?.showModal()}><Compass />Explore AtlasSkills</button>
 
       <dialog ref={drawer} className="inst__drawer" aria-labelledby="drawer-h" onClick={backdrop} onCancel={cancel}>
         <div className="inst__drawerin">
           <div className="inst__drawerhead">
-            <h2 id="drawer-h" tabIndex={-1} autoFocus>Explore Agent Kit</h2>
+            <h2 id="drawer-h" tabIndex={-1} autoFocus>Explore AtlasSkills</h2>
             <button type="button" className="iconbtn" onClick={close} aria-label="Close"><Close /></button>
           </div>
           <button type="button" className="inst__dsearch" onClick={search}>

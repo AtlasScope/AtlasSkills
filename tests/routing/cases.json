@@ -1,7 +1,7 @@
 {
  "version": 3,
  "updated": "2026-12-05",
- "note": "Routing cases for /keen, /engineer, /database and /experience. Every route is a command or prompt Agent Kit ships. See README.md for fields and how to run them.",
+ "note": "Routing cases for /keen, /engineer, /database and /experience. Every route is a command or prompt AtlasSkills ships. See README.md for fields and how to run them.",
  "cases": [
   {"id": "DS01", "set": "stable", "router": "/keen", "kind": "clear", "request": "/keen this pricing page kind of stinks, tell me why", "expect": ["/keen critique", "recipe:This page kind of stinks"], "context": "A built page and a running app or its code.", "disallowed": ["/keen polish", "/keen create"]},
   {"id": "DS02", "set": "stable", "router": "/keen", "kind": "clear", "request": "/keen build a landing page for my reading list app", "expect": ["/keen create", "/keen init", "recipe:New landing page"], "context": "Who the page is for. With no PRODUCT.md, /keen init comes first.", "disallowed": ["/keen critique", "/harsh-review"]},

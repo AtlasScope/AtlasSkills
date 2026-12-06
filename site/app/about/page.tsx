@@ -5,8 +5,8 @@ import { counts } from "@/lib/content";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "About Agent Kit",
-  description: "Who makes Agent Kit, what it is, how to contribute, and the words the site uses.",
+  title: "About AtlasSkills",
+  description: "Who makes AtlasSkills, what it is, how to contribute, and the words the site uses.",
   alternates: { canonical: "/about" },
 };
 
@@ -14,8 +14,8 @@ export default function About() {
   return (
     <DocPage
       path="/about"
-      title="About Agent Kit"
-      lead={<>Agent Kit is a free, open library of skills and prompts for AI coding agents. It is made by AtlasScope, and it is AtlasScope’s first product.</>}
+      title="About AtlasSkills"
+      lead={<>AtlasSkills is a free, open library of skills and prompts for AI coding agents. It is made by AtlasScope, and it is AtlasScope’s first product.</>}
       sections={[
         {
           id: "what", title: "What it is",
@@ -27,8 +27,8 @@ export default function About() {
         {
           id: "who", title: "Who makes it",
           body: <>
-            <p>AtlasScope makes tools for working with AI coding agents. It writes Agent Kit’s own skills, the routers that pick a skill from a plain request, the prompt library and this site.</p>
-            <p>All {counts.skills} skills were written for Agent Kit and are MIT licensed. It used to ship skills by other authors as well; <a href={`${SITE.repo}/blob/main/CREDITS.md`}>the credits</a> name them and link to their work.</p>
+            <p>AtlasScope makes tools for working with AI coding agents. It writes AtlasSkills’ own skills, the routers that pick a skill from a plain request, the prompt library and this site.</p>
+            <p>All {counts.skills} skills were written for AtlasSkills and are MIT licensed. It used to ship skills by other authors as well; <a href={`${SITE.repo}/blob/main/CREDITS.md`}>the credits</a> name them and link to their work.</p>
           </>,
         },
         {
@@ -44,7 +44,7 @@ export default function About() {
             <dl className="doc__terms">
               <dt>Prompt</dt><dd>A single piece of text you paste into an agent, with notes on why it exists, what it returns and when to skip it.</dd>
               <dt>Skill</dt><dd>A folder with a SKILL.md that an agent loads to do one kind of job.</dd>
-              <dt>Plugin</dt><dd>What you install. Agent Kit is one plugin that holds every skill; each runs when you type its command.</dd>
+              <dt>Plugin</dt><dd>What you install. AtlasSkills is one plugin that holds every skill; each runs when you type its command.</dd>
               <dt>Collection</dt><dd>A named list of prompts and skills saved by one person, private unless they share it.</dd>
             </dl>
           ),

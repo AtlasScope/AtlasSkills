@@ -43,8 +43,8 @@ Then restart any agent sessions you have open. Codex runs new hooks only after y
 If you use Claude Code, you can install Ledger as a plugin instead of running anything:
 
 ```sh
-claude plugin marketplace add AtlasScope/agent-kit
-claude plugin install ledger@agent-kit
+claude plugin marketplace add AtlasScope/atlasskills
+claude plugin install ledger@atlasscope
 ```
 
 The plugin adds the same session hooks, the Ledger MCP server (Claude Code asks you to sign in the first time; type `/mcp` if it doesn't) and a short skill that teaches the agent the habit: check what's next, claim a task before starting, update at milestones, finish with what was verified, and capture ideas instead of chasing them. The hooks report sessions once a key exists, so also run `npx @atlasscope/ledger connect --tools claude-code` once. When the plugin is enabled, `connect` leaves the hooks and MCP server to the plugin, so nothing is reported twice.

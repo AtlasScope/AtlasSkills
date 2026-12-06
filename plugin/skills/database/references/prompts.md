@@ -378,7 +378,7 @@ These live in the /engineer catalog. Use them when the routing table names them.
 
 ## Tools
 
-Install steps last checked 2026-11-07. Check the linked page before telling the user a command is current. None of these is installed by Agent Kit.
+Install steps last checked 2026-11-07. Check the linked page before telling the user a command is current. None of these is installed by AtlasSkills.
 
 - [pg_stat_statements](https://supabase.com/docs/guides/database/extensions/pg_stat_statements): Postgres extension that counts how often each statement runs and how long it takes. Check it is enabled before trusting its numbers.
 - [Supabase Advisors](https://supabase.com/docs/guides/observability/advisors): Built-in security and performance checks in the Supabase dashboard. Read their output rather than running another scanner.

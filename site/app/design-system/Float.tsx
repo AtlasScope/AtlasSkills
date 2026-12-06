@@ -3,7 +3,7 @@ import { useRef } from "react";
 import { CopyButton } from "@/components/CopyButton";
 import { FloatingCopy } from "@/components/ui/FloatingCopy";
 
-const CMD = "claude plugin marketplace add AtlasScope/agent-kit";
+const CMD = "claude plugin marketplace add AtlasScope/atlasskills";
 
 // The code block primitive with a FloatingCopy: scroll the block's Copy behind the header and the bar appears; it
 // hides again once this section has scrolled past.

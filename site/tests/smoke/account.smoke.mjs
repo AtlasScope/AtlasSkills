@@ -78,7 +78,7 @@ test("desktop: a prompt copies the same payload as its page, the install command
   await row.getByRole("button", { name: /Copy/ }).click();
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), p.payload, "prompt payload is byte-identical");
   await openPanel(page).locator(".cpanel__install button").click();
-  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "npx skills add AtlasScope/agent-kit --skill engineer");
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "npx skills add AtlasScope/atlasskills --skill engineer");
 
   await page.locator(`[data-for="${EMPTY}"]`).click();
   await page.locator(`html[data-ws-sel="${EMPTY}"]`).waitFor({ state: "attached" });
@@ -135,7 +135,7 @@ test("desktop: a star or unstar saved elsewhere updates the open rows, the count
     // What the Star button fires once its save has landed.
     window.dispatchEvent(new Event("agentkit:me-saved"));
   }, [on, kind, ref]);
-  assert.equal(await install.innerText(), "npx skills add AtlasScope/agent-kit --skill engineer");
+  assert.equal(await install.innerText(), "npx skills add AtlasScope/atlasskills --skill engineer");
   const rows = await panel.locator(".prow, .srow").count();
 
   await star(true, "skill", "method");
@@ -192,7 +192,7 @@ test("MCP setup still copies the exact server URL and client config", async () =
   await page.locator(".mcp-url button").click();
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "https://www.atlasscope.dev/mcp");
   await page.locator("#claude-code .block button").click();
-  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "claude mcp add --transport http agent-kit https://www.atlasscope.dev/mcp");
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "claude mcp add --transport http atlasskills https://www.atlasscope.dev/mcp");
   await ctx.close();
 });
 

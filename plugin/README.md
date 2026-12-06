@@ -1,8 +1,8 @@
-# Agent Kit
+# AtlasSkills
 
-One plugin with every Agent Kit skill. AtlasScope wrote all of them; none is borrowed and none needs another plugin. Each area is one command word. Typed alone, the word shows a short menu; typed with a request, it does the job. Nothing starts unless you type it, and every command runs on your own computer: no account, website or hosted service is needed.
+One plugin with every AtlasSkills skill. AtlasScope wrote all of them; none is borrowed and none needs another plugin. Each area is one command word. Typed alone, the word shows a short menu; typed with a request, it does the job. Nothing starts unless you type it, and every command runs on your own computer: no account, website or hosted service is needed.
 
-One thing runs without being typed, in Claude Code only: a page check (`hooks/page-check.mjs`). After a file is written or an artifact published, it looks at it only if it is a page an Agent Kit command made, recognised by the AtlasScope header every such page carries, and tells the agent what is missing. Every other file gets no output. It reads text, changes nothing and sends nothing anywhere.
+One thing runs without being typed, in Claude Code only: a page check (`hooks/page-check.mjs`). After a file is written or an artifact published, it looks at it only if it is a page an AtlasSkills command made, recognised by the AtlasScope header every such page carries, and tells the agent what is missing. Every other file gets no output. It reads text, changes nothing and sends nothing anywhere.
 
 | Command | What it does |
 | --- | --- |
@@ -26,28 +26,28 @@ Specialist material sits in each skill's `references/` and `jobs/` folders and i
 Claude Code:
 
 ```sh
-claude plugin marketplace add AtlasScope/agent-kit
-claude plugin install agent-kit@agent-kit
+claude plugin marketplace add AtlasScope/atlasskills
+claude plugin install atlasskills@atlasscope
 ```
 
 Codex:
 
 ```sh
-codex plugin marketplace add AtlasScope/agent-kit
-codex plugin add agent-kit@agent-kit
+codex plugin marketplace add AtlasScope/atlasskills
+codex plugin add atlasskills@atlasscope
 ```
 
 Cursor and any other tool that reads skill folders:
 
 ```sh
-npx skills add AtlasScope/agent-kit
+npx skills add AtlasScope/atlasskills
 ```
 
-In Claude Code the commands are also reachable as `/agent-kit:keen` and so on. In Codex, type `$agent-kit:keen`, or type `$` and pick from the list; a bare `$keen` works only when the skills were copied with `npx skills add`.
+In Claude Code the commands are also reachable as `/atlasskills:keen` and so on. In Codex, type `$atlasskills:keen`, or type `$` and pick from the list; a bare `$keen` works only when the skills were copied with `npx skills add`.
 
 ## Coming from the five kits
 
-Agent Kit used to be five plugins: `design-kit`, `motion-kit`, `engineering-kit`, `experience-architecture` and `working-style`. This plugin replaces all of them. Uninstall the old ones and install this one.
+AtlasSkills used to be five plugins: `design-kit`, `motion-kit`, `engineering-kit`, `experience-architecture` and `working-style`. This plugin replaces all of them. Uninstall the old ones and install this one.
 
 | Before | Now |
 | --- | --- |
@@ -57,7 +57,7 @@ Agent Kit used to be five plugins: `design-kit`, `motion-kit`, `engineering-kit`
 
 ### What replaced what
 
-Until version 2.0.0, Agent Kit also shipped skills by other authors (credited in [CREDITS.md](../CREDITS.md)). Each command it used to ship, and what to type now:
+Until version 2.0.0, AtlasSkills also shipped skills by other authors (credited in [CREDITS.md](../CREDITS.md)). Each command it used to ship, and what to type now:
 
 | Before 2.0.0 | Type this now |
 |---|---|

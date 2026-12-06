@@ -1,5 +1,5 @@
 ---
-name: Agent Kit by AtlasScope
+name: AtlasSkills by AtlasScope
 description: Expressive minimalism from the orbital stage, carried through a calm, precise library in one cyan light.
 colors:
   canvas: "oklch(98.6% .0015 260)"
@@ -21,7 +21,7 @@ typography:
     fontWeight: 400
 ---
 
-# Design System: Agent Kit by AtlasScope
+# Design System: AtlasSkills by AtlasScope
 
 ## Overview
 
@@ -44,7 +44,7 @@ Geist 600, set tight, for page titles as on the homepage; Geist for interface an
 
 ## Layout & components
 
-Start with the shared tokens and primitives in `site/app/styles/`; the live `/design-system` page renders them. Use route-local styles for actual route needs. Prefer hairlines, precise spacing and restraint. Three surfaces only: the canvas (lists, prose, headings), a solid utility surface (fields, menus, tabs, ordinary code snippets) and glass (`.glass`, `.block.glass`: lit rim, deep shadow, faint cyan underglow) for the page's principal payload only. Atmosphere is a maximum, not a requirement: most interiors have none, never the planet's renderer. No card shells, decorative glows or self-running animation on interiors; motion answers intent. The Prompts library is the exception: it browses 156 items, so each prompt is a card on the utility surface, washed lightly in its family's colour with a matching hairline, kind pill and Copy, the six problem tiles carry a faint family glow, and the Start here picks are glass. A prompt's own page wears its family's colour the same way: a family tag, a tinted Use it when card and coloured edges, with its facts as cards and the rest folded away. Area pages, Fix a problem, Collections, the Skills index and skill pages use the same cards, tags and chips, so every list of prompts or skills looks the same. Home → Install should feel continuous, with exact payloads and honest clipboard feedback. Install is a short welcome built around one glass panel on a cyan floor whose horizon is where the homepage button's light lands. The panel's heading is the page's: Copied (Install Agent Kit on a direct visit). Claude Code, Codex and Cursor are three equal lit tiles in the homepage button's family, each in its own light (warm, silver, ice blue); they open in a new tab, and the page then says where the agent went and brings the account row forward. Under the panel, two full-width rows: Create a free account (lit cyan) and Explore Agent Kit, a drawer that introduces each part of the site. Sign-in continues the same stage: dark, one glass card holding Clerk's form, and a way on without an account. It never says the kits are installed. Keep copy, search and install paths fast; preserve public URLs, attribution and accessibility.
+Start with the shared tokens and primitives in `site/app/styles/`; the live `/design-system` page renders them. Use route-local styles for actual route needs. Prefer hairlines, precise spacing and restraint. Three surfaces only: the canvas (lists, prose, headings), a solid utility surface (fields, menus, tabs, ordinary code snippets) and glass (`.glass`, `.block.glass`: lit rim, deep shadow, faint cyan underglow) for the page's principal payload only. Atmosphere is a maximum, not a requirement: most interiors have none, never the planet's renderer. No card shells, decorative glows or self-running animation on interiors; motion answers intent. The Prompts library is the exception: it browses 156 items, so each prompt is a card on the utility surface, washed lightly in its family's colour with a matching hairline, kind pill and Copy, the six problem tiles carry a faint family glow, and the Start here picks are glass. A prompt's own page wears its family's colour the same way: a family tag, a tinted Use it when card and coloured edges, with its facts as cards and the rest folded away. Area pages, Fix a problem, Collections, the Skills index and skill pages use the same cards, tags and chips, so every list of prompts or skills looks the same. Home → Install should feel continuous, with exact payloads and honest clipboard feedback. Install is a short welcome built around one glass panel on a cyan floor whose horizon is where the homepage button's light lands. The panel's heading is the page's: Copied (Install AtlasSkills on a direct visit). Claude Code, Codex and Cursor are three equal lit tiles in the homepage button's family, each in its own light (warm, silver, ice blue); they open in a new tab, and the page then says where the agent went and brings the account row forward. Under the panel, two full-width rows: Create a free account (lit cyan) and Explore AtlasSkills, a drawer that introduces each part of the site. Sign-in continues the same stage: dark, one glass card holding Clerk's form, and a way on without an account. It never says the kits are installed. Keep copy, search and install paths fast; preserve public URLs, attribution and accessibility.
 
 ## Motion and device quality
 

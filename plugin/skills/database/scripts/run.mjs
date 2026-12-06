@@ -71,7 +71,7 @@ export function runPlan(plan, { psql = process.env.AGENT_KIT_PSQL || "psql", env
   }
   const { ran, results } = parseOutput(stdout, limits.rowCap);
   return {
-    tool: "agent-kit database run.mjs",
+    tool: "atlasskills database run.mjs",
     ran,
     limits,
     script_sha256: crypto.createHash("sha256").update(script).digest("hex"),

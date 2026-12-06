@@ -5,7 +5,7 @@ import { COPIED_KEY, clearHandoff, saveHandoff } from "../install-choice";
 import { HERO, INSTALL_MESSAGE, SITE } from "@/lib/site";
 import { DoNotTrack } from "../Visits";
 
-// The homepage's words: what Agent Kit is, in a headline and one line, and one action. The view from orbit behind
+// The homepage's words: what AtlasSkills is, in a headline and one line, and one action. The view from orbit behind
 // them is the stage's (components/stage/Stage.tsx), which also plays the move to the install page.
 //
 // Install copies one message inside the click (browsers allow it only there) and the link navigates at once. What the
@@ -62,7 +62,7 @@ export function HomeHero() {
           <Link className="launch__go" href="/install" onClick={install} onPointerMove={aim}>
             <span className="launch__fx" aria-hidden="true" />
             <span className="launch__label">
-              Install Agent Kit
+              Install AtlasSkills
             </span>
           </Link>
         </div>

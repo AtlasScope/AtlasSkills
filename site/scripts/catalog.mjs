@@ -1,4 +1,4 @@
-// How the site presents the one Agent Kit plugin: its commands grouped by what they are for, and where the
+// How the site presents the one AtlasSkills plugin: its commands grouped by what they are for, and where the
 // addresses of pages that no longer exist now lead. build-content.mjs checks every name here against plugin/skills,
 // so a new skill gets a group when it is added and a redirect never points at a page that is not there.
 
@@ -17,7 +17,7 @@ export const GROUPS = [
     skills: ["ceo", "recommend", "harsh-review", "method"] },
 ];
 
-// Agent Kit was five plugins until 3.0.0. Each one's page leads to the group on /skills that holds its commands.
+// AtlasSkills was five plugins until 3.0.0. Each one's page leads to the group on /skills that holds its commands.
 export const FORMER_KITS = {
   "design-kit": "design",
   "motion-kit": "design",
@@ -28,7 +28,7 @@ export const FORMER_KITS = {
 
 // Skills that once had a page at /skills/<name>, from git history, and the page that now does the closest job:
 // a current skill's name, or a path. Four became jobs of /experience, /fix-writing became /write, the two setup
-// commands went away with the settings they changed, and the rest were skills by other authors or earlier Agent Kit
+// commands went away with the settings they changed, and the rest were skills by other authors or earlier AtlasSkills
 // skills folded into a command.
 export const FORMER_SKILLS = {
   diagnose: "experience", rethink: "experience", verify: "experience", walkthrough: "experience",

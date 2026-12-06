@@ -18,7 +18,7 @@ export function flattenProposal(p) {
 
 import fs from 'node:fs';
 
-// The AtlasScope header every Agent Kit page carries (assets/atlasscope-header.html, kept in step with Keen's).
+// The AtlasScope header every AtlasSkills page carries (assets/atlasscope-header.html, kept in step with Keen's).
 const HEADER = fs.readFileSync(new URL('../../assets/atlasscope-header.html', import.meta.url), 'utf8').replace(/^<!--[\s\S]*?-->\n/, '').replaceAll('{{TOOL}}', 'Experience');
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

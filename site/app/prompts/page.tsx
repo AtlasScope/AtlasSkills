@@ -25,7 +25,7 @@ export default function Prompts() {
   // A pick that no longer resolves (or has a successor) drops out instead of breaking the page.
   const starts = STARTS.map((s) => ({ s, p: getPromptById(s.pick) })).filter((x): x is { s: (typeof STARTS)[number]; p: Prompt } => Boolean(x.p && !x.p.replacedBy));
   const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
-    { "@type": "ListItem", position: 1, name: "Agent Kit", item: `${SITE.url}/` },
+    { "@type": "ListItem", position: 1, name: "AtlasSkills", item: `${SITE.url}/` },
     { "@type": "ListItem", position: 2, name: "Prompts", item: `${SITE.url}/prompts` },
   ] };
 

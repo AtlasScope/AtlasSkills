@@ -21,7 +21,7 @@ export default function Skills() {
           <Crumbs items={[["Skills", "/skills"]]} />
           <h1>Agent skills</h1>
           <p className="lead ink2">
-            {counts.skills} skills in one plugin, all written for Agent Kit and MIT licensed. <a className="lic" href="/install">Install it once</a> and type a command to run one.{" "}
+            {counts.skills} skills in one plugin, all written for AtlasSkills and MIT licensed. <a className="lic" href="/install">Install it once</a> and type a command to run one.{" "}
             <a className="lic" href={`${SITE.repo}/blob/main/CREDITS.md`}>Credits</a>.
           </p>
         </div>

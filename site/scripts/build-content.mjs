@@ -45,8 +45,8 @@ const SECTIONS = [
   ["work", "Ways of working", "Add one to the end of any request. They change how the agent works, not what it works on."],
   ["inv", "Investigations", "Paste one to ask a careful question about your project. Each reports first and changes nothing."],
   ["plan", "Recipes", "A bigger job as prompts and commands in order. Some copy as one prompt for a single chat; the rest run one step per message."],
-  ["ecmd", "Commands", "What you type once Agent Kit is installed, grouped by what each is for. Every command runs only when you type it."],
-  ["recipe", "More design recipes", "Shorter sequences of Agent Kit design and motion commands, one outcome each."],
+  ["ecmd", "Commands", "What you type once AtlasSkills is installed, grouped by what each is for. Every command runs only when you type it."],
+  ["recipe", "More design recipes", "Shorter sequences of AtlasSkills design and motion commands, one outcome each."],
 ];
 
 // ---- The plugin and its skills ----
@@ -128,7 +128,7 @@ const isCmd = (e) => e.sec === "ecmd" || e.sec === "dcmd";
 for (const e of lib.entries.filter(isCmd)) {
   if (!GROUPS.some((g) => g.title === e.group)) throw new Error(`Command ${e.id} (${e.t}) is in group "${e.group}", which site/scripts/catalog.mjs does not have`);
   const word = String(e.cmd || "").split(/\s/)[0].slice(1);
-  if (!shipped.includes(word)) throw new Error(`Command ${e.id} (${e.cmd}) is not a skill Agent Kit ships`);
+  if (!shipped.includes(word)) throw new Error(`Command ${e.id} (${e.cmd}) is not a skill AtlasSkills ships`);
 }
 for (const g of GROUPS) {
   const ids = lib.entries.filter((e) => isCmd(e) && e.group === g.title).map((e) => e.id);
@@ -237,7 +237,7 @@ for (const [kit, group] of Object.entries(FORMER_KITS)) {
 }
 // Skills that are gone lead to the command that now does the job.
 for (const [old, to] of Object.entries(FORMER_SKILLS)) {
-  if (shipped.includes(old)) throw new Error(`catalog.mjs redirects /skills/${old}, which is a skill Agent Kit ships`);
+  if (shipped.includes(old)) throw new Error(`catalog.mjs redirects /skills/${old}, which is a skill AtlasSkills ships`);
   if (!to.startsWith("/") && !shipped.includes(to)) throw new Error(`catalog.mjs sends /skills/${old} to ${to}, which is not a skill`);
   redirect(`/skills/${old}`, to.startsWith("/") ? to : `/skills/${to}`);
   redirect(`/skills/${old}.md`, to.startsWith("/") ? `${to}.md` : `/skills/${to}.md`);

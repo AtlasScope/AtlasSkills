@@ -12,7 +12,7 @@ People who know the outcome they want but not how to ask a coding agent, from fi
 
 ## Product Purpose
 
-Build beyond what you know. Agent Kit by AtlasScope gives AI-native builders access to the creative and technical capabilities of an experienced product team. A person can find a useful prompt, install a capability, or ask for an outcome in plain language and get excellent work without mastering a vocabulary of commands.
+Build beyond what you know. AtlasSkills by AtlasScope gives AI-native builders access to the creative and technical capabilities of an experienced product team. A person can find a useful prompt, install a capability, or ask for an outcome in plain language and get excellent work without mastering a vocabulary of commands.
 
 ## Positioning
 
@@ -44,7 +44,7 @@ Build site content from `library/library.json`, shipped skill files, manifests a
 
 ## Brand Commitments
 
-AtlasScope is the brand; Agent Kit is its first product. Plain, specific language; no invented proof or patronizing developer jargon. The public site should demonstrate exceptional developer-tool craft. [DESIGN.md](DESIGN.md) describes the current visual direction.
+AtlasScope is the brand; AtlasSkills is its first product. Plain, specific language; no invented proof or patronizing developer jargon. The public site should demonstrate exceptional developer-tool craft. [DESIGN.md](DESIGN.md) describes the current visual direction.
 
 ## Product Principles
 

@@ -2706,8 +2706,8 @@
    "id": "EC01",
    "sec": "ecmd",
    "group": "Engineering",
-   "gnote": "Part of the Agent Kit plugin, with the other engineering commands: /engineer, /database and /shipshape. Each runs only when you type it.",
-   "badge": "agent-kit plugin",
+   "gnote": "Part of the AtlasSkills plugin, with the other engineering commands: /engineer, /database and /shipshape. Each runs only when you type it.",
+   "badge": "atlasskills plugin",
    "t": "/engineer",
    "cmd": "/engineer",
    "p": "/engineer",
@@ -2721,8 +2721,8 @@
    "id": "EC35",
    "sec": "ecmd",
    "group": "Engineering",
-   "gnote": "Part of the Agent Kit plugin, with the other engineering commands: /engineer, /database and /shipshape. Each runs only when you type it.",
-   "badge": "agent-kit plugin",
+   "gnote": "Part of the AtlasSkills plugin, with the other engineering commands: /engineer, /database and /shipshape. Each runs only when you type it.",
+   "badge": "atlasskills plugin",
    "t": "/database",
    "cmd": "/database",
    "p": "/database",
@@ -2755,8 +2755,8 @@
    "id": "EC41",
    "sec": "ecmd",
    "group": "Engineering",
-   "gnote": "Part of the Agent Kit plugin, with the other engineering commands: /engineer, /database and /shipshape. Each runs only when you type it.",
-   "badge": "agent-kit plugin",
+   "gnote": "Part of the AtlasSkills plugin, with the other engineering commands: /engineer, /database and /shipshape. Each runs only when you type it.",
+   "badge": "atlasskills plugin",
    "t": "/shipshape",
    "cmd": "/shipshape",
    "p": "/shipshape",
@@ -2776,8 +2776,8 @@
    "id": "EC23",
    "sec": "ecmd",
    "group": "Product",
-   "gnote": "A job of /experience in the Agent Kit plugin. Its four jobs check how an app's pages, navigation, URLs and remembered settings serve its users. They read the code, prove behaviour in a real browser, judge whether the structure itself is the problem, and explain it in plain English. Read-only until you pick an option and say go. In its tests it was best at judging structure; plain Claude found more individual bugs on the largest test app.",
-   "badge": "agent-kit plugin",
+   "gnote": "A job of /experience in the AtlasSkills plugin. Its four jobs check how an app's pages, navigation, URLs and remembered settings serve its users. They read the code, prove behaviour in a real browser, judge whether the structure itself is the problem, and explain it in plain English. Read-only until you pick an option and say go. In its tests it was best at judging structure; plain Claude found more individual bugs on the largest test app.",
+   "badge": "atlasskills plugin",
    "t": "/experience diagnose",
    "cmd": "/experience diagnose",
    "p": "/experience diagnose",
@@ -2798,8 +2798,8 @@
    "id": "EC24",
    "sec": "ecmd",
    "group": "Product",
-   "gnote": "A job of /experience in the Agent Kit plugin. Its four jobs check how an app's pages, navigation, URLs and remembered settings serve its users. They read the code, prove behaviour in a real browser, judge whether the structure itself is the problem, and explain it in plain English. Read-only until you pick an option and say go. In its tests it was best at judging structure; plain Claude found more individual bugs on the largest test app.",
-   "badge": "agent-kit plugin",
+   "gnote": "A job of /experience in the AtlasSkills plugin. Its four jobs check how an app's pages, navigation, URLs and remembered settings serve its users. They read the code, prove behaviour in a real browser, judge whether the structure itself is the problem, and explain it in plain English. Read-only until you pick an option and say go. In its tests it was best at judging structure; plain Claude found more individual bugs on the largest test app.",
+   "badge": "atlasskills plugin",
    "t": "/experience rethink",
    "cmd": "/experience rethink",
    "p": "/experience rethink",
@@ -2819,8 +2819,8 @@
    "id": "EC25",
    "sec": "ecmd",
    "group": "Product",
-   "gnote": "A job of /experience in the Agent Kit plugin. Its four jobs check how an app's pages, navigation, URLs and remembered settings serve its users. They read the code, prove behaviour in a real browser, judge whether the structure itself is the problem, and explain it in plain English. Read-only until you pick an option and say go. In its tests it was best at judging structure; plain Claude found more individual bugs on the largest test app.",
-   "badge": "agent-kit plugin",
+   "gnote": "A job of /experience in the AtlasSkills plugin. Its four jobs check how an app's pages, navigation, URLs and remembered settings serve its users. They read the code, prove behaviour in a real browser, judge whether the structure itself is the problem, and explain it in plain English. Read-only until you pick an option and say go. In its tests it was best at judging structure; plain Claude found more individual bugs on the largest test app.",
+   "badge": "atlasskills plugin",
    "t": "/experience verify",
    "cmd": "/experience verify",
    "p": "/experience verify",
@@ -2840,7 +2840,7 @@
    "id": "EC37",
    "sec": "ecmd",
    "group": "Product",
-   "badge": "agent-kit plugin",
+   "badge": "atlasskills plugin",
    "t": "/experience walkthrough",
    "cmd": "/experience walkthrough",
    "p": "/experience walkthrough",
@@ -2852,13 +2852,13 @@
    "was": [
     "experience-architecture-walkthrough"
    ],
-   "gnote": "A job of /experience in the Agent Kit plugin. Its four jobs check how an app's pages, navigation, URLs and remembered settings serve its users. They read the code, prove behaviour in a real browser, judge whether the structure itself is the problem, and explain it in plain English. Read-only until you pick an option and say go. In its tests it was best at judging structure; plain Claude found more individual bugs on the largest test app."
+   "gnote": "A job of /experience in the AtlasSkills plugin. Its four jobs check how an app's pages, navigation, URLs and remembered settings serve its users. They read the code, prove behaviour in a real browser, judge whether the structure itself is the problem, and explain it in plain English. Read-only until you pick an option and say go. In its tests it was best at judging structure; plain Claude found more individual bugs on the largest test app."
   },
   {
    "id": "EC40",
    "sec": "ecmd",
    "group": "Product",
-   "badge": "agent-kit plugin",
+   "badge": "atlasskills plugin",
    "t": "/traction",
    "cmd": "/traction",
    "p": "/traction",
@@ -2875,7 +2875,7 @@
    "id": "EC38",
    "sec": "ecmd",
    "group": "Working methods",
-   "badge": "agent-kit plugin",
+   "badge": "atlasskills plugin",
    "t": "/ceo",
    "cmd": "/ceo",
    "p": "/ceo",
@@ -2884,14 +2884,14 @@
    "fresh": true,
    "line": "Explains project status, a technical system, or a bug in plain English for a non-coding owner, without pushing you to decide immediately.",
    "gets": "Plain-English explanation in chat. Nothing changes.",
-   "gnote": "Part of the Agent Kit plugin: commands for how the agent explains, decides, critiques and works through a problem. Each runs only when you type it."
+   "gnote": "Part of the AtlasSkills plugin: commands for how the agent explains, decides, critiques and works through a problem. Each runs only when you type it."
   },
   {
    "id": "EC31",
    "sec": "ecmd",
    "group": "Working methods",
-   "gnote": "Part of the Agent Kit plugin: commands for how the agent explains, decides, critiques and works through a problem. Each runs only when you type it.",
-   "badge": "agent-kit plugin",
+   "gnote": "Part of the AtlasSkills plugin: commands for how the agent explains, decides, critiques and works through a problem. Each runs only when you type it.",
+   "badge": "atlasskills plugin",
    "t": "/harsh-review",
    "cmd": "/harsh-review",
    "p": "/harsh-review",
@@ -2907,8 +2907,8 @@
    "id": "EC32",
    "sec": "ecmd",
    "group": "Design",
-   "gnote": "Part of the Agent Kit plugin. It runs only when you type it.",
-   "badge": "agent-kit plugin",
+   "gnote": "Part of the AtlasSkills plugin. It runs only when you type it.",
+   "badge": "atlasskills plugin",
    "t": "/viewport-proof",
    "cmd": "/viewport-proof",
    "p": "/viewport-proof",
@@ -2924,8 +2924,8 @@
    "id": "EC34",
    "sec": "ecmd",
    "group": "Working methods",
-   "gnote": "Part of the Agent Kit plugin: commands for how the agent explains, decides, critiques and works through a problem. Each runs only when you type it.",
-   "badge": "agent-kit plugin",
+   "gnote": "Part of the AtlasSkills plugin: commands for how the agent explains, decides, critiques and works through a problem. Each runs only when you type it.",
+   "badge": "atlasskills plugin",
    "t": "/recommend",
    "cmd": "/recommend",
    "p": "/recommend",
@@ -2942,8 +2942,8 @@
    "id": "EC39",
    "sec": "ecmd",
    "group": "Working methods",
-   "gnote": "Part of the Agent Kit plugin: commands for how the agent explains, decides, critiques and works through a problem. Each runs only when you type it.",
-   "badge": "agent-kit plugin",
+   "gnote": "Part of the AtlasSkills plugin: commands for how the agent explains, decides, critiques and works through a problem. Each runs only when you type it.",
+   "badge": "atlasskills plugin",
    "t": "/method",
    "cmd": "/method",
    "p": "/method",
@@ -2964,8 +2964,8 @@
    "sec": "dcmd",
    "group": "Working methods",
    "sub": "Commands",
-   "badge": "agent-kit plugin",
-   "gnote": "Part of the Agent Kit plugin: commands for how the agent explains, decides, critiques and works through a problem. Each runs only when you type it.",
+   "badge": "atlasskills plugin",
+   "gnote": "Part of the AtlasSkills plugin: commands for how the agent explains, decides, critiques and works through a problem. Each runs only when you type it.",
    "best": "A blunt critique when you want one.",
    "skipw": "Design work itself. That is /keen.",
    "note": "",
@@ -2980,8 +2980,8 @@
    "sec": "dcmd",
    "group": "Design",
    "sub": "Commands",
-   "badge": "agent-kit plugin",
-   "gnote": "Part of the Agent Kit plugin. It runs only when you type it.",
+   "badge": "atlasskills plugin",
+   "gnote": "Part of the AtlasSkills plugin. It runs only when you type it.",
    "best": "Proving a page works at every screen size.",
    "skipw": "Design work itself. That is /keen.",
    "note": "",
@@ -2996,7 +2996,7 @@
    "sec": "dcmd",
    "group": "Design",
    "sub": "Command",
-   "badge": "agent-kit plugin",
+   "badge": "atlasskills plugin",
    "gnote": "One command that opens a live page for choosing how an interface looks. It reads what the project has today, then draws finished looks and every option for real with the project's own words: colours, type, buttons, surfaces, spacing, fields, navigation and more. Review sends a proposal to the chat.",
    "best": "Choosing or rethinking a palette, typefaces, buttons or other parts when you want to see the options and decide yourself.",
    "skipw": "A screen that needs fixing rather than choosing. Use /keen.",
@@ -3014,8 +3014,8 @@
    "sec": "dcmd",
    "group": "Design",
    "sub": "Commands",
-   "badge": "agent-kit plugin",
-   "gnote": "One command for interface motion, written for Agent Kit. It measures before it judges: a motion inventory from the code and frame-by-frame captures from a real browser. It runs only when you type it.",
+   "badge": "atlasskills plugin",
+   "gnote": "One command for interface motion, written for AtlasSkills. It measures before it judges: a motion inventory from the code and frame-by-frame captures from a real browser. It runs only when you type it.",
    "best": "Deciding how a product should move, building one animation properly, and reviewing or fixing existing motion with evidence.",
    "skipw": "Layout, color and type problems, and WebGL or 3D showpieces.",
    "note": "The mode word is optional: /motion with a plain request picks the mode and says which. Frame captures use Playwright if the machine already has it, and the agent's own browser tools otherwise.",
@@ -3032,8 +3032,8 @@
    "sec": "dcmd",
    "group": "Design",
    "sub": "Commands",
-   "badge": "agent-kit plugin",
-   "gnote": "One command for interface motion, written for Agent Kit. It measures before it judges: a motion inventory from the code and frame-by-frame captures from a real browser. It runs only when you type it.",
+   "badge": "atlasskills plugin",
+   "gnote": "One command for interface motion, written for AtlasSkills. It measures before it judges: a motion inventory from the code and frame-by-frame captures from a real browser. It runs only when you type it.",
    "best": "Deciding how a product should move, building one animation properly, and reviewing or fixing existing motion with evidence.",
    "skipw": "Layout, color and type problems, and WebGL or 3D showpieces.",
    "note": "The mode word is optional: /motion with a plain request picks the mode and says which. Frame captures use Playwright if the machine already has it, and the agent's own browser tools otherwise.",
@@ -3050,8 +3050,8 @@
    "sec": "dcmd",
    "group": "Design",
    "sub": "Commands",
-   "badge": "agent-kit plugin",
-   "gnote": "One command for interface motion, written for Agent Kit. It measures before it judges: a motion inventory from the code and frame-by-frame captures from a real browser. It runs only when you type it.",
+   "badge": "atlasskills plugin",
+   "gnote": "One command for interface motion, written for AtlasSkills. It measures before it judges: a motion inventory from the code and frame-by-frame captures from a real browser. It runs only when you type it.",
    "best": "Deciding how a product should move, building one animation properly, and reviewing or fixing existing motion with evidence.",
    "skipw": "Layout, color and type problems, and WebGL or 3D showpieces.",
    "note": "The mode word is optional: /motion with a plain request picks the mode and says which. Frame captures use Playwright if the machine already has it, and the agent's own browser tools otherwise.",
@@ -3068,8 +3068,8 @@
    "sec": "dcmd",
    "group": "Design",
    "sub": "Commands",
-   "badge": "agent-kit plugin",
-   "gnote": "One command for interface motion, written for Agent Kit. It measures before it judges: a motion inventory from the code and frame-by-frame captures from a real browser. It runs only when you type it.",
+   "badge": "atlasskills plugin",
+   "gnote": "One command for interface motion, written for AtlasSkills. It measures before it judges: a motion inventory from the code and frame-by-frame captures from a real browser. It runs only when you type it.",
    "best": "Deciding how a product should move, building one animation properly, and reviewing or fixing existing motion with evidence.",
    "skipw": "Layout, color and type problems, and WebGL or 3D showpieces.",
    "note": "The mode word is optional: /motion with a plain request picks the mode and says which. Frame captures use Playwright if the machine already has it, and the agent's own browser tools otherwise.",
@@ -3086,8 +3086,8 @@
    "sec": "dcmd",
    "group": "Design",
    "sub": "Commands",
-   "badge": "agent-kit plugin",
-   "gnote": "One command for interface motion, written for Agent Kit. It measures before it judges: a motion inventory from the code and frame-by-frame captures from a real browser. It runs only when you type it.",
+   "badge": "atlasskills plugin",
+   "gnote": "One command for interface motion, written for AtlasSkills. It measures before it judges: a motion inventory from the code and frame-by-frame captures from a real browser. It runs only when you type it.",
    "best": "Deciding how a product should move, building one animation properly, and reviewing or fixing existing motion with evidence.",
    "skipw": "Layout, color and type problems, and WebGL or 3D showpieces.",
    "note": "The mode word is optional: /motion with a plain request picks the mode and says which. Frame captures use Playwright if the machine already has it, and the agent's own browser tools otherwise.",
@@ -3104,8 +3104,8 @@
    "sec": "dcmd",
    "group": "Design",
    "sub": "Commands",
-   "badge": "agent-kit plugin",
-   "gnote": "One command for interface motion, written for Agent Kit. It measures before it judges: a motion inventory from the code and frame-by-frame captures from a real browser. It runs only when you type it.",
+   "badge": "atlasskills plugin",
+   "gnote": "One command for interface motion, written for AtlasSkills. It measures before it judges: a motion inventory from the code and frame-by-frame captures from a real browser. It runs only when you type it.",
    "best": "Deciding how a product should move, building one animation properly, and reviewing or fixing existing motion with evidence.",
    "skipw": "Layout, color and type problems, and WebGL or 3D showpieces.",
    "note": "The mode word is optional: /motion with a plain request picks the mode and says which. Frame captures use Playwright if the machine already has it, and the agent's own browser tools otherwise.",
@@ -3122,7 +3122,7 @@
    "sec": "dcmd",
    "group": "Writing",
    "sub": "Command",
-   "badge": "agent-kit plugin",
+   "badge": "atlasskills plugin",
    "gnote": "One command for prose. A script measures readability, formula patterns, plain language and consistency, so the same text gets the same numbers every time. An edit comes back with numbers before and after and a check that every fact survived. Interface wording goes to /keen words.",
    "best": "A README, release notes, landing copy, an email or agent instructions you want clearer or shorter.",
    "skipw": "Button labels and error messages. Use /keen words.",
@@ -3667,7 +3667,7 @@
      ]
     ],
     [
-     "Prompts that work without Agent Kit",
+     "Prompts that work without AtlasSkills",
      [
       "MO02",
       "MO01",
@@ -3819,7 +3819,7 @@
      ]
     ],
     [
-     "Prompts that work without Agent Kit",
+     "Prompts that work without AtlasSkills",
      [
       "R07",
       "A08"
@@ -4160,8 +4160,8 @@
   "DBR05": "RDBR05"
  },
  "tried": {
-  "K:critique": "Run on three screens of the Agent Kit website, November 2026.",
-  "K:audit": "Run on three screens of the Agent Kit website, November 2026."
+  "K:critique": "Run on three screens of the AtlasSkills website, November 2026.",
+  "K:audit": "Run on three screens of the AtlasSkills website, November 2026."
  },
  "symptoms": [
   [
@@ -4445,15 +4445,15 @@
   "Rebuild and safe change": "Changes and restores proved on a separate database before anyone relies on them.",
   "Agent decisions": "Turns questions agents keep asking you into rules they can apply themselves.",
   "Workflows": "Short routes through the database prompts for a whole job. Start with the first step and only take the optional ones when the evidence points there.",
-  "Motion": "How the interface moves: whether animation follows a system, what it costs, who it leaves out, and where it helps or gets in the way. Each prompt works in any agent. Agent Kit's /motion runs the same checks with frame-by-frame captures."
+  "Motion": "How the interface moves: whether animation follows a system, what it costs, who it leaves out, and where it helps or gets in the way. Each prompt works in any agent. AtlasSkills' /motion runs the same checks with frame-by-frame captures."
  },
  "sources": {
   "intro": "Collected from two field guides, one for agent engineering and one for design skills, plus a set of everyday saved prompts. The skills it points to ship in this repo as one plugin.",
   "items": [
    [
-    "agent-kit on GitHub",
-    "https://github.com/AtlasScope/agent-kit",
-    "The Agent Kit plugin this library refers to, and the source of this page."
+    "atlasskills on GitHub",
+    "https://github.com/AtlasScope/atlasskills",
+    "The AtlasSkills plugin this library refers to, and the source of this page."
    ]
   ]
  },
@@ -5620,8 +5620,8 @@
      "eg": "For example: Prove it wrong · Show the plan and wait · Follow one dollar"
     },
     "Skills": {
-     "def": "Commands you type, such as /keen. They need Agent Kit installed.",
-     "more": "Each runs a whole job the same way every time. Any /keen job can also be copied as plain instructions for an agent without Agent Kit.",
+     "def": "Commands you type, such as /keen. They need AtlasSkills installed.",
+     "more": "Each runs a whole job the same way every time. Any /keen job can also be copied as plain instructions for an agent without AtlasSkills.",
      "eg": "For example: /keen critique · /motion review · /engineer"
     },
     "Recipes": {
@@ -5633,7 +5633,7 @@
   },
   "ledes": {
    "prompts": "Text you paste into any agent. Nothing to install. Investigations check your project and report back without changing files.",
-   "skills": "Commands you type in your agent. They come with the Agent Kit plugin. Without Agent Kit, open any /keen job and copy its full instructions instead.",
+   "skills": "Commands you type in your agent. They come with the AtlasSkills plugin. Without AtlasSkills, open any /keen job and copy its full instructions instead.",
    "recipes": "A bigger job as prompts and skills in order. Some copy as one prompt for a single chat. The ones with commands or several investigations run one step per message, each with its own Copy."
   },
   "families": [

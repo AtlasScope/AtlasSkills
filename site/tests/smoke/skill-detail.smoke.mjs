@@ -53,15 +53,15 @@ for (const size of SIZES) for (const scheme of ["light", "dark"]) {
       assert.ok(box.y < size.viewport.height * (size.isMobile ? 3 : 1), `${name}: install starts at ${box.y}px`);
       // The whole plugin is the first, chosen way; its text is shown exactly as it copies.
       assert.equal(await page.locator("#install .ip-text").textContent(), PLUGIN, "shown as copied");
-      await page.getByRole("button", { name: "Copy the Claude Code commands that install Agent Kit" }).click();
+      await page.getByRole("button", { name: "Copy the Claude Code commands that install AtlasSkills" }).click();
       assert.equal(await clipboard(page), PLUGIN);
       await page.getByRole("tab", { name: "This skill" }).click();
       await page.getByRole("button", { name: `Copy the command that installs ${name}` }).click();
-      assert.equal(await clipboard(page), `npx skills add AtlasScope/agent-kit --skill ${name}`);
-      assert.equal(await page.locator("#install .ip-text").textContent(), `npx skills add AtlasScope/agent-kit --skill ${name}`, "shown as copied");
+      assert.equal(await clipboard(page), `npx skills add AtlasScope/atlasskills --skill ${name}`);
+      assert.equal(await page.locator("#install .ip-text").textContent(), `npx skills add AtlasScope/atlasskills --skill ${name}`, "shown as copied");
       // Arrow keys move between the tabs; C copies the chosen way while focus is in the panel, and not elsewhere.
       await page.getByRole("tab", { name: "This skill" }).press("ArrowLeft");
-      assert.equal(await page.getByRole("tab", { name: "Agent Kit" }).getAttribute("aria-selected"), "true");
+      assert.equal(await page.getByRole("tab", { name: "AtlasSkills" }).getAttribute("aria-selected"), "true");
       await page.keyboard.press("c");
       assert.equal(await clipboard(page), PLUGIN);
       await page.evaluate(() => navigator.clipboard.writeText("untouched"));

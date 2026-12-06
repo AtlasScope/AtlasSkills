@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// The Agent Kit page check, run by Claude Code after a file is written or an artifact is published.
-// It looks only at pages an Agent Kit skill made: ones that carry the AtlasScope header (data-atlasscope) or are
+// The AtlasSkills page check, run by Claude Code after a file is written or an artifact is published.
+// It looks only at pages an AtlasSkills skill made: ones that carry the AtlasScope header (data-atlasscope) or are
 // decision pages (data-part="answer"). Anything else gets no output at all. It reads the page as text, changes
 // nothing and needs no browser, so it covers what text can show; the skills' own browser checks cover the rest.
 import fs from "node:fs";
@@ -15,7 +15,7 @@ const NUMBER = /\d|\b(none|no|zero|one|two|three|four|five|six|seven|eight|nine|
 const strip = (h) => h.replace(/<script\b[\s\S]*?<\/script[^>]*>/gi, " ").replace(/<style\b[\s\S]*?<\/style[^>]*>/gi, " ");
 const text = (h) => h.replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/gi, " ").replace(/\s+/g, " ").trim();
 
-/** True when this is a page an Agent Kit skill made. */
+/** True when this is a page an AtlasSkills skill made. */
 export function isOurs(html) {
   return /data-atlasscope|data-part=["']answer["']|data-switch=["']option["']/.test(String(html || ""));
 }
@@ -89,7 +89,7 @@ if (invoked) {
   const decision = /data-part=["']answer["']/.test(page.html);
   // Only fixed wording and a cleaned file name go back to the agent; no text from inside the page does.
   const lines = problems.length
-    ? [`Agent Kit page check: ${page.name} has ${problems.length} problem${problems.length > 1 ? "s" : ""}. Fix before showing it to the user:`, ...problems.map((p) => `- ${p}`)]
-    : decision ? [`Agent Kit page check: ${page.name} passes the text checks. Before showing it, run the skill's scripts/decision-page.mjs in the open page at 390 and 1280 wide; that covers tap sizes, sideways scrolling and the switches.`] : [];
+    ? [`AtlasSkills page check: ${page.name} has ${problems.length} problem${problems.length > 1 ? "s" : ""}. Fix before showing it to the user:`, ...problems.map((p) => `- ${p}`)]
+    : decision ? [`AtlasSkills page check: ${page.name} passes the text checks. Before showing it, run the skill's scripts/decision-page.mjs in the open page at 390 and 1280 wide; that covers tap sizes, sideways scrolling and the switches.`] : [];
   if (lines.length) process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: lines.join("\n") } }));
 }

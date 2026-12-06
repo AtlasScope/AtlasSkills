@@ -7,5 +7,5 @@ export const PACKAGE = "@atlasscope/ledger"; // npm package: npx @atlasscope/led
 export const CONFIG_DIR = ".ledger"; // ~/.ledger/config.json holds keys (mode 600), the hook and its log
 export const DEFAULT_URL = "https://ledger.atlasscope.dev";
 export const ENV = "LEDGER"; // LEDGER_KEY, LEDGER_URL, LEDGER_ACCOUNT
-export const MARKETPLACE = "agent-kit"; // the Claude Code plugin is ledger@agent-kit
-export const MARKETPLACE_REPO = "AtlasScope/agent-kit"; // claude plugin marketplace add <this>
+export const MARKETPLACE = "atlasscope"; // the Claude Code plugin is ledger@atlasscope
+export const MARKETPLACE_REPO = "AtlasScope/atlasskills"; // claude plugin marketplace add <this>

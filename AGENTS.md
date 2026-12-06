@@ -1,6 +1,6 @@
-# Agent Kit engineering
+# AtlasSkills engineering
 
-Own the outcome. Agent Kit gives people the creative and technical capabilities of an experienced product team, without needing to know the right words. Ship useful software, not evidence that work happened.
+Own the outcome. AtlasSkills gives people the creative and technical capabilities of an experienced product team, without needing to know the right words. Ship useful software, not evidence that work happened.
 
 ## Find your way
 

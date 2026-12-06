@@ -307,7 +307,7 @@ Run these in order, and check in with me between steps:
 If a command in these steps isn't installed, tell me which one and stop before that step.
 ```
 
-### Prompts that work without Agent Kit
+### Prompts that work without AtlasSkills
 
 **MO02 · Animations that cost frames** Finds animations that trigger expensive browser recalculations and stutter on phones or older laptops, backed by throttled performance recordings.
 
@@ -1226,7 +1226,7 @@ People get lost, Back does the wrong thing, a filter resets, or a shared link op
 /traction
 ```
 
-### Prompts that work without Agent Kit
+### Prompts that work without AtlasSkills
 
 **R07 · Lost place: Back, refresh and shared links** Tests Back, Forward, page refresh, new tabs, and shared URLs to find where filters reset, drafts disappear, or pasted links land on the wrong screen.
 

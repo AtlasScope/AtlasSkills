@@ -208,7 +208,7 @@ async function copyAll(page, route, where, add) {
   const p = data.prompts.find((x) => route.path === `/prompts/${x.slug}`);
   if (p && !got.some((g) => g.text === p.payload)) add(route, where, "blocker", "payload", `no copy control produced the exact payload of ${p.id} from the content build (library/copy.mjs)`);
   const s = data.skills.find((x) => route.path === `/skills/${x.name}`);
-  if (s && !got.some((g) => g.text === `npx skills add AtlasScope/agent-kit --skill ${s.name}`)) add(route, where, "blocker", "payload", `no control copies the exact skills.sh command for ${s.name}`);
+  if (s && !got.some((g) => g.text === `npx skills add AtlasScope/atlasskills --skill ${s.name}`)) add(route, where, "blocker", "payload", `no control copies the exact skills.sh command for ${s.name}`);
   if (route.path === "/install") {
     if (!got.some((g) => g.text === INSTALL_MESSAGE)) add(route, where, "blocker", "payload", "no control copies INSTALL_MESSAGE exactly");
   }

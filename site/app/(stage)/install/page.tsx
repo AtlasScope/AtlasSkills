@@ -6,7 +6,7 @@ import "./install.css";
 
 export const metadata: Metadata = {
   title: "Install",
-  description: `Install Agent Kit in Claude Code, Codex, Grok Build or any coding agent: one plugin with ${counts.skills} skills, and one message you paste into your agent.`,
+  description: `Install AtlasSkills in Claude Code, Codex, Grok Build or any coding agent: one plugin with ${counts.skills} skills, and one message you paste into your agent.`,
   alternates: { canonical: "/install" },
 };
 

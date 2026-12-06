@@ -1,6 +1,6 @@
 # The `ea` toolkit
 
-Zero-dependency Node scripts that do the mechanical work so the analysis can spend its attention on judgment. When Agent Kit is installed as a Claude Code plugin, `ea` is on the Bash PATH. If `ea` is not found, run `node <skill>/scripts/ea.mjs` instead. Run everything from, or pointed at, the app root (the folder with the app's `package.json`; in a monorepo, the app package, not the repo root).
+Zero-dependency Node scripts that do the mechanical work so the analysis can spend its attention on judgment. When AtlasSkills is installed as a Claude Code plugin, `ea` is on the Bash PATH. If `ea` is not found, run `node <skill>/scripts/ea.mjs` instead. Run everything from, or pointed at, the app root (the folder with the app's `package.json`; in a monorepo, the app package, not the repo root).
 
 ## Static: `ea map [root] --out <dir>`
 

@@ -4,7 +4,7 @@ description: Use only when the user explicitly invokes /engineer or $engineer. O
 disable-model-invocation: true
 metadata:
   short-description: Understand, diagnose and fix code with evidence
-  author: AtlasScope/agent-kit
+  author: AtlasScope/atlasskills
 ---
 
 # Engineer
@@ -47,7 +47,7 @@ When they ask what to do, pick one from the field guide in `references/`:
 2. **An investigation**, when they need to find out whether a problem exists or where it lives. Match their words to a symptom in `start-here.md`, pick the entry in `investigations.md` whose "Finds" line fits, and check its "Skip when" line.
 3. **A thinking prompt**, when the issue is how an agent is working: a vague task (`M07`, `M01`), a plan that sounds too easy (`M02`), a repeat bug (`M03`), a fix that adds machinery (`M04`), "tests pass" as proof (`M06`), a costly decision (`M09`), a long session ending (`M10`).
 
-Never send them to a plugin or skill that Agent Kit does not ship; when a prompt covers it, say no skill is needed. Name one move; a second only if they ask what comes after. The first line is **Start with:** the pick and why, in a sentence a non-engineer would follow, and whether it only reads or can change code. For a prompt, give the copy-ready fenced `text` block as "Wrapping an investigation prompt" in `start-here.md` lays it out, plus its "Watch for" line when it names a trap. If they asked for the work rather than a suggestion, the investigation is your method: name it and do it now, within the authority above.
+Never send them to a plugin or skill that AtlasSkills does not ship; when a prompt covers it, say no skill is needed. Name one move; a second only if they ask what comes after. The first line is **Start with:** the pick and why, in a sentence a non-engineer would follow, and whether it only reads or can change code. For a prompt, give the copy-ready fenced `text` block as "Wrapping an investigation prompt" in `start-here.md` lays it out, plus its "Watch for" line when it names a trap. If they asked for the work rather than a suggestion, the investigation is your method: name it and do it now, within the authority above.
 
 Some work has its own skill, named in one line: PostgreSQL to `/database`, how an interface looks or reads to `/keen`, navigation, Back, shared links and URLs to `/experience`, motion to `/motion`, readiness, releases and project health to `/shipshape`, and a plan interview, primary-source research or a retro to `/method` (`pressure`, `research`, `retro`). Each runs only when the user types it, so name the command; do not start it.
 
@@ -92,4 +92,4 @@ A difficult problem with real next steps (competing explanations, a decision for
 
 ## Harness
 
-Every Agent Kit command is command-only: the Skill tool (Claude Code) cannot call one, so read its SKILL.md and follow it, in Codex too; their `/engineer` request is the explicit invocation.
+Every AtlasSkills command is command-only: the Skill tool (Claude Code) cannot call one, so read its SKILL.md and follow it, in Codex too; their `/engineer` request is the explicit invocation.

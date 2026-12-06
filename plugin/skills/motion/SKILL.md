@@ -4,7 +4,7 @@ description: Use only when the user explicitly invokes /motion or $motion. One c
 disable-model-invocation: true
 metadata:
   short-description: Design, build, review and fix interface motion
-  author: AtlasScope/agent-kit
+  author: AtlasScope/atlasskills
 ---
 
 # Motion

@@ -22,11 +22,11 @@ What the user says, mapped to the investigations that usually explain it, best f
 
 ## Skills
 
-Every skill the router may pick, what it does, and the investigations it can run or follow up. Every one ships with Agent Kit.
+Every skill the router may pick, what it does, and the investigations it can run or follow up. Every one ships with AtlasSkills.
 
 ### Engineering
 
-Agent Kit's other engineering commands.
+AtlasSkills' other engineering commands.
 
 | Command | What it does | Covers |
 |---|---|---|

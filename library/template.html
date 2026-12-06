@@ -335,7 +335,7 @@ function tried(e) {
   if (e.reviewed) return "Run on a real project, " + e.reviewed + ".";
   return null;
 }
-const needs = () => "The Agent Kit plugin.";
+const needs = () => "The AtlasSkills plugin.";
 
 // Copy hands the agent everything it needs: the prompt, what it may change, what to bring back, when to stop.
 // library/build.mjs composes it with library/copy.mjs, the same code the website and its MCP server use, so the
@@ -451,7 +451,7 @@ function more(e) {
   const facts = rows => { rows = rows.filter(([, v]) => v); if (rows.length) box.append(h("dl", { class: "facts" }, rows.flatMap(([k, v]) => [h("dt", {}, k), h("dd", {}, v)]))); };
   if (e.sec === "keen") {
     facts([["Type", h("code", {}, e.cmd)], ["Needs", needs(e)]]);
-    box.append(h("p", { class: "it-what" }, "No Agent Kit? Copy the job's full instructions and paste them into any agent instead."), copyBtn("Copy the full instructions", e.full, e.cmd + " instructions"));
+    box.append(h("p", { class: "it-what" }, "No AtlasSkills? Copy the job's full instructions and paste them into any agent instead."), copyBtn("Copy the full instructions", e.full, e.cmd + " instructions"));
     return box;
   }
   if (isSkill(e)) { facts([["Type", h("code", {}, e.cmd)], ["Needs", needs(e)], ["Example", e.p && e.p !== e.cmd ? e.p : null], ["Good for", e.best], ["Skip it when", e.skipw], ["Note", e.note], ["About", e.gnote]]); return box; }
@@ -515,13 +515,13 @@ function renderPrompts(app) {
 
 function renderSkills(app) {
   const groups = V.skillGroups;
-  const railSecs = [["Agent Kit", groups.map(g => [g.key, g.title, skillGroupItems(g).length])]];
+  const railSecs = [["AtlasSkills", groups.map(g => [g.key, g.title, skillGroupItems(g).length])]];
   if (!S.group) {
     return overview(app, "skill", "Skills", V.ledes?.skills || "", null,
-      [["Agent Kit", "One plugin, every skill written for it, for people who direct the work and judge the result.", groups.map(g => [g.key, g.title, g.blurb, skillGroupItems(g).length])]]);
+      [["AtlasSkills", "One plugin, every skill written for it, for people who direct the work and judge the result.", groups.map(g => [g.key, g.title, g.blurb, skillGroupItems(g).length])]]);
   }
   const g = groups.find(x => x.key === S.group); if (!g) return go("skills", null, false);
-  const head = h("div", { class: "cathead" }, kicker("skill", "Agent Kit plugin"), h("h1", {}, g.title), h("p", {}, g.blurb),
+  const head = h("div", { class: "cathead" }, kicker("skill", "AtlasSkills plugin"), h("h1", {}, g.title), h("p", {}, g.blurb),
     g.head ? h("p", { class: "how" }, "Start with", copyBtn(g.head, g.head, g.head, "cmdchip"), "and say what you want.") : null);
   const body = g.keen ? h("div", {}, keenGroups.map(kg => [h("h2", { class: "sub" }, kg), list((LIB.keen || []).filter(x => x.group === kg))]), g.ids.length ? [h("h2", { class: "sub" }, g.idsTitle || "More"), list(listOf(g.ids))] : null) : list(listOf(g.ids));
   page(app, "skill", railSecs, head, body);
@@ -533,9 +533,9 @@ function renderRecipes(app) {
   if (!S.group) {
     return overview(app, "recipe", "Recipes", V.ledes?.recipes || "", null,
       [["By area", null, groups.map(g => [g.key, g.title, g.blurb || listOf(g.ids).map(e => e.t).slice(0, 3).join(" · "), g.ids.length])],
-       ["More", null, [["older", "More design recipes", "Shorter sequences of Agent Kit design and motion commands, one outcome each.", OLD_RECIPES.length, true]]]]);
+       ["More", null, [["older", "More design recipes", "Shorter sequences of AtlasSkills design and motion commands, one outcome each.", OLD_RECIPES.length, true]]]]);
   }
-  if (S.group === "older") return page(app, "recipe", railSecs, h("div", { class: "cathead" }, kicker("recipe", "More"), h("h1", {}, "More design recipes"), h("p", {}, "Shorter sequences of Agent Kit design and motion commands, one outcome each. Each copies as one prompt that runs its steps in order and checks in between them.")), list(OLD_RECIPES));
+  if (S.group === "older") return page(app, "recipe", railSecs, h("div", { class: "cathead" }, kicker("recipe", "More"), h("h1", {}, "More design recipes"), h("p", {}, "Shorter sequences of AtlasSkills design and motion commands, one outcome each. Each copies as one prompt that runs its steps in order and checks in between them.")), list(OLD_RECIPES));
   const g = groups.find(x => x.key === S.group); if (!g) return go("recipes", null, false);
   page(app, "recipe", railSecs, h("div", { class: "cathead" }, kicker("recipe", "Recipes"), h("h1", {}, g.title), g.blurb ? h("p", {}, g.blurb) : null), list(listOf(g.ids)));
 }

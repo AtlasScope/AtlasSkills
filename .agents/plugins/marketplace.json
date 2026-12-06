@@ -1,11 +1,11 @@
 {
-  "name": "agent-kit",
+  "name": "atlasscope",
   "interface": {
-    "displayName": "Agent Kit"
+    "displayName": "AtlasSkills"
   },
   "plugins": [
     {
-      "name": "agent-kit",
+      "name": "atlasskills",
       "source": {
         "source": "local",
         "path": "./plugin"

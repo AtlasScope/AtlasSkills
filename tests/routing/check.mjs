@@ -21,7 +21,7 @@ const skillsDir = path.join(root, "plugin/skills");
 for (const s of fs.readdirSync(skillsDir)) {
   if (!fs.existsSync(path.join(skillsDir, s, "SKILL.md"))) continue;
   shipped.add("/" + s);
-  shipped.add(`/agent-kit:${s}`);
+  shipped.add(`/atlasskills:${s}`);
 }
 const ids = new Set(L.entries.map((e) => e.id));
 const commands = new Set(L.entries.map((e) => e.cmd).filter(Boolean));
@@ -41,7 +41,7 @@ if (!methodJobs.length) fail("No jobs found in Method's SKILL.md");
 for (const j of methodJobs) jobRoutes.add(j);
 const SPECIAL = new Set(["ask", "none"]);
 
-// Every route is something Agent Kit ships: a skill, one of its jobs, a library command, a library ID or a recipe.
+// Every route is something AtlasSkills ships: a skill, one of its jobs, a library command, a library ID or a recipe.
 // "/motion fix" is the shipped /motion skill; a command from any other plugin does not resolve.
 const resolves = (r) =>
   SPECIAL.has(r) || ids.has(r) || shipped.has(r) || keenJob(r) || jobRoutes.has(r) || (commands.has(r) && shipped.has(r.split(" ")[0])) || (r.startsWith("recipe:") && recipes.has(r.slice(7)));

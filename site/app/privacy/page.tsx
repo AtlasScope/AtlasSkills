@@ -5,7 +5,7 @@ import { DoNotTrack } from "@/components/Visits";
 
 export const metadata: Metadata = {
   title: "Privacy",
-  description: "What Agent Kit stores, where, and how to remove it.",
+  description: "What AtlasSkills stores, where, and how to remove it.",
   alternates: { canonical: "/privacy" },
 };
 

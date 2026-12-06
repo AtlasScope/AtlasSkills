@@ -29,5 +29,5 @@ export function resolve(items: Item[]): ResolvedItem[] {
 }
 export const installFor = (items: Item[]) => {
   const names = resolve(items).filter((i) => i.kind === "skill").map((i) => i.ref);
-  return names.length ? `npx skills add AtlasScope/agent-kit ${names.map((n) => `--skill ${n}`).join(" ")}` : null;
+  return names.length ? `npx skills add AtlasScope/atlasskills ${names.map((n) => `--skill ${n}`).join(" ")}` : null;
 };
