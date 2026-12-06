@@ -4,7 +4,7 @@ import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Terms",
-  description: "The terms for using Agent Kit, its skills and prompts, and its MCP server.",
+  description: "The terms for using AtlasSkills, its skills and prompts, and its MCP server.",
   alternates: { canonical: "/terms" },
 };
 
@@ -14,7 +14,7 @@ export default function Terms() {
     <DocPage
       path="/terms"
       title="Terms"
-      lead="Agent Kit is free to use. These are the few conditions that come with it."
+      lead="AtlasSkills is free to use. These are the few conditions that come with it."
       notice={<><strong>10 Nov 2026.</strong> Not reviewed yet, so don’t rely on it as final terms.</>}
       sections={[
         {
@@ -24,8 +24,8 @@ export default function Terms() {
         {
           id: "licenses", title: "Licenses",
           body: <>
-            <p>Agent Kit’s own skills, prompts and site code are MIT licensed, © AtlasScope. You can use, copy and change them, including in commercial work, as long as the license notice stays with them.</p>
-            <p>Every skill Agent Kit ships was written for it. <a href={`${SITE.repo}/blob/main/CREDITS.md`}>The credits</a> name the people whose work informed them. A plugin you install separately keeps its own author’s license.</p>
+            <p>AtlasSkills’ own skills, prompts and site code are MIT licensed, © AtlasScope. You can use, copy and change them, including in commercial work, as long as the license notice stays with them.</p>
+            <p>Every skill AtlasSkills ships was written for it. <a href={`${SITE.repo}/blob/main/CREDITS.md`}>The credits</a> name the people whose work informed them. A plugin you install separately keeps its own author’s license.</p>
           </>,
         },
         {

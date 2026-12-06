@@ -1,4 +1,4 @@
-// The Agent Kit page hook: silent on files that are not our pages, quiet on a good decision page, and it names
+// The AtlasSkills page hook: silent on files that are not our pages, quiet on a good decision page, and it names
 // what is wrong on one of ours. Run by Claude Code after a write or an artifact publish (plugin/hooks/hooks.json).
 import test from "node:test";
 import assert from "node:assert/strict";

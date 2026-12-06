@@ -750,7 +750,7 @@ Trace every flow where the interface updates local state or cache optimistically
 
 ## Motion
 
-How the interface moves: whether animation follows a system, what it costs, who it leaves out, and where it helps or gets in the way. Each prompt works in any agent. Agent Kit's /motion runs the same checks with frame-by-frame captures.
+How the interface moves: whether animation follows a system, what it costs, who it leaves out, and where it helps or gets in the way. Each prompt works in any agent. AtlasSkills' /motion runs the same checks with frame-by-frame captures.
 
 ### MO01 Motion nobody chose
 

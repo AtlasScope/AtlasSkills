@@ -4,7 +4,7 @@ description: Use only when the user explicitly invokes /keen or $keen. One comma
 disable-model-invocation: true
 metadata:
   short-description: Original design direction and design jobs, with proof
-  author: AtlasScope/agent-kit
+  author: AtlasScope/atlasskills
 ---
 
 # Keen
@@ -160,7 +160,7 @@ For each: the command, one plain line on what it will do, and one on why it rank
 
 When two or more belong together, say in one line why they run in the order listed. The order that wastes the least work is: remove (`distill`), arrange (`layout`), reword (`words`), then style (`type`, `colour`, `bolder` or `quieter`), then make it hold up (`harden`, `adapt` or `native`, `optimize`), and `polish` last, because every earlier job changes what there is to polish. `extract` runs after the look is settled. `create` comes before all of them: it sets the direction they refine. Next steps the person starts from the page run one at a time, with a page after each; a sequence you composed yourself for one request runs straight through and reports once (rule 8).
 
-Look past Keen too. When what you found is not a design problem (a slow screen, a number that looks wrong, pages that duplicate each other), offer the Agent Kit command that handles it as a next step, in the same list, if it appears in this tool's list of commands (if you cannot see that list, offer it and say which kit it needs): `/motion` for movement, `/engineer` for speed and code problems, `/database` for wrong or slow data.
+Look past Keen too. When what you found is not a design problem (a slow screen, a number that looks wrong, pages that duplicate each other), offer the AtlasSkills command that handles it as a next step, in the same list, if it appears in this tool's list of commands (if you cannot see that list, offer it and say which kit it needs): `/motion` for movement, `/engineer` for speed and code problems, `/database` for wrong or slow data.
 
 The person never has to type any of this. The Keen page below turns each next step into something they pick and start.
 

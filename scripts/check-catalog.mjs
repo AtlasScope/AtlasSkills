@@ -22,7 +22,7 @@ const codexByName = new Map(codex.plugins.map((p) => [p.name, p]));
 const norm = (p) => path.posix.normalize(p).replace(/\/$/, "");
 
 // Ledger is a separate, opt-in Claude Code plugin whose job is to run on its own: session hooks that report to a
-// hosted task board, an MCP server and a habit skill the agent loads itself. Every other plugin keeps Agent Kit's
+// hosted task board, an MCP server and a habit skill the agent loads itself. Every other plugin keeps AtlasSkills'
 // promise: nothing runs or starts unless a command is typed.
 const ALWAYS_ON = new Set(["ledger"]);
 // A plugin with only a Claude Code manifest is listed only in the Claude Code catalog.
@@ -73,7 +73,7 @@ for (const p of claude.plugins) {
     if (!ALWAYS_ON.has(p.name) && (m.hooks || m.userConfig)) fail(`${mf}: the plugin ships no hooks and no install-time settings`);
   }
   // One hook only, approved as an exception to "nothing runs unless typed": the page check, after a write or an
-  // artifact publish, which speaks only about pages an Agent Kit command made. Anything more is a product decision.
+  // artifact publish, which speaks only about pages an AtlasSkills command made. Anything more is a product decision.
   if (!ALWAYS_ON.has(p.name) && exists(`${dir}/hooks`)) {
     const files = fs.readdirSync(path.join(root, dir, "hooks")).sort().join(",");
     if (files !== "hooks.json,page-check.mjs") fail(`${dir}/hooks: holds ${files}; only the page check (hooks.json, page-check.mjs) is allowed`);

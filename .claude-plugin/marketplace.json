@@ -1,6 +1,6 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
-  "name": "agent-kit",
+  "name": "atlasscope",
   "owner": {
     "name": "AtlasScope"
   },
@@ -9,12 +9,12 @@
   },
   "plugins": [
     {
-      "name": "agent-kit",
-      "description": "Agent Kit in one plugin, every skill original. /keen for design jobs with proof, /studio to choose a look in a live page, /motion for interface motion, /write for prose that reads badly, /experience for navigation, links and page structure, /traction for whether people start, come back and pay, /engineer to understand and fix difficult code with evidence, /database for read-only PostgreSQL investigations, /shipshape for whether a change is ready and a project is healthy, and /ceo, /recommend, /harsh-review, /viewport-proof and /method for how the agent explains, decides, critiques, checks screens and works through a problem. Every command runs only when you type it, and everything runs on your own computer.",
-      "version": "3.4.0",
+      "name": "atlasskills",
+      "description": "AtlasSkills in one plugin, every skill original. /keen for design jobs with proof, /studio to choose a look in a live page, /motion for interface motion, /write for prose that reads badly, /experience for navigation, links and page structure, /traction for whether people start, come back and pay, /engineer to understand and fix difficult code with evidence, /database for read-only PostgreSQL investigations, /shipshape for whether a change is ready and a project is healthy, and /ceo, /recommend, /harsh-review, /viewport-proof and /method for how the agent explains, decides, critiques, checks screens and works through a problem. Every command runs only when you type it, and everything runs on your own computer.",
+      "version": "4.0.0",
       "source": "./plugin",
       "category": "engineering",
-      "homepage": "https://github.com/AtlasScope/agent-kit/tree/main/plugin",
+      "homepage": "https://github.com/AtlasScope/atlasskills/tree/main/plugin",
       "tags": [
         "design",
         "motion",
@@ -28,11 +28,11 @@
     },
     {
       "name": "ledger",
-      "description": "Ledger: one task board shared by every coding agent you run. Session hooks report each Claude Code session (repository, branch, start and end) without spending tokens, the MCP server lets the agent pick, claim, update and finish tasks, and a short skill teaches the habit. Unlike Agent Kit, it runs on its own and talks to a hosted service.",
-      "version": "0.1.0",
+      "description": "Ledger: one task board shared by every coding agent you run. Session hooks report each Claude Code session (repository, branch, start and end) without spending tokens, the MCP server lets the agent pick, claim, update and finish tasks, and a short skill teaches the habit. Unlike AtlasSkills, it runs on its own and talks to a hosted service.",
+      "version": "0.2.0",
       "source": "./ledger",
       "category": "productivity",
-      "homepage": "https://github.com/AtlasScope/agent-kit/tree/main/ledger",
+      "homepage": "https://github.com/AtlasScope/atlasskills/tree/main/ledger",
       "tags": [
         "tasks",
         "hooks",

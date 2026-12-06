@@ -2,7 +2,7 @@
 
 Version 0.5. Symbol, wordmark, lockup, icons and web exports. The site preview is available for review.
 
-AtlasScope is Austin's personal identity for building, researching and writing about AI and software. Projects such as Agent Kit sit beside it and keep their own names and marks.
+AtlasScope is Austin's personal identity for building, researching and writing about AI and software. Projects such as AtlasSkills sit beside it and keep their own names and marks.
 
 ## The parts
 
@@ -89,7 +89,7 @@ The logo is only ever ink or white. No gradients, glows, outlines or tints. The 
 
 - Logo: Montserrat 600, as outlines. Never retype the wordmark in live text.
 - Headings on AtlasScope surfaces: Montserrat SemiBold or Bold, tracking −1% to −2%.
-- Interface and body text: Inter, as on the board. The Agent Kit site currently uses Geist; that is a site decision and is left alone here.
+- Interface and body text: Inter, as on the board. The AtlasSkills site currently uses Geist; that is a site decision and is left alone here.
 
 Licence: Montserrat is under the SIL Open Font License 1.1 ([source/fonts/Montserrat-OFL.txt](source/fonts/Montserrat-OFL.txt)). The licence allows use in logos, on the web and in products, and allows modified outlines in artwork. Its one restriction that matters here is on redistributing a modified font file under the Montserrat name, which this project does not do. A logo made from an open font can be used and registered, but the letter shapes themselves are not exclusive; the A and the symbol are the ownable parts.
 
@@ -109,7 +109,7 @@ Licence: Montserrat is under the SIL Open Font License 1.1 ([source/fonts/Montse
 | `svg/padded/` | The same with clear space built in |
 | `png/` | Transparent PNGs: lockup 600/1200/2400, wordmark 500/1000/2000, symbol 256/512/1024 wide |
 | `icons/` | `favicon.svg`, `favicon.ico` (16, 32, 48), `apple-touch-icon.png` (180), app icons 64 to 1024, maskable 192 and 512 |
-| `social/` | Avatars 400 and 1024 (dark and light), share images 1200×630 and 1280×640, and the Agent Kit site's link preview (`og-agent-kit-1200x630`) |
+| `social/` | Avatars 400 and 1024 (dark and light), share images 1200×630 and 1280×640, and the AtlasSkills site's link preview (`og-atlasskills-1200x630`) |
 | `applications/` | Mock-ups: headers, avatar, app icon, share image, size test |
 | `spec/` | Construction sheet |
 | `source/` | `geometry.py` (every number), `build.py` (regenerates everything), the font and its licence |
@@ -156,7 +156,7 @@ Checked in the SVG source of the v0.1 handoff package.
 2. **One angle and one weight for both A's.** The symbol and the wordmark A share the 0.45 slope and the same leg thickness in the lockup. In v0.1 the wordmark A used a different slope (0.39) and was 1.29 × heavier than its letters.
 3. **The symbol follows the selected Orbit reference, made exact.** Feet, gap and band are true arcs on one centre. The v0.1 file approximated them with hand-placed curves.
 4. **Lockup alignment.** The two A's are the same height on one baseline, with the band below. This makes the lockup taller below the baseline than a plain line of type.
-5. **Ink is `#0B0C12`.** Taken from the system board. The v0.1 package used `#120F1E`, sampled from the Orbit reference, which has a visible violet tint, and `#FAFAFA` in place of white. A neutral ink fits "monochrome" better; it is one constant in `build.py` if you prefer the violet. The Agent Kit site uses a warmer `#0B0A08`, to be reconciled when site work starts.
+5. **Ink is `#0B0C12`.** Taken from the system board. The v0.1 package used `#120F1E`, sampled from the Orbit reference, which has a visible violet tint, and `#FAFAFA` in place of white. A neutral ink fits "monochrome" better; it is one constant in `build.py` if you prefer the violet. The AtlasSkills site uses a warmer `#0B0A08`, to be reconciled when site work starts.
 
 ## Site placement
 

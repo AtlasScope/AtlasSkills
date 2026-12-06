@@ -1,4 +1,4 @@
-# Agent Kit site
+# AtlasSkills site
 
 The public library at [www.atlasscope.dev](https://www.atlasscope.dev): one page per prompt, skill, and problem, a markdown twin for the library index and item pages, search files for crawlers, an eight-step beginner guide, optional accounts, Vercel Web Analytics, and a read-only MCP server. Next.js App Router on Vercel.
 

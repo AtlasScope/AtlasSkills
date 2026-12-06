@@ -38,7 +38,7 @@ export default function Page() {
         ) },
         { id: "credits", title: "Credits", body: (
           <p>
-            We acknowledge the use of imagery provided by services from NASA&rsquo;s Global Imagery Browse Services (GIBS), part of NASA&rsquo;s Earth Science Data and Information System (ESDIS). Blue Marble and Black Marble imagery by NASA Earth Observatory. NASA does not endorse Agent Kit.
+            We acknowledge the use of imagery provided by services from NASA&rsquo;s Global Imagery Browse Services (GIBS), part of NASA&rsquo;s Earth Science Data and Information System (ESDIS). Blue Marble and Black Marble imagery by NASA Earth Observatory. NASA does not endorse AtlasSkills.
           </p>
         ) },
       ]}

@@ -34,7 +34,7 @@ for (const e of db.filter((x) => x.flow)) {
 s += "\n## Related prompts from the investigations\n\nThese live in the /engineer catalog. Use them when the routing table names them.\n\n";
 const outside = [...new Set(db.flatMap((e) => e.rel || []).filter((r) => BY[r] && BY[r].sec !== "db"))].sort();
 for (const r of outside) s += `- \`${r}\` ${BY[r].t}: ${BY[r].why}\n`;
-s += `\n## Tools\n\nInstall steps last checked ${lib.dbToolsVerified}. Check the linked page before telling the user a command is current. None of these is installed by Agent Kit.\n\n`;
+s += `\n## Tools\n\nInstall steps last checked ${lib.dbToolsVerified}. Check the linked page before telling the user a command is current. None of these is installed by AtlasSkills.\n\n`;
 for (const [, [name, url, what]] of Object.entries(lib.dbTools)) s += `- [${name}](${url}): ${what}\n`;
 s += "\n## Wrapping a prompt\n\nSend the prompt as written, then the mode line, then the evidence line:\n\n";
 for (const [k, [label, text]] of Object.entries(lib.composer.mode)) s += `- \`${k}\` (${label}): ${text}\n`;

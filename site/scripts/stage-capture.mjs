@@ -111,7 +111,7 @@ try {
     const took = Date.now() - before;
     say(took < 400, `address is /install ${took} ms after the click`);
     const clip = await page.evaluate(() => navigator.clipboard.readText());
-    say(clip.startsWith("Install Agent Kit for me"), "clipboard holds the install message");
+    say(clip.startsWith("Install AtlasSkills for me"), "clipboard holds the install message");
     await page.waitForTimeout(900);
     say(await page.locator(".inst__copy--main", { hasText: "Copied" }).count() === 1, "install page says Copied on arrival");
     say(await page.locator(".inst__note", { hasText: "Message copied." }).count() === 1, "status line says Message copied");

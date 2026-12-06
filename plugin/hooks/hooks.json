@@ -1,5 +1,5 @@
 {
-  "description": "Agent Kit page check: after a file is written or an artifact published, checks it only when it is a page an Agent Kit skill made (it carries the AtlasScope header or is a decision page). Every other file is left alone.",
+  "description": "AtlasSkills page check: after a file is written or an artifact published, checks it only when it is a page an AtlasSkills skill made (it carries the AtlasScope header or is a decision page). Every other file is left alone.",
   "hooks": {
     "PostToolUse": [
       {

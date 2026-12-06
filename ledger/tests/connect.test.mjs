@@ -107,7 +107,7 @@ test("a dry run writes and sends nothing", async () => {
 
 test("with the Claude Code plugin enabled, connect leaves hooks and MCP to the plugin", async () => {
   const settings = JSON.parse(read(".claude/settings.json"));
-  writeFileSync(join(home, ".claude/settings.json"), json({ ...settings, enabledPlugins: { "ledger@agent-kit": true } }));
+  writeFileSync(join(home, ".claude/settings.json"), json({ ...settings, enabledPlugins: { "ledger@atlasscope": true } }));
   const out = await run("connect", "--yes", "--no-browser", "--no-projects", "--tools", "claude-code", "--url", service.url);
   const after = JSON.parse(read(".claude/settings.json"));
   assert.deepEqual(after.hooks, { Stop: [{ hooks: [{ type: "command", command: "say done" }] }] });

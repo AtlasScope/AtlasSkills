@@ -70,7 +70,7 @@ export function describe(d: string): Described {
 // saved lists. Its page shows the whole description, trigger rules included.
 export const skillLead = (s: { description: string }) => {
   const x = describe(s.description);
-  return x.lead || x.fallback || "One of the Agent Kit skills.";
+  return x.lead || x.fallback || "One of the AtlasSkills skills.";
 };
 
 const lc =(...xs: unknown[]) => xs.flat(2).filter(Boolean).join(" ").toLowerCase();

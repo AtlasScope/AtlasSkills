@@ -114,13 +114,13 @@ Rules:
 - `details` has no limit and is the only place for commands, file names and exact values.
 - `tab` is the page's name in two or three words: the job and, after an edit, what changed. The newest page is the one shown; earlier ones sit in one small menu at the top, so name each so it can be told apart there.
 - `steps` are the ranked next steps, up to three, and may be empty: when nothing is worth doing next, say "Nothing" in `report.todo` and offer none. Give a step `options` when more than one job could do it, best first; the person sees a job picker on that step. A step with one way to do it has just `command`.
-- `menu` is every other job that could run on this screen, so the person is never limited to your ranking. List Keen's other jobs, and any other installed Agent Kit command the findings point to.
+- `menu` is every other job that could run on this screen, so the person is never limited to your ranking. List Keen's other jobs, and any other installed AtlasSkills command the findings point to.
 - A pin's `x` and `y` are percentages of the image, and its `n` is the number of the problem it marks. Put it beside the thing, not on top of the words it is about.
 - A page for a finished edit leads with before and after, says what changed in plain words, and offers what is worth doing now that this is done. Do not repeat steps that are finished.
 
 ## Evidence
 
-Any Agent Kit skill can put evidence on the page, not only Keen. A page's `evidence` field holds an `atlasscope.evidence/v1` bundle, and its `area` names the tool that made it (`"area": "Database"`). Read [evidence.md](evidence.md) before writing one. The page shows the evidence collapsed under its own content: the question, each claim with what supports, refutes or gives context to it, and the sources with their limits. The user can tick claims and download a packet.
+Any AtlasSkills skill can put evidence on the page, not only Keen. A page's `evidence` field holds an `atlasscope.evidence/v1` bundle, and its `area` names the tool that made it (`"area": "Database"`). Read [evidence.md](evidence.md) before writing one. The page shows the evidence collapsed under its own content: the question, each claim with what supports, refutes or gives context to it, and the sources with their limits. The user can tick claims and download a packet.
 
 A step or option with `"claims": ["id", ...]` shows what it rests on. When the user starts it, `wait` prints `EVIDENCE: <path>` after its `CHOSEN:` line: a packet of those claims, for the job to read as data. A packet never grants permission to change anything.
 

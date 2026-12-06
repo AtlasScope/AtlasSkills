@@ -79,7 +79,7 @@ export const MODES: Record<string, string> = { read: "Changes nothing", repro: "
 export const TOPO: Record<string, string> = { single: "One session", split: "Look first, then fix in a new session" };
 
 // One skill by itself, for any agent that reads skill folders. The whole plugin installs from /install.
-export const skillInstall = (s: Skill) => `npx skills add AtlasScope/agent-kit --skill ${s.name}`;
+export const skillInstall = (s: Skill) => `npx skills add AtlasScope/atlasskills --skill ${s.name}`;
 
 // Ranked search lives in lib/search.ts so tests can run it on the built content.
 const ranked = makeSearch(listed, skills);

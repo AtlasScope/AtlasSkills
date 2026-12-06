@@ -15,7 +15,7 @@ export function InstallRoute({ account }: { account: boolean }) {
   ];
   return (
     <InstallPage places={places} groupLines={groupLines} account={account}>
-      All {counts.skills} skills were written for Agent Kit.{" "}
+      All {counts.skills} skills were written for AtlasSkills.{" "}
       <a href={`${SITE.repo}/blob/main/CREDITS.md`}>Credits and licenses</a>
     </InstallPage>
   );

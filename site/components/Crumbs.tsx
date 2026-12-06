@@ -3,7 +3,7 @@ import { SITE } from "@/lib/site";
 
 // Breadcrumbs plus their BreadcrumbList structured data.
 export function Crumbs({ items }: { items: [string, string][] }) {
-  const all: [string, string][] = [["Agent Kit", "/"], ...items];
+  const all: [string, string][] = [["AtlasSkills", "/"], ...items];
   const ld = {
     "@context": "https://schema.org", "@type": "BreadcrumbList",
     itemListElement: all.map(([name, href], i) => ({ "@type": "ListItem", position: i + 1, name, item: `${SITE.url}${href}` })),

@@ -104,7 +104,7 @@ export default async function SkillPage({ params }: { params: Promise<{ name: st
         <section className="sd-credit" id="source" aria-labelledby="sd-credit-h">
           <h2 id="sd-credit-h" className="sd-sub">Credit</h2>
           <div className="credit">
-            <p>Written for Agent Kit. MIT, © AtlasScope. <a className="lic" href={`${SITE.repo}/blob/main/CREDITS.md`}>The credits</a> name the work that informed it.</p>
+            <p>Written for AtlasSkills. MIT, © AtlasScope. <a className="lic" href={`${SITE.repo}/blob/main/CREDITS.md`}>The credits</a> name the work that informed it.</p>
           </div>
         </section>
       </div>

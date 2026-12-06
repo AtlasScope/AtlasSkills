@@ -24,7 +24,7 @@ export const REQUEST =
 // The desktop app's Code tab has no /plugin command, so the agent runs the CLI for the reader.
 // The CLI and the app read the same settings, so a user-scope install shows up in both.
 export const INSTALL =
-  "Add the Agent Kit plugin marketplace and install Agent Kit for my user account by running `claude plugin marketplace add AtlasScope/agent-kit` and then `claude plugin install agent-kit@agent-kit`. If the claude command isn't available, stop and tell me.";
+  "Add the AtlasSkills plugin marketplace and install AtlasSkills for my user account by running `claude plugin marketplace add AtlasScope/atlasskills` and then `claude plugin install atlasskills@atlasscope`. If the claude command isn't available, stop and tell me.";
 
 export const IMPROVE = "/keen the reading list feels cramped on my phone";
 
@@ -74,14 +74,14 @@ export const STEPS: Step[] = [
   },
   {
     slug: "improve",
-    title: "Improve it with Agent Kit",
-    goal: "Install Agent Kit and fix one thing with /keen.",
+    title: "Improve it with AtlasSkills",
+    goal: "Install AtlasSkills and fix one thing with /keen.",
     body: "Paste the install request and allow its two commands. Then start a new session, make the browser as narrow as a phone, and send the /keen request.",
     actions: [copy("Copy the install request", INSTALL), copy("Copy the /keen request", IMPROVE)],
     expect: "/keen names the job it picked, and at phone width the list has more room.",
     wrong: [
       ["/keen isn’t recognized.", "Start a new session in the reading-list folder. Skills load when a session starts."],
-      ["The claude command isn’t available.", "Choose + next to the prompt box, then Add plugins, and add Agent Kit there."],
+      ["The claude command isn’t available.", "Choose + next to the prompt box, then Add plugins, and add AtlasSkills there."],
     ],
   },
   {
@@ -149,7 +149,7 @@ export const LESSONS: Step[] = [
     slug: "prompts",
     title: "What a prompt is",
     goal: "Text you paste in. Good ones ask for proof.",
-    body: "Agent Kit’s prompts say what to check, what evidence to bring back and what not to touch, so you can verify the answer yourself.",
+    body: "AtlasSkills’ prompts say what to check, what evidence to bring back and what not to touch, so you can verify the answer yourself.",
     actions: [copy("Copy the prompt", "Find where the reading list can lose data or show the wrong thing. Try: refreshing, having the app open in two tabs, a very long title, an empty title, and deleting the last book. For each case give the steps, what you expected, what happened, and the line in index.html responsible. Don't fix anything yet.")],
     expect: "A list of cases with steps you can repeat. Try one yourself.",
     wrong: [["It fixed things without being asked.", "Reply: “Undo the changes and just report.”"]],
@@ -161,7 +161,7 @@ export const LESSONS: Step[] = [
     body: "A skill like /keen brings the checks you’d otherwise type every time. Use one when a job has known pitfalls, not for a one-line edit.",
     actions: [copy("Copy the request", "/keen write a friendlier message for when the reading list has no books yet")],
     expect: "/keen names the job it picked. With no books, the list says what to do first.",
-    wrong: [["/keen isn’t recognized.", "Install Agent Kit (step 4), then start a new session."]],
+    wrong: [["/keen isn’t recognized.", "Install AtlasSkills (step 4), then start a new session."]],
   },
   {
     slug: "checking",

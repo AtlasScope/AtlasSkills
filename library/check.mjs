@@ -52,14 +52,14 @@ const methodJobs = [...methodSkill.matchAll(/^\| `([a-z]+)` \|/gm)].map((m) => "
 if (!methodJobs.length) fail("No jobs found in Method's SKILL.md");
 if (methodJobs.includes("/method pressure") && methodSkill.includes("`/method pressure record`")) methodJobs.push("/method pressure record");
 const knownCmds = new Set([...E.map((e) => e.cmd).filter(Boolean), ...[...keenJobs].map((k) => "/keen " + k.slice(2)), "/keen", ...engineerJobs, ...methodJobs]);
-// Every command in the library is one Agent Kit ships: a skill in plugin/skills.
+// Every command in the library is one AtlasSkills ships: a skill in plugin/skills.
 const shipped = new Set(fs.readdirSync(path.join(here, "../plugin/skills")).filter((s) => fs.existsSync(path.join(here, "../plugin/skills", s, "SKILL.md"))));
 for (const e of E) if (e.sec === "ecmd" || e.sec === "dcmd") {
   const word = String(e.cmd || "").split(/\s/)[0];
-  if (!word.startsWith("/") || !shipped.has(word.slice(1))) fail(`${e.id} is a command (${e.cmd}) that Agent Kit does not ship`);
+  if (!word.startsWith("/") || !shipped.has(word.slice(1))) fail(`${e.id} is a command (${e.cmd}) that AtlasSkills does not ship`);
   if (!inArea.has(e.id) && !lib.notShown?.[e.id]) fail(`${e.id} (${e.cmd}) is in no area`);
 }
-for (const e of E) for (const k of e.kit || []) if (!shipped.has(String(k).split(/\s/)[0].slice(1))) fail(`${e.id} names ${k}, which Agent Kit does not ship`);
+for (const e of E) for (const k of e.kit || []) if (!shipped.has(String(k).split(/\s/)[0].slice(1))) fail(`${e.id} names ${k}, which AtlasSkills does not ship`);
 // A hidden entry points at what replaces it on the page: another entry or one of the page's recipes.
 const pageRecipes = new Set((lib.v3?.recipes || []).map((r) => r.id));
 for (const [id, same] of Object.entries(lib.notShown || {})) if (!BY.has(id) || !(BY.has(same) || pageRecipes.has(same))) fail(`notShown ${id} -> ${same} names a missing entry`);

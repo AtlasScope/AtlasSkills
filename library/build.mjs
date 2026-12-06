@@ -94,7 +94,7 @@ function buildLibrary(args) {
   // Keen's jobs come from Keen itself, so its menu and this page always agree: the job tables in its
   // SKILL.md give the group, when to use it and what kind of job it is; each job file's first line says
   // what it does. The full instructions (job file plus Keen's shared rules and report) are the text
-  // someone without Agent Kit can paste.
+  // someone without AtlasSkills can paste.
   const KEEN = path.join(here, "../plugin/skills/keen");
   const keenSkill = fs.readFileSync(path.join(KEEN, "SKILL.md"), "utf8");
   const section = (title) => (keenSkill.split(/^## /m).find((x) => x.startsWith(title + "\n")) || "").replace(/^[^\n]*\n/, "").trim();
@@ -169,7 +169,7 @@ function buildLibrary(args) {
       const stepCmds = [...new Set((e.steps || []).map(([c]) => c.split(/\s/)[0]))];
       const flowTools = [...new Set((e.flow || []).flatMap(([, ids]) => ids).map(id => byId.get(id)?.tools).filter(Boolean))].join(" | ");
       const needs = e.tools || flowTools || (stepCmds.length ? "Installed: " + stepCmds.join(", ") : e.cmd ? "Installed: " + e.cmd.split(/\s/)[0] : "nothing");
-      inv.push([e.id, e.sec, e.group, e.t, changes, needs, e.badge ? `${e.group} (${e.badge})` : e.src || "Agent Kit", e.why || e.use || "", e.ev || e.best || "", lib.notShown?.[e.id] || "", e.reviewed || ""]);
+      inv.push([e.id, e.sec, e.group, e.t, changes, needs, e.badge ? `${e.group} (${e.badge})` : e.src || "AtlasSkills", e.why || e.use || "", e.ev || e.best || "", lib.notShown?.[e.id] || "", e.reviewed || ""]);
     }
     fs.mkdirSync(outDir, { recursive: true });
     fs.writeFileSync(path.join(outDir, "inventory.csv"), inv.map(r => r.map(csv).join(",")).join("\n") + "\n");

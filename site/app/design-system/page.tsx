@@ -63,7 +63,7 @@ export default function DesignSystem() {
               <code>--type-{t}</code> Paste one message into your agent
             </li>
           ))}
-          <li style={{ fontFamily: "var(--font-mono)", fontSize: "var(--type-code)" }}><code>--font-mono</code> claude plugin install agent-kit@agent-kit</li>
+          <li style={{ fontFamily: "var(--font-mono)", fontSize: "var(--type-code)" }}><code>--font-mono</code> claude plugin install atlasskills@atlasscope</li>
         </ul>
       </section>
 

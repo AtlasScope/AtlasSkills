@@ -98,8 +98,8 @@ test("backups never overwrite an earlier one, and are owner-only", () => {
 });
 
 test("the plugin is recognised by its id in enabledPlugins", () => {
-  assert.equal(pluginEnabled({ enabledPlugins: { "ledger@agent-kit": true } }), true);
-  assert.equal(pluginEnabled({ enabledPlugins: { "ledger@agent-kit": false, "agent-kit@agent-kit": true } }), false);
+  assert.equal(pluginEnabled({ enabledPlugins: { "ledger@atlasscope": true } }), true);
+  assert.equal(pluginEnabled({ enabledPlugins: { "ledger@atlasscope": false, "atlasskills@atlasscope": true } }), false);
   assert.equal(pluginEnabled({}), false);
 });
 

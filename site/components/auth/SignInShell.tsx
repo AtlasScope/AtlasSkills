@@ -8,7 +8,7 @@ export function SignInShell({ back, children }: { back: string; children: React.
   return (
     <main className="quiet signin">
       <div className="signin__in">
-        <h1>Make Agent Kit yours</h1>
+        <h1>Make AtlasSkills yours</h1>
         <p className="signin__lede">Free. Your starred prompts and skills, on any computer.</p>
         <div className="signin__card">{children}</div>
         <p className="signin__out"><Link href={back}>Continue without an account</Link></p>

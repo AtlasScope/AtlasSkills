@@ -16,13 +16,13 @@ test("the plugin agents install the one plugin by the name in its manifest", asy
   for (const id of ["claude", "codex"]) {
     const a = AGENTS.find((x) => x.id === id);
     assert.equal(a.steps.length, 2, `${a.label}: register the catalog, then install`);
-    assert.ok(a.steps[1].endsWith(` ${plugin.name}@agent-kit`), `${a.label} does not install ${plugin.name}`);
+    assert.ok(a.steps[1].endsWith(` ${plugin.name}@atlasscope`), `${a.label} does not install ${plugin.name}`);
   }
 });
 
 test("a marketplace step is always followed by an install step", () => {
   for (const a of AGENTS) a.steps.forEach((s, i) => {
-    if (/marketplace add/.test(s)) assert.match(a.steps[i + 1] || "", /plugin (install|add) \S+@agent-kit/, `${a.label} stops after registering the marketplace`);
+    if (/marketplace add/.test(s)) assert.match(a.steps[i + 1] || "", /plugin (install|add) \S+@atlasscope/, `${a.label} stops after registering the marketplace`);
   });
 });
 

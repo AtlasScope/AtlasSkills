@@ -1,4 +1,4 @@
--- Agent Kit data (Neon Postgres). Apply with `npm run db:migrate`; every statement is safe to rerun.
+-- AtlasSkills data (Neon Postgres). Apply with `npm run db:migrate`; every statement is safe to rerun.
 -- user_id is the Clerk user id. Prompts are stored by library id (A01), skills by folder name, so renamed titles keep working.
 
 create extension if not exists pgcrypto;

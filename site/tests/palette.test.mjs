@@ -11,7 +11,7 @@ const data = JSON.parse(fs.readFileSync(new URL("../content/generated.json", imp
 const lc = (...xs) => xs.flat(2).filter(Boolean).join(" ").toLowerCase();
 const page = (ref, title, aka = "") => ({ kind: "page", ref, title, summary: "", href: `/${ref}`, meta: "Page", fields: [[ref, 60], [lc(title), 40], [lc(aka), 25], ["", 10]] });
 const entries = [
-  page("install", "Install Agent Kit", "setup add plugin marketplace"), page("fix", "Fix a problem", "symptom broken debug"), page("skills", "Skills", "library browse all commands plugin kits"),
+  page("install", "Install AtlasSkills", "setup add plugin marketplace"), page("fix", "Fix a problem", "symptom broken debug"), page("skills", "Skills", "library browse all commands plugin kits"),
   ...data.fixes.map((f) => ({ kind: "fix", ref: f.slug, title: f.title, summary: "", href: `/fix/${f.slug}`, meta: "Fix",
     fields: [[f.slug, 60], [lc(f.title), 40], [f.scope === "database" ? "database postgresql postgres" : "app", 25], ["fix problem symptom", 3]] })),
   ...data.prompts.filter((p) => !p.replacedBy).map((p) => ({ ...promptDoc(p), href: `/prompts/${p.slug}`, meta: "" })),

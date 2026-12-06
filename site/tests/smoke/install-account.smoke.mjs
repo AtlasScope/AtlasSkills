@@ -36,7 +36,7 @@ async function open(size, extra = {}) {
 const copy = async (page) => { await page.getByRole("button", { name: "Copy install" }).first().click(); await page.locator(".inst__msg.is-copied").waitFor(); };
 const offer = (page) => page.locator(".inst__row--out");
 const join = (page) => page.locator(".inst__row--out");
-const explore = (page) => page.getByRole("button", { name: "Explore Agent Kit" });
+const explore = (page) => page.getByRole("button", { name: "Explore AtlasSkills" });
 
 for (const size of SIZES) {
   test(`${size.name}: the two ways on are an account and Explore, side by side above the agents`, async () => {
@@ -81,7 +81,7 @@ for (const size of SIZES) {
   test(`${size.name}: Explore opens a drawer to each part of the site, and Escape closes it`, async () => {
     const { page, ctx } = await open(size);
     await explore(page).click();
-    const drawer = page.getByRole("dialog", { name: "Explore Agent Kit" });
+    const drawer = page.getByRole("dialog", { name: "Explore AtlasSkills" });
     await drawer.waitFor();
     for (const name of ["Prompts", "Skills", "Fix a problem", "New to coding agents?"]) assert.equal(await drawer.getByRole("link", { name: new RegExp(`^${name.replace("?", "\\?")}`) }).count(), 1, name);
     // An account entry at its foot for someone signed out.
@@ -112,7 +112,7 @@ test("the sign-in page: a way on without an account, back where the visitor came
   const { page, ctx } = await open(SIZES[0]);
   const res = await page.goto(base + "/account/fixture/sign-in?redirect_url=%2Finstall", { waitUntil: "networkidle" });
   assert.equal(res.status(), 200);
-  assert.equal(await page.getByRole("heading", { level: 1 }).innerText(), "Make Agent Kit yours");
+  assert.equal(await page.getByRole("heading", { level: 1 }).innerText(), "Make AtlasSkills yours");
   assert.equal(await page.getByRole("link", { name: "Continue without an account" }).getAttribute("href"), "/install");
   // Another site (however it is spelled), a loop back to sign-in, or a page that needs an account falls back to the library.
   for (const bad of ["%2F%2Fevil.example", "%2F%5Cevil.example", "https%3A%2F%2Fevil.example%2F", "%2Faccount", "%2Fsign-in"]) {

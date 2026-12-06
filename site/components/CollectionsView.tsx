@@ -185,7 +185,7 @@ export function SharedCollection({ c, own = false, manageHref = "/account", self
           <span className={`cpanel__state${c.is_public ? " is-shared" : ""}`}>{c.is_public && <span className="led is-on" aria-hidden="true" />}{c.is_public ? "Shared collection" : "Private collection, only you can see it"}</span>
         </p>
         <h1>{c.name}</h1>
-        <p className="lead ink2">{parts.length ? `A collection of ${parts.join(" and ")} from the Agent Kit library.` : <>This collection is empty. Browse the <Link className="lic" href="/prompts">prompts</Link> and <Link className="lic" href="/skills">skills</Link> to find something to save.</>}</p>
+        <p className="lead ink2">{parts.length ? `A collection of ${parts.join(" and ")} from the AtlasSkills library.` : <>This collection is empty. Browse the <Link className="lic" href="/prompts">prompts</Link> and <Link className="lic" href="/skills">skills</Link> to find something to save.</>}</p>
         {/* A plain link: Collections' boot script only runs on a full page load, and it picks this collection before paint. */}
         {own && <p className="shared__own"><a className="btn btn--sm" href={`${manageHref}#${c.id}`}>Manage in Collections</a></p>}
       </div>

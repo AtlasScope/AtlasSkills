@@ -14,8 +14,8 @@ export function Footer() {
   return (
     <footer className="foot">
       <div className="foot__brand">
-        <Link className="foot__logo" href="/" aria-label="Agent Kit by AtlasScope, home"><AtlasScopeLogo /></Link>
-        <p>Agent Kit is free and MIT licensed. Every skill was written for it.</p>
+        <Link className="foot__logo" href="/" aria-label="AtlasSkills by AtlasScope, home"><AtlasScopeLogo /></Link>
+        <p>AtlasSkills is free and MIT licensed. Every skill was written for it.</p>
       </div>
       {GROUPS.map((g) => (
         <nav key={g.title} className="foot__group" aria-label={g.title}>

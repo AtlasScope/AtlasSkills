@@ -19,7 +19,7 @@ COPIES = {
     "icons/favicon-48.png": "app/icon3.png",
     "icons/apple-touch-icon.png": "app/apple-icon.png",
     "icons/app-icon-light-512.png": "public/brand/atlasscope-logo.png",
-    "social/og-agent-kit-1200x630.png": "app/opengraph-image.png",
+    "social/og-atlasskills-1200x630.png": "app/opengraph-image.png",
 }
 
 
@@ -29,7 +29,7 @@ def main():
         os.makedirs(os.path.dirname(target), exist_ok=True)
         shutil.copyfile(os.path.join(ROOT, src), target)
     with open(os.path.join(SITE, "app/opengraph-image.alt.txt"), "w") as fh:
-        fh.write("Agent Kit by AtlasScope\n")
+        fh.write("AtlasSkills by AtlasScope\n")
     # header logo: the lockup for wide screens, the symbol alone for narrow ones
     full_w, mark_w, word, syms = header_logo()
     sym_paths = "\n".join(f'        <path className="aslogo__sym aslogo__sym--{k}" d="{d}" />' for k, d in syms)
