@@ -14,7 +14,7 @@ Write whichever the request and the project need:
 
 - **PRODUCT.md** when it is missing, when the request is about who the product is for, or when the job was typed as `init`.
 - **DESIGN.md** when the product has screens and the design is not written down, or the request is about the design system.
-- **Both**, PRODUCT.md first, when neither exists and there are screens to read. With nothing built yet, write PRODUCT.md only and say DESIGN.md comes once there are screens.
+- **Both**, PRODUCT.md first, when neither exists and there are screens to read, unless the job was typed as `init`: then PRODUCT.md only, with DESIGN.md offered as the next step. With nothing built yet, write PRODUCT.md only and say DESIGN.md comes once there are screens.
 
 Whatever exists already is read first and never overwritten, whatever tool wrote it.
 

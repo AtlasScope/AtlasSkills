@@ -96,7 +96,7 @@ Everything Keen can do: /keen all
 Which one?
 ```
 
-Choose the alternatives from what you saw on the screen, not from a fixed list: the jobs most likely to be the real answer if your suggestion is wrong. Word each one as the complaint a person would make ("It's crowded", "The text is hard to read", "New people get lost"), using the "Use it when" column. Always include `critique` unless it is the suggestion. If there is no PRODUCT.md and the request involves judging or changing a screen, the suggestion is `/keen document`, with one line on why it comes first. Keep the whole menu under fifteen lines.
+Choose the alternatives from what you saw on the screen, not from a fixed list: the jobs most likely to be the real answer if your suggestion is wrong. Word each one as the complaint a person would make ("It's crowded", "The text is hard to read", "It looks unfinished"), using the "Use it when" column. Always include `critique` unless it is the suggestion. If there is no PRODUCT.md and the request involves judging or changing a screen, the suggestion is `/keen document`, with one line on why it comes first. Keep the whole menu under fifteen lines.
 
 ## Rules for every job
 
