@@ -1,0 +1,7 @@
+interface:
+  display_name: "Worst"
+  short_description: "Rank a site's worst things on a decision board"
+  default_prompt: "Use $worst to walk this site as several kinds of user and give me a board of the 20 worst things, each with the choices that fit it."
+
+policy:
+  allow_implicit_invocation: false

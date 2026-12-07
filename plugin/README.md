@@ -12,6 +12,7 @@ One thing runs without being typed, in Claude Code only: a page check (`hooks/pa
 | `/write` | Check, tighten or rewrite prose, with before-and-after numbers and a check that every fact survived |
 | `/experience` | Why navigation, links, Back or page structure feel wrong (`diagnose`), whether the structure should change (`rethink`), browser proof (`verify`), and a newcomer's walk through the product (`walkthrough`) |
 | `/traction` | Whether people start, reach the product's value, come back and pay: funnels, retention, A/B tests, landing and pricing pages |
+| `/worst` | A ranked decision board of the worst things about a site, found by walking it as several kinds of user, with a screenshot for each; it proposes and changes nothing |
 | `/engineer` | Understand, diagnose and fix difficult code with evidence: what a change reaches, what Git history shows, before-and-after runs |
 | `/database` | PostgreSQL investigations, read-only, from wrong numbers to risky migrations, and a review of migration files before they run |
 | `/shipshape` | Whether a change is ready, whether a release is live, how to undo it, and a project health check |
@@ -19,7 +20,7 @@ One thing runs without being typed, in Claude Code only: a page check (`hooks/pa
 | `/viewport-proof` | Judge a screen across sizes with a proof sheet |
 | `/method` | Seven working methods, from challenging a plan to a retrospective |
 
-Specialist material sits in each skill's `references/` and `jobs/` folders and is read only when a job needs it. The scripts need Node 18 or later. Browser checks use Playwright when the project has it; `/database` needs `psql`; `/viewport-proof` needs Python 3.
+Specialist material sits in each skill's `references/` and `jobs/` folders and is read only when a job needs it. The scripts need Node 18 or later. Browser checks use Playwright when the project has it, and `/worst` uses the project's own Playwright; `/database` needs `psql`; `/viewport-proof` needs Python 3.
 
 ## Install
 

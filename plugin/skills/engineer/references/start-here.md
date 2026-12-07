@@ -44,6 +44,7 @@ How an app's pages, navigation, URLs and state serve its users, and whether peop
 | `/experience verify` | Proves behaviour in a browser and saves the user journeys as a repeat check that ends PASS, FAIL or EXPLORATORY. After a restructure it also compares the map before and after: pages that lost their way in, moved further away or were renamed. Typed values and secrets stay out of the logs. | `R07`, `T01`, `G06` |
 | `/experience walkthrough` | Uses the running app the way a newcomer would, then says what the product is for, what to keep and the most valuable change to make. Changes no code. |  |
 | `/traction` | Works on whether people start using a product, reach its value, come back and pay. Picks one of six jobs from what you say: find where people are lost, fix onboarding, work on retention, improve a landing or pricing page, sharpen who it is for, or decide what to build next with a cheap test. Every number comes from one of its scripts or from you, and deceptive patterns are cut even when they convert. | `X01` |
+| `/worst` | Walks your real site as several different kinds of user, collects what each would wince at with a screenshot for every finding, and ranks the worst ones. You get one decision board where each item can be approved, kept, removed, deferred or commented on. You type how many you want; with no number it suggests one and asks. |  |
 
 ### Working methods
 

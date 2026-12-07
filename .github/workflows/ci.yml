@@ -53,7 +53,7 @@ jobs:
           [ "$(has '^plugin/skills/(keen|experience)/(SKILL\.md|jobs/(shape|rethink)\.md|references/decision-page\.md|assets/)')" = true ] && keen=true
           engineer=$(skilltests engineer)
           database=$(skilltests database)
-          node_only=$(skilltests '(shipshape|method|traction|write)')
+          node_only=$(skilltests '(shipshape|method|traction|worst|write)')
           viewport=$(skilltests viewport-proof)
           ea=$(has '^(plugin/(bin/|skills/experience/scripts/)|tests/experience/(tests/(data/|journeys/|proposals/|[^/]+\.test\.mjs$)|fixtures/(northwind|fernway|kestrel)/|package(-lock)?\.json$))')
           [ "$all" = true ] && library=true routing=true checker=true public=true catalog=true motion=true keen=true engineer=true database=true node_only=true viewport=true ea=true
@@ -147,13 +147,14 @@ jobs:
           AGENT_KIT_PG_URL="postgres://postgres:$password@127.0.0.1:5432/postgres" \
             node --test "plugin/skills/database/tests/*.test.mjs"
 
-      # Shipshape, Method, Traction and Write: Node only. Their tests build throwaway repositories and files in
+      # Shipshape, Method, Traction, Worst and Write: Node only. Their tests build throwaway repositories and files in
       # temp folders, stand in for gh and the network, and change nothing outside them.
-      - name: Test the Shipshape, Method, Traction and Write scripts
+      - name: Test the Shipshape, Method, Traction, Worst and Write scripts
         if: steps.changes.outputs.node_only == 'true'
         run: |
           node --test "plugin/skills/shipshape/tests/*.test.mjs" "plugin/skills/method/tests/*.test.mjs" \
-            "plugin/skills/traction/tests/*.test.mjs" "plugin/skills/write/tests/*.test.mjs"
+            "plugin/skills/traction/tests/*.test.mjs" "plugin/skills/worst/tests/*.test.mjs" \
+            "plugin/skills/write/tests/*.test.mjs"
 
       - name: Test the viewport-proof scripts
         if: steps.changes.outputs.viewport == 'true'

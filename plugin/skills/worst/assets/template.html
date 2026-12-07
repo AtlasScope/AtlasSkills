@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review board</title>
+<style>
+/* The AtlasSkills review board. Layout: one sheet, one item after another. Each item is a picture, two short
+   paragraphs and one row of choices. The choices belong to the item: a plain defect, a wording problem,
+   a disagreement with two sides, or a short list of named options. Neutral greys, one cyan accent, and
+   system fonts so the page needs nothing from the network. */
+:root{
+  --desk:#f3f4f6; --paper:#ffffff; --well:#f1f2f4; --hover:#e7e9ec;
+  --ink:#17181c; --ink-2:#34363d; --ink-3:#5d6069; --line:#d5d8dd; --line-2:#e6e8eb;
+  --accent:#0a6b8a; --accent-soft:#e4f3f8;
+  --ok:#1f7a46; --ok-soft:#e7f1ea; --now:#7a5200; --now-soft:#f4ecd9; --wait:#2456b8; --wait-soft:#e6ecf7; --late:#b42335; --late-soft:#f7e6e8;
+  --shadow-sheet:0 0 0 1px #e6e8eb, 0 24px 48px -30px rgba(20,24,40,.3);
+  --font-sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --desk:#000000; --paper:#111214; --well:#191a1d; --hover:#222327;
+    --ink:#f3f4f6; --ink-2:#d9dbe0; --ink-3:#a1a4ad; --line:#2b2d32; --line-2:#1f2024;
+    --accent:#5fd0ee; --accent-soft:#0f2229;
+    --ok:#5cdb9a; --ok-soft:#122219; --now:#f4c54e; --now-soft:#272010; --wait:#8db8ff; --wait-soft:#141c2b; --late:#ff7686; --late-soft:#2a1417;
+    --shadow-sheet:0 0 0 1px #1f2024, 0 24px 48px -30px rgba(0,0,0,.9);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --desk:#000000; --paper:#111214; --well:#191a1d; --hover:#222327;
+  --ink:#f3f4f6; --ink-2:#d9dbe0; --ink-3:#a1a4ad; --line:#2b2d32; --line-2:#1f2024;
+  --accent:#5fd0ee; --accent-soft:#0f2229;
+  --ok:#5cdb9a; --ok-soft:#122219; --now:#f4c54e; --now-soft:#272010; --wait:#8db8ff; --wait-soft:#141c2b; --late:#ff7686; --late-soft:#2a1417;
+  --shadow-sheet:0 0 0 1px #1f2024, 0 24px 48px -30px rgba(0,0,0,.9);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--desk);color:var(--ink);font:400 15px/1.55 var(--font-sans);letter-spacing:-.011em;padding:0 0 96px}
+::selection{background:var(--accent);color:var(--paper)}
+.sheet{max-width:960px;width:calc(100% - 32px);margin:32px auto 0;background:var(--paper);border-radius:14px;box-shadow:var(--shadow-sheet);padding:56px;display:flex;flex-direction:column;gap:32px}
+p{margin:0;max-width:66ch}
+.cap{font-size:13px;line-height:1.45;color:var(--ink-3)}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+button:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.mast{display:flex;flex-direction:column;gap:6px;border-bottom:1.5px solid var(--ink);padding-bottom:16px}
+.mast-top{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+h1{font-size:clamp(34px,5vw,44px);line-height:1.05;letter-spacing:-.035em;font-weight:600;margin:0;text-wrap:balance}
+.sub{font-size:17px;line-height:1.5;color:var(--ink-2)}
+.meta{font:400 12px/1.6 var(--font-mono);letter-spacing:0;color:var(--ink-3)}
+.meta span+span::before{content:"/";margin:0 .7em;color:var(--line)}
+.strip{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:baseline}
+.strip b{font:700 15px/1 var(--font-mono);font-variant-numeric:tabular-nums}
+.strip small{font:500 11px/1 var(--font-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);margin-left:6px}
+
+.toggle{display:inline-flex;background:var(--well);border:1px solid var(--line-2);border-radius:999px;padding:3px;font-size:13px;max-width:100%;overflow-x:auto}
+.toggle button{border:0;background:none;color:var(--ink-3);height:30px;padding:0 13px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.toggle button:hover{color:var(--ink)}
+.toggle button[aria-pressed="true"]{background:var(--paper);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+select{font:inherit;font-size:13px;height:36px;border-radius:999px;border:1px solid var(--line);background:var(--well);color:var(--ink);padding:0 12px}
+
+.call{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;padding:16px 24px;border-radius:10px;background:var(--accent-soft);border:1px solid var(--line-2)}
+.call .m{width:8px;height:8px;border-radius:2px;background:var(--accent);margin-top:5px}
+.call .t{grid-column:2;font:600 11px/1.6 var(--font-mono);text-transform:uppercase;letter-spacing:.12em;color:var(--accent)}
+.call p{grid-column:2}
+
+.label{display:flex;align-items:center;gap:12px;font:600 11px/1 var(--font-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0;max-width:none}
+.label::after{content:"";flex:1;height:1px;background:var(--line)}
+.controls{display:flex;gap:10px 12px;flex-wrap:wrap;align-items:center}
+.controls .grow{flex:1}
+
+/* One item */
+.items{display:flex;flex-direction:column;border-top:1px solid var(--ink)}
+.item{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px 28px;padding:28px 0;border-bottom:1px solid var(--line);scroll-margin-top:12px}
+.shot{align-self:start;display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--well);cursor:zoom-in;overflow:hidden}
+.shot img{display:block;width:100%;max-height:420px;object-fit:cover;object-position:top}
+.body{display:flex;flex-direction:column;gap:12px;min-width:0}
+.top{display:flex;gap:10px;align-items:baseline}
+.num{font:600 13px/1 var(--font-mono);font-variant-numeric:tabular-nums;color:var(--accent)}
+h2{font-size:20px;line-height:1.25;font-weight:600;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.where{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;font:600 11px/1 var(--font-mono);white-space:nowrap;background:var(--well);color:var(--ink-3)}
+.pill.sev::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.s5{background:var(--late-soft);color:var(--late)}
+.pill.s4{background:var(--now-soft);color:var(--now)}
+.k{font:600 11px/1.4 var(--font-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--ink-3);display:block;margin-bottom:2px}
+.fix{background:var(--well);border:1px solid var(--line-2);border-radius:10px;padding:12px 14px}
+.choices{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:6px}
+.choices.wide{grid-template-columns:repeat(2,minmax(0,1fr))}
+.choices button{min-height:40px;padding:6px 12px;border-radius:20px;border:1px solid var(--line);background:none;cursor:pointer;font-weight:500;font-size:14px;line-height:1.25;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+.choices button:hover{background:var(--hover)}
+.choices button[aria-pressed="true"]{font-weight:600;border-color:transparent}
+.choices button[aria-pressed="true"]::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:currentColor}
+.choices button[aria-pressed="true"][data-t="go"]{background:var(--ok-soft);color:var(--ok)}
+.choices button[aria-pressed="true"][data-t="keep"]{background:var(--wait-soft);color:var(--wait)}
+.choices button[aria-pressed="true"][data-t="remove"]{background:var(--late-soft);color:var(--late)}
+.choices button[aria-pressed="true"][data-t="later"]{background:var(--now-soft);color:var(--now)}
+/* Two sides of a disagreement: what each says, a picture of it, and where it comes from. */
+.sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.side{display:flex;flex-direction:column;gap:8px;min-width:0;padding:12px 14px;border:1px solid var(--line-2);border-radius:10px;background:var(--well)}
+.side .tag{display:flex;gap:8px;align-items:baseline;font-weight:600;font-size:14px}
+.side .tag b{font:700 13px/1 var(--font-mono);color:var(--accent)}
+.side blockquote{margin:0;padding-left:10px;border-left:2px solid var(--accent);font-size:14px;line-height:1.45}
+.side .shot{background:var(--paper)}
+.side .shot img{max-height:170px}
+.side .src{font-size:13px;line-height:1.45;color:var(--ink-2);max-width:none}
+.why{font-size:14px;color:var(--ink-2)}
+.note{display:flex;flex-direction:column;gap:6px}
+.linkbtn{align-self:flex-start;border:0;background:none;padding:4px 0;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:14px}
+textarea{width:100%;min-height:76px;font:14px/1.5 var(--font-sans);background:var(--well);color:var(--ink);border:1px solid var(--line-2);border-radius:10px;padding:10px 12px;resize:vertical}
+#outtext{font:13px/1.5 var(--font-mono);min-height:180px}
+
+.btn{height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--well);font-weight:500;font-size:14px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--hover)}
+.btn:disabled{color:var(--ink-3);cursor:default;background:none}
+.tray{position:fixed;left:0;right:0;bottom:0;z-index:3;background:var(--paper);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.tray div{max-width:960px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.tray .tally{flex:1;min-width:0;font:400 12px/1.4 var(--font-mono);font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.tray .go{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:600}
+.tray .short{display:none}
+
+dialog{border:0;padding:0;background:transparent;max-width:min(96vw,1400px);max-height:94vh}
+dialog::backdrop{background:rgba(0,0,0,.82)}
+dialog img{display:block;max-width:100%;max-height:86vh;border-radius:10px;margin:0 auto}
+dialog form{display:flex;justify-content:center;padding-top:10px}
+[hidden]{display:none!important}
+
+@media (max-width:760px){
+  body{padding:0 0 88px}
+  .sheet{width:calc(100% - 24px);margin-top:12px;padding:24px 16px;gap:28px}
+  .call{padding:14px 16px}
+  .item{grid-template-columns:1fr;padding:24px 0}
+  .shot img{max-height:320px}
+  .choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .choices button{min-height:46px;font-size:15px}
+  .sides{grid-template-columns:1fr}
+  .tray .long{display:none}.tray .short{display:inline}
+  .controls select{flex:1}
+}
+</style>
+</head>
+<body>
+<!-- atlasscope-header.html -->
+<main class="sheet">
+  <header class="mast">
+    <div class="mast-top">
+      <h1 id="h1"></h1>
+      <div class="toggle" role="group" aria-label="Theme">
+        <button id="t-light" aria-pressed="false">Light</button>
+        <button id="t-dark" aria-pressed="false">Dark</button>
+        <button id="t-auto" aria-pressed="true">Auto</button>
+      </div>
+    </div>
+    <p class="sub" id="sub"></p>
+    <div class="meta"><span id="brand"></span><span id="date"></span><span>Review board</span></div>
+  </header>
+
+  <div class="strip" id="strip" aria-label="Headline figures"></div>
+
+  <div class="call">
+    <i class="m"></i><span class="t">Decision needed</span>
+    <p>Each item has the buttons that fit it. A plain defect: fix it, keep it, or later. Where the site disagrees with itself: both sides are shown with where each comes from, and you say which is right. Where there is more than one way to go, each way is a button. Add a comment if you want something else, then copy your decisions into the chat.</p>
+    <p class="cap">Choices are drafts. Nothing is built or removed until you confirm in chat.</p>
+  </div>
+
+  <p class="cap" id="note"></p>
+
+  <section style="display:flex;flex-direction:column;gap:16px">
+    <p class="label">The list, worst first</p>
+    <div class="controls">
+      <div class="toggle" role="group" aria-label="Show items">
+        <button id="f-all" aria-pressed="true">All</button>
+        <button id="f-open" aria-pressed="false">Undecided</button>
+        <button id="f-done" aria-pressed="false">Decided</button>
+      </div>
+      <select id="area" aria-label="Part of the site"></select>
+      <span class="grow"></span>
+      <button class="btn" id="approveall"></button>
+    </div>
+    <div class="items" id="items"></div>
+    <p class="cap" id="empty" hidden>Nothing matches this filter.</p>
+  </section>
+
+  <section id="out" hidden style="display:flex;flex-direction:column;gap:12px">
+    <p class="label">Your decisions</p>
+    <p class="cap">Copied where the browser allows it. If not, select the text below and copy it.</p>
+    <textarea id="outtext" readonly aria-label="Your decisions as text"></textarea>
+  </section>
+</main>
+
+<div class="tray"><div>
+  <span class="tally"><span class="long" id="tally"></span><span class="short" id="tally-s"></span></span>
+  <button class="btn" id="undo" hidden>Undo</button>
+  <button class="btn go" id="copy">Copy decisions</button>
+</div></div>
+
+<dialog id="zoom" aria-label="Larger picture"><img id="zoomimg" alt=""><form method="dialog"><button class="btn">Close</button></form></dialog>
+
+<script>
+const D = /*DATA*/;
+const KEY = D.key;
+const THEME_KEY = D.key + "-theme";
+document.title = D.brand + " " + D.title.toLowerCase().replace(/^the /, "");
+document.getElementById("h1").textContent = D.title;
+document.getElementById("brand").textContent = D.brand;
+// Each item carries its own choices: [code, label, tone]. Tone is go, keep, remove or later.
+const ASK = { fix: "Your call", wording: "Your call", sides: "Which side is right?", options: "Which way?" };
+const FIXLABEL = { fix: "Proposed fix", wording: "Proposed fix", sides: "Once you choose", options: "The options" };
+const label = (it, c) => (it.choices.find((x) => x[0] === c) || [c, c])[1];
+const SEV = { 5: "Embarrassing", 4: "Hurts", 3: "Annoying", 2: "Rough edge", 1: "Rough edge" };
+let state = {};   // id -> { c: choice, n: comment }
+try { state = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { state = {}; }
+let filter = "all", area = "", undoSnap = null;
+const $ = (id) => document.getElementById(id);
+const el = (tag, attrs, kids) => {
+  const n = document.createElement(tag);
+  for (const k in attrs || {}) { if (k === "text") n.textContent = attrs[k]; else n.setAttribute(k, attrs[k]); }
+  (kids || []).forEach((c) => n.appendChild(c));
+  return n;
+};
+
+const root = document.documentElement;
+const hostTheme = root.getAttribute("data-theme");
+function theme(t) {
+  if (t === "auto") { if (hostTheme) root.setAttribute("data-theme", hostTheme); else root.removeAttribute("data-theme"); }
+  else root.setAttribute("data-theme", t);
+  ["light", "dark", "auto"].forEach((g) => $("t-" + g).setAttribute("aria-pressed", String(g === t)));
+  try { localStorage.setItem(THEME_KEY, t); } catch (e) { /* this visit only */ }
+}
+["light", "dark", "auto"].forEach((t) => $("t-" + t).addEventListener("click", () => theme(t)));
+try { const t = localStorage.getItem(THEME_KEY); if (t === "light" || t === "dark") theme(t); } catch (e) { /* Auto */ }
+
+const items = D.items;
+const ui = {};   // id -> { box, btns, note, noteBtn }
+const get = (id) => state[id] || {};
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* drafts only */ } }
+function set(id, patch) {
+  const next = Object.assign({}, get(id), patch);
+  if (!next.c) delete next.c;
+  if (!next.n) delete next.n;
+  if (next.c || next.n) state[id] = next; else delete state[id];
+  save();
+}
+
+function build() {
+  $("sub").textContent = D.sub;
+  $("date").textContent = D.date;
+  $("note").textContent = D.note;
+  D.figures.forEach(([n, t]) => $("strip").appendChild(el("span", {}, [el("b", { text: String(n) }), el("small", { text: t })])));
+  $("area").appendChild(el("option", { value: "", text: "Every part of the site" }));
+  [...new Set(items.map((i) => i.area))].forEach((a) => $("area").appendChild(el("option", { value: a, text: `${a} (${items.filter((i) => i.area === a).length})` })));
+  items.forEach((it, idx) => {
+    const img = el("img", { src: it.shot, alt: `Screenshot: ${it.title}`, loading: idx < 3 ? "eager" : "lazy", style: `object-position:${it.pos}` });
+    const shot = el("button", { class: "shot", "aria-label": `Enlarge the picture for item ${it.id}` }, [img]);
+    shot.addEventListener("click", () => zoom(it.shot, img.alt));
+    const btns = it.choices.map(([c, text, tone]) => {
+      const b = el("button", { "data-c": c, "data-t": tone, "aria-pressed": "false", text });
+      b.addEventListener("click", () => { set(it.id, { c: get(it.id).c === c ? "" : c }); paint(); });
+      return b;
+    });
+    const note = el("textarea", { id: `note-${it.id}`, placeholder: "What you want instead, or anything worth knowing", "aria-label": `Comment on item ${it.id}` });
+    note.value = get(it.id).n || "";
+    note.hidden = !note.value;
+    note.addEventListener("input", () => { set(it.id, { n: note.value.trim() }); tally(); });
+    const noteBtn = el("button", { class: "linkbtn", text: note.value ? "Hide comment" : "Leave a comment" });
+    noteBtn.addEventListener("click", () => { note.hidden = !note.hidden; noteBtn.textContent = note.hidden ? (note.value ? "Show comment" : "Leave a comment") : "Hide comment"; if (!note.hidden) note.focus(); });
+    const sev = el("span", { class: `pill sev s${it.severity}`, text: SEV[it.severity] || "Rough edge" });
+    const body = el("div", { class: "body" }, [
+      el("div", { class: "top" }, [el("span", { class: "num", text: String(it.id).padStart(2, "0") }), el("h2", { text: it.title })]),
+      el("div", { class: "where" }, [sev, el("span", { class: "pill", text: it.area }), el("span", { class: "pill", text: it.viewport }), el("span", { class: "pill", text: it.url })]),
+      el("p", {}, [el("span", { class: "k", text: D.sees || "What a user sees" }), document.createTextNode(`${it.what} ${it.why}`)]),
+      ...sides(it),
+      el("p", { class: "fix" }, [el("span", { class: "k", text: FIXLABEL[it.mode] }), document.createTextNode(it.fix)]),
+      el("span", { class: "k", text: ASK[it.mode] }),
+      el("div", { class: `choices${it.choices.some((c) => c[1].length > 16) ? " wide" : ""}`, style: `--n:${it.choices.length}`, role: "group", "aria-label": `Decision for item ${it.id}` }, btns),
+      el("div", { class: "note" }, [noteBtn, note])]);
+    const box = el("article", { class: "item", id: `item-${it.id}` }, [shot, body]);
+    ui[it.id] = { box, btns };
+    $("items").appendChild(box);
+  });
+}
+
+function zoom(src, alt) { $("zoomimg").src = src; $("zoomimg").alt = alt; $("zoom").showModal(); }
+function sides(it) {
+  if (!it.sides) return [];
+  const cards = it.sides.map((s) => {
+    const kids = [el("div", { class: "tag" }, [el("b", { text: s.tag }), el("span", { text: s.name })]), el("blockquote", { text: s.quote })];
+    if (s.shot) {
+      const b = el("button", { class: "shot", "aria-label": `Enlarge the picture of side ${s.tag} for item ${it.id}` }, [el("img", { src: s.shot, alt: `Screenshot of side ${s.tag}: ${s.name}`, loading: "lazy" })]);
+      b.addEventListener("click", () => zoom(s.shot, `Side ${s.tag}: ${s.name}`));
+      kids.push(b);
+    }
+    kids.push(el("p", { class: "src" }, [el("span", { class: "k", text: "Where it comes from" }), document.createTextNode(s.source)]));
+    return el("div", { class: "side" }, kids);
+  });
+  const out = [el("div", { class: "sides" }, cards)];
+  if (it.differ) out.push(el("p", { class: "why" }, [el("span", { class: "k", text: "Why they differ" }), document.createTextNode(it.differ)]));
+  return out;
+}
+
+function applyFilter() {
+  let n = 0;
+  items.forEach((it) => {
+    const decided = !!get(it.id).c;
+    const on = (!area || it.area === area) && (filter === "all" || (filter === "open" ? !decided : decided));
+    ui[it.id].box.hidden = !on; if (on) n++;
+  });
+  $("empty").hidden = n > 0;
+}
+function tally() {
+  const c = { go: 0, keep: 0, remove: 0, later: 0 };
+  let notes = 0, n = 0;
+  items.forEach((it) => { const s = get(it.id); const ch = it.choices.find((x) => x[0] === s.c); if (ch) { c[ch[2]]++; n++; } if (s.n) notes++; });
+  $("tally").textContent = `${n} of ${items.length} decided: ${c.go} go ahead / ${c.keep} keep / ${c.remove} remove / ${c.later} later / ${notes} comments`;
+  $("tally-s").textContent = `${n} of ${items.length} decided`;
+  // Only items with one obvious fix can be approved in bulk. Sides and options need a real choice.
+  const open = items.filter((it) => PLAIN(it) && !get(it.id).c).length;
+  $("approveall").textContent = open ? `Approve the ${open} plain fixes` : "No plain fixes left";
+  $("approveall").disabled = !open;
+  $("undo").hidden = !undoSnap;
+}
+function paint() {
+  items.forEach((it) => ui[it.id].btns.forEach((b) => b.setAttribute("aria-pressed", String(get(it.id).c === b.getAttribute("data-c")))));
+  tally();
+}
+const PLAIN = (it) => it.mode === "fix" || it.mode === "wording";
+function text() {
+  const out = [D.title + ": decisions (drafts until confirmed in chat)"];
+  const groups = new Map();   // heading -> lines, in the order the tones read: go, remove, keep, later
+  ["go", "remove", "keep", "later"].forEach((tone) => items.forEach((it) => {
+    const ch = it.choices.find((x) => x[0] === get(it.id).c);
+    if (!ch || ch[2] !== tone) return;
+    const side = it.sides && it.sides.find((s) => s.tag.toLowerCase() === ch[0]);
+    const head = (side ? "ONE SIDE IS RIGHT" : it.mode === "options" && tone === "go" ? "CHOSEN OPTION" : ch[1].toUpperCase());
+    const pick = side ? `\n   Chosen: ${ch[1]} (side ${side.tag}, ${side.name}: "${side.quote}")` : it.mode === "options" && tone === "go" ? `\n   Option: ${ch[1]}` : "";
+    if (!groups.has(head)) groups.set(head, []);
+    groups.get(head).push(`#${it.id} ${it.title}${pick}${get(it.id).n ? "\n   Comment: " + get(it.id).n : ""}`);
+  }));
+  groups.forEach((lines, head) => out.push("", `${head} (${lines.length})`, ...lines));
+  const loose = items.filter((it) => !get(it.id).c && get(it.id).n);
+  if (loose.length) { out.push("", `COMMENT ONLY (${loose.length})`); loose.forEach((it) => out.push(`#${it.id} ${it.title}\n   Comment: ${get(it.id).n}`)); }
+  const open = items.filter((it) => !get(it.id).c && !get(it.id).n).map((it) => "#" + it.id);
+  if (open.length) out.push("", `UNDECIDED (${open.length}): ${open.join(" ")}`);
+  return out.join("\n");
+}
+
+["all", "open", "done"].forEach((f) => $("f-" + f).addEventListener("click", () => {
+  filter = f;
+  ["all", "open", "done"].forEach((g) => $("f-" + g).setAttribute("aria-pressed", String(g === f)));
+  applyFilter();
+}));
+$("area").addEventListener("change", () => { area = $("area").value; applyFilter(); });
+$("approveall").addEventListener("click", () => {
+  undoSnap = JSON.stringify(state);
+  items.forEach((it) => { if (PLAIN(it) && !get(it.id).c) set(it.id, { c: it.choices[0][0] }); });
+  applyFilter(); paint();
+});
+$("undo").addEventListener("click", () => { if (!undoSnap) return; state = JSON.parse(undoSnap); undoSnap = null; save(); applyFilter(); paint(); });
+$("copy").addEventListener("click", () => {
+  const t = text();
+  $("out").hidden = false;
+  $("outtext").value = t;
+  const done = () => { $("copy").textContent = "Copied"; setTimeout(() => { $("copy").textContent = "Copy decisions"; }, 1600); };
+  try { navigator.clipboard.writeText(t).then(done, () => $("outtext").select()); } catch (e) { $("outtext").select(); }
+  $("out").scrollIntoView({ block: "center" });
+});
+$("zoom").addEventListener("click", (e) => { if (e.target === $("zoom")) $("zoom").close(); });
+build(); applyFilter(); paint();
+</script>
+</body>
+</html>

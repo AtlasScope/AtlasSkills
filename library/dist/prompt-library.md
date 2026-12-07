@@ -1354,6 +1354,12 @@ Reviews that report first, so you decide what gets fixed: bugs, security, how it
 /viewport-proof
 ```
 
+**EC42 · /worst** Type `/worst 10` or `/worst 75` for that many of the worst things about the site, ranked worst first, each with a picture of the real page, what a visitor sees and a proposed fix. It finds and proposes only and changes nothing.
+
+```text
+/worst
+```
+
 ### Security
 
 **T03 · Outside input reaching sensitive actions** Traces every form field, upload, URL parameter, webhook, and AI output from entry to sensitive actions to find missing permission or safety checks.
