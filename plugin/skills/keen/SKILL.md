@@ -83,7 +83,7 @@ Read each job's file before running it.
 
 1. **They named a job** (`/keen critique the pricing page`): run it, unless its file says it does not apply here; then rule 8 below.
 2. **Their words point to an outcome** ("this page is too busy" is distill; "the text is too small" is type; "design a landing page for my tide app" is create; "it's crowded and hard to read" is distill then type): say in one line what you will run, in what order, and why, then run it.
-3. **They want it better and named the screen** ("make the pricing page better"): open it and form a view first. If one outcome is clearly the answer, run it as in rule 2. If it could equally be a review or an edit, show the menu with your view as the suggestion.
+3. **They want it better and named the screen** ("make the pricing page better"): open it and form a view first. Pick the job that fixes the biggest problem you saw, say in one line what you chose and why, and run it as in rule 2. If no one problem stands out, run `critique`, which changes nothing.
 4. **`/keen all`**: list every job from the tables above, grouped the same way, one line each, and stop.
 5. **`/keen` alone, or nothing to go on**: show the menu and stop.
 
@@ -116,7 +116,7 @@ Choose the alternatives from what you saw on the screen, not from a fixed list: 
 5. **Never remove something a person can do.** Hiding, moving or merging a control is design work. Deleting a capability needs a yes first.
 6. **Leave nothing worse.** After an edit, compare the after with the before as a stranger would, at both sizes. Anything that got worse is fixed or undone before you report. The report never lists damage you could see and chose to ship.
 7. **Do not manufacture work.** When the screen already does what the job is for, say so in the first line, fix only what is actually off, and report a small change as a small change.
-8. **One outcome.** A request may need several jobs; run them in order and report once at the end, before and after across the whole change. If the job turns out to be the wrong one (asked to polish a screen whose structure is the problem), stop, say so in two lines and name the job that fits. That is the whole reply: no report and no Keen page, only the two lines and the command for the right job. Do this as soon as you can tell, and before you edit anything.
+8. **One outcome.** A request may need several jobs; run them in order and report once at the end, before and after across the whole change. If the job turns out to be the wrong one (asked to polish a screen whose structure is the problem), say in one line what the real problem is and which job you are running instead, then run that job. Do this as soon as you can tell, and before you edit anything. Name the job and stop, with no report and no Keen page, only when the one that fits belongs to another skill.
 
 ## The report
 

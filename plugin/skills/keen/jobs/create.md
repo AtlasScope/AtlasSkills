@@ -14,7 +14,7 @@ Keen's other jobs make a screen better on its own terms. Create decides what the
 - A screen that works but has no point of view, where `bolder` would only turn up the volume on nothing.
 - A request for a direction, a concept, a launch page, a redesign.
 
-If the person needs a plan before anything is built (several screens, unclear content, no agreement on who it is for), `shape` comes first. If the screen has a direction and only the execution is off, the stance is refine and the right job may be `polish`, `type` or `layout`; say so in two lines and stop.
+If the person needs a plan before anything is built (several screens, unclear content, no agreement on who it is for), `shape` comes first. If the screen has a direction and only the execution is off, the stance is refine and the right job may be `polish`, `type` or `layout`; say so in one line and run that job instead.
 
 ## Steps
 

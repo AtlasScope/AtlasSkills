@@ -8,7 +8,7 @@ Aggressive. Edits files. Does the whole screen in one go.
 
 People do not read a screen. They look for the biggest thing, then for what sits near it. Layout is how a screen tells them, without words, what matters most and what belongs together. Two rules carry most of it. Things that are close are read as related, so the space between groups must be clearly larger than the space within them. And size, weight and position are a ranking, so the thing the screen is for must win that ranking outright.
 
-If the screen has too much on it, layout will not save it. Stop and suggest `/keen distill` first.
+If the screen has too much on it, layout will not save it. Say so in one line and run `distill` first, then arrange what is left.
 
 ## Steps
 
