@@ -146,4 +146,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) to add or improve a prompt or skill, [GLO
 
 ## License
 
-[MIT](LICENSE) covers everything written for AtlasSkills: the skills, the prompt library, and the website. AtlasSkills ships no skills by other authors. The people whose skills it used to carry are named in [CREDITS.md](CREDITS.md).
+[MIT](LICENSE) covers everything written for AtlasSkills: the skills and the prompt library. The website has its own repository and is not covered here. AtlasSkills ships no skills by other authors. The people whose skills it used to carry are named in [CREDITS.md](CREDITS.md).

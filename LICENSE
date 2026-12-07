@@ -20,6 +20,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-This license covers the work in this repository: the skills written for Agent
-Kit, the prompt library and the website. AtlasSkills ships no third-party
+This license covers the work in this repository: the skills written for
+AtlasSkills and the prompt library. AtlasSkills ships no third-party
 skills; see CREDITS.md for the authors whose skills it used to carry.
