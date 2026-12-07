@@ -1,6 +1,6 @@
-# Agent Kit
+# AtlasSkills
 
-Agent Kit is an open set of skills for AI coding agents plus a prompt library, published as plugins and as a public website.
+AtlasSkills is an open set of skills for AI coding agents plus a prompt library, published as plugins and as a public website.
 
 ## Content
 
@@ -13,19 +13,19 @@ A folder with a `SKILL.md` that an agent loads to do one kind of job.
 _Avoid_: Tool, agent
 
 **Plugin**:
-The one installable package, `agent-kit`, that holds every skill.
-_Avoid_: Kit (Agent Kit was five kits until version 3.0.0), package, pack, bundle
+The one installable package, `atlasskills`, that holds every skill.
+_Avoid_: Kit (AtlasSkills was five kits until version 3.0.0), package, pack, bundle
 
 **Borrowed skill**:
 A skill copied from another author's repository, kept under its original license and credited to them.
 _Avoid_: Third-party skill (in user-facing copy), imported skill
 
 **Original skill**:
-A skill written for Agent Kit from the job and from primary sources, with none of another author's wording.
+A skill written for AtlasSkills from the job and from primary sources, with none of another author's wording.
 _Avoid_: Own skill, in-house skill, fork
 
 **Outside plugin**:
-A plugin by another author. Agent Kit does not ship, call or recommend any; the ones that shaped it are named in CREDITS.md.
+A plugin by another author. AtlasSkills does not ship, call or recommend any; the ones that shaped it are named in CREDITS.md.
 _Avoid_: External tool, dependency, add-on
 
 **Area**:
@@ -45,7 +45,7 @@ The design area.
 _Avoid_: Design (as the command word), design router
 
 **Level**:
-How much a skill does without being typed. Every Agent Kit command is typed only.
+How much a skill does without being typed. Every AtlasSkills command is typed only.
 _Avoid_: Mode, autonomy setting, automation tier
 
 **Library**:

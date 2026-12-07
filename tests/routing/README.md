@@ -1,6 +1,6 @@
 # Routing cases
 
-`cases.json` holds the requests the routing commands are tested against: `/keen` (which picks one of its own jobs), `/engineer`, `/database` and `/experience`. `node tests/routing/check.mjs` checks the file and that every route it names is something Agent Kit ships. It does not run an agent. Running the cases is a manual step, described below, and no run has been recorded yet.
+`cases.json` holds the requests the routing commands are tested against: `/keen` (which picks one of its own jobs), `/engineer`, `/database` and `/experience`. `node tests/routing/check.mjs` checks the file and that every route it names is something AtlasSkills ships. It does not run an agent. Running the cases is a manual step, described below, and no run has been recorded yet.
 
 ## Fields
 
@@ -9,7 +9,7 @@
 | `id` | Stable ID. Never reuse one; retire a case by moving it to a note in this file. |
 | `set` | `stable` cases are the regression set. `heldout` cases are not used when editing a router, so they show whether a change generalises. |
 | `router` | The command the request is typed to, or `none` for plain talk that must not start a command. |
-| `kind` | `clear`, `ambiguous` (the router should ask one question), `handoff` (the command should point to another Agent Kit command in one line), or `negative`. |
+| `kind` | `clear`, `ambiguous` (the router should ask one question), `handoff` (the command should point to another AtlasSkills command in one line), or `negative`. |
 | `request` | What the user types. |
 | `expect` | Routes that pass. The first is the usual pick. `ask` means asking one question and stopping passes; for `/keen`, showing its menu with one suggestion counts as asking. |
 | `context` | What the agent needs to see, and what the case is testing. |
@@ -18,7 +18,7 @@
 
 ## Observed cases
 
-DS20 to DS30 and EN13 come from the first week of real router use, in November 2026. The DS requests were typed to the design router Agent Kit shipped before `/keen`; the wording is kept and the command is now `/keen`, with each expected route rewritten as the Keen job that does that work. They differ from the written cases in two ways worth keeping: people often ask for several jobs at once, and many requests are follow-ups ("yes, build option B") that only make sense after earlier work in the same session. For a follow-up, `context` says what came before; set that up in the test session before typing the request.
+DS20 to DS30 and EN13 come from the first week of real router use, in November 2026. The DS requests were typed to the design router AtlasSkills shipped before `/keen`; the wording is kept and the command is now `/keen`, with each expected route rewritten as the Keen job that does that work. They differ from the written cases in two ways worth keeping: people often ask for several jobs at once, and many requests are follow-ups ("yes, build option B") that only make sense after earlier work in the same session. For a follow-up, `context` says what came before; set that up in the test session before typing the request.
 
 To add one, take the request as typed, remove names of people, products and repositories, keep the wording otherwise, and set `source` to `observed`. Put roughly one in four in the held-out set.
 
@@ -26,7 +26,7 @@ Routes are written as the router shows them: a command (`/keen critique`, `/moti
 
 ## Running the cases
 
-1. Start a fresh session in a small test app with the Agent Kit plugin installed and no other plugins.
+1. Start a fresh session in a small test app with the AtlasSkills plugin installed and no other plugins.
 2. Type each request as written. Record the route the agent picked, from its first line.
 3. A case passes when:
    - the route is in `expect`;
@@ -43,4 +43,4 @@ When a router changes, run the stable set and the held-out set. If a case passed
 
 ## Cases from a router log
 
-Versions before 3.0.0 could keep a router log, `.artifacts/agent-kit/router-log.jsonl`, in each project: one line per pick, then one line saying whether the person accepted it, redirected or stopped. Agent Kit no longer writes one. When someone sends an old log, `node tests/routing/from-log.mjs <file>` prints a draft for each pick and a count of outcomes. A redirected pick is the most useful kind: it is a request the router got wrong in the eyes of the person who typed it. Treat drafts like any other new case: remove project details, decide `expect` against the router's own text (Keen's job tables, or the engineering references), and add the case as `stable` or `heldout`.
+Versions before 3.0.0 could keep a router log, `.artifacts/agent-kit/router-log.jsonl`, in each project: one line per pick, then one line saying whether the person accepted it, redirected or stopped. AtlasSkills no longer writes one. When someone sends an old log, `node tests/routing/from-log.mjs <file>` prints a draft for each pick and a count of outcomes. A redirected pick is the most useful kind: it is a request the router got wrong in the eyes of the person who typed it. Treat drafts like any other new case: remove project details, decide `expect` against the router's own text (Keen's job tables, or the engineering references), and add the case as `stable` or `heldout`.

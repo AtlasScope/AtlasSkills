@@ -55,7 +55,7 @@ function overIpLimit(req: Request) {
 }
 
 async function alert(percentage: 50 | 80 | 100, calls: number, cap: number) {
-  const text = `Agent Kit MCP reached ${percentage}% of its daily cap (${calls}/${cap} calls today, UTC).`;
+  const text = `AtlasSkills MCP reached ${percentage}% of its daily cap (${calls}/${cap} calls today, UTC).`;
   console.warn(`mcp: ${text}`);
   const destination = percentage === 50 ? process.env.MCP_BACKGROUND_WEBHOOK : process.env.MCP_INBOX_WEBHOOK;
   const url = destination || process.env.MCP_ALERT_WEBHOOK;
@@ -66,7 +66,7 @@ async function alert(percentage: 50 | 80 | 100, calls: number, cap: number) {
     80: "Less than a quarter of the daily allowance remains. Check current demand and whether the cap is appropriate.",
     100: "Further calls will be rejected until 00:00 UTC. Check current demand and decide whether to adjust the cap.",
   }[percentage];
-  const message = `${text} ${impact}\nhttps://github.com/AtlasScope/agent-kit/tree/main/site#mcp-server-limits`;
+  const message = `${text} ${impact}\nhttps://github.com/AtlasScope/atlasskills/tree/main/site#mcp-server-limits`;
   try {
     const response = await fetch(url, {
       method: "POST",
@@ -98,7 +98,7 @@ async function overDailyCap() {
 
 // Returns an error Response to send instead of handling the call, or null to go ahead.
 export async function guard(req: Request): Promise<Response | null> {
-  if (!(await enabled())) return rpcError(503, "The Agent Kit MCP server is paused. The website still works.", { "retry-after": "3600" });
+  if (!(await enabled())) return rpcError(503, "The AtlasSkills MCP server is paused. The website still works.", { "retry-after": "3600" });
   if (req.method !== "POST") return null;
   const wait = overIpLimit(req);
   if (wait) return rpcError(429, "Too many calls from this address. Try again in a minute.", { "retry-after": String(wait) });

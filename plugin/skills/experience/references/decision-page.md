@@ -1,6 +1,6 @@
 # The decision page
 
-This file is the same in every Agent Kit skill that carries it. Read it before you finish any run it applies to.
+This file is the same in every AtlasSkills skill that carries it. Read it before you finish any run it applies to.
 
 ## When it applies
 

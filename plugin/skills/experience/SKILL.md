@@ -21,7 +21,7 @@ If the request line above shows `$ARGUMENTS`, the request is the user's message 
 
 ## Where things are
 
-`<skill>` is the folder this file is in. Each job's instructions are in `<skill>/jobs/<job>.md`, the reference material in `<skill>/references/` and the toolkit in `<skill>/scripts/ea.mjs` (Node 18 or later, no dependencies; Playwright is optional for browser commands). In Claude Code with the Agent Kit plugin, `ea` is on the Bash PATH. Where the `ea` command is not found, run `node <skill>/scripts/ea.mjs` in its place, with the same arguments. Read references only when a job's file says to.
+`<skill>` is the folder this file is in. Each job's instructions are in `<skill>/jobs/<job>.md`, the reference material in `<skill>/references/` and the toolkit in `<skill>/scripts/ea.mjs` (Node 18 or later, no dependencies; Playwright is optional for browser commands). In Claude Code with the AtlasSkills plugin, `ea` is on the Bash PATH. Where the `ea` command is not found, run `node <skill>/scripts/ea.mjs` in its place, with the same arguments. Read references only when a job's file says to.
 
 ## Which job
 

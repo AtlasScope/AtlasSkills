@@ -25,7 +25,7 @@ The `now` direction uses the real sun and moon for the moment of the visit over 
 
 ## Attribution: not yet on the site
 
-A credit belongs in CREDITS.md, which the site links to. Proposed wording: "Homepage view from orbit: cloud imagery from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS); Blue Marble and Black Marble imagery by NASA Earth Observatory. NASA does not endorse Agent Kit." It is not added on this branch, because the page is not linked from the site.
+A credit belongs in CREDITS.md, which the site links to. Proposed wording: "Homepage view from orbit: cloud imagery from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS); Blue Marble and Black Marble imagery by NASA Earth Observatory. NASA does not endorse AtlasSkills." It is not added on this branch, because the page is not linked from the site.
 
 ## Reduced motion and no WebGL: done for three directions
 

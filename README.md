@@ -1,22 +1,22 @@
-# Agent Kit
+# AtlasSkills
 
-Agent Kit by AtlasScope is a free, open set of skills and prompts for AI coding agents. It ships as one installable plugin, a standalone prompt library, a public website at [atlasscope.dev](https://www.atlasscope.dev), and a read-only MCP server.
+AtlasSkills by AtlasScope is a free, open set of skills and prompts for AI coding agents. It ships as one installable plugin, a standalone prompt library, a public website at [atlasscope.dev](https://www.atlasscope.dev), and a read-only MCP server.
 
 It's for people who use Claude Code, Codex, Cursor, or another coding agent and want it to follow a clear method for design, motion, writing, engineering, database, shipping and product work. If you've never used a coding agent before, the site also has an eight-step [first-app guide](https://www.atlasscope.dev/start).
 
-Agent Kit wrote all 14 of its skills, and none of them needs another plugin. It used to ship skills by other authors too; they are credited under "Inspired by" in [CREDITS.md](CREDITS.md).
+AtlasSkills wrote all 14 of its skills, and none of them needs another plugin. It used to ship skills by other authors too; they are credited under "Inspired by" in [CREDITS.md](CREDITS.md).
 
 ## Get one result
 
 In Claude Code:
 
-1. `claude plugin marketplace add AtlasScope/agent-kit` registers the catalog without installing anything yet.
-2. `claude plugin install agent-kit@agent-kit` installs the plugin. Start a new session so it loads.
+1. `claude plugin marketplace add AtlasScope/atlasskills` registers the catalog without installing anything yet.
+2. `claude plugin install atlasskills@atlasscope` installs the plugin. Start a new session so it loads.
 3. Type `/keen` followed by what you need, like `/keen the settings page looks generic, fix the hierarchy`. It names the job it picked and why in one line, then starts.
 
 ## What's inside
 
-One plugin, [`plugin/`](plugin/README.md), with 14 commands. Each runs only when you type it, and each runs on your own computer. In Claude Code one check also runs after a file is written or an artifact published, and only on pages an Agent Kit command made: it says what is missing (the AtlasScope header, a part of a decision page) and stays silent on every other file.
+One plugin, [`plugin/`](plugin/README.md), with 14 commands. Each runs only when you type it, and each runs on your own computer. In Claude Code one check also runs after a file is written or an artifact published, and only on pages an AtlasSkills command made: it says what is missing (the AtlasScope header, a part of a decision page) and stays silent on every other file.
 
 | For | Commands | What they do |
 |---|---|---|
@@ -31,8 +31,8 @@ One plugin, [`plugin/`](plugin/README.md), with 14 commands. Each runs only when
 ### Claude Code
 
 ```sh
-claude plugin marketplace add AtlasScope/agent-kit
-claude plugin install agent-kit@agent-kit
+claude plugin marketplace add AtlasScope/atlasskills
+claude plugin install atlasskills@atlasscope
 ```
 
 There is nothing to configure. The plugin has no install questions, no hooks and no background behaviour.
@@ -42,10 +42,10 @@ There is nothing to configure. The plugin has no install questions, no hooks and
 ```json
 {
   "extraKnownMarketplaces": {
-    "agent-kit": { "source": { "source": "github", "repo": "AtlasScope/agent-kit" } }
+    "atlasscope": { "source": { "source": "github", "repo": "AtlasScope/atlasskills" } }
   },
   "enabledPlugins": {
-    "agent-kit@agent-kit": true
+    "atlasskills@atlasscope": true
   }
 }
 ```
@@ -53,23 +53,36 @@ There is nothing to configure. The plugin has no install questions, no hooks and
 ### Codex
 
 ```sh
-codex plugin marketplace add AtlasScope/agent-kit
-codex plugin add agent-kit@agent-kit
+codex plugin marketplace add AtlasScope/atlasskills
+codex plugin add atlasskills@atlasscope
 ```
 
-Codex names a plugin's commands with the plugin in front: type `$agent-kit:keen`, `$agent-kit:engineer` and so on, or type `$` and pick from the list. A bare `$keen` is not loaded from a plugin.
+Codex names a plugin's commands with the plugin in front: type `$atlasskills:keen`, `$atlasskills:engineer` and so on, or type `$` and pick from the list. A bare `$keen` is not loaded from a plugin.
 
 ### Cursor and any agent that reads Agent Skills
 
 ```sh
-npx skills add AtlasScope/agent-kit
+npx skills add AtlasScope/atlasskills
 ```
 
 This copies the skill folders into `.agents/skills` in the current project (`npx skills remove --all` removes them). For Cursor, Gemini CLI, or GitHub Copilot, pass `-a cursor`, `-a gemini-cli`, or `-a github-copilot`. Each skill folder is self-contained, so a copied skill works without the rest of the plugin.
 
+### Coming from Agent Kit
+
+AtlasSkills was called Agent Kit until version 4.0.0. The commands are the same; the plugin and its catalog have new names. Remove the old ones and install again:
+
+```bash
+claude plugin uninstall agent-kit@agent-kit
+claude plugin marketplace remove agent-kit
+claude plugin marketplace add AtlasScope/atlasskills
+claude plugin install atlasskills@atlasscope
+```
+
+In Codex, commands are now `$atlasskills:keen` and so on, in place of `$agent-kit:keen`. Repos that enable `agent-kit@agent-kit` in `.claude/settings.json` should switch to `atlasskills@atlasscope`, as shown above.
+
 ### Coming from the five kits
 
-Before version 3.0.0, Agent Kit was five plugins: `design-kit`, `motion-kit`, `engineering-kit`, `experience-architecture` and `working-style`. Uninstall them and install `agent-kit`. What changed for you:
+Before version 3.0.0, AtlasSkills was five plugins: `design-kit`, `motion-kit`, `engineering-kit`, `experience-architecture` and `working-style`. Uninstall them and install `atlasskills`. What changed for you:
 
 | Before | Now |
 |---|---|
@@ -87,7 +100,7 @@ On 4 Dec 2026, version 3.1.0 from a clone, in headless Claude Code sessions: `/a
 
 On 4 Dec 2026, version 3.2.0, on copies of real projects and public data: Shipshape's revert check ran on two repositories; Traction's funnel and retention readers read the UCI Online Retail II and Online Shoppers exports; Database's migration reviewer was hand-checked on 104 findings from real migration folders (96 correct, 6 false alarms, 2 badly explained); Engineer built and tested a native Xcode app from the command line and proved a test-first fix; Keen's new-screen work was compared before and after on three briefs. Traction's experiment reader has not been run on a real experiment, and no signed Xcode build was run.
 
-Installing straight from GitHub on a machine that has never had Agent Kit, Gemini CLI and GitHub Copilot are documented but untested.
+Installing straight from GitHub on a machine that has never had AtlasSkills, Gemini CLI and GitHub Copilot are documented but untested.
 
 ### Working from a local clone
 
@@ -97,13 +110,9 @@ Run `scripts/install-local.sh` on Mac or Linux to point Claude Code, Codex, and 
 
 You can also connect your agent to the read-only MCP server at `https://www.atlasscope.dev/mcp` to search and read prompts and skills without installing a plugin. See [atlasscope.dev/mcp-setup](https://www.atlasscope.dev/mcp-setup) for client configs.
 
-## Ledger
-
-[`ledger/`](ledger/README.md) is a separate, opt-in tool: one task board shared by every coding agent you run. `npx @atlasscope/ledger connect` finds Claude Code, Codex and Gemini CLI, signs you in through the browser and adds session hooks and an MCP server, so each session reports itself without spending tokens. Claude Code users can install it as a plugin instead (`claude plugin install ledger@agent-kit`). Unlike Agent Kit, it runs on its own and talks to a hosted service, so it is never part of the `agent-kit` plugin.
-
 ## Prompt library
 
-[`library/dist/prompt-library.html`](library/dist/prompt-library.html) is a single self-contained HTML page. It opens on "What's wrong?", a short list of plain problems that each point to up to three things to try, and sorts everything else into Agent Kit's areas (Design with Keen, Motion, Bugs and speed, Data and so on). Copying a prompt gives the agent everything it needs, including what it may change and what to bring back. You can:
+[`library/dist/prompt-library.html`](library/dist/prompt-library.html) is a single self-contained HTML page. It opens on "What's wrong?", a short list of plain problems that each point to up to three things to try, and sorts everything else into AtlasSkills' areas (Design with Keen, Motion, Bugs and speed, Data and so on). Copying a prompt gives the agent everything it needs, including what it may change and what to bring back. You can:
 
 - Open it in a browser or in the side browser in Codex or Cursor.
 - Upload it as a Claude artifact.
@@ -124,8 +133,7 @@ node library/build.mjs
 ## Layout
 
 - `plugin/`: the installable plugin: manifests for Claude Code, Codex and Cursor, and one self-contained folder per skill under `plugin/skills/`, each with its own references, scripts and tests.
-- `ledger/`: the Ledger setup command, hooks and Claude Code plugin (also the `@atlasscope/ledger` npm package), with its tests.
-- `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json` and `.cursor-plugin/marketplace.json`: the catalogs that list the plugin. Ledger is listed only in the Claude Code catalog.
+- `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json` and `.cursor-plugin/marketplace.json`: the catalogs that list the plugin.
 - `library/`: prompt library source (`library.json`, `template.html`, `copy.mjs`), editorial standard, shared build and check scripts, and public generated `dist/` exports.
 - `site/`: the Next.js website and MCP server.
 - `scripts/`: repo-wide checks, the generators for Engineer's and Database's references, and the optional local installer.
@@ -138,4 +146,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) to add or improve a prompt or skill, [GLO
 
 ## License
 
-[MIT](LICENSE) covers everything written for Agent Kit: the skills, the prompt library, and the website. Agent Kit ships no skills by other authors. The people whose skills it used to carry are named in [CREDITS.md](CREDITS.md).
+[MIT](LICENSE) covers everything written for AtlasSkills: the skills, the prompt library, and the website. AtlasSkills ships no skills by other authors. The people whose skills it used to carry are named in [CREDITS.md](CREDITS.md).

@@ -228,7 +228,7 @@ function watchReverse() {
 }
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
-// The AtlasScope header every Agent Kit page carries (assets/atlasscope-header.html, kept in step with Keen's).
+// The AtlasScope header every AtlasSkills page carries (assets/atlasscope-header.html, kept in step with Keen's).
 const HEADER = fs.readFileSync(new URL("../assets/atlasscope-header.html", import.meta.url), "utf8").replace(/^<!--[\s\S]*?-->\n/, "").replaceAll("{{TOOL}}", "Motion");
 function sheetHtml(meta, frames, cols) {
   const rows = meta.animations.map((a) => `<tr><td>${esc(a.target)}</td><td>${esc(a.kind)}${a.name ? ` · ${esc(a.name)}` : ""}</td><td>${esc(a.properties.join(", "))}</td><td>${a.delay ? a.delay + " + " : ""}${a.duration}ms${a.iterations === "infinite" ? " ∞" : ""}</td><td>${esc(a.keyframeEasing && a.easing === "linear" ? a.keyframeEasing : a.easing)}</td><td>${a.layout.length ? "layout: " + esc(a.layout.join(", ")) : a.discrete ? "switch" : a.composited ? "compositor" : "paint"}</td></tr>`).join("");

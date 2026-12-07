@@ -45,7 +45,7 @@ export function skillMd(s: Skill, full = true) {
   const out = [`# ${s.name}`, "", skillLead(s), ""];
   if (more) out.push(more, "");
   if (agent) out.push(`**When an agent uses it:** ${agent}`, "");
-  out.push(`Group: [${getGroup(s.group)!.title}](${u(`/skills#${s.group}`)}). Part of the ${plugin.name} plugin, written for Agent Kit. License: MIT, © AtlasScope.`, "");
+  out.push(`Group: [${getGroup(s.group)!.title}](${u(`/skills#${s.group}`)}). Part of the ${plugin.name} plugin, written for AtlasSkills. License: MIT, © AtlasScope.`, "");
   out.push("## Install", "", `It comes with the plugin: ${u("/install")}. This skill by itself, for any agent that reads skill folders:`, "", "```sh", i, "```", "");
   if (full) out.push("## SKILL.md", "", s.bodyMd, "");
   if (s.files.length) out.push(`Other files in the skill folder: ${s.files.join(", ")}. Browse them at ${SITE.repo}/tree/main/${s.sourcePath}`, "");
@@ -71,15 +71,15 @@ export function promptsIndexMd() {
   return out.join("\n");
 }
 // One plugin, its commands under the group each belongs to.
-export const skillsIndexMd = () => ["# Skills", "", `${counts.skills} skills in one plugin, ${plugin.name} ${plugin.version}, all written for Agent Kit. Each runs when you type its command.`, "",
+export const skillsIndexMd = () => ["# Skills", "", `${counts.skills} skills in one plugin, ${plugin.name} ${plugin.version}, all written for AtlasSkills. Each runs when you type its command.`, "",
   ...groups.flatMap((g) => [`## ${g.title}`, "", g.line, "", ...g.skills.map(skillLink), ""])].join("\n");
 export const fixIndexMd = () => ["# Fix a problem", "", "Pick the symptom that matches; each page lists the prompts to try first.", "", ...fixes.map((f) => `- [${f.title}](${u(`/fix/${f.slug}`)})`)].join("\n");
 
 export function homeMd() {
   return [
     `# ${SITE.name} ${SITE.byline}`, "",
-    `One plugin with ${counts.skills} skills, and ${counts.prompts} prompts, for AI coding agents. Every skill was written for Agent Kit.`, "",
-    "## Install", "", ...AGENTS.map((a) => `- ${a.label}: ${a.steps.map((c) => `\`${c}\``).join(", then ")}. ${a.check}${a.tested ? ` ${a.testedScope ?? "Tested"} with ${a.tested}.` : " Not tested since Agent Kit became one plugin."}`), "",
+    `One plugin with ${counts.skills} skills, and ${counts.prompts} prompts, for AI coding agents. Every skill was written for AtlasSkills.`, "",
+    "## Install", "", ...AGENTS.map((a) => `- ${a.label}: ${a.steps.map((c) => `\`${c}\``).join(", then ")}. ${a.check}${a.tested ? ` ${a.testedScope ?? "Tested"} with ${a.tested}.` : " Not tested since AtlasSkills became one plugin."}`), "",
     "## Sections", "", `- [Prompts](${u("/prompts")})`, `- [Skills](${u("/skills")})`, `- [Fix a problem](${u("/fix")})`, "",
     `MCP server: ${u("/mcp")}`,
   ].join("\n");

@@ -4,7 +4,7 @@
 // change code, data, configuration or infrastructure.
 //
 // This file has no imports and touches no files, network or processes. It is copied unchanged next to every
-// skill that publishes evidence (see scripts/sync-page.mjs in the Agent Kit repository), and the Keen page
+// skill that publishes evidence (see scripts/sync-page.mjs in the AtlasSkills repository), and the Keen page
 // runs the same code in the browser to build a packet.
 export const SCHEMA = "atlasscope.evidence/v1";
 export const MAX_BYTES = 2_000_000;

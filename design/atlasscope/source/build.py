@@ -170,10 +170,10 @@ def social():
         s = w * 0.52 / lw
         body, lw, lh = lockup((w - lw * s) / 2, (h - lh * s) / 2, s, WHITE)
         write(f"social/src/{name}.svg", svg(w, h, body, "AtlasScope", bg=INK), [(f"social/{name}.png", w)])
-    # Link preview for the Agent Kit site: the product name leads, the AtlasScope lockup signs it.
+    # Link preview for the AtlasSkills site: the product name leads, the AtlasScope lockup signs it.
     w, h = 1200, 630
     title_cap, by_cap, gap = 104, 30, 72
-    title, tw = G.text_path("Agent Kit", 0, 0, title_cap, 600, track=-12)
+    title, tw = G.text_path("AtlasSkills", 0, 0, title_cap, 600, track=-12)
     _, lw, _ = lockup(0, 0, 1, WHITE)
     s = by_cap / G.CAP
     _, bw = G.text_path("by", 0, 0, by_cap, 500)
@@ -181,12 +181,12 @@ def social():
     row_w = bw + by_gap + lw * s
     top = (h - (title_cap + gap + by_cap)) / 2
     base1, base2 = top + title_cap, top + title_cap + gap + by_cap
-    body = path(G.text_path("Agent Kit", w / 2, base1, title_cap, 600, track=-12, anchor="middle")[0], WHITE)
+    body = path(G.text_path("AtlasSkills", w / 2, base1, title_cap, 600, track=-12, anchor="middle")[0], WHITE)
     x0 = (w - row_w) / 2
     body += path(G.text_path("by", x0, base2, by_cap, 500)[0], MUTED)
     body += lockup(x0 + bw + by_gap, base2 - ASC * s, s, WHITE)[0]
-    write("social/src/og-agent-kit-1200x630.svg", svg(w, h, body, "Agent Kit by AtlasScope", bg=INK),
-          [("social/og-agent-kit-1200x630.png", w)])
+    write("social/src/og-atlasskills-1200x630.svg", svg(w, h, body, "AtlasSkills by AtlasScope", bg=INK),
+          [("social/og-atlasskills-1200x630.png", w)])
 
 
 # ---- Application mock-ups ------------------------------------------------------------------
@@ -205,10 +205,10 @@ def header(x, y, w, h, bg, fg, sub, lock_cap, mobile=False):
             body += f'<rect x="{x + w - pad - 20}" y="{f(y + h / 2 - 7 + i * 6)}" width="20" height="1.6" fill="{fg}"/>'
     else:
         cx = x + w - pad
-        d, bw = G.text_path("Get Agent Kit", 0, 0, 9.4, 600)
+        d, bw = G.text_path("Get AtlasSkills", 0, 0, 9.4, 600)
         bw2 = bw + 34
         body += f'<rect x="{f(cx - bw2)}" y="{f(y + h / 2 - 17)}" width="{f(bw2)}" height="34" rx="17" fill="{fg}"/>'
-        d, _ = G.text_path("Get Agent Kit", cx - bw2 + 17, y + h / 2 + 4.7, 9.4, 600)
+        d, _ = G.text_path("Get AtlasSkills", cx - bw2 + 17, y + h / 2 + 4.7, 9.4, 600)
         body += path(d, bg)
         cx -= bw2 + 34
         for label in ("About", "Writing", "Projects"):
@@ -264,9 +264,9 @@ def applications():
     s = 640 * 0.52 / lw
     body += f'<rect x="60" y="{y + 22}" width="640" height="320" fill="{INK}"/>'
     body += lockup(60 + (640 - lw * s) / 2, y + 22 + (320 - lh * s) / 2, s, WHITE)[0]
-    body += cap("Beside a project: Agent Kit keeps its own name and mark", 760, y)
+    body += cap("Beside a project: AtlasSkills keeps its own name and mark", 760, y)
     body += f'<rect x="760" y="{y + 22}" width="780" height="320" fill="{SLATE}"/>'
-    d, tw = G.text_path("Agent Kit", 820, y + 190, 44, 650, track=-18)
+    d, tw = G.text_path("AtlasSkills", 820, y + 190, 44, 650, track=-18)
     body += path(d, WHITE)
     d, bw = G.text_path("BY", 822, y + 246, 9, 600, track=260)
     body += path(d, MUTED)

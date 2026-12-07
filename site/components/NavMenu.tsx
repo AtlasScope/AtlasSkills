@@ -90,7 +90,7 @@ export function NavMenu({ account }: { account: boolean }) {
           </ul>
         </nav>
         <div className="sheet__act">
-          <Link className="btn btn--lg btn--brand" href="/install">Install Agent Kit</Link>
+          <Link className="btn btn--lg btn--brand" href="/install">Install AtlasSkills</Link>
           {account && (
             <>
               <div className="sheet__acct sheet__acct--out">
