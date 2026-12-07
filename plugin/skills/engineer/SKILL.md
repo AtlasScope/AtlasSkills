@@ -1,6 +1,6 @@
 ---
 name: engineer
-description: Use only when the user explicitly invokes /engineer or $engineer. Ordinary engineering talk must not activate it. Helps understand, diagnose, simplify and fix a difficult codebase within the scope the user authorized - traces what a change would reach, reads the real Git history, runs controlled before-and-after comparisons, then fixes and verifies. Also makes a slow screen feel fast and moves repeated design values onto one name without changing how anything looks. Asked only what to do, it names one starting move from the Agent Engineering Field Guide and says why in a line.
+description: Use only when the user explicitly invokes /engineer or $engineer. Ordinary engineering talk must not activate it. Helps understand, diagnose and fix a difficult codebase within the scope the user authorized - traces what a change would reach, reads the real Git history, runs controlled before-and-after comparisons, then fixes and verifies. Also finds where a codebase is costly to change, makes slow code and slow screens fast, and moves repeated design values onto one name without changing how anything looks. Asked only what to do, it names one starting move from the Agent Engineering Field Guide and says why in a line.
 disable-model-invocation: true
 metadata:
   short-description: Understand, diagnose and fix code with evidence
@@ -22,17 +22,16 @@ The user types `/engineer` and what is going on, in their own words. They may kn
 | A bug that keeps coming back, comes and goes, or "used to work" | The full hunt in `references/hunt.md`: make it fail on demand, shrink it, find the boundary, intervene. | Nothing in the project; experiments in throwaway copies |
 | Fix it | Diagnose as far as the fix needs, make the change, verify it. A bug fix starts with a test that fails for the right reason; before calling the fix tested, run `scripts/redgreen.mjs` so the old code is seen failing it and the change passing it. | In-scope edits |
 | Build it test-first | One behavior at a time: a failing test, the plainest code that passes, tidy (`references/test-first.md`). | In-scope edits |
-| Improve: simplify, tidy, speed up | Find the friction in one real change, make the smallest improvement that removes it, keep behavior identical. | In-scope edits |
+| Slow code: a command, a job or a request that takes too long (`improve`) | Measure where the time goes on a realistic run, change what the time is made of, measure again, and show the results are the same. | In-scope edits |
 | A screen feels slow, a tap is slow to answer, or things jump while loading (`improve`) | Measure what the person feels on a production build, fix what the wait is made of, measure again (`references/screen-speed.md`). | In-scope edits |
-| Refactor: reshape code without changing what it does | Say what counts as behavior, make sure a check would notice a change, reshape in small steps, and show the result behaves the same (`references/refactor.md`). | In-scope edits |
-| The same colours, sizes and parts are repeated across screens and changes keep missing some (`refactor`) | Give each repeated value one name and each repeated part one shared home, and prove from captures that no screen looks different (`references/design-values.md`). | In-scope edits |
-| Refactor every part of the codebase, or more than one sitting holds | Lock today's behavior, map the units, agree one written target, then reshape unit by unit from a record kept in the repository, each unit landing on its own (`references/refactor-codebase.md`). | The map, target and record first; in-scope edits once the target is settled |
-| Where should we refactor, or which few fixes would untangle this codebase | Survey for where change is costly, list the problems, group them under the few fixes that remove them, and do the ones they choose (`references/restructure.md`). | Nothing until they choose; then in-scope edits |
+| The same colours, sizes and parts are repeated across screens and changes keep missing some (`extract`) | Give each repeated value one name and each repeated part one shared home, and prove from captures that no screen looks different (`references/design-values.md`). | In-scope edits |
+| Where is this codebase costly to change, or where should we refactor (`restructure`) | Survey for where change is costly, list the problems and group them under the few fixes that would remove them (`references/restructure.md`). Carrying a fix out is `/refactor`: give them the line to type. | Nothing |
+| Refactor, simplify, tidy, clean up or untangle code without changing what it does, at any size | Name `/refactor` in one line and stop. Reshaping code is its own command. `refactor` was also an old job name here: repeated design values run `extract`. | Nothing |
 | Record a decision, or settle what a word means | Write the decision record or glossary entry in the project's own format (`references/decisions.md`). | The record, when they asked for it |
 | Verify or review a change | Check behavior against what it promises; report evidence and gaps. | Nothing, unless they asked for tests or fixes |
 | Recover a broken branch or workflow | Keep their work, find the last good state, restore within what they allowed. | What recovery needs, said first |
 
-They can name a job after the command (`map`, `diagnose`, `hunt`, `fix`, `test-first`, `improve`, `refactor`, `restructure`, `record`, `verify`, `recover`), as in `/engineer hunt`. One request can hold several jobs; do them in the order the evidence suggests. Words like investigate, look into, report, read-only or don't change anything keep the whole job read-only. If their words could mean two different jobs (a review or a fix? one route or the whole app?), ask the one question that separates them and end the turn. Say in the first line what you are doing, whether it only reads or will edit, and which field-guide investigation or skill you are following when one fits (its ID or command is the route).
+They can name a job after the command (`map`, `diagnose`, `hunt`, `fix`, `test-first`, `improve`, `extract`, `restructure`, `record`, `verify`, `recover`), as in `/engineer hunt`. One request can hold several jobs; do them in the order the evidence suggests. Words like investigate, look into, report, read-only or don't change anything keep the whole job read-only. If their words could mean two different jobs (a review or a fix? one route or the whole app?), ask the one question that separates them and end the turn. Say in the first line what you are doing, whether it only reads or will edit, and which field-guide investigation or skill you are following when one fits (its ID or command is the route).
 
 ## Authority
 
@@ -47,13 +46,13 @@ They can name a job after the command (`map`, `diagnose`, `hunt`, `fix`, `test-f
 
 When they ask what to do, pick one from the field guide in `references/`:
 
-1. **One of Engineer's own jobs**, named as the command to type: a long bug hunt (`/engineer hunt`), test-first work (`/engineer test-first`), a refactor that must not change behavior (`/engineer refactor`), where to refactor (`/engineer restructure`). Or the agent's own built-in command when it does the job end to end, such as a diff they want reviewed (`/code-review`, `/security-review` in Claude Code).
+1. **One of Engineer's own jobs**, named as the command to type: a long bug hunt (`/engineer hunt`), test-first work (`/engineer test-first`), where a codebase is costly to change (`/engineer restructure`). Or the agent's own built-in command when it does the job end to end, such as a diff they want reviewed (`/code-review`, `/security-review` in Claude Code).
 2. **An investigation**, when they need to find out whether a problem exists or where it lives. Match their words to a symptom in `start-here.md`, pick the entry in `investigations.md` whose "Finds" line fits, and check its "Skip when" line.
 3. **A thinking prompt**, when the issue is how an agent is working: a vague task (`M07`, `M01`), a plan that sounds too easy (`M02`), a repeat bug (`M03`), a fix that adds machinery (`M04`), "tests pass" as proof (`M06`), a costly decision (`M09`), a long session ending (`M10`).
 
 Never send them to a plugin or skill that AtlasSkills does not ship; when a prompt covers it, say no skill is needed. Name one move; a second only if they ask what comes after. The first line is **Start with:** the pick and why, in a sentence a non-engineer would follow, and whether it only reads or can change code. For a prompt, give the copy-ready fenced `text` block as "Wrapping an investigation prompt" in `start-here.md` lays it out, plus its "Watch for" line when it names a trap. If they asked for the work rather than a suggestion, the investigation is your method: name it and do it now, within the authority above.
 
-Some work has its own skill, named in one line: PostgreSQL to `/database`, how an interface looks or reads to `/keen`, navigation, Back, shared links and URLs to `/experience`, motion to `/motion`, readiness, releases and project health to `/shipshape`, and a plan interview, primary-source research or a retro to `/method` (`pressure`, `research`, `retro`). Each runs only when the user types it, so name the command; do not start it.
+Some work has its own skill, named in one line: reshaping code without changing what it does to `/refactor`, PostgreSQL to `/database`, how an interface looks or reads to `/keen`, navigation, Back, shared links and URLs to `/experience`, motion to `/motion`, readiness, releases and project health to `/shipshape`, and a plan interview, primary-source research or a retro to `/method` (`pressure`, `research`, `retro`). Each runs only when the user types it, so name the command; do not start it.
 
 ## Instruments
 
@@ -78,9 +77,7 @@ Load the one the job needs:
 - `references/diagnosis.md`: bugs, slowdowns, flakiness, recovery.
 - `references/hunt.md`: a bug that survived a first look.
 - `references/test-first.md`: one behavior at a time.
-- `references/refactor.md`: reshaping code and showing behavior did not change.
-- `references/refactor-codebase.md`: a refactor of every unit in a large codebase.
-- `references/restructure.md`: where to restructure, and what to change.
+- `references/restructure.md`: where change is costly, and which few fixes would remove the cost.
 - `references/screen-speed.md`: a screen that feels slow or jumps while loading.
 - `references/design-values.md`: repeated design values and parts moved onto one name, with nothing looking different.
 - `references/decisions.md`: decision records and vocabulary.

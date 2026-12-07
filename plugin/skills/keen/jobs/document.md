@@ -71,7 +71,7 @@ Keep it under 200 lines. Someone should be able to read it in five minutes.
 
 ## What comes next
 
-Offer as next steps: `/engineer refactor` if the strays are many, to move them onto the system without changing how anything looks; `/keen colour` or `/keen type` if the measurements showed text that is hard to read.
+Offer as next steps: `/engineer extract` if the strays are many, to move them onto the system without changing how anything looks; `/keen colour` or `/keen type` if the measurements showed text that is hard to read.
 
 ## Report
 

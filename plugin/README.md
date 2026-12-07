@@ -14,6 +14,7 @@ One thing runs without being typed, in Claude Code only: a page check (`hooks/pa
 | `/traction` | Whether people start, reach the product's value, come back and pay: funnels, retention, A/B tests, landing and pricing pages |
 | `/worst` | A ranked decision board of the worst things about a site, found by walking it as several kinds of user, with a screenshot for each; it proposes and changes nothing |
 | `/engineer` | Understand, diagnose and fix difficult code with evidence: what a change reaches, what Git history shows, before-and-after runs |
+| `/refactor` | Reshape code so the next change is cheaper while it behaves the same, from one function to a whole repository, and show what was and was not proven unchanged |
 | `/database` | PostgreSQL investigations, read-only, from wrong numbers to risky migrations, and a review of migration files before they run |
 | `/shipshape` | Whether a change is ready, whether a release is live, how to undo it, and a project health check |
 | `/recommend`, `/harsh-review` | Make the call, or explain in plain English with `/recommend explain`; give direct critique with bounded fixes |
@@ -87,7 +88,7 @@ Until version 2.0.0, AtlasSkills also shipped skills by other authors (credited 
 |---|---|
 | `/diagnosing-bugs` | `/engineer hunt` |
 | `/tdd` | `/engineer test-first` |
-| `/improve-codebase-architecture` | `/engineer restructure` |
+| `/improve-codebase-architecture` | `/engineer restructure` to find the fixes, then `/refactor` to carry one out |
 | `/grill-me` | `/method pressure` |
 | `/grill-with-docs` | `/method pressure record`, which writes glossary terms and decision records as the interview settles them |
 | `/research` | `/method research` |

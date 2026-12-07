@@ -32,6 +32,7 @@ AtlasSkills' other engineering commands.
 |---|---|---|
 | `/database` | Describe a PostgreSQL problem in plain words and it picks one database prompt from this library, says why, and runs it read-only when it can reach the code and database. In Codex it's $database. |  |
 | `/shipshape` | Gets a change out safely and checks a project's health. Picks one of five jobs from what you say: say whether a change is ready to ship, write the commit and pull request honestly, confirm a release is live and working, undo a release, or check what has piled up in branches, CI, dependencies and history. Every finding comes from one of its scripts or a check it ran, and nothing is pushed, merged, deployed or deleted without your go. | `I02`, `G02`, `I03`, `T04` |
+| `/refactor` | Reshapes code so real changes get cheaper while everything it does stays the same, from one function to a whole repository, in any language. It looks for what makes change expensive (a rule written in several places, state several places write, decisions tangled with the reads and writes around them), makes the moves that remove it and tidies the layout around them, and compares old against new after every move. Anything that looks wrong is kept and listed for you to decide. In Codex it's $refactor. | `A03` |
 
 ### Product
 
@@ -148,7 +149,7 @@ Go past the first answer. For each claim you make, check the original evidence (
 
 ### M12 Deepen modules, simplify interfaces
 
-Use it as a cleanup pass on each pull request, or on a schedule for overdue maintenance. It pushes the agent to merge duplicated code, put core logic in one place and cut lines. Shared by Chris (@_khrus) on X on 7 Nov 2026; the idea is John Ousterhout's, from A Philosophy of Software Design, and Matt Pocock pointed him to it. /engineer restructure is the longer version: a survey of where change is costly, the problems grouped under the few fixes that remove them, and the ones you choose carried out.
+Use it as a cleanup pass on each pull request, or on a schedule for overdue maintenance. It pushes the agent to merge duplicated code, put core logic in one place and cut lines. Shared by Chris (@_khrus) on X on 7 Nov 2026; the idea is John Ousterhout's, from A Philosophy of Software Design, and Matt Pocock pointed him to it. /engineer restructure is the survey: where change is costly, with the problems grouped under the few fixes that remove them. /refactor carries a fix out and shows the code behaves the same.
 
 ```text
 Run a cleanup pass on the code touched by this branch or recent change. Look for logic duplicated in multiple places, functions whose callers need to know internal details, and thin pass-through wrappers that add indirection without value. Merge duplicates, put the core logic behind one clear entry point, and keep each interface simpler than the work inside it. Keep external behavior identical: run the existing tests before and after, and skip anything you cannot verify is safe. Summarize what you merged, moved, or deleted in plain English first, with file paths underneath.
