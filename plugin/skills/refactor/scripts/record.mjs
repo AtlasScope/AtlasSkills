@@ -6,6 +6,7 @@
 //   node record.mjs set    <folder> <unit> [--state todo|doing|reshaped|left|deferred|out] [--proof run|checked|read|none]
 //                          [--how <text>] [--branch <name>] [--commit <sha>] [--found <text>]... [--left "<file>: <reason>"]...
 //                          [--left-rest <reason>] [--adopt <file or folder>]...
+//   node record.mjs stage  <folder> target|between|sweep --state done|stopped --how <text>
 //   node record.mjs decide <folder> <text>
 //   node record.mjs show   <folder> <unit>
 //   node record.mjs status <folder> [--json]
@@ -13,6 +14,9 @@
 //
 // `init` lists every tracked code and test file at --base (default HEAD), divides them into units (--unit-lines,
 // default 3000) and writes record.json and RECORD.md into the folder. Paths limit the record to part of the repository.
+// A record also holds the three stages that are not a unit: the target (chosen by competing designs and piloted),
+// the pass between units, and the sweep. `stage` settles one: done, with how it was done, or stopped, with why and
+// where it stands. A campaign that ends after reshaping inside units has stopped two stages, and the record says so.
 // `set` records a decision about one unit. A unit marked reshaped needs --proof and --how; one marked left, deferred
 // or out needs --how, which is the reason. --found notes something that looks wrong and was kept; --left gives the
 // reason one file in a reshaped unit was not touched, and --left-rest gives one reason to every file of the unit that
@@ -34,9 +38,15 @@ import path from "node:path";
 import { UsageError, parseArgs, repoRoot, revParse, git, scopesFrom, inventory, unitsOf, unitFor, vendoredFolder, languageOf, fmt, invokedDirectly } from "./lib/repo.mjs";
 
 const SPEC = { base: "string", "unit-lines": "number", state: "string", proof: "string", how: "string", branch: "string", commit: "string", found: "list", left: "list", "left-rest": "string", adopt: "list", json: "boolean", help: "boolean" };
-const USAGE = "Usage: record.mjs init|set|decide|show|status|check <folder> ...  (see the top of this file)";
+const USAGE = "Usage: record.mjs init|set|stage|decide|show|status|check <folder> ...  (see the top of this file)";
 const STATES = ["todo", "doing", "reshaped", "left", "deferred", "out"];
 const PROOFS = ["run", "checked", "read", "none"];
+// The parts of a campaign that are not a unit. Each ends done, or stopped with the reason; neither is silent.
+const STAGES = [
+  ["target", "The target: designs that differ in kind, judged by replaying real past changes, piloted on unlike units"],
+  ["between", "Between units: interfaces, boundaries and shared rules, one parallel change at a time"],
+  ["sweep", "Sweep: old forms removed, every reshaped unit checked against the target once more"],
+];
 const today = () => new Date().toISOString().slice(0, 10);
 const rel = (root, p) => path.relative(root, path.resolve(p)).split(path.sep).join("/") || ".";
 /** Every path that differs from the starting commit: committed, uncommitted and new. */
@@ -62,6 +72,7 @@ export function renderMarkdown(rec) {
   out.push(STATES.filter((s) => count(s)).map((s) => `${s} ${count(s)} (${fmt(lines(s))} lines)`).join(" · "), "");
   out.push("| Unit | State | Proof | How it was shown unchanged, or why it was left | Found and kept | Branch, commit | Lines |", "|---|---|---|---|---|---|---|");
   for (const u of rec.units) out.push(`| \`${u.id}\` | ${u.state} | ${u.proof || ""} | ${cell(u.how)} | ${cell((u.found || []).join("; "))} | ${cell([u.branch, u.commit && u.commit.slice(0, 10)].filter(Boolean).join(" "))} | ${fmt(u.lines)} |`);
+  if ((rec.stages || []).length) out.push("", "## Stages", "", ...rec.stages.map((s) => `- **${s.id}** (${s.state}): ${s.title}.${s.how ? ` ${cell(s.how)}` : ""}`));
   const left = rec.units.flatMap((u) => Object.entries(u.left || {}).map(([file, why]) => `- \`${file}\`: ${why}`));
   if (left.length) out.push("", "## Files left alone inside reshaped units", "", ...left);
   if (rec.decisions.length) out.push("", "## Decisions", "", ...rec.decisions.map((d) => `- ${d.date}: ${d.text}`));
@@ -81,7 +92,11 @@ function init(root, folder, o) {
   const files = inventory(root, { rev: base, scopes });
   const units = unitsOf(files, o["unit-lines"] || 3000).map((u) => ({ ...u, state: "todo", proof: null, how: "", branch: "", commit: "", found: [], left: {}, updated: today() }));
   if (!units.length) throw new UsageError("No code or test files found at that commit and those paths.");
-  const rec = { version: 1, base, created: today(), unitLines: o["unit-lines"] || 3000, scopes, units, decisions: [] };
+  const alone = units.length === 1;
+  const stages = STAGES.map(([id, title]) => (alone && id !== "target"
+    ? { id, title, state: "stopped", how: "one unit: nothing lies between units", updated: today() }
+    : { id, title, state: "todo", how: "", updated: today() }));
+  const rec = { version: 2, base, created: today(), unitLines: o["unit-lines"] || 3000, scopes, units, stages, decisions: [] };
   save(folder, rec);
   const skipped = files.filter((f) => f.kind === "generated" || f.kind === "vendored").length;
   console.log(`Recorded ${units.length} units, ${fmt(units.reduce((n, u) => n + u.lines, 0))} lines, at ${base.slice(0, 10)} in ${rel(root, folder)}.`);
@@ -93,6 +108,25 @@ function init(root, folder, o) {
   const oversized = units.filter((u) => u.oversized);
   if (oversized.length) console.log(`${oversized.length} unit(s) hold a single file larger than the limit: take each in more than one pass (${oversized.slice(0, 3).map((u) => u.id).join(", ")}).`);
   if (git(root, ["check-ignore", "-q", folder], { allowFail: true }) !== null) console.log(`Note: Git ignores ${rel(root, folder)}. The record exists only in this checkout; say so, or keep it in a tracked folder.`);
+  console.log([
+    "", "Before a unit is reshaped, the target (references/design.md):",
+    "  1. replay.mjs on the hotspots measure.mjs listed: the past changes that were most scattered are what a design is judged against.",
+    "  2. For the central units, at least two designs that differ in kind, each from a fresh agent reading one or two specialists, scored by a judge that wrote neither.",
+    "  3. Pilot the winner on three unlike units, then write it down as the target every worker reads.",
+    `  4. record.mjs stage ${rel(root, folder)} target --state done --how "<the designs that competed, the replay scores, the pilot units>"`,
+    "The record stays open until the target, the pass between units and the sweep are each done, or stopped with the reason.",
+  ].join("\n"));
+  return 0;
+}
+
+function stage(folder, o) {
+  const rec = load(folder);
+  const s = (rec.stages || []).find((x) => x.id === o._[2]);
+  if (!s) throw new UsageError(`Name a stage: ${STAGES.map(([id]) => id).join(", ")}.`);
+  if (!["done", "stopped"].includes(o.state) || !o.how) throw new UsageError(`A stage is settled with --state done or --state stopped, and --how: what was done and what showed it, or why it stopped and where it stands.`);
+  s.state = o.state; s.how = o.how; s.updated = today();
+  save(folder, rec);
+  console.log(`${s.id}: ${s.state}.`);
   return 0;
 }
 
@@ -203,6 +237,7 @@ export function status(root, rec) {
     notes: units.filter((u) => u.notes.length).map((u) => ({ unit: u.id, notes: u.notes })),
     unchangedWithoutReason: units.filter((u) => u.unchangedWithoutReason.length).map((u) => ({ unit: u.id, files: u.unchangedWithoutReason })),
     unaccounted,
+    stages: (rec.stages || []).map((s) => ({ id: s.id, state: s.state, title: s.title, how: s.how })),
   };
 }
 
@@ -210,13 +245,18 @@ function renderStatus(s) {
   const out = [`record: ${s.units} units, ${fmt(s.lines)} lines, since ${s.base.slice(0, 10)}`];
   out.push(`  ${STATES.filter((k) => s.states[k]).map((k) => `${k} ${s.states[k]}`).join(" · ")}   (${Math.round(s.settledShare * 100)}% of lines have a verdict)`);
   if (s.states.reshaped) out.push(`  reshaped units by proof: ${PROOFS.filter((p) => s.proof[p]).map((p) => `${p} ${s.proof[p]}`).join(" · ") || "none entered"}`);
+  if (s.stages.length) { out.push("", "Stages"); for (const g of s.stages) out.push(`  ${g.id.padEnd(8)} ${g.state.padEnd(8)} ${g.how || g.title}`); }
   if (s.open.length) { out.push("", `Not yet decided (${s.open.length})`); for (const id of s.open.slice(0, 20)) out.push(`  ${id}`); if (s.open.length > 20) out.push(`  and ${s.open.length - 20} more (--json lists all)`); }
   if (s.problems.length) { out.push("", `The record and Git disagree (${s.problems.length})`); for (const p of s.problems) for (const line of p.problems) out.push(`  ${p.unit}: ${line}`); }
   if (s.unaccounted.length) { out.push("", `Code files that belong to no unit (${s.unaccounted.length})`); for (const f of s.unaccounted.slice(0, 20)) out.push(`  ${f}`); if (s.unaccounted.length > 20) out.push(`  and ${s.unaccounted.length - 20} more (--json lists all)`); out.push("  Give each to the unit it belongs with: record.mjs set <folder> <unit> --adopt <file or folder>"); }
   const silent = s.unchangedWithoutReason.reduce((n, u) => n + u.files.length, 0);
   if (silent) { out.push("", `Files in reshaped units that did not change and have no reason recorded (${silent})`); for (const u of s.unchangedWithoutReason.slice(0, 12)) out.push(`  ${u.unit}: ${u.files.slice(0, 4).join(", ")}${u.files.length > 4 ? `, and ${u.files.length - 4} more` : ""}`); }
   if (s.notes.length) { out.push("", `Worth a look, and does not fail the check (${s.notes.length})`); for (const n of s.notes) for (const line of n.notes) out.push(`  ${n.unit}: ${line}`); }
+  const waiting = s.stages.filter((g) => g.state === "todo");
+  if (waiting.length) out.push("", `Stages not settled (${waiting.length}): ${waiting.map((g) => g.id).join(", ")}`, "  Do each, or stop it and say why and where it stands: record.mjs stage <folder> <stage> --state done|stopped --how <text>");
   if (!s.open.length && !s.problems.length && !s.unaccounted.length && !silent) out.push("", "Every unit has a verdict and the record agrees with Git.");
+  const stopped = s.stages.filter((g) => g.state === "stopped");
+  if (stopped.length && !waiting.length) out.push(`Stopped, not done: ${stopped.map((g) => g.id).join(", ")}. Say so in the report.`);
   return out.join("\n");
 }
 
@@ -224,7 +264,7 @@ function main(argv) {
   const o = parseArgs(argv, SPEC);
   if (o.help) { console.log(USAGE); return 0; }
   const [command, folderArg] = o._;
-  if (!["init", "set", "decide", "show", "status", "check"].includes(command || "") || !folderArg) throw new UsageError("Name a command and the record's folder.");
+  if (!["init", "set", "stage", "decide", "show", "status", "check"].includes(command || "") || !folderArg) throw new UsageError("Name a command and the record's folder.");
   // Resolve through symlinks so the folder and the checkout root are spelled the same way.
   let anchor = path.resolve(folderArg);
   const tail = [];
@@ -233,11 +273,12 @@ function main(argv) {
   const root = repoRoot(fs.realpathSync(anchor));
   if (command === "init") return init(root, folder, o);
   if (command === "set") return set(root, folder, o);
+  if (command === "stage") return stage(folder, o);
   if (command === "decide") return decide(folder, o);
   if (command === "show") return show(folder, o);
   const s = status(root, load(folder));
   console.log(o.json ? JSON.stringify(s, null, 1) : renderStatus(s));
-  const open = s.open.length || s.problems.length || s.unaccounted.length || s.unchangedWithoutReason.length;
+  const open = s.open.length || s.problems.length || s.unaccounted.length || s.unchangedWithoutReason.length || s.stages.some((g) => g.state === "todo");
   return command === "check" && open ? 1 : 0;
 }
 

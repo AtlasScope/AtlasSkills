@@ -30,6 +30,8 @@ Before proposing anything, find out what this code has actually had to do.
 
 Each specialist in `specialists/` is a lens with its own diagnosis and its own moves. Pick the ones the forces point at (the table in `SKILL.md`), usually two to four, and the file for the language. A lens that finds nothing says so in a line and drops out.
 
+A specialist is a seat at the table, not background reading. Where the harness has subagents, seat each one as a fresh agent: its brief is the code, the list of replayed changes and the one specialist file it argues from, and it hands back the proposal below. An agent that has to reshape a unit against a clock will skip a reference it was told it may read; an agent whose whole job is to argue one lens reads it. Without subagents, read one specialist, write its proposal, and only then open the next.
+
 Each convened specialist writes a **proposal**, short and concrete:
 
 - the shape it would give this code, with one before-and-after from this code, not a generic example;

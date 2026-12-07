@@ -19,6 +19,7 @@ function project() {
   return { ...r, base, folder };
 }
 const rec = (p) => JSON.parse(fs.readFileSync(path.join(p.folder, "record.json"), "utf8"));
+const settleStages = (folder) => { for (const s of ["target", "between", "sweep"]) run("record.mjs", ["stage", folder, s, "--state", "done", "--how", "done for the test"]); };
 
 test("init lists every code and test file at the starting commit in exactly one unit", () => {
   const p = project();
@@ -109,9 +110,32 @@ test("a new folder or file is adopted by a unit, one reason covers the rest, and
   assert.equal(set.code, 0, set.err);
   assert.match(set.out, /2 unchanged file\(s\) given the reason/);
   p.write("money/cents.go", lines(5));
+  settleStages(p.folder);
   const after = run("record.mjs", ["check", p.folder]);
   assert.equal(after.code, 0, after.out);
   assert.match(run("record.mjs", ["show", p.folder, "pay"]).out, /pay\/refund.go {3}\(left: read: already one job each\)/);
+});
+
+test("a campaign is not finished while the target, the pass between units or the sweep is unsettled", () => {
+  const p = project();
+  const init = run("record.mjs", ["init", p.folder]);
+  assert.match(init.out, /Before a unit is reshaped, the target/);
+  for (const u of ["pay", "ship", "web"]) run("record.mjs", ["set", p.folder, u, "--state", "left", "--how", "already meets the target"]);
+  const open = run("record.mjs", ["check", p.folder]);
+  assert.equal(open.code, 1, "every unit has a verdict, and the stages do not");
+  assert.match(open.out, /Stages not settled \(3\): target, between, sweep/);
+  assert.equal(run("record.mjs", ["stage", p.folder, "target", "--state", "done"]).code, 2, "a stage needs how");
+  assert.equal(run("record.mjs", ["stage", p.folder, "pilot", "--state", "done", "--how", "x"]).code, 2);
+  run("record.mjs", ["stage", p.folder, "target", "--state", "done", "--how", "two designs, replay 3.1 against 1.4 places per change, piloted on pay, ship, web"]);
+  run("record.mjs", ["stage", p.folder, "between", "--state", "stopped", "--how", "budget spent; the money rule is still in pay and ship"]);
+  run("record.mjs", ["stage", p.folder, "sweep", "--state", "stopped", "--how", "follows the pass between units"]);
+  const closed = run("record.mjs", ["check", p.folder]);
+  assert.equal(closed.code, 0, closed.out);
+  assert.match(closed.out, /Stopped, not done: between, sweep\. Say so in the report/);
+  assert.match(fs.readFileSync(path.join(p.folder, "RECORD.md"), "utf8"), /\*\*between\*\* \(stopped\).*budget spent/);
+  const one = path.join(p.dir, "docs/one");
+  run("record.mjs", ["init", one, path.join(p.dir, "pay")]);
+  assert.deepEqual(JSON.parse(run("record.mjs", ["status", one, "--json"]).out).stages.map((s) => s.state), ["todo", "stopped", "stopped"], "one unit has nothing between units");
 });
 
 test("a file added beside loose files in a split folder belongs to that folder's unit", () => {
@@ -152,6 +176,7 @@ test("work that has not landed fails the check, and a squashed landing passes wi
   assert.equal(run("record.mjs", ["check", p.folder]).code, 1);
   p.git("merge", "-q", "--squash", "unit/pay");
   p.commit("pay, squashed");
+  settleStages(p.folder);
   const squashed = run("record.mjs", ["check", p.folder]);
   assert.equal(squashed.code, 0, squashed.out);
   assert.match(squashed.out, /Worth a look, and does not fail the check \(1\)/);

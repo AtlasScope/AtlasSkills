@@ -32,8 +32,8 @@ Reading it: the listed changes are the ones the current structure made expensive
 ## `scripts/golden.mjs`: did the output change?
 
 ```
-node <skill-dir>/scripts/golden.mjs capture <cases.json> [--rev <commit>] [--only <name>] [--with-secrets]
-node <skill-dir>/scripts/golden.mjs check   <cases.json> [--rev <commit>] [--only <name>] [--with-secrets] [--json]
+node <skill-dir>/scripts/golden.mjs capture <cases.json> [--root <checkout>] [--rev <commit>] [--only <name>] [--with-secrets]
+node <skill-dir>/scripts/golden.mjs check   <cases.json> [--root <checkout>] [--rev <commit>] [--only <name>] [--with-secrets] [--json]
 ```
 
 The cases file is JSON, written by the refactor and kept with its record:
@@ -51,7 +51,7 @@ The cases file is JSON, written by the refactor and kept with its record:
 }
 ```
 
-`capture` runs every case in a throwaway clone at `--rev` (default HEAD) and writes `<cases>.golden.json` beside the cases file: exit code, stdout, stderr, and a content hash of each listed file or folder. `check` runs the same cases on the working tree as it is now, uncommitted edits and new files included, or on `--rev`, and exits 1 if anything differs, naming the case, the stream and the first differing line. Exit 3 means nothing has been captured.
+`capture` runs every case in a throwaway clone at `--rev` (default HEAD) and writes `<cases>.golden.json` beside the cases file: exit code, stdout, stderr, and a content hash of each listed file or folder. `check` runs the same cases on the working tree as it is now, uncommitted edits and new files included, or on `--rev`, and exits 1 if anything differs, naming the case, the stream and the first differing line. Exit 3 means nothing has been captured. The code tested is the checkout the command runs in, or `--root`, wherever the cases file is kept: a worker in its own worktree runs `check` there against cases the coordinator keeps in the main checkout, and the first line of the report names the checkout that was tested.
 
 Using it well:
 
@@ -72,6 +72,7 @@ node <skill-dir>/scripts/record.mjs init   <folder> [path...] [--base <commit>] 
 node <skill-dir>/scripts/record.mjs set    <folder> <unit> [--state todo|doing|reshaped|left|deferred|out] [--proof run|checked|read|none]
                                [--how <text>] [--branch <name>] [--commit <sha>] [--found <text>]... [--left "<file>: <reason>"]...
                                [--left-rest <reason>] [--adopt <file or folder>]...
+node <skill-dir>/scripts/record.mjs stage  <folder> target|between|sweep --state done|stopped --how <text>
 node <skill-dir>/scripts/record.mjs decide <folder> <text>
 node <skill-dir>/scripts/record.mjs show   <folder> <unit>
 node <skill-dir>/scripts/record.mjs status <folder> [--json]
@@ -80,6 +81,8 @@ node <skill-dir>/scripts/record.mjs check  <folder>
 
 `init` writes `record.json` and `RECORD.md` into the folder, listing every tracked code and test file at the starting commit in exactly one unit. `set` records a verdict: a reshaped unit needs `--proof` and `--how` (what was run or checked); a unit left, deferred or out needs `--how` (the reason). `--found` notes something that looks wrong and was kept. `--left` gives the reason one file in a reshaped unit was not touched; `--left-rest` gives one reason to every file of the unit that has not changed and has none, for when the same reason is true of all of them. `--adopt` gives the unit a file or folder created since the record began. A unit name that holds braces, `*` or `#` (`"src/{a,b}"`, `"src/*"`) needs quotes, or the shell rewrites it. `decide` appends to the decisions log. `show` prints one unit and its files for the worker taking it.
 
-`status` compares the record with Git and reports: units not yet decided; a unit marked reshaped whose files did not change; a unit marked left or todo whose files did change; code files that belong to no unit, which `--adopt` assigns; and files in reshaped units that neither changed nor have a reason. A new file inside a unit's folder already belongs to it, and new code counts whether or not it is staged yet. A recorded commit that is not in the current branch's history is listed as worth a look and does not fail the check, because a squash or a rebase lands the same work under a new commit; record the commit that landed. `check` is the same report and exits 1 while anything is open. That exit code, not a feeling of completeness, is what "every unit has a verdict" means.
+A record also holds three stages that are not a unit: `target` (the design, chosen by competition and piloted), `between` (the pass between units) and `sweep`. `stage` settles one as `done`, with what was done and what showed it, or `stopped`, with why and where it stands. A record of one unit starts with `between` and `sweep` stopped, since nothing lies between units.
+
+`status` compares the record with Git and reports: units not yet decided; a unit marked reshaped whose files did not change; a unit marked left or todo whose files did change; code files that belong to no unit, which `--adopt` assigns; and files in reshaped units that neither changed nor have a reason. A new file inside a unit's folder already belongs to it, and new code counts whether or not it is staged yet. A recorded commit that is not in the current branch's history is listed as worth a look and does not fail the check, because a squash or a rebase lands the same work under a new commit; record the commit that landed. `check` is the same report and exits 1 while anything is open, an unsettled stage included. When it passes with a stage stopped it says which, and the report to the user leads with that. That exit code, not a feeling of completeness, is what "every unit has a verdict" means.
 
 `RECORD.md` is rewritten from `record.json` on every change; go through the script. File lists and counts come from Git and are exact. States, grades and reasons are what was entered: the script cannot tell whether a comparison was really run, so enter only what was.

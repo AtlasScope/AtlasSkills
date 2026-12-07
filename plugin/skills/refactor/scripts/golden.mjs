@@ -39,8 +39,8 @@ import os from "node:os";
 import path from "node:path";
 import { UsageError, parseArgs, repoRoot, revParse, git, invokedDirectly } from "./lib/repo.mjs";
 
-const SPEC = { rev: "string", only: "string", json: "boolean", help: "boolean", "with-secrets": "boolean" };
-const USAGE = "Usage: golden.mjs capture|check <cases.json> [--rev <commit>] [--only <name>] [--with-secrets] [--json]";
+const SPEC = { root: "string", rev: "string", only: "string", json: "boolean", help: "boolean", "with-secrets": "boolean" };
+const USAGE = "Usage: golden.mjs capture|check <cases.json> [--root <checkout>] [--rev <commit>] [--only <name>] [--with-secrets] [--json]";
 // The same rule Engineer's instruments use, kept here so this skill stands alone.
 const SECRET_NAME = /(TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|PRIVATE|API_?KEY|_KEY$|^KEY$|AUTH|DATABASE_URL|_DSN$|CONNECTION_STRING|WEBHOOK|EDGE_CONFIG|COOKIE)/i;
 // Git's author and committer names are not credentials; AUTHORIZATION and its like are.
@@ -191,7 +191,11 @@ function main(argv) {
   const casesFile = path.resolve(casesArg);
   const spec = readCases(casesFile);
   if (o.only && !spec.cases.some((c) => c.name === o.only)) throw new UsageError(`There is no case named ${o.only}.`);
-  const root = repoRoot(path.dirname(casesFile));
+  // The code under test is the checkout the command runs in (or --root), wherever the cases file is kept: a worker in
+  // its own worktree checks its own change against cases the coordinator keeps in the main checkout.
+  let root;
+  if (o.root) root = repoRoot(path.resolve(o.root));
+  else { try { root = repoRoot(process.cwd()); } catch { root = repoRoot(path.dirname(casesFile)); } }
   const goldenFile = casesFile.replace(/(\.json)?$/, ".golden.json");
 
   if (command === "capture") {
@@ -216,10 +220,10 @@ function main(argv) {
   // A captured case that has left the cases file is protection that quietly went away.
   const dropped = o.only ? [] : Object.keys(golden.results).filter((name) => !spec.cases.some((c) => c.name === name));
   const different = rows.filter((r) => !r.same);
-  const report = { tool: "golden", against: golden.commit, checked: o.rev ? head : "working tree", cases: rows.length, different: different.length, notCaptured: missing, noLongerRun: dropped, withheld, rows };
+  const report = { tool: "golden", checkout: root, against: golden.commit, checked: o.rev ? head : "working tree", cases: rows.length, different: different.length, notCaptured: missing, noLongerRun: dropped, withheld, rows };
   if (o.json) console.log(JSON.stringify(report, null, 1));
   else {
-    console.log(`golden: ${rows.length} case(s) on ${o.rev ? head.slice(0, 10) : "the working tree"} against ${String(golden.commit).slice(0, 10)}`);
+    console.log(`golden: ${rows.length} case(s) on ${o.rev ? head.slice(0, 10) : "the working tree"} of ${root} against ${String(golden.commit).slice(0, 10)}`);
     for (const r of different) { console.log(`  DIFFERENT  ${r.name}`); for (const d of r.diffs) console.log(`      ${d}`); }
     for (const name of missing) console.log(`  NOT CAPTURED  ${name} (added after the capture; capture it at the starting commit with --only)`);
     for (const name of dropped) console.log(`  NO LONGER RUN  ${name} (captured, but gone from the cases file; put it back, or capture again and say why it went)`);

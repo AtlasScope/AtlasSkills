@@ -24,7 +24,7 @@ Three things are never traded away: what anyone outside the code can observe sta
 |---|---|---|
 | `/refactor` and a target: a function, a file, a folder, a pattern ("every place we build SQL by hand"), or everything | The whole method below, sized to the target | In-scope edits, on a branch when commits are allowed |
 | `/refactor plan …` | Measure, state the surface, design the target and the path, and stop. Nothing is edited | None |
-| `/refactor resume` | Read the record (`scripts/record.mjs status`), say where the work stands, and carry on from it | As recorded |
+| `/refactor resume` | Read the record (`scripts/record.mjs status`), say where the work stands, including any stage it stopped at, and carry on from it | As recorded |
 | `/refactor prove …` (a branch, a pull request, a diff) | Judge whether a change someone already made preserved behavior: state the surface, build or run the proof, report what holds and what does not (`references/proof.md`) | None, apart from tests they ask to keep |
 
 With no target, ask what to reshape and end the turn. "Light" or "just tidy" in their words means the smallest shape that removes the friction they named; anything else gets the full depth. Words like investigate, look, report or read-only keep the whole job read-only.
@@ -34,7 +34,7 @@ With no target, ask what to reshape and end the turn. "Light" or "just tidy" in 
 Run `scripts/measure.mjs` on the target before reading far. It reports size, languages, the build, type-check, test and mutation tools the repository declares, how much test code stands beside the code, the units the code divides into and where change has been frequent. Then say in one or two plain sentences what the job is: how big, what it is written in, what can prove it unchanged, and whether it fits one sitting.
 
 - **One sitting** (a few units, up to a few thousand lines): follow `references/method.md` straight through.
-- **A campaign** (more than one agent can hold, or more than one sitting): follow `references/campaign.md`, which keeps a record in the repository, gives each unit to a fresh worker, lands each unit on its own and sends every unit back through `references/method.md`. Say what it will cost before starting and let the user set the budget.
+- **A campaign** (more than one agent can hold, or more than one sitting): follow `references/campaign.md`, which keeps a record in the repository, chooses one target by competing designs before any unit moves, gives each unit to a fresh worker, lands each unit on its own, and then works between units, where most of the depth is. Say what it will cost before starting and let the user set the budget, then use it: a campaign that has reshaped inside every unit has finished its first pass.
 
 A language or toolchain the scripts do not recognize changes nothing in the method. Find how the project builds and tests from its README and CI files, and use its own compiler, type checker and refactoring tools.
 
@@ -42,7 +42,7 @@ A language or toolchain the scripts do not recognize changes nothing in the meth
 
 1. **The surface.** Write down everything that code or people outside this code can observe, and find the callers, including the ones no import shows (`references/method.md`).
 2. **The proof.** Decide what will show behavior is unchanged and find out how much it can see. Where tests are thin, pin behavior first; where nothing runs, get it running (`references/proof.md`, `references/untested.md`). Capture command and file output with `scripts/golden.mjs` and keep the cases with the work.
-3. **The design.** Read what the history says change has cost (`scripts/replay.mjs`), convene the specialists the code calls for, and for anything central have competing designs judged against real past changes (`references/design.md`).
+3. **The design.** Read what the history says change has cost (`scripts/replay.mjs`), seat the specialists the code calls for, each as a fresh agent arguing one lens where the harness allows, and for anything central have designs that differ in kind judged against real past changes by a judge that wrote neither (`references/design.md`). This step sets how deep everything after it goes. A target written from a first reading produces a tidy version of the same structure.
 4. **The path and the steps.** Order the moves so every step is small, reversible and ends green, with structure and behavior never changing together (`references/method.md`).
 5. **The independent check.** A fresh reader, given the surface and the diff and not your reasoning, looks for a difference a caller could see. Then the whole proof runs once more against the starting commit.
 6. **The report.** Plain words first, evidence under it.
@@ -62,7 +62,7 @@ Every change carries the grade of the evidence behind it, and the report says wh
 
 ## The bench
 
-Read a specialist when the code shows what it is for. Each one says what to look for, the moves it has, how each move is shown safe, where equivalence breaks without a test noticing, and what it argues for when designs compete. Several usually apply; read those, not all.
+Seat a specialist when the code shows what it is for. Each one says what to look for, the moves it has, how each move is shown safe, where equivalence breaks without a test noticing, and what it argues for when designs compete. Several usually apply; seat those, not all. They do their work in the design step, as the lens a proposal is argued from, and again for the worker whose unit turns on one of them: name the file in that worker's brief as the first thing to read, not as optional reading.
 
 | Specialist | Convene when |
 |---|---|
