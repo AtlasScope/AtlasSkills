@@ -1,6 +1,6 @@
 # The workspace
 
-Read this when a page offers built versions of the same thing (`variants`, and `create` when it explored), or drawn arrangements of a screen to choose between (`shape`). For `shape`, a view's `apply` writes the brief for that arrangement and `workspace.mjs` is not needed: nothing in the project changes until the brief is written. The page itself is described in [page.md](page.md).
+Read this when a page offers built versions of the same thing (`shape` for one part of an existing screen, and `create` when it explored), or drawn arrangements of a new screen to choose between (`shape` again). For drawn arrangements, a view's `apply` writes the brief for that arrangement and `workspace.mjs` is not needed: nothing in the project changes until the brief is written. The page itself is described in [page.md](page.md).
 
 When the choice is between built versions of the same thing, the page holds a workspace: the original and each alternative, shown large and running, one at a time or two side by side, at phone or desktop size. In the version in view the person can type what should change, point at a part and say what should change there, or move the few values the version offers and watch it change; one button applies it. This is where they compare, steer and choose without leaving the page, and without needing the words for what they see.
 
@@ -10,15 +10,15 @@ When the choice is between built versions of the same thing, the page holds a wo
   "brief": "The request, in one plain line, so every version is judged against the same thing.",
   "views": [
     { "name": "Now", "original": true, "live": "/tmp/work/now.html", "phone": "/tmp/work/now-390.png",
-      "apply": "/keen variants the pricing header: keep it as it is" },
+      "apply": "/keen shape the pricing header: keep it as it is" },
     { "name": "A: Price first", "bet": "What this version is betting on, and its cost.", "suggested": true,
       "live": "/tmp/work/a.html", "phone": "/tmp/work/a-390.png", "desktop": "/tmp/work/a-1440.png",
       "tune": [
         { "var": "--price-size", "label": "Price size", "type": "number", "min": 32, "max": 72, "step": 4, "unit": "px", "value": 48 },
         { "var": "--accent", "label": "Accent", "type": "color", "value": "#1f6f5c" }
       ],
-      "apply": "/keen variants the pricing header: apply version A (Price first)",
-      "revise": "/keen variants the pricing header: revise version A (Price first)" }
+      "apply": "/keen shape the pricing header: apply version A (Price first)",
+      "revise": "/keen shape the pricing header: revise version A (Price first)" }
   ]
 }
 ```

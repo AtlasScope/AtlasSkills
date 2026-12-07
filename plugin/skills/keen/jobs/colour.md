@@ -10,6 +10,15 @@ Colour on a screen does three jobs: it shows what can be pressed, it shows what 
 
 This job does not add colour to a palette that is small on purpose. If DESIGN.md or the code's notes set a limit ("four colours", "no accent but the dots"), the limit stands; the job is then to find what strays from it and what cannot be read. If the person asked for more colour, say what the rule is and ask whether it is changing before adding any.
 
+## Finishing only
+
+When the colours already have their purposes and only look unfinished (also as part of `polish`), do these two passes and nothing else, skipping steps 4, 5 and 8 below:
+
+1. **Colour.** Every colour is a named project colour, and the greys are from one family. Contrast is at least 4.5 to 1 for text and 3 to 1 for large text and the edges of controls (WCAG 2.2, 1.4.3 and 1.4.11); measure the ones that look close. Where DESIGN.md and the screen disagree, DESIGN.md wins: a stray moves to the nearest colour the file names, not to whichever stray is most common; if the file's colour would look wrong here, leave the stray and list it as a question. Do not introduce a colour the project lacks when an existing one is within a step of it.
+2. **States.** Capture the main button and one link with the pointer over them and with keyboard focus (press Tab until each is reached); two controls are enough to see whether those states exist and match. Every control has hover, pressed, keyboard focus and disabled states, consistent with each other and taken from the set. Focus is clearly visible (WCAG 2.2, 2.4.7). Nothing shifts position when a state changes.
+
+Report how many fixes were made, with each value before and after under Details.
+
 ## Steps
 
 1. **Capture before**, at 390 and 1440 wide, in light and dark if the product has both.

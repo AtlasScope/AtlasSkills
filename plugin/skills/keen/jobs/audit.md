@@ -16,9 +16,8 @@ An audit that passes does not mean the screen works. A page can meet every stand
 2. **Run the measuring script** at each width, and once more at 320 wide for sideways scrolling, before any full-page capture. Then capture. `node <skill-dir>/scripts/measure.mjs` prints a script; run that inside the page with the tool's way of running JavaScript in a page. It returns counts and the first 25 examples of each failure, with where each one sits on the page. It reads the page and changes nothing.
    At 390 wide, also run `node <skill-dir>/scripts/phone.mjs` the same way and add its `problems` to the report: blocked pinch-zoom is a level AA failure (1.4.4) and goes with the failed checks; the rest go under phone comfort, and are what stops a phone user who has no accessibility need at all.
 3. **Do the checks the script cannot do**, marked "by hand" in the table below. Write a short script for the repetitive ones, such as tabbing through every control. For each, say in the report how you checked it. Also look at every piece of text the script lists under `overPictureNotMeasured`.
-4. **Measure speed** if the tool can: load the page fresh, press the screen's main control once (a harmless control if the main one sends, pays or deletes), and read the three numbers in the speed table. Speed only counts on a built, production copy of the product. On a development copy the numbers run slow: give them as a rough reading, do not call them a pass or a fail, and say so. If you cannot measure, say so under "Not checked". Do not estimate.
-5. **Rank** by who is stopped, using the order below.
-6. **Report** on the Keen page, with the worst failures pinned on the screenshot. The script gives each failure's position in pixels; a pin wants a percentage of the image.
+4. **Rank** by who is stopped, using the order below.
+5. **Report** on the Keen page, with the worst failures pinned on the screenshot. The script gives each failure's position in pixels; a pin wants a percentage of the image.
 
 ## What is measured
 
@@ -43,14 +42,6 @@ Accessibility criteria are from the Web Content Accessibility Guidelines 2.2, le
 | A mistake or a failure is said in words that stay | When something goes wrong (a refused copy, a field left empty, a request that failed), a message says what happened, stays until the person has dealt with it, and is announced to a screen reader | By hand: cause each failure you can reach and wait ten seconds | 3.3.1, 4.1.3 |
 | Movement can be turned off | With the reduce-motion setting on, nothing slides, zooms or loops | By hand, if the tool can set it | 2.3.3 (AAA) |
 
-Speed, from Google's Core Web Vitals. "Good" is the published threshold.
-
-| Number | What a person feels | Good |
-|---|---|---|
-| Largest Contentful Paint | How long until the main thing on the screen appears | 2.5 seconds or less |
-| Interaction to Next Paint | How long the page takes to react to a tap | 200 milliseconds or less |
-| Cumulative Layout Shift | How much things jump around while loading | 0.1 or less |
-
 Phone comfort. This is guidance from the platform owners, not part of the standard, so it is reported separately and is not counted as a failed check of the standard. It still takes its place in the ranking below.
 
 | Check | Guidance | How |
@@ -73,8 +64,7 @@ Consistency. These are counts, not failures. Compare each with DESIGN.md first: 
 
 1. **Stops someone completely**: a control with no name, a job that cannot be finished by keyboard, zoom blocked, focus you cannot see.
 2. **Makes it hard for many**: low contrast on text people must read, targets under 24, sideways scrolling, text that will not grow, and a main action smaller than a fingertip on a phone.
-3. **Slows everyone**: any speed number outside "good".
-4. **Untidy**: unexplained consistency counts, skipped headings, minor controls short of the fingertip guidance.
+3. **Untidy**: unexplained consistency counts, skipped headings, minor controls short of the fingertip guidance.
 
 Within a level, the failure that appears most often comes first.
 
@@ -83,10 +73,10 @@ Within a level, the failure that appears most often comes first.
 - **The verdict in one sentence that leads with who is stopped**, then the count. "Keyboard and screen-reader users cannot finish a booking: 3 of the 16 accessibility checks fail, 12 pass and 1 could not be measured." Count the 16 accessibility rows only. A row that was not measured is neither a pass nor a fail. When nobody is stopped, say that first.
 - **A table of every check**: pass, fail with the count ("8 of 95 pieces of text"), or not measured with the reason. On the Keen page it goes under `details`; the failures are the `problems`.
 - **The failures, ranked**, each with what a person experiences, one named example from the screen, and the standard it comes from.
-- **Next steps**, each failure group matched to the job that fixes it: contrast to `/keen colour`, small text and too many sizes to `/keen type`, small targets and sideways scrolling to `/keen adapt`, missing names, keyboard and zoom to `/keen harden`, the consistency counts to `/keen polish`. A speed failure on a production copy goes to `/keen optimize`.
+- **Next steps**, each failure group matched to the job that fixes it: contrast to `/keen colour`, small text and too many sizes to `/keen type`, small targets and sideways scrolling to `/keen adapt`, missing names, keyboard and zoom to `/keen harden`, the consistency counts to the job that owns each value (text sizes and fonts to `/keen type`, colours to `/keen colour`, corner shapes to `/keen distill`). Speed is not measured here: when the screen feels slow, offer `/engineer` as a next step.
 
 Do not turn the result into a score out of 100. A score hides which people are stopped.
 
 ## Report
 
-Follow the report shape in SKILL.md. "What happened" is the verdict. Teach each term the first time it appears: most people have never heard "contrast ratio" or "Layout Shift". Under Details, a few lines summarising the script's output for each width, with the numbers that matter. Keep the full output in a temporary folder outside the project and give its path under Details. Under "Not checked", every row you could not measure, and every state of the screen you did not open.
+Follow the report shape in SKILL.md. "What happened" is the verdict. Teach each term the first time it appears: most people have never heard "contrast ratio". Under Details, a few lines summarising the script's output for each width, with the numbers that matter. Keep the full output in a temporary folder outside the project and give its path under Details. Under "Not checked", every row you could not measure, and every state of the screen you did not open.

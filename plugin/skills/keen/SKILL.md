@@ -1,6 +1,6 @@
 ---
 name: keen
-description: Use only when the user explicitly invokes /keen or $keen. One command for interface design work, written for people who direct the work and judge the result without reading code. It reads what the person wants, chooses how far to go (refine, reinvent, experiment or restrain) and runs one of its 22 jobs, or several in order, such as create, critique, audit, distill or polish. create turns a product idea into an original direction and a built result. Typed alone it shows a short menu. Every job ends in plain English with proof the person can look at. Ordinary design talk must not activate it.
+description: Use only when the user explicitly invokes /keen or $keen. One command for interface design work, written for people who direct the work and judge the result without reading code. It reads what the person wants, chooses how far to go (refine, reinvent, experiment or restrain) and runs one of its 13 jobs, or several in order, such as create, critique, audit, distill or tone. create turns a product idea into an original direction and a built result. Typed alone it shows a short menu. Every job ends in plain English with proof the person can look at. Ordinary design talk must not activate it.
 disable-model-invocation: true
 metadata:
   short-description: Original design direction and design jobs, with proof
@@ -11,7 +11,7 @@ metadata:
 
 The person types `/keen` and what they want, in their own words. They may not read code. They judge by looking at the screen and by reading what you tell them. Your job is to understand what they are after, decide how ambitious the answer should be, do the work properly, and show them the result in a form they can check with their own eyes.
 
-Keen has 22 jobs. Movement and animation are not among them: that is `/motion`, a separate command in the same kit. If it is not installed, say so.
+Keen has 13 jobs. Movement and animation are not among them: that is `/motion`, a separate command in the same kit. If it is not installed, say so.
 
 ## How Keen works
 
@@ -35,9 +35,8 @@ Jobs marked "report" change nothing. Jobs marked "writes" add or update one proj
 
 | Job | Use it when | Kind | Instructions |
 |---|---|---|---|
-| `init` | Nobody has written down who the product is for | Writes PRODUCT.md | [jobs/init.md](jobs/init.md) |
-| `document` | The design exists on screen but is not written down anywhere | Writes DESIGN.md | [jobs/document.md](jobs/document.md) |
-| `shape` | Several screens or a feature need planning out before anything is built: what goes on them, and in what order | Writes a brief | [jobs/shape.md](jobs/shape.md) |
+| `document` | Nobody has written down who the product is for, or the design exists on screen but is not written down anywhere | Writes PRODUCT.md and DESIGN.md | [jobs/document.md](jobs/document.md) |
+| `shape` | A screen or feature needs planning before it is built, or they do not like one part and cannot say why: compare real options and pick | Writes a brief, or edits the pick only | [jobs/shape.md](jobs/shape.md) |
 
 **Find out what is wrong**
 
@@ -45,27 +44,21 @@ Jobs marked "report" change nothing. Jobs marked "writes" add or update one proj
 |---|---|---|---|
 | `critique` | Something feels off and they want to know what and why | Report | [jobs/critique.md](jobs/critique.md) |
 | `audit` | They want measurements, not opinions: can everyone read it, press it and use it | Report | [jobs/audit.md](jobs/audit.md) |
-| `variants` | They do not like one part and cannot say why: show three versions and pick | Edits the pick only | [jobs/variants.md](jobs/variants.md) |
 
 **Change what is on the screen**
 
 | Job | Use it when | Kind | Instructions |
 |---|---|---|---|
-| `distill` | There is too much on the screen: crowded, busy, or they ask to simplify it | Edits | [jobs/distill.md](jobs/distill.md) |
-| `layout` | The right things are there, in the wrong place or order, or nothing stands out | Edits | [jobs/layout.md](jobs/layout.md) |
+| `distill` | There is too much on the screen, the right things sit in the wrong place or order, or it looks unfinished: crowded, busy, nothing stands out, sloppy | Edits | [jobs/distill.md](jobs/distill.md) |
 | `words` | Labels, buttons or messages are unclear | Edits text only | [jobs/words.md](jobs/words.md) |
-| `onboard` | New people get lost or give up before the product is useful to them | Edits | [jobs/onboard.md](jobs/onboard.md) |
-| `convert` | A landing, pricing or sign-up page is not getting people to act | Edits | [jobs/convert.md](jobs/convert.md) |
 
 **Change how it looks**
 
 | Job | Use it when | Kind | Instructions |
 |---|---|---|---|
-| `type` | Text is hard to read, or there are too many sizes | Edits | [jobs/type.md](jobs/type.md) |
-| `colour` | Colours clash, mean nothing, or text is hard to see. `color` works too | Edits | [jobs/colour.md](jobs/colour.md) |
-| `bolder` | It has a direction and plays it safe: flat, soft, timid, forgettable | Edits | [jobs/bolder.md](jobs/bolder.md) |
-| `quieter` | It shouts: too much colour, weight, boxes or movement | Edits | [jobs/quieter.md](jobs/quieter.md) |
-| `polish` | The screen is right but looks unfinished or sloppy | Edits | [jobs/polish.md](jobs/polish.md) |
+| `type` | Text is hard to read, there are too many sizes, or the text styles look unfinished | Edits | [jobs/type.md](jobs/type.md) |
+| `colour` | Colours clash, mean nothing, text is hard to see, or hover and focus states are missing. `color` works too | Edits | [jobs/colour.md](jobs/colour.md) |
+| `tone` | It plays safe (flat, soft, timid, forgettable) or it shouts (too much colour, weight, boxes or movement) | Edits | [jobs/tone.md](jobs/tone.md) |
 
 **Make it hold up**
 
@@ -74,14 +67,12 @@ Jobs marked "report" change nothing. Jobs marked "writes" add or update one proj
 | `harden` | It looks fine with demo data and breaks with real data | Edits | [jobs/harden.md](jobs/harden.md) |
 | `adapt` | A website is cut off, cramped or awkward on a phone, a tablet, a laptop or a big screen | Edits | [jobs/adapt.md](jobs/adapt.md) |
 | `native` | A phone or tablet app does not feel like it belongs on the device | Edits | [jobs/native.md](jobs/native.md) |
-| `optimize` | The screen feels slow or jumps while loading | Edits | [jobs/optimize.md](jobs/optimize.md) |
-| `extract` | The same values and parts are repeated everywhere and changes keep missing some | Edits, nothing looks different | [jobs/extract.md](jobs/extract.md) |
 
 Read each job's file before running it.
 
 ## Which path to take
 
-1. **They named a job** (`/keen critique the pricing page`): run it, unless its file says it does not apply here; then rule 8 below.
+1. **They named a job** (`/keen critique the pricing page`): run it, unless its file says it does not apply here; then rule 8 below. **An old job name still works**: run its successor and say so in one line ("layout is now part of distill; arranging only"). `init` runs `document`; `variants` runs `shape` on the part named; `layout` runs `distill`, arranging only; `bolder` and `quieter` run `tone` in that direction; `polish` runs the finishing passes of `distill`, `type` and `colour`, in that order, with one report. Four moved to other AtlasSkills commands: `onboard` is `/traction activation`, `convert` is `/traction conversion`, `optimize` is `/engineer improve` (a slow screen), `extract` is `/engineer refactor` (repeated design values). For those, the person typing the old name is the request: read that command's SKILL.md beside this skill's folder and follow it for that job. If it is not installed, name the command and the kit that has it, and stop.
 2. **Their words point to an outcome** ("this page is too busy" is distill; "the text is too small" is type; "design a landing page for my tide app" is create; "it's crowded and hard to read" is distill then type): say in one line what you will run, in what order, and why, then run it.
 3. **They want it better and named the screen** ("make the pricing page better"): open it and form a view first. Pick the job that fixes the biggest problem you saw, say in one line what you chose and why, and run it as in rule 2. If no one problem stands out, run `critique`, which changes nothing.
 4. **`/keen all`**: list every job from the tables above, grouped the same way, one line each, and stop.
@@ -105,7 +96,7 @@ Everything Keen can do: /keen all
 Which one?
 ```
 
-Choose the alternatives from what you saw on the screen, not from a fixed list: the jobs most likely to be the real answer if your suggestion is wrong. Word each one as the complaint a person would make ("It's crowded", "The text is hard to read", "New people get lost"), using the "Use it when" column. Always include `critique` unless it is the suggestion. If there is no PRODUCT.md and the request involves judging or changing a screen, the suggestion is `/keen init`, with one line on why it comes first. Keep the whole menu under fifteen lines.
+Choose the alternatives from what you saw on the screen, not from a fixed list: the jobs most likely to be the real answer if your suggestion is wrong. Word each one as the complaint a person would make ("It's crowded", "The text is hard to read", "New people get lost"), using the "Use it when" column. Always include `critique` unless it is the suggestion. If there is no PRODUCT.md and the request involves judging or changing a screen, the suggestion is `/keen document`, with one line on why it comes first. Keep the whole menu under fifteen lines.
 
 ## Rules for every job
 
@@ -116,7 +107,7 @@ Choose the alternatives from what you saw on the screen, not from a fixed list: 
 5. **Never remove something a person can do.** Hiding, moving or merging a control is design work. Deleting a capability needs a yes first.
 6. **Leave nothing worse.** After an edit, compare the after with the before as a stranger would, at both sizes. Anything that got worse is fixed or undone before you report. The report never lists damage you could see and chose to ship.
 7. **Do not manufacture work.** When the screen already does what the job is for, say so in the first line, fix only what is actually off, and report a small change as a small change.
-8. **One outcome.** A request may need several jobs; run them in order and report once at the end, before and after across the whole change. If the job turns out to be the wrong one (asked to polish a screen whose structure is the problem), say in one line what the real problem is and which job you are running instead, then run that job. If it changes more than the one they asked for (it removes or rearranges things where they asked for a tidy-up), that line says so. Do this as soon as you can tell, and before you edit anything. Name the job and stop, with no report and no Keen page, only when the one that fits belongs to another skill.
+8. **One outcome.** A request may need several jobs; run them in order and report once at the end, before and after across the whole change. If the job turns out to be the wrong one (asked to polish a screen whose structure is the problem), say in one line what the real problem is and which job you are running instead, then run that job. If it changes more than the one they asked for (it removes or rearranges things where they asked for a tidy-up), that line says so. Do this as soon as you can tell, and before you edit anything. Name the job and stop, with no report and no Keen page, only when the one that fits belongs to another skill, unless the person typed an old job name that moved there (Which path to take, rule 1).
 
 ## The report
 
@@ -158,9 +149,9 @@ When there is something to do next, do not hand over one command as a line of te
 
 For each: the command, one plain line on what it will do, and one on why it ranks where it does. Mark the most valuable one as the suggestion. If it is not first in the list, say in one line what has to come before it and why.
 
-When two or more belong together, say in one line why they run in the order listed. The order that wastes the least work is: remove (`distill`), arrange (`layout`), reword (`words`), then style (`type`, `colour`, `bolder` or `quieter`), then make it hold up (`harden`, `adapt` or `native`, `optimize`), and `polish` last, because every earlier job changes what there is to polish. `extract` runs after the look is settled. `create` comes before all of them: it sets the direction they refine. Next steps the person starts from the page run one at a time, with a page after each; a sequence you composed yourself for one request runs straight through and reports once (rule 8).
+When two or more belong together, say in one line why they run in the order listed. The order that wastes the least work is: remove and arrange (`distill`), reword (`words`), then style (`type`, `colour` or `tone`), then make it hold up (`harden`, `adapt` or `native`), and the finishing passes last, because every earlier job changes what there is to finish. `create` and `shape` come before all of them: they set the direction and the plan the rest refine. Next steps the person starts from the page run one at a time, with a page after each; a sequence you composed yourself for one request runs straight through and reports once (rule 8).
 
-Look past Keen too. When what you found is not a design problem (a slow server or data request, a number that looks wrong, pages that duplicate each other), offer the AtlasSkills command that handles it as a next step, in the same list, if it appears in this tool's list of commands (if you cannot see that list, offer it and say which kit it needs): `/motion` for movement, `/engineer` for speed and code problems, `/database` for wrong or slow data.
+Look past Keen too. When what you found is not a design problem (a slow server or data request, a number that looks wrong, pages that duplicate each other), offer the AtlasSkills command that handles it as a next step, in the same list, if it appears in this tool's list of commands (if you cannot see that list, offer it and say which kit it needs): `/motion` for movement, `/engineer` for a slow screen, repeated design values to move onto one name, and code problems, `/traction` for new people who get lost and pages that do not get people to act, `/database` for wrong or slow data.
 
 The person never has to type any of this. The Keen page below turns each next step into something they pick and start.
 
@@ -196,4 +187,4 @@ Read [references/measuring.md](references/measuring.md) before the first measure
 
 ## Sources
 
-Keen's jobs are written from published standards and platform guidance, named in each job file: the Web Content Accessibility Guidelines 2.2, Apple's Human Interface Guidelines, Material Design, Jakob Nielsen's ten usability heuristics, Google's Core Web Vitals, the Gestalt principles of grouping, Nielsen's response-time limits, the CSS Color, Values and Units, Media Queries and Overscroll Behavior specifications, and Machado, Oliveira and Fernandes's model of colour-blindness (2009). The creative kernel and its craft cards draw on design research (on design fixation, analogy and parallel prototyping), on the typographic and graphic design canon (Bringhurst, Müller-Brockmann, Gerstner, Albers, Tufte, Bertin) and on primary technical sources (OKLab, CSS Fonts and Text Level 4); each card names its own.
+Keen's jobs are written from published standards and platform guidance, named in each job file: the Web Content Accessibility Guidelines 2.2, Apple's Human Interface Guidelines, Material Design, Jakob Nielsen's ten usability heuristics, the Gestalt principles of grouping, the CSS Color, Values and Units, Media Queries and Overscroll Behavior specifications, and Machado, Oliveira and Fernandes's model of colour-blindness (2009). The creative kernel and its craft cards draw on design research (on design fixation, analogy and parallel prototyping), on the typographic and graphic design canon (Bringhurst, Müller-Brockmann, Gerstner, Albers, Tufte, Bertin) and on primary technical sources (OKLab, CSS Fonts and Text Level 4); each card names its own.

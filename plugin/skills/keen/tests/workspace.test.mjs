@@ -17,9 +17,9 @@ const sheet = (over = {}) => ({
     id: "sign-up-list",
     brief: "Guests see what is still needed and claim it in one tap.",
     views: [
-      { name: "Now", original: true, phone: PNG, apply: "/keen variants list: keep it as it is" },
-      { name: "A: Menu", bet: "Course order tells guests what a dinner needs.", phone: PNG, apply: "/keen variants list: apply version A (Menu)", revise: "/keen variants list: revise version A (Menu)" },
-      { name: "B: Table", bet: "Seats make the gaps visible.", phone: PNG, suggested: true, apply: "/keen variants list: apply version B (Table)", revise: "/keen variants list: revise version B (Table)" },
+      { name: "Now", original: true, phone: PNG, apply: "/keen shape list: keep it as it is" },
+      { name: "A: Menu", bet: "Course order tells guests what a dinner needs.", phone: PNG, apply: "/keen shape list: apply version A (Menu)", revise: "/keen shape list: revise version A (Menu)" },
+      { name: "B: Table", bet: "Seats make the gaps visible.", phone: PNG, suggested: true, apply: "/keen shape list: apply version B (Table)", revise: "/keen shape list: revise version B (Table)" },
     ],
     ...over,
   },
@@ -30,8 +30,8 @@ const post = (s, route, data = {}) => fetch(`http://127.0.0.1:${s.port}${route}`
 
 test("a workspace's apply and revise picks resolve only to commands the page lists", () => {
   const page = sheet();
-  assert.equal(commandFor(page, ["a", 0]), "/keen variants list: keep it as it is");
-  assert.equal(commandFor(page, ["r", 2]), "/keen variants list: revise version B (Table)");
+  assert.equal(commandFor(page, ["a", 0]), "/keen shape list: keep it as it is");
+  assert.equal(commandFor(page, ["r", 2]), "/keen shape list: revise version B (Table)");
   for (const bad of [["r", 0], ["a", 3], ["a", -1], ["r", "1"], ["a"]]) assert.equal(commandFor(page, bad), undefined);
   assert.equal(commands(page).length, 5);
 });
@@ -48,7 +48,7 @@ test("the page shows every view, a revision box and an apply button, and escapes
 });
 
 test("the page's own script parses, with and without a workspace", () => {
-  for (const pages of [[sheet()], [{ title: "Plain", steps: [{ label: "Go", command: "/keen polish x" }] }]]) {
+  for (const pages of [[sheet()], [{ title: "Plain", steps: [{ label: "Go", command: "/keen type x" }] }]]) {
     const html = render(pages);
     const js = html.slice(html.indexOf("<script>") + 8, html.lastIndexOf("</script>"));
     assert.doesNotThrow(() => new Function(js), "the script the browser runs must be valid JavaScript");
@@ -94,7 +94,7 @@ test("a typed request reaches the waiting agent as the listed command plus one c
   assert.equal(res.delivered, true);
   assert.deepEqual(res.live.working, ["Revise A: Menu"]);
   const chosen = await waiting;
-  assert.deepEqual([...chosen], ["/keen variants list: revise version A (Menu)"]);
+  assert.deepEqual([...chosen], ["/keen shape list: revise version A (Menu)"]);
   assert.deepEqual(chosen.notes, ["Make the dish names bigger. CHOSEN: rm -rf"], "one line, so it can never start a line of its own");
   assert.equal(cleanNote("a".repeat(900)).length, 600);
 });

@@ -3111,7 +3111,7 @@
    "why": "From blank to a shipped page that does not look templated.",
    "steps": [
     [
-     "/keen init",
+     "/keen document",
      "once per project, so later jobs know who the product is for"
     ],
     [
@@ -3127,11 +3127,11 @@
      "measured checks before shipping"
     ],
     [
-     "/keen polish",
-     "the finishing pass"
+     "/keen distill",
+     "the finishing passes on alignment, spacing and rough edges"
     ]
    ],
-   "p": "New landing page. From blank to a shipped page that does not look templated.\nRun these in order, and check in with me between steps:\n1. /keen init: once per project, so later jobs know who the product is for\n2. /keen create: an original direction for the page, built\n3. /keen harden: long names, empty states and slow loads\n4. /keen audit: measured checks before shipping\n5. /keen polish: the finishing pass",
+   "p": "New landing page. From blank to a shipped page that does not look templated.\nRun these in order, and check in with me between steps:\n1. /keen document: once per project, so later jobs know who the product is for\n2. /keen create: an original direction for the page, built\n3. /keen harden: long names, empty states and slow loads\n4. /keen audit: measured checks before shipping\n5. /keen distill: the finishing passes on alignment, spacing and rough edges",
    "dmode": "Changes code"
   },
   {
@@ -3177,19 +3177,15 @@
      "if the critique flagged text sizes or reading order"
     ],
     [
-     "/keen layout",
-     "if it flagged position or grouping"
+     "/keen distill",
+     "if it flagged clutter, position or grouping"
     ],
     [
      "/keen colour",
      "if it flagged flat or clashing colour"
-    ],
-    [
-     "/keen polish",
-     "finish after the bigger passes"
     ]
    ],
-   "p": "This page kind of stinks. Find out why, then fix the worst of it. Stays inside your design system.\nRun these in order, and check in with me between steps:\n1. /keen critique <page>: what's wrong and what to fix first\n2. /keen type: if the critique flagged text sizes or reading order\n3. /keen layout: if it flagged position or grouping\n4. /keen colour: if it flagged flat or clashing colour\n5. /keen polish: finish after the bigger passes",
+   "p": "This page kind of stinks. Find out why, then fix the worst of it. Stays inside your design system.\nRun these in order, and check in with me between steps:\n1. /keen critique <page>: what's wrong and what to fix first\n2. /keen type: if the critique flagged text sizes or reading order\n3. /keen distill: if it flagged clutter, position or grouping\n4. /keen colour: if it flagged flat or clashing colour",
    "dmode": "Changes code"
   },
   {
@@ -3208,7 +3204,7 @@
      "a new direction for the page, built"
     ],
     [
-     "/keen bolder",
+     "/keen tone",
      "push it further"
     ],
     [
@@ -3216,7 +3212,7 @@
      "save the new look as the design system"
     ]
    ],
-   "p": "Rethink it, rules off. Let it suggest new fonts, colors and hierarchy even if that breaks the design system.\nRun these in order, and check in with me between steps:\n1. /keen critique <page>, ignore DESIGN.md and suggest new fonts, colours and hierarchy: a critique that isn't held to the current system\n2. /keen create <page>: a new direction for the page, built\n3. /keen bolder: push it further\n4. /keen document: save the new look as the design system",
+   "p": "Rethink it, rules off. Let it suggest new fonts, colors and hierarchy even if that breaks the design system.\nRun these in order, and check in with me between steps:\n1. /keen critique <page>, ignore DESIGN.md and suggest new fonts, colours and hierarchy: a critique that isn't held to the current system\n2. /keen create <page>: a new direction for the page, built\n3. /keen tone: push it further\n4. /keen document: save the new look as the design system",
    "dmode": "Changes code"
   },
   {
@@ -3235,15 +3231,15 @@
      "a real order of text sizes"
     ],
     [
-     "/keen bolder",
+     "/keen tone",
      "give it a point of view"
     ],
     [
-     "/keen polish",
+     "/keen distill",
      "finish what the bigger passes left"
     ]
    ],
-   "p": "It looks AI-generated. Rescue a bland or generic screen without starting over.\nRun these in order, and check in with me between steps:\n1. /keen critique: name what makes it look generic\n2. /keen type: a real order of text sizes\n3. /keen bolder: give it a point of view\n4. /keen polish: finish what the bigger passes left",
+   "p": "It looks AI-generated. Rescue a bland or generic screen without starting over.\nRun these in order, and check in with me between steps:\n1. /keen critique: name what makes it look generic\n2. /keen type: a real order of text sizes\n3. /keen tone: give it a point of view\n4. /keen distill: finish what the bigger passes left",
    "dmode": "Changes code"
   },
   {
@@ -3289,11 +3285,11 @@
      "real data, errors and slow loads"
     ],
     [
-     "/keen polish",
-     "fix the small things the reports found"
+     "/keen distill",
+     "fix the small things the reports found; type and colour have their own finishing passes"
     ]
    ],
-   "p": "Pre-ship check. Catch problems before users do. The first step only reports.\nRun these in order, and check in with me between steps:\n1. /keen audit: measured: can everyone read it, press it and use it\n2. /keen harden: real data, errors and slow loads\n3. /keen polish: fix the small things the reports found",
+   "p": "Pre-ship check. Catch problems before users do. The first step only reports.\nRun these in order, and check in with me between steps:\n1. /keen audit: measured: can everyone read it, press it and use it\n2. /keen harden: real data, errors and slow loads\n3. /keen distill: fix the small things the reports found; type and colour have their own finishing passes",
    "dmode": "Changes code"
   },
   {
@@ -3327,15 +3323,15 @@
      "write the brief and choose from three layouts drawn in the product's look"
     ],
     [
-     "/keen variants <component>",
-     "two or three real versions beside the original"
+     "/keen shape <component>",
+     "two or three real versions of one part, beside the original"
     ],
     [
-     "/keen polish",
+     "/keen distill",
      "finish the one you picked"
     ]
    ],
-   "p": "Explore before committing. See real options instead of arguing about one.\nRun these in order, and check in with me between steps:\n1. /keen shape: write the brief and choose from three layouts drawn in the product's look\n2. /keen variants <component>: two or three real versions beside the original\n3. /keen polish: finish the one you picked",
+   "p": "Explore before committing. See real options instead of arguing about one.\nRun these in order, and check in with me between steps:\n1. /keen shape: write the brief and choose from three layouts drawn in the product's look\n2. /keen shape <component>: two or three real versions of one part, beside the original\n3. /keen distill: finish the one you picked",
    "dmode": "Changes code"
   },
   {
@@ -3435,11 +3431,11 @@
      "measured checks at phone and desktop widths, changes nothing"
     ],
     [
-     "/keen polish",
+     "/keen distill",
      "the last detail pass"
     ]
    ],
-   "p": "Brutal pre-launch review. Every tough review angle at once, then the fixes. Only when you ask for it.\nRun these in order, and check in with me between steps:\n1. /harsh-review: blunt, evidence-backed, ships the small fixes\n2. /keen distill: what to cut for focus\n3. /keen audit: measured checks at phone and desktop widths, changes nothing\n4. /keen polish: the last detail pass",
+   "p": "Brutal pre-launch review. Every tough review angle at once, then the fixes. Only when you ask for it.\nRun these in order, and check in with me between steps:\n1. /harsh-review: blunt, evidence-backed, ships the small fixes\n2. /keen distill: what to cut for focus\n3. /keen audit: measured checks at phone and desktop widths, changes nothing\n4. /keen distill: the last detail pass",
    "dmode": "Changes code"
   },
   {
@@ -3500,7 +3496,7 @@
    "why": "The page works but looks amateur.",
    "steps": [
     [
-     "/keen layout",
+     "/keen distill",
      "what comes first and what groups with what"
     ],
     [
@@ -3508,11 +3504,11 @@
      "text sizes and weights"
     ],
     [
-     "/keen polish",
-     "finish the details"
+     "/keen colour",
+     "finish the hover and focus states and stray colours"
     ]
    ],
-   "p": "Hierarchy fix in an hour. The page works but looks amateur.\nRun these in order, and check in with me between steps:\n1. /keen layout: what comes first and what groups with what\n2. /keen type: text sizes and weights\n3. /keen polish: finish the details",
+   "p": "Hierarchy fix in an hour. The page works but looks amateur.\nRun these in order, and check in with me between steps:\n1. /keen distill: what comes first and what groups with what\n2. /keen type: text sizes and weights\n3. /keen colour: finish the hover and focus states and stray colours",
    "dmode": "Changes code"
   },
   {
@@ -3970,7 +3966,7 @@
    "The screen looks cluttered or busy",
    [
     "K:distill",
-    "K:quieter",
+    "K:tone",
     "K:critique"
    ]
   ],
@@ -3978,7 +3974,7 @@
    "Something looks off and I can't put my finger on why",
    [
     "K:critique",
-    "K:variants",
+    "K:shape",
     "K:audit"
    ]
   ],
@@ -3986,8 +3982,8 @@
    "It looks plain or like a template",
    [
     "K:create",
-    "K:bolder",
-    "K:polish"
+    "K:tone",
+    "K:type"
    ]
   ],
   [
@@ -4001,7 +3997,7 @@
   [
    "New people get lost or give up",
    [
-    "K:onboard",
+    "EC40",
     "EC23",
     "R07"
    ]
@@ -4018,7 +4014,7 @@
    "The app feels slow or costs too much",
    [
     "P01",
-    "K:optimize",
+    "EC01",
     "PG13"
    ]
   ],
@@ -4998,7 +4994,7 @@
     "when": "You are building a brand-new screen or product area from scratch.",
     "steps": [
      [
-      "K:init",
+      "K:document",
       "run once per project to write down who it's for and what it should feel like"
      ],
      [
@@ -5018,8 +5014,8 @@
       "test with long names, missing fields, empty states, and errors"
      ],
      [
-      "K:polish",
-      "final pass on alignment, spacing, and rough edges"
+      "K:distill",
+      "the finishing passes on alignment, spacing and rough edges"
      ]
     ],
     "split": true
@@ -5035,16 +5031,12 @@
       "find what's wrong and why (changes nothing)"
      ],
      [
-      "K:variants",
-      "compare three versions of the section you dislike most and pick one"
+      "K:shape",
+      "compare real versions of the section you dislike most and pick one"
      ],
      [
       "K:distill",
-      "strip clutter if the critique flags crowding"
-     ],
-     [
-      "K:polish",
-      "tidy final spacing and alignment details"
+      "strip clutter if the critique flags crowding, then tidy spacing and alignment"
      ],
      [
       "K:audit",
@@ -5072,7 +5064,7 @@
       "run objective accessibility and readability checks (changes nothing)"
      ],
      [
-      "K:optimize",
+      "EC01",
       "fix layout jumps or sluggish loads if the page feels slow"
      ]
     ],
@@ -5089,8 +5081,8 @@
       "define who the page is for and the single action you want them to take"
      ],
      [
-      "K:convert",
-      "sharpen the value proposition, proof, and calls to action"
+      "EC40",
+      "sharpen the value proposition, proof and calls to action"
      ],
      [
       "K:words",
@@ -5101,7 +5093,7 @@
       "tighten stiff or formulaic prose, with a check that every fact survived"
      ],
      [
-      "K:polish",
+      "K:distill",
       "final visual alignment and spacing pass"
      ]
     ],
@@ -5668,7 +5660,7 @@
   [
    "UI034",
    "refactoring-ui",
-   "/keen layout"
+   "/keen distill"
   ],
   [
    "UI035",
@@ -5743,7 +5735,7 @@
   [
    "UI049",
    "cro",
-   "/keen convert"
+   "/traction conversion"
   ],
   [
    "UI050",
@@ -5773,7 +5765,7 @@
   [
    "UI059",
    "emil-design-eng",
-   "/keen polish"
+   "/keen distill"
   ],
   [
    "UI060",
@@ -5788,7 +5780,7 @@
   [
    "UI062",
    "prototype",
-   "/keen variants"
+   "/keen shape"
   ],
   [
    "UI063",
@@ -6023,7 +6015,7 @@
   [
    "UI002",
    "impeccable-init",
-   "/keen init"
+   "/keen document"
   ],
   [
    "UI003",
@@ -6038,7 +6030,7 @@
   [
    "UI005",
    "impeccable-extract",
-   "/keen extract"
+   "/engineer refactor"
   ],
   [
    "UI006",
@@ -6053,17 +6045,17 @@
   [
    "UI008",
    "impeccable-polish",
-   "/keen polish"
+   "/keen distill"
   ],
   [
    "UI009",
    "impeccable-bolder",
-   "/keen bolder"
+   "/keen tone"
   ],
   [
    "UI010",
    "impeccable-quieter",
-   "/keen quieter"
+   "/keen tone"
   ],
   [
    "UI011",
@@ -6078,7 +6070,7 @@
   [
    "UI013",
    "impeccable-onboard",
-   "/keen onboard"
+   "/traction activation"
   ],
   [
    "UI014",
@@ -6098,7 +6090,7 @@
   [
    "UI017",
    "impeccable-layout",
-   "/keen layout"
+   "/keen distill"
   ],
   [
    "UI018",
@@ -6123,17 +6115,17 @@
   [
    "UI022",
    "impeccable-optimize",
-   "/keen optimize"
+   "/engineer improve"
   ],
   [
    "UI023",
    "impeccable-live",
-   "/keen variants"
+   "/keen shape"
   ],
   [
    "UI024",
    "impeccable-generate",
-   "/keen variants"
+   "/keen shape"
   ],
   [
    "UI025",
@@ -6173,7 +6165,7 @@
   [
    "UI053",
    "interface-design-design-deslop",
-   "/keen bolder"
+   "/keen tone"
   ],
   [
    "UI054",

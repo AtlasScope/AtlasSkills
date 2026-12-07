@@ -15,7 +15,7 @@ The rule in SKILL.md still holds above all four: the person's request in this co
 
 ## Reading a project
 
-1. PRODUCT.md for invariants. If it is missing and the work is creative, the invariants are guessed: list the guesses in the report, marked as guessed. Do not write PRODUCT.md for them; that file is `init`'s.
+1. PRODUCT.md for invariants. If it is missing and the work is creative, the invariants are guessed: list the guesses in the report, marked as guessed. Do not write PRODUCT.md for them; that file is `document`'s.
 2. DESIGN.md for commitments. A DESIGN.md without a `## Direction` section has token values and component rules but no recorded idea; treat its values as history with a strong presumption to keep them, and its stated principles as commitments.
 3. The code and `git log --oneline -20` on the screen's files for history. A comment that says why ("kept flat because the chart sits on top") is stronger history than a bare value.
 4. Earlier Keen pages and DESIGN.md's Open list for opportunities.

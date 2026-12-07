@@ -1,6 +1,6 @@
 # The creative kernel
 
-How Keen thinks when the work calls for an idea, not a repair. Load this for `create`, for `bolder`, and for any request where Keen's stance is reinvent or experiment. The jobs say what to do. This file says how to decide.
+How Keen thinks when the work calls for an idea, not a repair. Load this for `create`, for `tone` when it turns a screen up, and for any request where Keen's stance is reinvent or experiment. The jobs say what to do. This file says how to decide.
 
 These are instruments for hard decisions. A clear refine needs no announced stance, no exploration and no ledger entry, only good work. Never perform a step so the report can say it was done.
 

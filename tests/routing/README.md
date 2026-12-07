@@ -22,11 +22,13 @@ DS20 to DS30 and EN13 come from the first week of real router use, in November 2
 
 DS33 to DS42 are requests about screen sizes, from real sessions before December 2026. They were typed in ordinary chat, not to a router, so `/keen` has been put in front of each. Some are shortened to the sentence that matters; the words that remain are as typed. They show what people say in place of "responsive": cut off, cramped, awkward on a 13-inch laptop, boring on the desktop, good on an iPhone. All ten come from one person's sessions and most are about an iPhone or a 13-inch laptop, so tablets, phones held sideways and other people's wording are not represented.
 
-DS43 to DS61 cover the other Keen jobs the same way, from the same sessions and with the same limits. They show the words people use where the job table says something else: "simplify" for distill, "soft" and "slop" for a timid screen, "crisp this up" for polish, "plan this out" for shape. No real request was found for `init`, and too few for `audit`, `harden`, `optimize` and `document` to test them with real wording.
+DS43 to DS61 cover the other Keen jobs the same way, from the same sessions and with the same limits. They show the words people use where the job table says something else: "simplify" for distill, "soft" and "slop" for a timid screen (tone, turned up), "crisp this up" for the finishing passes, "plan this out" for shape. No real request was found for writing PRODUCT.md, and too few for `audit`, `harden`, `document` and screen speed to test them with real wording.
+
+Keen went from 22 jobs to 13 in 7.0.0. Cases written for a removed job now expect its successor (`layout` to `distill`, `variants` to `shape`, `bolder` and `quieter` to `tone`, `init` to `document`, `polish` to the finishing passes of `distill`, `type` and `colour`, `onboard` and `convert` to `/traction activation` and `/traction conversion`, `optimize` and `extract` to `/engineer improve` and `/engineer refactor`). The requests are unchanged; where a successor was also in `disallowed`, it was taken out of that list. A typed old name, as in DS09, should run its successor and say so in one line.
 
 To add one, take the request as typed, remove names of people, products and repositories, keep the wording otherwise, and set `source` to `observed`. Put roughly one in four in the held-out set.
 
-Routes are written as the router shows them: a command (`/keen critique`, `/motion fix`), a library ID (`D01`, `PG17`, `M02`), or a recipe by its title (`recipe:New landing page`). A `/keen <job>` route must name a job in Keen's own job tables.
+Routes are written as the router shows them: a command (`/keen critique`, `/motion fix`), a library ID (`D01`, `PG17`, `M02`), or a recipe by its title (`recipe:New landing page`). A `/keen <job>` route must name a job in Keen's own job tables; a `/traction <job>` route, a job in Traction's argument hint.
 
 ## Running the cases
 

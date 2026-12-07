@@ -12,11 +12,9 @@ Give a product an original look, or find out what is wrong with a screen and fix
 
 ### Set up and plan
 
-**/keen init** Writes PRODUCT.md: who the product is for and what it should feel like. Every other job reads it, so a critique judges against this product and not against design in general.
+**/keen document** Writes down who the product is for and the design it already has: PRODUCT.md (who uses it and how it should feel) and DESIGN.md (its colours, text sizes, spacing, shapes, components and the reasons behind them). Every later job reads both.
 
-**/keen document** Writes down the design the product already has, in a DESIGN.md that every later job reads: its colours, text sizes, spacing, shapes, components and the reasons behind them.
-
-**/keen shape** Plans a screen or feature that does not exist yet, before any of it is built. The result is a short brief and three arrangements to choose from, drawn the way the product looks.
+**/keen shape** Plans a screen and compares options before anyone commits to one. For a screen or feature that does not exist yet, it writes a short brief and draws three arrangements in the product's look. For one part of a screen that exists (a header, a card, a pricing table) it builds two or three real versions beside the original and applies the one the person picks.
 
 ### Find out what is wrong
 
@@ -24,19 +22,11 @@ Give a product an original look, or find out what is wrong with a screen and fix
 
 **/keen audit** Measures a screen against published standards and reports what passes, what fails and who each failure stops. Measurements and yes-or-no checks only. For an opinion on whether the design works, the job is critique.
 
-**/keen variants** Builds two or three different versions of one part of a screen, shows them running beside the original, revises any of them on request, and applies the one the person picks.
-
 ### Change what is on the screen
 
-**/keen distill** Makes a crowded screen simple by taking things away, so the one thing the screen is for stands out.
-
-**/keen layout** Fixes where things sit on a screen: what comes first, what is grouped with what, and how much room each thing gets. Everything stays; its position and weight change.
+**/keen distill** Decides what is on a screen and where it sits: takes away what the screen does not need, then arranges what stays so the one thing the screen is for stands out. On a screen whose content is already right, it only rearranges or only tidies the finish.
 
 **/keen words** Rewrites the words on a screen so a person knows what each thing is, what will happen when they press it, and what to do when something goes wrong.
-
-**/keen onboard** Designs the first few minutes of a product: what a new person sees before they have any data, and how quickly they get to the first thing worth having.
-
-**/keen convert** Reworks a landing, pricing or sign-up page so more of the people who arrive understand the offer and take the next step.
 
 ### Change how it looks
 
@@ -44,11 +34,7 @@ Give a product an original look, or find out what is wrong with a screen and fix
 
 **/keen colour** Gives a screen a small set of colours where each one has a purpose, and makes sure everything can be read. Also answers to /keen color.
 
-**/keen bolder** Gives a screen that has a direction and plays it safe (flat, soft, timid, forgettable) a point of view: it finds what the screen is really about and makes that unmistakable.
-
-**/keen quieter** Calms a screen that shouts: too many colours, weights, borders, shadows or things moving. Everything stays on the screen; it stops competing.
-
-**/keen polish** The finishing pass on a screen whose structure is already right. It fixes the small inconsistencies that make good work look unfinished.
+**/keen tone** Sets how loud a screen is. A screen that plays it safe (flat, soft, timid, forgettable) gets a point of view: what it is really about becomes unmistakable. A screen that shouts (too many colours, weights, borders, shadows or things moving) calms down, so everything stays and stops competing.
 
 ### Make it hold up
 
@@ -57,10 +43,6 @@ Give a product an original look, or find out what is wrong with a screen and fix
 **/keen adapt** Makes a screen work properly at other sizes and with other ways of pointing: a phone held in one hand, a tablet, a 13-inch laptop, half a window beside another app, a wide monitor, a finger where a mouse was assumed.
 
 **/keen native** Makes a phone or tablet app behave the way its platform's own apps do, so people can use it without learning anything new.
-
-**/keen optimize** Makes a screen feel fast: the main thing appears sooner, taps get an answer at once, and nothing jumps while loading.
-
-**/keen extract** Tidies the design behind the screens without changing how they look: repeated values get one name, and repeated parts become one shared part.
 
 ### Choose a look
 
@@ -77,11 +59,11 @@ Give a product an original look, or find out what is wrong with a screen and fix
 ```text
 New landing page. From blank to a shipped page that does not look templated.
 Run these in order, and check in with me between steps:
-1. /keen init: once per project, so later jobs know who the product is for
+1. /keen document: once per project, so later jobs know who the product is for
 2. /keen create: an original direction for the page, built
 3. /keen harden: long names, empty states and slow loads
 4. /keen audit: measured checks before shipping
-5. /keen polish: the finishing pass
+5. /keen distill: the finishing passes on alignment, spacing and rough edges
 
 If a command in these steps isn't installed, tell me which one and stop before that step.
 ```
@@ -106,9 +88,8 @@ This page kind of stinks. Find out why, then fix the worst of it. Stays inside y
 Run these in order, and check in with me between steps:
 1. /keen critique <page>: what's wrong and what to fix first
 2. /keen type: if the critique flagged text sizes or reading order
-3. /keen layout: if it flagged position or grouping
+3. /keen distill: if it flagged clutter, position or grouping
 4. /keen colour: if it flagged flat or clashing colour
-5. /keen polish: finish after the bigger passes
 
 If a command in these steps isn't installed, tell me which one and stop before that step.
 ```
@@ -120,7 +101,7 @@ Rethink it, rules off. Let it suggest new fonts, colors and hierarchy even if th
 Run these in order, and check in with me between steps:
 1. /keen critique <page>, ignore DESIGN.md and suggest new fonts, colours and hierarchy: a critique that isn't held to the current system
 2. /keen create <page>: a new direction for the page, built
-3. /keen bolder: push it further
+3. /keen tone: push it further
 4. /keen document: save the new look as the design system
 
 If a command in these steps isn't installed, tell me which one and stop before that step.
@@ -133,8 +114,8 @@ It looks AI-generated. Rescue a bland or generic screen without starting over.
 Run these in order, and check in with me between steps:
 1. /keen critique: name what makes it look generic
 2. /keen type: a real order of text sizes
-3. /keen bolder: give it a point of view
-4. /keen polish: finish what the bigger passes left
+3. /keen tone: give it a point of view
+4. /keen distill: finish what the bigger passes left
 
 If a command in these steps isn't installed, tell me which one and stop before that step.
 ```
@@ -146,7 +127,7 @@ Pre-ship check. Catch problems before users do. The first step only reports.
 Run these in order, and check in with me between steps:
 1. /keen audit: measured: can everyone read it, press it and use it
 2. /keen harden: real data, errors and slow loads
-3. /keen polish: fix the small things the reports found
+3. /keen distill: fix the small things the reports found; type and colour have their own finishing passes
 
 If a command in these steps isn't installed, tell me which one and stop before that step.
 ```
@@ -168,8 +149,8 @@ If a command in these steps isn't installed, tell me which one and stop before t
 Explore before committing. See real options instead of arguing about one.
 Run these in order, and check in with me between steps:
 1. /keen shape: write the brief and choose from three layouts drawn in the product's look
-2. /keen variants <component>: two or three real versions beside the original
-3. /keen polish: finish the one you picked
+2. /keen shape <component>: two or three real versions of one part, beside the original
+3. /keen distill: finish the one you picked
 
 If a command in these steps isn't installed, tell me which one and stop before that step.
 ```
@@ -220,7 +201,7 @@ Run these in order, and check in with me between steps:
 1. /harsh-review: blunt, evidence-backed, ships the small fixes
 2. /keen distill: what to cut for focus
 3. /keen audit: measured checks at phone and desktop widths, changes nothing
-4. /keen polish: the last detail pass
+4. /keen distill: the last detail pass
 
 If a command in these steps isn't installed, tell me which one and stop before that step.
 ```
@@ -242,9 +223,9 @@ If a command in these steps isn't installed, tell me which one and stop before t
 ```text
 Hierarchy fix in an hour. The page works but looks amateur.
 Run these in order, and check in with me between steps:
-1. /keen layout: what comes first and what groups with what
+1. /keen distill: what comes first and what groups with what
 2. /keen type: text sizes and weights
-3. /keen polish: finish the details
+3. /keen colour: finish the hover and focus states and stray colours
 
 If a command in these steps isn't installed, tell me which one and stop before that step.
 ```

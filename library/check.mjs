@@ -51,7 +51,10 @@ const methodSkill = fs.readFileSync(path.join(here, "../plugin/skills/method/SKI
 const methodJobs = [...methodSkill.matchAll(/^\| `([a-z]+)` \|/gm)].map((m) => "/method " + m[1]);
 if (!methodJobs.length) fail("No jobs found in Method's SKILL.md");
 if (methodJobs.includes("/method pressure") && methodSkill.includes("`/method pressure record`")) methodJobs.push("/method pressure record");
-const knownCmds = new Set([...E.map((e) => e.cmd).filter(Boolean), ...[...keenJobs].map((k) => "/keen " + k.slice(2)), "/keen", ...engineerJobs, ...methodJobs]);
+// Traction names its jobs in its argument hint: [diagnose|activation|...].
+const tractionJobs = (/argument-hint: "\[([a-z|]+)\]/.exec(fs.readFileSync(path.join(here, "../plugin/skills/traction/SKILL.md"), "utf8"))?.[1] || "").split("|").filter(Boolean).map((j) => "/traction " + j);
+if (!tractionJobs.length) fail("No jobs found in Traction's SKILL.md");
+const knownCmds = new Set([...E.map((e) => e.cmd).filter(Boolean), ...[...keenJobs].map((k) => "/keen " + k.slice(2)), "/keen", ...engineerJobs, ...methodJobs, ...tractionJobs]);
 // Every command in the library is one AtlasSkills ships: a skill in plugin/skills.
 const shipped = new Set(fs.readdirSync(path.join(here, "../plugin/skills")).filter((s) => fs.existsSync(path.join(here, "../plugin/skills", s, "SKILL.md"))));
 for (const e of E) if (e.sec === "ecmd" || e.sec === "dcmd") {
