@@ -2710,7 +2710,7 @@
    "t": "/engineer",
    "cmd": "/engineer",
    "p": "/engineer",
-   "why": "Describe what's going on and it does the work you asked for: it traces what a change would reach, reads the real Git history, compares before and after in a throwaway copy, and fixes and verifies when you ask for a fix. Ask only what to do and it picks one starting move from this guide. In Codex it's $engineer.",
+   "why": "Describe what's going on and it does the work you asked for: it traces what a change would reach, reads the real Git history, compares before and after in a throwaway copy, and fixes and verifies when you ask for a fix. Ask it to refactor and it reshapes the code in small steps and shows the result behaves the same. Ask only what to do and it picks one starting move from this guide. In Codex it's $engineer.",
    "rel": [],
    "dmode": "Depends on the task",
    "line": "Understands, diagnoses and fixes a difficult codebase with evidence you can check, and only reads unless you ask for a fix. Ask what to do and it picks the best starting prompt or skill from this library. (In Codex: `$engineer`.)",

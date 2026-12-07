@@ -1,6 +1,6 @@
 # Restructuring
 
-Use this for "clean this up", "this codebase fights every change", "where should we refactor", and for a whole-codebase pass. `change-impact.md` covers a single change that crosses a boundary; this covers changing the boundaries themselves.
+Use this for "clean this up", "this codebase fights every change", "where should we refactor", and for finding the few fixes worth making across a whole codebase. `change-impact.md` covers a single change that crosses a boundary; this covers changing the boundaries themselves. When they want every unit refactored, not the few places where it pays, use `refactor-codebase.md`.
 
 ## The one question
 
@@ -54,8 +54,7 @@ Prefer, in this order: deleting; merging two things that are really one; giving 
 ## Doing it
 
 - **Agree the scope first.** A whole-codebase pass, or a rewrite of a module, is the person's decision. Show the grouped list and what each fix buys in plain words, and get a yes. Offer two optional extras and do only the ones chosen: removing comments that merely restate the code (keep any that record something outside it), and removing tests that could not fail or that only repeat the implementation (done last, because tests are the safety net).
-- **Behavior stays identical** unless they asked otherwise. Run the checks before you start. If there are too few, pin behavior first (`test-first.md`, characterization tests). Use `case.mjs` with the old revision as baseline wherever the change touches what a command writes or prints.
-- **Small reversible steps**, each one green, each one a commit when commits are allowed. Move, then change; never both in one step.
+- **Behavior stays identical** unless they asked otherwise. Carry out each chosen fix by `refactor.md`: what counts as behavior, how to tell the checks would notice a change, small reversible steps that never move and change at once, and the independent check before reporting.
 - **Rerun the survey and the import graph** as you go. Cycles should fall, and the painful change from step 2 should now touch fewer places. That is the measure, not lines removed.
 
 Done means: the change you followed lands in one place; few special cases remain and each has a stated reason; nothing imports something more volatile than itself; behavior is shown unchanged.
