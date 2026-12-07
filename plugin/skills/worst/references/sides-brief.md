@@ -21,9 +21,9 @@ of the subject. You gather evidence for both sides.
    differently, say so in `problem` and give what you see.
 2. Capture a tight picture that shows the quote, at phone width (390) unless the item says desktop:
 
-       node [RUN FOLDER]/shot.mjs --base [ADDRESS] --path /some/page --width 390 --out sides-<item>-a
+       node [SKILL]/scripts/shot.mjs --run [RUN FOLDER] --base [ADDRESS] --path /some/page --width 390 --out sides-<item>-a
 
-   Options are listed at the top of `shot.mjs`. If a link with a query gets redirected, write your
+   Options are listed at the top of that file. `[SKILL]` is the full path of the skill's folder. If a link with a query gets redirected, write your
    own small script in the run folder, named `sides-[LETTER]-*.mjs`. Open each picture and make
    sure the quoted words are legible in it. Aim for a picture no taller than about 900 pixels.
 3. Find where that side comes from in the code or data: the file, whether the words or number are

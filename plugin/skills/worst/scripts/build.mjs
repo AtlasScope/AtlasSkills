@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 // Builds the review board from picks.json and the reviewers' findings-<lens>.json files.
 //
-// Copy this file, template.html and atlasscope-header.html into the run folder, then:
-//   node <run>/build.mjs [--no-shrink]
-// Reads   picks.json, findings-*.json, shots/*.png, template.html, atlasscope-header.html (all beside this file)
-// Writes  site/index.html and site/shots/NN.jpg, numbered in picks order (worst first)
+// Run it from the project's root folder, from where it is installed. Do not copy it into the run folder:
+// reviewers write there, and a script that is run must not be one they could have changed.
+//   node <skill>/scripts/build.mjs <run folder> [--no-shrink]
+// Reads   picks.json, findings-*.json and shots/*.png in the run folder; template.html and
+//         atlasscope-header.html from the skill's assets folder
+// Writes  site/index.html and site/shots/NN.jpg in the run folder, numbered in picks order (worst first)
 //
 // picks.json:
 // {
@@ -39,7 +41,8 @@
 // that pick's own. Use it when tracing shows both sides are true and the real choice is something else.
 //
 // Pictures are cut to 2200 pixels tall and 1000 wide and saved as JPEG through the project's Playwright, the
-// same one shot.mjs uses. Without it, or with --no-shrink, they are copied as they are and the build says so.
+// same one shot.mjs uses, found from the folder the command is run in. Without it, or with --no-shrink, they
+// are copied as they are and the build says so.
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -148,9 +151,13 @@ async function playwright() {
 }
 
 /** The AtlasScope header every AtlasSkills page carries, with this skill's name in it. */
+// The page's two parts come from the skill's own assets folder. A copy beside this script, or in the run
+// folder, is used only when the script has been copied away from its skill.
+const asset = (name, run) => [path.join(HERE, "..", "assets", name), path.join(HERE, name), path.join(run, name)].find((p) => fs.existsSync(p));
+
 export function header(dir) {
-  const file = [path.join(dir, "atlasscope-header.html"), path.join(HERE, "atlasscope-header.html"), path.join(HERE, "..", "assets", "atlasscope-header.html")].find((p) => fs.existsSync(p));
-  if (!file) throw new Error("atlasscope-header.html is missing. Copy it from the skill's assets folder into the run folder.");
+  const file = asset("atlasscope-header.html", dir);
+  if (!file) throw new Error("atlasscope-header.html is missing from the skill's assets folder.");
   return fs.readFileSync(file, "utf8").replace(/^\s*<!--[\s\S]*?-->\s*/, "").replaceAll("{{TOOL}}", "Worst");
 }
 
@@ -165,8 +172,8 @@ export async function build(run = HERE, { shrink = true } = {}) {
   }
   const { data, pictures } = assemble(P, findings);
   for (const p of pictures) if (!fs.existsSync(path.join(run, "shots", p.src))) throw new Error(`shots/${p.src} is missing (needed by item ${p.dest.slice(6)})`);
-  const templateFile = [path.join(run, "template.html"), path.join(HERE, "template.html"), path.join(HERE, "..", "assets", "template.html")].find((p) => fs.existsSync(p));
-  if (!templateFile) throw new Error("template.html is missing. Copy it from the skill's assets folder into the run folder.");
+  const templateFile = asset("template.html", run);
+  if (!templateFile) throw new Error("template.html is missing from the skill's assets folder.");
 
   const out = path.join(run, "site", "shots");
   fs.rmSync(out, { recursive: true, force: true });
@@ -207,7 +214,8 @@ export async function build(run = HERE, { shrink = true } = {}) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href) {
   try {
-    const r = await build(HERE, { shrink: !process.argv.includes("--no-shrink") });
+    const where = process.argv.slice(2).find((a) => !a.startsWith("--"));
+    const r = await build(where ? path.resolve(where) : HERE, { shrink: !process.argv.includes("--no-shrink") });
     const tally = (key) => JSON.stringify(r.items.reduce((o, i) => ({ ...o, [i[key]]: (o[i[key]] || 0) + 1 }), {}));
     console.log(`${r.items.length} items${r.asked ? ` of ${r.asked} asked for` : ""}. Kinds ${tally("kind")}. Decisions ${tally("mode")}. Picture bytes ${r.bytes}.`);
     if (!r.shrunk) console.log("Pictures were copied at full size: Playwright or its browser was not found, or --no-shrink was given. Say so on the board.");

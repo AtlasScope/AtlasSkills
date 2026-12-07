@@ -1,11 +1,12 @@
-// Capture one page of a running site. Copy this file into the run folder first: it loads Playwright from
-// the project around it and writes into ./shots beside itself.
-//   node <run>/shot.mjs --base http://localhost:3000 --path /pricing --width 390 --out a-pricing-390
+// Capture one page of a running site. Run it from the project's root folder, from where it is installed: it
+// loads Playwright from the folder the command is run in and writes into the run folder's shots/.
+//   node <skill>/scripts/shot.mjs --run <run folder> --base http://localhost:3000 --path /pricing --width 390 --out a-pricing-390
 //     [--full] [--scroll 1200] [--click "text=Pricing"] [--hover "css"] [--wait 1500] [--height 900]
 //     [--clip x,y,w,h (viewport pixels, after any scroll)] [--scheme light|dark]
-// Writes shots/<out>.png (viewport; --full for the whole page, capped at 6000px tall) and prints the page
-// title, final URL, h1, console errors, failed requests and whether the page scrolls sideways.
-// Width under 700 is captured as a touch phone. --base defaults to http://localhost:3000 and --scheme to light.
+// Writes <run folder>/shots/<out>.png (viewport; --full for the whole page, capped at 6000px tall) and prints the
+// page title, final URL, h1, console errors, failed requests and whether the page scrolls sideways.
+// Width under 700 is captured as a touch phone. --base defaults to http://localhost:3000, --scheme to light
+// and --run to the folder this file is in.
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -24,6 +25,7 @@ async function playwright() {
 }
 const chromium = await playwright();
 const a = process.argv; const g = (n, d) => { const i = a.indexOf(`--${n}`); return i >= 0 ? a[i + 1] : d; };
+const RUN = path.resolve(g("run", HERE));
 const width = Number(g("width", "1440")); const phone = width < 700;
 const height = Number(g("height", phone ? "844" : "900"));
 const browser = await chromium.launch();
@@ -42,8 +44,8 @@ try {
   const scroll = g("scroll"); if (scroll) await page.evaluate((y) => window.scrollTo(0, Number(y)), scroll);
   await page.waitForTimeout(Number(g("wait", "1200")));
   const info = await page.evaluate(() => ({ title: document.title, h: document.documentElement.scrollHeight, sideways: document.documentElement.scrollWidth > innerWidth + 1, h1: document.querySelector("h1")?.innerText }));
-  fs.mkdirSync(path.join(HERE, "shots"), { recursive: true });
-  const out = path.join(HERE, "shots", `${g("out", "shot")}.png`);
+  fs.mkdirSync(path.join(RUN, "shots"), { recursive: true });
+  const out = path.join(RUN, "shots", `${path.basename(g("out", "shot"))}.png`);
   if (a.includes("--full")) await page.screenshot({ path: out, fullPage: false, clip: { x: 0, y: 0, width, height: Math.min(info.h, 6000) } }).catch(async () => page.screenshot({ path: out, fullPage: true }));
   else if (g("clip")) { const [x, y, w, h] = g("clip").split(",").map(Number); await page.screenshot({ path: out, clip: { x, y, width: w, height: h } }); }
   else await page.screenshot({ path: out });

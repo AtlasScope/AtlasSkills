@@ -1,7 +1,8 @@
-// Render-check the built board at desktop and phone, in both themes. Copy into the run folder first.
-//   node <run>/board-check.mjs
+// Render-check the built board at desktop and phone, in both themes. Run it from the project's root folder,
+// from where it is installed.
+//   node <skill>/scripts/board-check.mjs <run folder>
 // Clicks a choice on the first item (and on the second, with a comment, when there is one), presses Copy
-// decisions, and saves board-<width>-<theme>.png beside itself, plus board-<width>-<theme>-sides.png of the
+// decisions, and saves board-<width>-<theme>.png in the run folder, plus board-<width>-<theme>-sides.png of the
 // first item that shows two sides, if there is one.
 // Pass = same item count everywhere, sideways false, broken 1 (the empty enlarge dialog image), no errors.
 // Exits 1 when a run differs from that, and 3 when Playwright cannot be found.
@@ -9,7 +10,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const dir = path.dirname(fileURLToPath(import.meta.url));
+const dir = process.argv[2] ? path.resolve(process.argv[2]) : path.dirname(fileURLToPath(import.meta.url));
 async function playwright() {
   // Look beside this file first, then in the folder the command was run from (the project root).
   const fromCwd = createRequire(path.join(process.cwd(), "x.js"));

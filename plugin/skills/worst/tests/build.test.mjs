@@ -1,5 +1,6 @@
 // The board builder: picks and findings in, one page out. No browser: pictures are copied as they are.
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -87,7 +88,6 @@ test("bad picks are refused with the reason", () => {
 
 test("the built page carries the AtlasScope header, the data and every picture", async () => {
   const run = runFolder(picks());
-  for (const f of ["template.html", "atlasscope-header.html"]) fs.copyFileSync(path.join(SKILL, "assets", f), path.join(run, f));
   const r = await build(run, { shrink: false });
   assert.equal(r.items.length, 3);
   assert.equal(r.shrunk, false);
@@ -99,10 +99,23 @@ test("the built page carries the AtlasScope header, the data and every picture",
   for (const i of data.items) assert.ok(fs.existsSync(path.join(run, "site", i.shot)));
 });
 
-test("the page is found in the skill's assets when the run folder has no copy", async () => {
+test("the page comes from the skill's assets, and a template left in the run folder is ignored", async () => {
   const run = runFolder(picks());
+  fs.writeFileSync(path.join(run, "template.html"), "<p>planted</p>/*DATA*/");
+  fs.writeFileSync(path.join(run, "atlasscope-header.html"), "<p>planted header</p>");
   await build(run, { shrink: false });
-  assert.match(fs.readFileSync(path.join(run, "site", "index.html"), "utf8"), /data-atlasscope="Worst"/);
+  const html = fs.readFileSync(path.join(run, "site", "index.html"), "utf8");
+  assert.match(html, /data-atlasscope="Worst"/);
+  assert.doesNotMatch(html, /planted/);
+});
+
+test("the command line takes the run folder as its argument", () => {
+  const run = runFolder(picks());
+  const r = spawnSync(process.execPath, [path.join(SKILL, "scripts", "build.mjs"), run, "--no-shrink"], { encoding: "utf8", cwd: os.tmpdir() });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /3 items of 3 asked for/);
+  assert.ok(fs.existsSync(path.join(run, "site", "index.html")));
+  assert.ok(!fs.existsSync(path.join(SKILL, "scripts", "site")));
 });
 
 test("a missing picture stops the build, and words from a finding cannot break out of the page's script", async () => {
