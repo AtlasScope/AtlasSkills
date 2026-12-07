@@ -8,12 +8,12 @@ metadata:
 
 # Recommend
 
-The user invokes this when they have to make a call and want it made clear. They read the first two lines and may stop there. So the call goes first, the reasoning backs it, and they never have to translate anything.
+The user invokes this when they have to make a call and want it made clear, or when they want something explained without being pushed to decide. They read the first two lines and may stop there, so the point goes first and they never have to translate anything.
 
 Two ways in:
 
-- `/recommend <the decision>`: decide. Everything below up to "Explain" is for this.
-- `/recommend explain <the thing>`: brief them and decide nothing. See "Explain". Take this path too when they typed `/recommend` and there is no decision in what they asked, only "what is happening" or "what does this mean".
+- `/recommend <the decision>`: decide. Every section except "Explain" applies.
+- `/recommend explain <the thing>`: brief them and decide nothing. "Explain" and "Plain English" apply. Take this path too when they typed `/recommend` and there is no decision in what they asked, only "what is happening" or "what does this mean".
 
 ## Before you write
 
