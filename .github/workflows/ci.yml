@@ -51,7 +51,7 @@ jobs:
           keen=$(skilltests '(keen|studio)')
           # The decision page test also reads the skills' text and the template, which live outside scripts/ and tests/.
           [ "$(has '^plugin/skills/(keen|experience)/(SKILL\.md|jobs/(shape|rethink)\.md|references/decision-page\.md|assets/)')" = true ] && keen=true
-          engineer=$(skilltests '(engineer|refactor)')
+          engineer=$(skilltests engineer)
           database=$(skilltests database)
           node_only=$(skilltests '(shipshape|method|traction|worst|write)')
           ea=$(has '^(plugin/(bin/|skills/experience/scripts/)|tests/experience/(tests/(data/|journeys/|proposals/|[^/]+\.test\.mjs$)|fixtures/(northwind|fernway|kestrel)/|package(-lock)?\.json$))')
@@ -125,9 +125,9 @@ jobs:
         run: node --test "plugin/skills/keen/tests/*.test.mjs" "plugin/skills/studio/tests/*.test.mjs"
 
       # The instruments read and clone Git repositories they make in temp folders; they need git, no browser.
-      - name: Test the Engineer and Refactor instruments
+      - name: Test the engineer instruments
         if: steps.changes.outputs.engineer == 'true'
-        run: node --test "plugin/skills/engineer/tests/*.test.mjs" "plugin/skills/refactor/tests/*.test.mjs"
+        run: node --test "plugin/skills/engineer/tests/*.test.mjs"
 
       # A real PostgreSQL and real psql: the runner has both installed with the service stopped. The tests create
       # and drop their own schema and roles, so they connect as postgres, with a password made for this run so the

@@ -1296,7 +1296,7 @@ Start your report in plain English: what you found, what it means, and whether I
 
 ### Fix it
 
-**EC43 · /refactor** Reshapes code so the next change is cheaper and what it does stays the same, from one function to a whole repository. `/refactor plan` gives the diagnosis and edits nothing, `/refactor resume` continues a large job from its notes, and `/refactor prove` judges whether a refactor someone already made kept behavior the same. (In Codex: `$refactor`.)
+**EC43 · /refactor** Reshapes code so the next change is cheaper and what it does stays the same, from one function to a whole repository. `/refactor plan` gives the diagnosis and the moves it would make, and edits nothing. (In Codex: `$refactor`.)
 
 ```text
 /refactor
