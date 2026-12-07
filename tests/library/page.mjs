@@ -1,5 +1,6 @@
 // Runs the built portable page's own script with an inert DOM, so a test can call the functions its Copy buttons
-// use (copyText, stepText) on the data it shipped with. Shared by tests/library/copy.test.mjs and the site's copy test.
+// use (copyText, stepText) on the data it shipped with. Shared by tests/library/copy.test.mjs and the website's copy test
+// (tests/copy.test.mjs in AtlasScope/AtlasScopeSite).
 import fs from "node:fs";
 import vm from "node:vm";
 

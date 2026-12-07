@@ -29,8 +29,7 @@ Grow original capabilities around the existing Keen workspace, with shared evide
 ## Key Decisions
 
 - Public access: all library content remains readable and copyable without sign-in. Accounts add sync and sharing, not a gate.
-- Next.js on Vercel; Clerk and Neon handle optional accounts and private-by-default collections. Keep production data safe.
-- Public MCP stays read-only, rate-limited, capped and disableable. See [operations](site/README.md).
+- Public MCP stays read-only, rate-limited, capped and disableable. The website, its accounts and its MCP server are built and run from AtlasScope/AtlasScopeSite.
 - One coherent local workspace; reuse its contracts instead of inventing a new runtime for every skill. Product skills and prompts must work for people outside this repository.
 - Router behavior is opt-in where supported; do not hijack ordinary chat. Respect existing installation and command compatibility.
 
@@ -44,7 +43,7 @@ Build site content from `library/library.json`, shipped skill files, manifests a
 
 ## Brand Commitments
 
-AtlasScope is the company, and the name of its own product, a task board for coding agents developed separately. AtlasSkills is its free plugin of skills. Plain, specific language; no invented proof or patronizing developer jargon. The public site should demonstrate exceptional developer-tool craft. [DESIGN.md](DESIGN.md) describes the current visual direction.
+AtlasScope is the company, and the name of its own product, a task board for coding agents developed separately. AtlasSkills is its free plugin of skills. Plain, specific language; no invented proof or patronizing developer jargon. The logo and its rules are in [the brand spec](design/atlasscope/SPEC.md); the website's visual direction lives with the website.
 
 ## Product Principles
 

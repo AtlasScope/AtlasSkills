@@ -2,7 +2,7 @@
 
 Run:  python3 design/atlasscope/source/build.py
 Needs Python with fontTools, skia-pathops and Pillow (pip install fonttools skia-pathops pillow),
-and site/node_modules (for sharp, which renders the PNGs).
+and the website checkout's node_modules (for sharp, which renders the PNGs; see render.mjs).
 All lettering is written as outlines, so no output depends on an installed font.
 """
 import json, os, subprocess, sys

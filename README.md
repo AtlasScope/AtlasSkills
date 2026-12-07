@@ -128,17 +128,17 @@ node library/build.mjs
 
 ## Website
 
-[`site/`](site/README.md) is the public Next.js library deployed on Vercel at [atlasscope.dev](https://www.atlasscope.dev). It builds static pages for every prompt, skill and symptom directly from `library/` and `plugin/`, adds `.md` twins and `llms.txt` for agents, hosts an eight-step beginner guide at `/start`, provides optional accounts (Clerk + Neon) for Starred items and collections, and serves the read-only `/mcp` endpoint. See [`site/README.md`](site/README.md) to run and test it.
+[atlasscope.dev](https://www.atlasscope.dev) lives in its own repository, AtlasScope/AtlasScopeSite. It builds a page for every prompt, skill and symptom from a pinned copy of this repository's `library/` and `plugin/`, adds `.md` twins and `llms.txt` for agents, hosts an eight-step beginner guide at `/start`, offers optional accounts for Starred items and collections, and serves the read-only `/mcp` endpoint. [CONTRIBUTING.md](CONTRIBUTING.md#what-the-website-reads-from-here) lists what it reads from here.
 
 ## Layout
 
 - `plugin/`: the installable plugin: manifests for Claude Code, Codex and Cursor, and one self-contained folder per skill under `plugin/skills/`, each with its own references, scripts and tests.
 - `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json` and `.cursor-plugin/marketplace.json`: the catalogs that list the plugin.
 - `library/`: prompt library source (`library.json`, `template.html`, `copy.mjs`), editorial standard, shared build and check scripts, and public generated `dist/` exports.
-- `site/`: the Next.js website and MCP server.
+- `design/atlasscope/`: the AtlasScope logo, its source and [spec](design/atlasscope/SPEC.md).
 - `scripts/`: repo-wide checks, the generators for Engineer's and Database's references, and the optional local installer.
 - `tests/`: router test cases (`tests/routing/`), library checks, and the Experience toolkit's tests and fixture apps (`tests/experience/`).
-- [`PRODUCT.md`](PRODUCT.md), [`DESIGN.md`](DESIGN.md), [`AGENTS.md`](AGENTS.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md): current product and engineering context.
+- [`PRODUCT.md`](PRODUCT.md), [`AGENTS.md`](AGENTS.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md): current product and engineering context.
 
 ## Contributing and security
 

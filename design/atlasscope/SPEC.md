@@ -114,7 +114,7 @@ Licence: Montserrat is under the SIL Open Font License 1.1 ([source/fonts/Montse
 | `spec/` | Construction sheet |
 | `source/` | `geometry.py` (every number), `build.py` (regenerates everything), the font and its licence |
 
-To regenerate: `python3 design/atlasscope/source/build.py`. It needs Python with fontTools, skia-pathops and Pillow (`pip install fonttools skia-pathops pillow`), and the site's `node_modules` for PNG rendering. No output file contains live text or refers to a font.
+To regenerate: `python3 design/atlasscope/source/build.py`. It needs Python with fontTools, skia-pathops and Pillow (`pip install fonttools skia-pathops pillow`), and, for PNG rendering, the installed packages of a checkout of AtlasScope/AtlasScopeSite (run `npm ci` there; the build finds it beside this repository or through `ATLASSCOPE_SITE`). No output file contains live text or refers to a font.
 
 ## Preliminary similarity review
 
@@ -162,4 +162,4 @@ Checked in the SVG source of the v0.1 handoff package.
 
 - Desktop header and shared footer use the 159 × 32 CSS px lockup. The compact header uses a 24 × 32 CSS px symbol. Keep both at intrinsic size; the site aligns the SVG origin to the device grid.
 - The site uses the refined 1200 × 630 card for Open Graph and X, the 512 × 512 light icon for organization metadata, and advertises dedicated 16, 32 and 48 px PNG favicons alongside the fallback ICO. The SVG is available at `/icon.svg`.
-- The favicon, Apple touch icon, social card, organization logo and generated navigation component are copied into the website repository, AtlasScope/AtlasScope, by `source/export_site.py <path to its checkout>`.
+- The favicon, Apple touch icon, social card, organization logo and generated navigation component are copied into the website repository, AtlasScope/AtlasScopeSite, by `source/export_site.py <path to its checkout>`. Without a path it uses `ATLASSCOPE_SITE`, then a checkout named `AtlasScopeSite` or `atlasscope-site` next to this repository.
