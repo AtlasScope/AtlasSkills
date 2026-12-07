@@ -1,0 +1,118 @@
+# Decides whether a pull request may merge without the owner looking at it. It is a required check on main, so
+# nothing merges while it is red, however the merge is started. It runs from pull_request_target, which uses the
+# copy of this file on main: a pull request cannot loosen the gate by editing it. It never checks out or runs
+# the pull request's code; it only reads the list of changed files, the labels and the commit authors.
+#
+# It passes when one of these is true:
+#   1. Docs only: every changed file is a document (DOCS) outside the product folders and agent rules (PRODUCT).
+#   2. The label "simple": a small change no user would notice. At most SIMPLE_MAX changed lines outside docs,
+#      no file in GUARDED, and no image, binary or bare rename.
+#   3. The label "reviewed": a code review ran on this exact change and what it found was fixed.
+#   4. A Dependabot content pin: opened by Dependabot on a PIN_PREFIX branch, every commit by Dependabot, and
+#      nothing changed but PIN_FILES.
+#
+# A label vouches for one commit. When "simple" or "reviewed" is added, the gate records that on the commit the
+# pull request pointed at (a commit status named merge-gate/<label>). A label counts only while the newest commit
+# carries that record, so a label left over from before a push counts for nothing, and the gate removes it.
+name: Merge gate
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review, edited, labeled, unlabeled]
+
+permissions:
+  pull-requests: write
+  statuses: write
+
+concurrency:
+  group: merge-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  merge-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      NUMBER: ${{ github.event.pull_request.number }}
+      ACTION: ${{ github.event.action }}
+      EVENT_LABEL: ${{ github.event.label.name }}
+      EVENT_SHA: ${{ github.event.pull_request.head.sha }}
+      DOCS: '(\.md$|^LICENSE$|^\.gitignore$)'
+      PRODUCT: '^(plugin|library|\.claude-plugin|\.cursor-plugin|\.agents)/|^(AGENTS|CLAUDE)\.md$|^\.claude/'
+      GUARDED: '^(\.github/|plugin/(hooks|bin)/|scripts/install-local\.sh$)|^(AGENTS|CLAUDE)\.md$|^\.claude/|^(\.claude-plugin|\.cursor-plugin|\.agents)/'
+      PIN_PREFIX: ''
+      PIN_FILES: ''
+      SIMPLE_MAX: '60'
+    steps:
+      - name: Decide
+        run: |
+          set -euo pipefail
+          say() { echo "$1"; echo "$1" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
+
+          # Adding a label vouches for the commit the pull request pointed at when it was added.
+          if [ "$ACTION" = "labeled" ] && { [ "$EVENT_LABEL" = "simple" ] || [ "$EVENT_LABEL" = "reviewed" ]; }; then
+            gh api -X POST "repos/$REPO/statuses/$EVENT_SHA" -f state=success -f context="merge-gate/$EVENT_LABEL" \
+              -f description="Labelled $EVENT_LABEL at this commit" >/dev/null
+          fi
+
+          # Everything below reads the pull request as it is now, not as it was when this run was queued.
+          IFS=$'\t' read -r head expected author head_ref labels < <(gh api "repos/$REPO/pulls/$NUMBER" \
+            --jq '[.head.sha, (.changed_files | tostring), .user.login, .head.ref, ([.labels[].name] | join(","))] | @tsv')
+          vouched="$(gh api "repos/$REPO/commits/$head/statuses?per_page=100" --jq '.[] | select(.state == "success") | .context')"
+          has() {
+            case ",$labels," in *",$1,"*) ;; *) return 1 ;; esac
+            if printf '%s\n' "$vouched" | grep -Fxq "merge-gate/$1"; then return 0; fi
+            say "The label $1 was added before the newest commit, so it does not count. Removing it."
+            gh api -X DELETE "repos/$REPO/issues/$NUMBER/labels/$1" >/dev/null 2>&1 || true
+            return 1
+          }
+
+          files="$(gh api --paginate "repos/$REPO/pulls/$NUMBER/files?per_page=100" \
+            --jq '.[] | [.filename, (.previous_filename // "-"), (.changes | tostring), (if .patch then "text" else "other" end)] | @tsv')"
+
+          matches() { [ -n "$2" ] && printf '%s\n' "$1" | grep -Eiq -- "$2"; }
+          seen=0; code_files=0; code_lines=0; guarded=""; pin_only=1
+          while IFS=$'\t' read -r path previous changes kind; do
+            [ -n "$path" ] || continue
+            seen=$((seen + 1))
+            doc=1
+            for name in "$path" "$previous"; do
+              [ "$name" != "-" ] || continue
+              if matches "$name" "$GUARDED"; then guarded="$guarded $name"; fi
+              if ! matches "$name" "$DOCS" || matches "$name" "$PRODUCT"; then doc=0; fi
+              if ! matches "$name" "$PIN_FILES"; then pin_only=0; fi
+            done
+            if [ "$doc" = 0 ]; then
+              code_files=$((code_files + 1))
+              code_lines=$((code_lines + changes))
+              # An image, a binary, a bare rename or a diff too large to show cannot be counted in lines, so it
+              # is never "simple".
+              if [ "$kind" != "text" ]; then code_lines=$((code_lines + 100000)); fi
+            fi
+          done <<< "$files"
+
+          # GitHub lists at most 3000 files. If the list is not the whole change, nothing can be decided from it.
+          if [ "$seen" != "$expected" ] || [ "$expected" -ge 3000 ]; then
+            say "Held: the list of changed files is incomplete ($seen of $expected). This change is too large for the gate."; exit 1
+          fi
+
+          if [ "$author" = "dependabot[bot]" ] && [ -n "$PIN_PREFIX" ] && [ "${head_ref#"$PIN_PREFIX"}" != "$head_ref" ] \
+            && [ "$pin_only" = 1 ] && [ "$seen" -gt 0 ]; then
+            authors="$(gh api --paginate "repos/$REPO/pulls/$NUMBER/commits?per_page=100" --jq '.[] | (.author.login // "unknown")' | sort -u)"
+            if [ "$authors" = "dependabot[bot]" ]; then say "Passes: a content pin from Dependabot."; exit 0; fi
+          fi
+          if [ "$code_files" = 0 ]; then say "Passes: docs only."; exit 0; fi
+          if has reviewed; then say "Passes: labelled reviewed."; exit 0; fi
+          if has simple; then
+            if [ -n "$guarded" ]; then
+              say "Held: the label simple does not cover these files, which always need a review:$guarded"; exit 1
+            fi
+            if [ "$code_lines" -gt "$SIMPLE_MAX" ]; then
+              say "Held: this is more than the label simple allows ($SIMPLE_MAX changed lines outside docs, no images, binaries or bare renames). Run a code review and label it reviewed."; exit 1
+            fi
+            say "Passes: labelled simple ($code_lines changed lines outside docs)."; exit 0
+          fi
+          say "Held: $code_files file(s) outside docs changed. If no user would notice the change, label it simple (at most $SIMPLE_MAX lines, no guarded files). Otherwise run a code review, fix what it finds, and label it reviewed. Add the label after the last push."
+          exit 1
