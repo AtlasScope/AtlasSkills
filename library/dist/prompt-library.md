@@ -139,15 +139,14 @@ Run these in order, and check in with me between steps:
 If a command in these steps isn't installed, tell me which one and stop before that step.
 ```
 
-**RC07 · Pre-ship check** Catch problems before users do. The first two only report.
+**RC07 · Pre-ship check** Catch problems before users do. The first step only reports.
 
 ```text
-Pre-ship check. Catch problems before users do. The first two only report.
+Pre-ship check. Catch problems before users do. The first step only reports.
 Run these in order, and check in with me between steps:
 1. /keen audit: measured: can everyone read it, press it and use it
-2. /viewport-proof: proof it works at every screen size
-3. /keen harden: real data, errors and slow loads
-4. /keen polish: fix the small things the reports found
+2. /keen harden: real data, errors and slow loads
+3. /keen polish: fix the small things the reports found
 
 If a command in these steps isn't installed, tell me which one and stop before that step.
 ```
@@ -159,7 +158,6 @@ Feels right on a phone. Make a web app feel like an installed app instead of a w
 Run these in order, and check in with me between steps:
 1. /keen adapt: layout and touch at phone size
 2. /motion build: gestures, sheets and springs where it matters
-3. /viewport-proof: screenshots at each size as proof
 
 If a command in these steps isn't installed, tell me which one and stop before that step.
 ```
@@ -221,7 +219,7 @@ Brutal pre-launch review. Every tough review angle at once, then the fixes. Only
 Run these in order, and check in with me between steps:
 1. /harsh-review: blunt, evidence-backed, ships the small fixes
 2. /keen distill: what to cut for focus
-3. /viewport-proof: proof it works at every screen size
+3. /keen audit: measured checks at phone and desktop widths, changes nothing
 4. /keen polish: the last detail pass
 
 If a command in these steps isn't installed, tell me which one and stop before that step.
@@ -235,7 +233,6 @@ Run these in order, and check in with me between steps:
 1. /studio colours: choose the dark palette on a live page, matched to the light one
 2. /keen colour: apply it with intent, not inversion
 3. /keen audit: contrast checks
-4. /viewport-proof: screenshots of both themes at each size
 
 If a command in these steps isn't installed, tell me which one and stop before that step.
 ```
@@ -1332,7 +1329,7 @@ Before adding any new code, layer, setting, table, or dependency, look for somet
 
 ## Before you ship
 
-Reviews that report first, so you decide what gets fixed: bugs, security, how it looks on every screen size, and whether merged really means live.
+Reviews that report first, so you decide what gets fixed: bugs, security, and whether merged really means live.
 
 ### Review the change
 
@@ -1346,12 +1343,6 @@ Reviews that report first, so you decide what gets fixed: bugs, security, how it
 
 ```text
 /harsh-review
-```
-
-**EC32 · /viewport-proof** Opens your app at phone, tablet, and desktop sizes, captures screenshots, and reports whether the layout is ready to ship.
-
-```text
-/viewport-proof
 ```
 
 **EC42 · /worst** Type `/worst 10` or `/worst 75` for that many of the worst things about the site, ranked worst first, each with a picture of the real page, what a visitor sees and a proposed fix. It finds and proposes only and changes nothing.

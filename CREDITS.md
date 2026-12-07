@@ -4,7 +4,7 @@ AtlasSkills wrote all 14 of the skills it ships, and none of them calls or recom
 
 ## Skills written for AtlasSkills
 
-`/keen`, `/studio`, `/motion`, `/write`, `/experience`, `/traction`, `/worst`, `/engineer`, `/database`, `/shipshape`, `/ceo`, `/recommend`, `/harsh-review`, `/viewport-proof` and `/method`. MIT, © AtlasScope.
+`/keen`, `/studio`, `/motion`, `/write`, `/experience`, `/traction`, `/worst`, `/engineer`, `/database`, `/shipshape`, `/ceo`, `/recommend`, `/harsh-review` and `/method`. MIT, © AtlasScope.
 
 ## Inspired by
 
