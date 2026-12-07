@@ -99,6 +99,9 @@ function check({ ORDER, hasNumber, saysHowToReply }) {
       const p = pic.getBoundingClientRect(), d = decision.getBoundingClientRect();
       if (laptop && !(p.left >= d.right - 1 && p.top < d.bottom)) problems.push("On a laptop the picture is not beside the question.");
       if (phoneWidth && p.top < d.bottom - 1) problems.push("On a phone the picture is not under the question.");
+      const sz = part("size");
+      if (laptop && sz && p.left >= d.right - 1 && p.bottom - d.bottom > 240 && sz.getBoundingClientRect().top >= p.bottom - 1)
+        problems.push("On a laptop the size table waits under the picture, leaving an empty column beside it; put it in the question's column.");
     }
 
     // Every control the person can press is at least 44 by 44.

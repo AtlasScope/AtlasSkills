@@ -57,6 +57,17 @@ test("the template passes at 390 and 1280 wide; the bad page fails for each habi
   } finally { await browser.close(); }
 });
 
+test("with a tall drawn phone, a laptop fills the question's column instead of leaving it empty", { skip: browserSkip }, async () => {
+  const tall = (css) => TEMPLATE.replace("</style></head>", `[data-screen]{min-height:1600px}${css}</style></head>`);
+  const browser = await launch();
+  try {
+    const page = await browser.newPage();
+    assert.deepEqual((await run(page, tall(""), 1280)).problems, []);
+    const under = await run(page, tall('.top{grid-template-areas:"q pic" "size size" "detail detail"}'), 1280);
+    assert.match(under.problems.join(" "), /empty column/);
+  } finally { await browser.close(); }
+});
+
 test("the skills that end a run on the decision page carry the same reference and point to it", () => {
   const ref = fs.readFileSync(path.join(keen, "references/decision-page.md"), "utf8");
   for (const skill of ["keen", "experience"]) {

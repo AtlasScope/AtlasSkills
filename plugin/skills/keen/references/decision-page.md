@@ -24,7 +24,7 @@ The chat reply is two or three lines and the link: the answer, the decision need
 1. **The answer, as the title.** Plain words, a full sentence: "The front page should lead to more than two doors." Under it, at most three sentences on what the person's users would get.
 2. **Why: two to four measured facts, each led by a number.** "6 clicks from the front page to News", "None of the three menus links to Search". Numbers come from what was measured in this run; a number nobody measured is left out.
 3. **The one decision needed, set apart.** One question, the recommendation already in it, and how to reply: "Reply in chat: yes, or name another option from the switch." If nothing needs deciding, say so there and say what happens next.
-4. **The picture.** What users would see, drawn as described below. Beside the question on a laptop, under it on a phone.
+4. **The picture.** What users would see, drawn as described below. Beside the question on a laptop, with the size table and detail filling the column under the question so a tall picture leaves no empty space; under the question on a phone.
 5. **The size of each option**, in a small table: the option, what changes, roughly how long, and which links move. Mark the recommended row.
 6. **Detail last, collapsed.** What happens after a yes, earlier decisions this reverses (with their dates), what was not checked, and the paths of the detail files. Commands, file names and framework vocabulary appear only here.
 
