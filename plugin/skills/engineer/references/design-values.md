@@ -1,6 +1,6 @@
 # Design values: one name, one shared part
 
-Use this when the same colours, sizes and parts are repeated across the screens and changes keep missing some. It is a refactor (`refactor.md`) whose observable surface is how every screen looks: repeated values get one name, repeated parts become one shared part, and nothing looks different. It edits files across the screens named and proves that nothing changed on screen.
+Use this when the same colours, sizes and parts are repeated across the screens and changes keep missing some. It is a refactor whose observable surface is how every screen looks: repeated values get one name, repeated parts become one shared part, and nothing looks different. It edits files across the screens named and proves that nothing changed on screen.
 
 ## The idea
 

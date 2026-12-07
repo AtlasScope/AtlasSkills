@@ -2705,12 +2705,12 @@
    "id": "EC01",
    "sec": "ecmd",
    "group": "Engineering",
-   "gnote": "Part of the AtlasSkills plugin, with the other engineering commands: /engineer, /database and /shipshape. Each runs only when you type it.",
+   "gnote": "Part of the AtlasSkills plugin, with the other engineering commands: /engineer, /refactor, /database and /shipshape. Each runs only when you type it.",
    "badge": "atlasskills plugin",
    "t": "/engineer",
    "cmd": "/engineer",
    "p": "/engineer",
-   "why": "Describe what's going on and it does the work you asked for: it traces what a change would reach, reads the real Git history, compares before and after in a throwaway copy, and fixes and verifies when you ask for a fix. Ask it to refactor and it reshapes the code in small steps and shows the result behaves the same. Ask only what to do and it picks one starting move from this guide. In Codex it's $engineer.",
+   "why": "Describe what's going on and it does the work you asked for: it traces what a change would reach, reads the real Git history, compares before and after in a throwaway copy, and fixes and verifies when you ask for a fix. Reshaping code without changing what it does is /refactor. Ask only what to do and it picks one starting move from this guide. In Codex it's $engineer.",
    "rel": [],
    "dmode": "Depends on the task",
    "line": "Understands, diagnoses and fixes a difficult codebase with evidence you can check, and only reads unless you ask for a fix. Ask what to do and it picks the best starting prompt or skill from this library. (In Codex: `$engineer`.)",
@@ -2720,7 +2720,7 @@
    "id": "EC35",
    "sec": "ecmd",
    "group": "Engineering",
-   "gnote": "Part of the AtlasSkills plugin, with the other engineering commands: /engineer, /database and /shipshape. Each runs only when you type it.",
+   "gnote": "Part of the AtlasSkills plugin, with the other engineering commands: /engineer, /refactor, /database and /shipshape. Each runs only when you type it.",
    "badge": "atlasskills plugin",
    "t": "/database",
    "cmd": "/database",
@@ -2754,7 +2754,7 @@
    "id": "EC41",
    "sec": "ecmd",
    "group": "Engineering",
-   "gnote": "Part of the AtlasSkills plugin, with the other engineering commands: /engineer, /database and /shipshape. Each runs only when you type it.",
+   "gnote": "Part of the AtlasSkills plugin, with the other engineering commands: /engineer, /refactor, /database and /shipshape. Each runs only when you type it.",
    "badge": "atlasskills plugin",
    "t": "/shipshape",
    "cmd": "/shipshape",
@@ -2770,6 +2770,26 @@
    "fresh": true,
    "line": "Five jobs behind one command: `/shipshape ready` says whether a change can go out and what it could break, `pr` writes the commit and pull request, `live` confirms a release is merged, live and verified, `undo` rolls one back, and `health` checks branches and worktrees, CI, dependencies, and secrets and large files in history. Four read-only scripts report from git, lockfiles and workflow files.",
    "gets": "A short answer in plain English: ready or not, live or not, or what needs attention first, then what was and was not checked. Anything that leaves your machine or deletes something waits in one list for your go."
+  },
+  {
+   "id": "EC43",
+   "sec": "ecmd",
+   "group": "Engineering",
+   "gnote": "Part of the AtlasSkills plugin, with the other engineering commands: /engineer, /refactor, /database and /shipshape. Each runs only when you type it.",
+   "badge": "atlasskills plugin",
+   "t": "/refactor",
+   "cmd": "/refactor",
+   "p": "/refactor the billing module",
+   "why": "Reshapes code into the best structure it can prove behaves the same, at any size: one function, one folder, one pattern that runs through a codebase, or every part of a repository, in any language. It measures the job, writes down what must not change, builds the proof where the tests are thin, has specialist views (types, boundaries, side effects, state, concurrency, interfaces, stored data and more) compete on the design and judges them against real past changes, then moves in small steps. A whole codebase runs as a campaign with a record a later session picks up. In Codex it's $refactor.",
+   "rel": [
+    "A01",
+    "A03",
+    "M04"
+   ],
+   "dmode": "Changes code",
+   "fresh": true,
+   "line": "Type `/refactor` and what to reshape. `/refactor plan` designs the change and edits nothing, `/refactor resume` carries on a long one from its record, and `/refactor prove` judges whether a change someone already made kept behavior the same. Four scripts measure the job, find the past changes that cost most, compare output before and after, and keep the record.",
+   "gets": "Code that is easier to change, on a branch, with a plain account of what is cheaper now and how it was shown to behave the same. Each part says whether it was proven by running, by the compiler or only by reading, and anything that looks wrong is kept and listed for you to decide."
   },
   {
    "id": "EC23",
@@ -3780,7 +3800,7 @@
    "key": "code",
    "title": "Hard-to-change code",
    "cmd": "/engineer",
-   "blurb": "Agents break nearby things on small edits, or every change takes longer than it should. Find what makes the code hard to change and make it simpler.",
+   "blurb": "Agents break nearby things on small edits, or every change takes longer than it should. Find what makes the code hard to change and make it simpler. /refactor reshapes it and proves it still behaves the same.",
    "groups": [
     [
      "Find it",
@@ -3795,6 +3815,7 @@
     [
      "Fix it",
      [
+      "EC43",
       "M12",
       "M04"
      ]
@@ -4839,6 +4860,7 @@
    "EC01": "Something in the codebase feels broken, slow, or risky and you aren't sure which check to run first.",
    "EC35": "Your Postgres database feels slow, costly, or untrustworthy and you want the right check picked for you.",
    "EC41": "A change is about to go out, has just gone out or has gone wrong, or a project has run for a while and you want to know what has piled up.",
+   "EC43": "The code works but every change to it is slow or risky, and you want it reshaped without changing what it does: one module or the whole codebase.",
    "EC23": "Users complain about getting lost, too many pages, or Back/refresh losing their spot.",
    "EC24": "You are considering adding a new section, merging pages, or reorganizing navigation.",
    "EC25": "You want real-browser proof that a navigation bug exists or that a fix holds up.",
@@ -4925,9 +4947,10 @@
     "key": "eng",
     "title": "Engineering",
     "head": "/engineer",
-    "blurb": "Describe a technical or database problem in plain words and let the command pick the single best starting check. /shipshape says whether a change is ready to ship and what has piled up in a project.",
+    "blurb": "Describe a technical or database problem in plain words and let the command pick the single best starting check. /refactor reshapes code and proves it behaves the same. /shipshape says whether a change is ready to ship and what has piled up in a project.",
     "ids": [
      "EC01",
+     "EC43",
      "EC35",
      "EC41"
     ]

@@ -14,6 +14,7 @@ One thing runs without being typed, in Claude Code only: a page check (`hooks/pa
 | `/traction` | Whether people start, reach the product's value, come back and pay: funnels, retention, A/B tests, landing and pricing pages |
 | `/worst` | A ranked decision board of the worst things about a site, found by walking it as several kinds of user, with a screenshot for each; it proposes and changes nothing |
 | `/engineer` | Understand, diagnose and fix difficult code with evidence: what a change reaches, what Git history shows, before-and-after runs |
+| `/refactor` | Reshape code into the best structure that can be proven to behave the same, from one function to a whole codebase in any language, with competing designs judged against real past changes and a record a later session resumes from |
 | `/database` | PostgreSQL investigations, read-only, from wrong numbers to risky migrations, and a review of migration files before they run |
 | `/shipshape` | Whether a change is ready, whether a release is live, how to undo it, and a project health check |
 | `/recommend`, `/harsh-review` | Make the call, or explain in plain English with `/recommend explain`; give direct critique with bounded fixes |

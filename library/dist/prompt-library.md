@@ -1232,7 +1232,7 @@ Start your report in plain English: what you found, what it means, and whether I
 
 ## Hard-to-change code
 
-Agents break nearby things on small edits, or every change takes longer than it should. Find what makes the code hard to change and make it simpler.
+Agents break nearby things on small edits, or every change takes longer than it should. Find what makes the code hard to change and make it simpler. /refactor reshapes it and proves it still behaves the same.
 
 ### Find it
 
@@ -1295,6 +1295,12 @@ Start your report in plain English: what you found, what it means, and whether I
 ```
 
 ### Fix it
+
+**EC43 · /refactor** Type `/refactor` and what to reshape. `/refactor plan` designs the change and edits nothing, `/refactor resume` carries on a long one from its record, and `/refactor prove` judges whether a change someone already made kept behavior the same. Four scripts measure the job, find the past changes that cost most, compare output before and after, and keep the record.
+
+```text
+/refactor
+```
 
 **M12 · Deepen modules, simplify interfaces** Runs a focused cleanup pass over recently changed code to merge duplicated logic and hide messy internals behind one clear entry point.
 

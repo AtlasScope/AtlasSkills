@@ -32,6 +32,7 @@ AtlasSkills' other engineering commands.
 |---|---|---|
 | `/database` | Describe a PostgreSQL problem in plain words and it picks one database prompt from this library, says why, and runs it read-only when it can reach the code and database. In Codex it's $database. |  |
 | `/shipshape` | Gets a change out safely and checks a project's health. Picks one of five jobs from what you say: say whether a change is ready to ship, write the commit and pull request honestly, confirm a release is live and working, undo a release, or check what has piled up in branches, CI, dependencies and history. Every finding comes from one of its scripts or a check it ran, and nothing is pushed, merged, deployed or deleted without your go. | `I02`, `G02`, `I03`, `T04` |
+| `/refactor` | Reshapes code into the best structure it can prove behaves the same, at any size: one function, one folder, one pattern that runs through a codebase, or every part of a repository, in any language. It measures the job, writes down what must not change, builds the proof where the tests are thin, has specialist views (types, boundaries, side effects, state, concurrency, interfaces, stored data and more) compete on the design and judges them against real past changes, then moves in small steps. A whole codebase runs as a campaign with a record a later session picks up. In Codex it's $refactor. | `A01`, `A03` |
 
 ### Product
 

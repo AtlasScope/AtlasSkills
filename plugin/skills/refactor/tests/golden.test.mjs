@@ -1,0 +1,122 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { run, makeRepo } from "./helpers.mjs";
+
+const CLI = `const fs = require("fs");
+const { total } = require("./lib/total.js");
+const items = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+if (!items.length) { console.error("no items"); process.exit(3); }
+console.log("Total: " + total(items));
+console.log("made in " + __dirname + " at " + Date.now() + " ms");
+fs.mkdirSync("out", { recursive: true });
+fs.writeFileSync("out/report.txt", items.map((i) => i.name).join("\\n"));
+`;
+const TOTAL = `exports.total = (items) => { let t = 0; for (const i of items) t += i.price; return t; };\n`;
+
+function project() {
+  const r = makeRepo();
+  r.write("cli.js", CLI);
+  r.write("lib/total.js", TOTAL);
+  r.write("data/two.json", JSON.stringify([{ name: "a", price: 2 }, { name: "b", price: 3 }]));
+  r.write("data/none.json", "[]");
+  r.write("refactor/cases.json", JSON.stringify({
+    scrub: [["at \\d+ ms", "at <time>"]],
+    cases: [
+      { name: "two", run: "node cli.js data/two.json", files: ["out"] },
+      { name: "empty", run: "node cli.js data/none.json" },
+    ],
+  }));
+  const base = r.commit("start");
+  return { ...r, base, cases: path.join(r.dir, "refactor/cases.json") };
+}
+
+test("capture records exit code, both streams and written files, and the same commit compares equal", () => {
+  const p = project();
+  const cap = run("golden.mjs", ["capture", p.cases]);
+  assert.equal(cap.code, 0, cap.err);
+  assert.match(cap.out, /Captured 2 case\(s\)/);
+  assert.match(cap.out, /note: empty exits 3 on this commit/);
+  const golden = JSON.parse(fs.readFileSync(path.join(p.dir, "refactor/cases.golden.json"), "utf8"));
+  assert.equal(golden.commit, p.base);
+  assert.equal(golden.results.two.exit, 0);
+  assert.match(golden.results.two.stdout, /^Total: 5\nmade in <copy> at <time>\n$/, "the temp path and the clock are scrubbed");
+  assert.equal(golden.results.empty.stderr, "no items\n");
+  assert.equal(Object.keys(golden.results.two.files)[0], "out/report.txt");
+  const again = run("golden.mjs", ["check", p.cases, "--rev", p.base]);
+  assert.equal(again.code, 0, again.out);
+  assert.match(again.out, /All 2 identical/);
+  assert.ok(!fs.existsSync(path.join(p.dir, "out")), "the commands ran in a copy, not in the checkout");
+});
+
+test("a reshaping that keeps behaviour passes on the uncommitted working tree, including a new untracked file", () => {
+  const p = project();
+  run("golden.mjs", ["capture", p.cases]);
+  p.write("lib/sum.js", "exports.sum = (xs) => xs.reduce((a, b) => a + b, 0);\n");
+  p.write("lib/total.js", `const { sum } = require("./sum.js");\nexports.total = (items) => sum(items.map((i) => i.price));\n`);
+  const ok = run("golden.mjs", ["check", p.cases]);
+  assert.equal(ok.code, 0, ok.out + ok.err);
+});
+
+test("a change in output, exit code or a written file fails and names the case and the first differing line", () => {
+  const p = project();
+  run("golden.mjs", ["capture", p.cases]);
+  p.write("lib/total.js", TOTAL.replace("t += i.price", "t += i.price * 2"));
+  const out = run("golden.mjs", ["check", p.cases]);
+  assert.equal(out.code, 1);
+  assert.match(out.out, /DIFFERENT {2}two/);
+  assert.match(out.out, /stdout line 1: was "Total: 5", now "Total: 10"/);
+  assert.doesNotMatch(out.out, /DIFFERENT {2}empty/);
+
+  p.write("lib/total.js", TOTAL);
+  p.write("cli.js", CLI.replace("process.exit(3)", "process.exit(4)").replace('.join("\\n")', '.join(",")'));
+  const both = JSON.parse(run("golden.mjs", ["check", p.cases, "--json"]).out);
+  assert.equal(both.different, 2);
+  assert.ok(both.rows.find((r) => r.name === "empty").diffs.some((d) => /exit: was 3, now 4/.test(d)));
+  assert.ok(both.rows.find((r) => r.name === "two").diffs.some((d) => /file out\/report.txt: content differs/.test(d)));
+});
+
+test("a case added after the capture is reported, and --only captures it at the starting commit", () => {
+  const p = project();
+  run("golden.mjs", ["capture", p.cases]);
+  const spec = JSON.parse(fs.readFileSync(p.cases, "utf8"));
+  spec.cases.push({ name: "missing-file", run: "node cli.js data/nope.json" });
+  fs.writeFileSync(p.cases, JSON.stringify(spec));
+  const before = run("golden.mjs", ["check", p.cases]);
+  assert.equal(before.code, 1);
+  assert.match(before.out, /NOT CAPTURED {2}missing-file/);
+  assert.equal(run("golden.mjs", ["capture", p.cases, "--rev", p.base, "--only", "missing-file"]).code, 0);
+  const golden = JSON.parse(fs.readFileSync(path.join(p.dir, "refactor/cases.golden.json"), "utf8"));
+  assert.deepEqual(Object.keys(golden.results).sort(), ["empty", "missing-file", "two"]);
+  assert.equal(run("golden.mjs", ["check", p.cases]).code, 0);
+});
+
+test("usage errors exit 2 and a check with nothing captured exits 3", () => {
+  const p = project();
+  assert.equal(run("golden.mjs", ["check", p.cases]).code, 3);
+  assert.equal(run("golden.mjs", ["capture"]).code, 2);
+  assert.equal(run("golden.mjs", ["capture", p.cases, "--only", "nope"]).code, 2);
+  p.write("refactor/bad.json", JSON.stringify({ cases: [{ name: "x", run: "true", files: ["../outside"] }] }));
+  const bad = run("golden.mjs", ["capture", path.join(p.dir, "refactor/bad.json")]);
+  assert.equal(bad.code, 2);
+  assert.match(bad.err, /must be a path inside the repository/);
+  p.write("refactor/dup.json", JSON.stringify({ cases: [{ name: "x", run: "true" }, { name: "x", run: "true" }] }));
+  assert.equal(run("golden.mjs", ["capture", path.join(p.dir, "refactor/dup.json")]).code, 2);
+});
+
+test("credential-like environment variables are withheld from the commands unless --with-secrets, and never kept", () => {
+  const p = project();
+  p.write("env.js", `console.log("token=" + (process.env.DEMO_API_TOKEN || "none") + " plain=" + process.env.DEMO_PLAIN);\n`);
+  p.write("refactor/env.json", JSON.stringify({ cases: [{ name: "env", run: "node env.js" }] }));
+  p.commit("env case");
+  const cases = path.join(p.dir, "refactor/env.json");
+  const env = { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", DEMO_API_TOKEN: "s3cret-value-123", DEMO_PLAIN: "visible" };
+  const guarded = run("golden.mjs", ["capture", cases], { env });
+  assert.equal(guarded.code, 0, guarded.err);
+  assert.match(guarded.out, /withheld from the commands/);
+  const kept = () => JSON.parse(fs.readFileSync(path.join(p.dir, "refactor/env.golden.json"), "utf8")).results.env.stdout;
+  assert.equal(kept(), "token=none plain=visible\n");
+  assert.equal(run("golden.mjs", ["capture", cases, "--with-secrets"], { env }).code, 0);
+  assert.equal(kept(), "token=<DEMO_API_TOKEN withheld> plain=visible\n", "the value reaches the command and is taken out of what is kept");
+});

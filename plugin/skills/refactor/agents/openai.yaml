@@ -1,0 +1,7 @@
+interface:
+  display_name: "Refactor"
+  short_description: "Reshape code and prove it behaves the same"
+  default_prompt: "Use $refactor to reshape this module into the best structure you can prove behaves the same."
+
+policy:
+  allow_implicit_invocation: false
