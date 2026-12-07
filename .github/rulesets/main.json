@@ -54,6 +54,10 @@
           {
             "context": "codeql",
             "integration_id": 15368
+          },
+          {
+            "context": "merge-gate",
+            "integration_id": 15368
           }
         ]
       }

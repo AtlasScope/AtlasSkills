@@ -33,6 +33,16 @@ For concurrent writing, use separate branches/worktrees from current `origin/mai
 
 A script, hook, dependency, test or document must earn its ongoing maintenance. Remove obsolete tooling rather than polishing it. If a temporary investigation is needed again, write the right tool for that problem then. Preserve product functionality, public contracts, security, privacy, licenses and authoritative source/evidence; trace consumers before deleting shipped files or generated assets.
 
+## Merging
+
+Pull requests from the owner's account merge themselves once every required check passes. One of those checks, `merge-gate` (`.github/workflows/merge-gate.yml`), decides whether a change may merge without the owner. It passes when one of these is true:
+
+- **Docs only.** Every changed file is a document outside the product folders. Here that means Markdown outside `plugin/`, `library/` and the catalogs: skill text and prompts are the product, not docs. `AGENTS.md`, `CLAUDE.md` and anything in `.claude/` are the rules agents work by, so they are not docs and need a label.
+- **The `simple` label.** A small change no user would notice: at most 60 changed lines outside docs, no images or bare renames, and nothing in the guarded files (CI and merge rules, the plugin's hooks and `bin/`, the local install script). Say in the pull request why no user would notice.
+- **The `reviewed` label.** Everything else gets one code review before it merges: anything that changes what someone using the plugin sees or does, anything touching data, sign-in, keys, CI or these rules, and any large change. Run your code review once (in Claude Code, `/code-review`), fix what it finds, write in the pull request what was reviewed and what changed because of it, then add the label.
+
+A label vouches for the commit it was added on; after a new push it no longer counts and the gate removes it, so add the label after the last push. Never add a label to get a pull request past the gate: `simple` and `reviewed` are statements about the change, and the owner reads them as such. If a finding is disputed or the fix is not clear, leave the pull request open and tell the owner. To keep any pull request open, add the label `no-auto-merge`. Never merge with `--admin` or any other way around a required check.
+
 ## Ship
 
 - Keep public library access ungated; accounts are optional. Never expose secrets, private project names, local paths or personal data. Never invent test results, counts, claims or provenance.
