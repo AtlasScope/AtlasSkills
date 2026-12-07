@@ -2872,6 +2872,20 @@
    "gets": "A short answer in plain English with the point first, the numbers and their ranges, one recommended next move and what the evidence cannot tell you. It edits copy or a page only when you asked for that edit, and spends no money and changes no live price without your yes."
   },
   {
+   "id": "EC42",
+   "sec": "ecmd",
+   "group": "Product",
+   "badge": "atlasskills plugin",
+   "t": "/worst",
+   "cmd": "/worst",
+   "p": "/worst 10",
+   "why": "Walks your real site as several different kinds of user, collects what each would wince at with a screenshot for every finding, and ranks the worst ones. You get one decision board where each item can be approved, kept, removed, deferred or commented on. You type how many you want; with no number it suggests one and asks.",
+   "dmode": "Report only",
+   "fresh": true,
+   "line": "Type `/worst 10` or `/worst 75` for that many of the worst things about the site, ranked worst first, each with a picture of the real page, what a visitor sees and a proposed fix. It finds and proposes only and changes nothing.",
+   "gets": "A decision board to open on phone or desktop, and the worst few in chat. Nothing changes until you decide and say go."
+  },
+  {
    "id": "EC38",
    "sec": "ecmd",
    "group": "Working methods",
@@ -3863,7 +3877,8 @@
      [
       "EC41",
       "EC31",
-      "EC32"
+      "EC32",
+      "EC42"
      ]
     ],
     [
@@ -4897,6 +4912,7 @@
    "EC24": "You are considering adding a new section, merging pages, or reorganizing navigation.",
    "EC25": "You want real-browser proof that a navigation bug exists or that a fix holds up.",
    "EC37": "Everything technically works, yet the product feels rough or confusing and you want fresh outside eyes.",
+   "EC42": "You want to know what is worst about a site from a visitor's seat, ranked, with pictures, and decide item by item what to fix.",
    "EC40": "People sign up and leave, do not come back or do not pay, and you want to know where they are lost and what to change first.",
    "EC38": "The agent dropped a wall of jargon and you just want a clear briefing on what is happening.",
    "EC34": "You are weighing two or three directions and want a clear opinion with tradeoffs spelled out.",
@@ -4967,13 +4983,14 @@
     "key": "product",
     "title": "Product",
     "head": "/experience",
-    "blurb": "Find out why users get lost, decide whether your page structure should change, and prove navigation fixes in a real browser. /traction works on whether people start, come back and pay.",
+    "blurb": "Find out why users get lost, decide whether your page structure should change, and prove navigation fixes in a real browser. /traction works on whether people start, come back and pay. /worst ranks the worst things about a site.",
     "ids": [
      "EC37",
      "EC23",
      "EC24",
      "EC25",
-     "EC40"
+     "EC40",
+     "EC42"
     ]
    },
    {
