@@ -49,6 +49,9 @@ test("a flat folder that is too large is cut into numbered parts; only a single 
   assert.ok(flat.every((u) => !u.oversized));
   const giant = unitsOf([file("s/huge.go", 5000)], 1000);
   assert.equal(giant[0].oversized, true);
+  const loose = unitsOf([1, 2, 3, 4, 5].map((i) => file(`src/f${i}.go`, 1000)).concat(file("src/sub/x.go", 2000)), 3000);
+  assert.deepEqual(loose.map((u) => u.id).sort(), ["src/*#1", "src/*#2", "src/sub"], "files sitting beside a subfolder are cut to the budget too");
+  assert.ok(loose.every((u) => u.lines <= 3000 && !u.oversized));
 });
 
 function project() {

@@ -138,8 +138,9 @@ const inside = (file, scopes) => !scopes.length || scopes.some((s) => s === "." 
  * Every tracked file with its kind, language and line count. With `rev`, reads that commit; otherwise the working
  * tree's tracked files as they are on disk. `scopes` limits it to folders or files, relative to the root.
  */
-export function inventory(root, { rev = null, scopes = [] } = {}) {
-  const listing = rev ? git(root, ["ls-tree", "-r", "-z", "--name-only", rev]) : git(root, ["ls-files", "-z"]);
+export function inventory(root, { rev = null, scopes = [], untracked = false } = {}) {
+  // `untracked` adds files Git does not track yet and does not ignore: code a refactor has written but not staged.
+  const listing = rev ? git(root, ["ls-tree", "-r", "-z", "--name-only", rev]) : git(root, ["ls-files", "-z", ...(untracked ? ["-co", "--exclude-standard"] : [])]);
   const files = listing.split("\0").filter(Boolean).filter((f) => inside(f, scopes));
   const wanted = files.filter((f) => languageOf(f) && !VENDORED.test(f));
   const blobs = rev ? blobsAt(root, rev, wanted) : null;
@@ -192,6 +193,16 @@ export function unitsOf(files, budget = 3000) {
     n.files.push(f);
   }
   const all = (n) => [...n.files, ...[...n.dirs.values()].flatMap(all)];
+  // Consecutive files, by name, in parts that fit the budget. Only a single file larger than the budget overflows.
+  const partition = (files) => {
+    const parts = [[]];
+    let size = 0;
+    for (const f of [...files].sort((x, y) => (x.path < y.path ? -1 : 1))) {
+      if (size + f.lines > budget && parts.at(-1).length) { parts.push([]); size = 0; }
+      parts.at(-1).push(f); size += f.lines;
+    }
+    return parts;
+  };
   const count = (n) => n.files.length + [...n.dirs.values()].reduce((t, c) => t + count(c), 0);
   const out = [];
   const walk = (n, at) => {
@@ -200,17 +211,16 @@ export function unitsOf(files, budget = 3000) {
     while (!n.files.length && n.dirs.size === 1) { const [name, child] = [...n.dirs.entries()][0]; at = at ? `${at}/${name}` : name; n = child; }
     if (n.lines <= budget || (n.dirs.size === 0 && n.files.length < 2)) { out.push(unit(at || ".", [at || "."], all(n), budget)); return; }
     if (n.dirs.size === 0) {
-      // A flat folder that is too large: consecutive files, by name, in parts that fit.
-      const parts = [[]];
-      let size = 0;
-      for (const f of [...n.files].sort((x, y) => (x.path < y.path ? -1 : 1))) {
-        if (size + f.lines > budget && parts.at(-1).length) { parts.push([]); size = 0; }
-        parts.at(-1).push(f); size += f.lines;
-      }
-      parts.forEach((files, i) => out.push(unit(`${at || "."}#${i + 1}`, [at || "."], files, budget)));
+      // A flat folder that is too large is cut into numbered parts.
+      partition(n.files).forEach((files, i) => out.push(unit(`${at || "."}#${i + 1}`, [at || "."], files, budget)));
       return;
     }
-    if (n.files.length) out.push(unit(at ? `${at}/*` : "*", [], n.files, budget));
+    if (n.files.length) {
+      // The files sitting directly in a split folder: one unit, or numbered parts when they do not fit in one.
+      const loose = at ? `${at}/*` : "*";
+      const parts = partition(n.files);
+      parts.forEach((files, i) => out.push(unit(parts.length === 1 ? loose : `${loose}#${i + 1}`, [], files, budget)));
+    }
     let bundle = [], size = 0;
     const flush = () => {
       if (!bundle.length) return;
@@ -241,8 +251,9 @@ export function unitFor(file, units) {
   for (const u of units) {
     for (const d of u.dirs || []) if (d === "." || file === d || file.startsWith(d + "/")) offer(u, d === "." ? "" : d, false);
     // A unit of the files sitting directly in a split folder ("src/*", or "*" at the root) takes new files in that folder.
-    if (u.id === "*" && dir === ".") offer(u, "", true);
-    else if (u.id.endsWith("/*") && dir === u.id.slice(0, -2)) offer(u, dir, true);
+    const loose = u.id.replace(/#\d+$/, "");
+    if (loose === "*" && dir === ".") offer(u, "", true);
+    else if (loose.endsWith("/*") && dir === loose.slice(0, -2)) offer(u, dir, true);
   }
   return best ? best.u : null;
 }

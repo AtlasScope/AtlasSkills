@@ -124,8 +124,14 @@ test("a file added beside loose files in a split folder belongs to that folder's
   const folder = path.join(r.dir, "docs/refactor");
   run("record.mjs", ["init", folder]);
   r.write("util.go", lines(12));
+  r.write("fresh/new.go", lines(5));
+  r.write("b/helper.go", lines(5));
+  run("record.mjs", ["set", folder, "b", "--state", "left", "--how", "clear"]);
   const s = JSON.parse(run("record.mjs", ["status", folder, "--json"]).out);
-  assert.deepEqual(s.unaccounted, []);
+  assert.deepEqual(s.unaccounted, ["fresh/new.go"], "code not yet staged is seen: the loose file has a unit, the new folder has none");
+  assert.match(s.problems.find((x) => x.unit === "b").problems.join(" "), /marked left, but 1 of its files changed \(b\/helper.go\)/);
+  run("record.mjs", ["set", folder, "*", "--found", "path C:\\tmp | kept"]);
+  assert.ok(fs.readFileSync(path.join(folder, "RECORD.md"), "utf8").includes("path C:\\\\tmp \\| kept"), "backslashes and bars are both escaped in the table");
   assert.match(run("record.mjs", ["set", folder, "nope"]).err, /in quotes/);
 });
 

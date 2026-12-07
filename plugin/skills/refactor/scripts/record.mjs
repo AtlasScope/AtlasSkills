@@ -51,7 +51,7 @@ function load(folder) {
   return JSON.parse(fs.readFileSync(file, "utf8"));
 }
 
-const cell = (text) => String(text || "").replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " ");
+const cell = (text) => String(text || "").replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " ");
 
 export function renderMarkdown(rec) {
   const count = (s) => rec.units.filter((u) => u.state === s).length;
@@ -167,7 +167,7 @@ function show(folder, o) {
 
 export function status(root, rec) {
   const changed = changedSince(root, rec.base);
-  const now = inventory(root, { scopes: rec.scopes }).filter((f) => f.kind === "code" || f.kind === "test");
+  const now = inventory(root, { scopes: rec.scopes, untracked: true }).filter((f) => f.kind === "code" || f.kind === "test");
   const known = new Set(rec.units.flatMap((u) => u.files));
   const added = new Map();
   const unaccounted = [];

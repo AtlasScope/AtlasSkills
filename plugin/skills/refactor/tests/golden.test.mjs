@@ -127,6 +127,42 @@ test("a name is judged a credential by what it holds: AUTHORIZATION is, Git's au
   for (const name of ["GIT_AUTHOR_NAME", "GIT_COMMITTER_EMAIL", "SSH_AUTH_SOCK", "PATH", "HOME", "NODE_ENV"]) assert.equal(looksSecret(name), false, name);
 });
 
+test("a file deleted from the working tree, staged or not, is gone from the copy the commands run in", () => {
+  const p = project();
+  run("golden.mjs", ["capture", p.cases]);
+  p.git("rm", "-q", "lib/total.js");
+  const staged = run("golden.mjs", ["check", p.cases]);
+  assert.equal(staged.code, 1, staged.out);
+  assert.match(staged.out, /DIFFERENT {2}two/);
+  p.git("reset", "-q", "--hard");
+  fs.rmSync(path.join(p.dir, "lib/total.js"));
+  assert.equal(run("golden.mjs", ["check", p.cases]).code, 1);
+});
+
+test("output that is not text is compared by its bytes", () => {
+  const p = project();
+  p.write("bin.js", "process.stdout.write(Buffer.from([0x80]));\n");
+  p.write("refactor/bin.json", JSON.stringify({ cases: [{ name: "bin", run: "node bin.js" }] }));
+  p.commit("binary case");
+  const cases = path.join(p.dir, "refactor/bin.json");
+  assert.equal(run("golden.mjs", ["capture", cases]).code, 0);
+  assert.equal(run("golden.mjs", ["check", cases]).code, 0);
+  p.write("bin.js", "process.stdout.write(Buffer.from([0x81]));\n");
+  assert.equal(run("golden.mjs", ["check", cases]).code, 1, "0x80 and 0x81 both decode to the same replacement character");
+});
+
+test("a failing setup command's output is redacted like a case's", () => {
+  const p = project();
+  p.write("leak.js", `console.error("token " + process.env.DEMO_API_TOKEN); process.exit(1);\n`);
+  p.write("refactor/setup.json", JSON.stringify({ setup: "node leak.js", cases: [{ name: "x", run: "true" }] }));
+  p.commit("setup case");
+  const env = { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", DEMO_API_TOKEN: "s3cret-value-123" };
+  const out = run("golden.mjs", ["capture", path.join(p.dir, "refactor/setup.json"), "--with-secrets"], { env });
+  assert.equal(out.code, 2);
+  assert.match(out.err, /token <DEMO_API_TOKEN withheld>/);
+  assert.ok(!out.err.includes("s3cret-value-123"));
+});
+
 test("a captured case that leaves the cases file fails a full check and is named", () => {
   const p = project();
   run("golden.mjs", ["capture", p.cases]);

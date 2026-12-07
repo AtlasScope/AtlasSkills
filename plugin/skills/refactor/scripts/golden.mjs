@@ -78,6 +78,12 @@ function fillCopy(root, copy, head, rev, link) {
   git(root, ["clone", "--quiet", "--shared", "--no-checkout", root, copy]);
   git(copy, ["checkout", "--quiet", "--detach", head]);
   if (!rev) {
+    // Whatever the commit holds that the working tree no longer does, deleted or renamed, staged or not, leaves the copy too.
+    for (const f of git(copy, ["ls-files", "-z"]).split("\0").filter(Boolean)) {
+      let stat = null;
+      try { stat = fs.lstatSync(path.join(root, f)); } catch { /* gone from the working tree */ }
+      if (!stat || stat.isDirectory()) fs.rmSync(path.join(copy, f), { force: true, recursive: true });
+    }
     const live = git(root, ["ls-files", "-co", "--exclude-standard", "-z"]).split("\0").filter(Boolean);
     for (const f of live) {
       const from = path.join(root, f), to = path.join(copy, f);
@@ -88,7 +94,6 @@ function fillCopy(root, copy, head, rev, link) {
       if (stat.isSymbolicLink()) fs.symlinkSync(fs.readlinkSync(from), to);
       else if (stat.isFile()) fs.copyFileSync(from, to);
     }
-    for (const f of git(root, ["ls-files", "-d", "-z"]).split("\0").filter(Boolean)) fs.rmSync(path.join(copy, f), { force: true });
   }
   for (const rel of link || []) {
     const from = path.join(root, rel), to = path.join(copy, rel);
@@ -123,14 +128,20 @@ function runAll(root, spec, { rev, only, secrets }) {
     return text;
   };
   // Clean first, so a long output is hashed without the clone's path or a scrubbed value in it.
-  const stream = (buf) => { const text = clean(buf.toString("utf8")); return Buffer.byteLength(text) > KEEP ? { sha256: sha(text), bytes: Buffer.byteLength(text) } : text; };
+  const stream = (buf) => {
+    const raw = buf.toString("utf8");
+    // Bytes that are not text are kept as a digest of the bytes themselves: decoding them would lose the difference.
+    if (!Buffer.from(raw, "utf8").equals(buf)) return { sha256: sha(buf), bytes: buf.length, binary: true };
+    const text = clean(raw);
+    return Buffer.byteLength(text) > KEEP ? { sha256: sha(text), bytes: Buffer.byteLength(text) } : text;
+  };
   const env = { ...process.env, TZ: "UTC", NO_COLOR: "1" };
   if (!secrets) for (const k of withheld) delete env[k];
   const results = {};
   try {
     if (spec.setup) {
       const s = spawnSync(spec.setup, { cwd: copy, shell: true, env, encoding: "utf8", maxBuffer: 2 ** 30 });
-      if (s.status !== 0) throw new UsageError(`The setup command failed (exit ${s.status}): ${String(s.stderr || s.stdout || "").trim().split("\n").slice(-3).join(" | ")}`);
+      if (s.status !== 0) throw new UsageError(`The setup command failed (exit ${s.status}): ${clean(String(s.stderr || s.stdout || "")).trim().split("\n").slice(-3).join(" | ")}`);
     }
     for (const c of spec.cases) {
       if (only && c.name !== only) continue;
