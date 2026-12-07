@@ -33,7 +33,7 @@ The session that holds the map coordinates. It sequences, reviews what comes bac
 - **One fresh agent per unit**, where the harness has subagents, each in its own branch or worktree cut from current main. Its brief: the target; its unit from `record.mjs show`; the unit's interface and dependents from the map; the paths it may touch; `method.md`, `proof.md` and the specialists and language file the unit calls for; and what to hand back: the commits, the cases it captured, the evidence, per-file verdicts, and anything found outside its paths. Without subagents the structure is the same: one unit per session, the record carrying everything between them.
 - **The strongest model does the judging.** Choosing the target, reshaping a unit and deciding whether behavior changed are judgment at every step. Use the most capable model available for all three. A smaller model may run checks, collect numbers or apply a rename a tool has already listed. It never decides shape and never judges equivalence.
 - **Every unit is reviewed by an agent that did not write it**, which sees the target, the surface and the diff, not the author's reasoning, and looks for a difference a caller could see and for departures from the target. A sample is not enough: a flaw in one unit says nothing about the next.
-- **The coordinator writes the record.** Workers hand back their row; the coordinator enters it with `record.mjs set` (state, proof grade, how it was shown, what was found and kept, per-file reasons, the commit). Files many units share (root exports, configuration, lock files, the record) have one owner: the coordinator.
+- **The coordinator writes the record.** Workers hand back their row; the coordinator enters it with `record.mjs set` (state, proof grade, how it was shown, what was found and kept, per-file reasons, and the commit that landed on main, which after a squash or a rebase is not the worker's own). Files many units share (root exports, configuration, lock files, the record) have one owner: the coordinator.
 
 ## Landing
 
@@ -47,9 +47,9 @@ One unit is one change that builds and passes alone and can merge alone. The cod
 ## After each wave
 
 - Run every check and the whole-system lock against the starting commit, not against the previous wave.
-- `scripts/record.mjs status`: what is undecided, where the record and Git disagree, which files belong to no unit, which files in reshaped units did not change and have no reason. Clear each line or record why it stands.
+- `scripts/record.mjs status`: what is undecided, where the record and Git disagree, which files belong to no unit (new folders: give each to its unit with `set --adopt`), which files in reshaped units did not change and have no reason. Clear each line or record why it stands.
 - If review found a flaw that came from the brief or the target, stop, fix the brief, and recheck every unit already done under it. A flaw in the brief repeats in every unit it reached.
-- Rerun `scripts/replay.mjs` thinking on two or three real past changes: would they now land in fewer places? That, with cycles removed and interfaces narrowed, is the measure of progress. Lines changed is not.
+- Take two or three of the scattered past changes `scripts/replay.mjs` listed and replay each against the code as it now stands: would it land in fewer places? That, with cycles removed and interfaces narrowed, is the measure of progress. Lines changed is not.
 - Tell the user in plain words: units done, left and deferred; what the system checks showed; what was found and kept for their decision; time and usage so far against the budget; what remains.
 - Then start the next wave. A campaign continues until `record.mjs check` passes or the budget is spent, not until one pass feels complete.
 

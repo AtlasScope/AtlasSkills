@@ -102,6 +102,36 @@ test("paths limit the measurement, and a path outside the checkout is a usage er
   assert.equal(run("measure.mjs", ["--root", tempDir()]).code, 2, "not a Git checkout");
 });
 
+test("a manifest below the root is read where it sits, and built folders holding source are named", () => {
+  const r = makeRepo();
+  r.write("web/package.json", JSON.stringify({ scripts: { test: "vitest run", lint: "eslint ." } }));
+  r.write("web/yarn.lock", "# yarn\n");
+  r.write("web/src/app.ts", lines(50));
+  r.write("tools/build/gen.ts", lines(30));
+  r.write("tools/build/emit.ts", lines(30));
+  r.commit("start");
+  const m = JSON.parse(run("measure.mjs", ["--root", r.dir, "--json"]).out);
+  const test = m.toolchain.find((t) => t.command === "yarn run test");
+  assert.ok(test, "the nested manifest's scripts and the lock file beside it are found");
+  assert.equal(test.from, "web/package.json");
+  assert.deepEqual(m.setAsideFolders, [{ folder: "tools/build/", files: 2 }]);
+  assert.match(run("measure.mjs", ["--root", r.dir]).out, /set aside by folder name.*tools\/build\/ \(2\)/);
+  assert.match(run("record.mjs", ["init", path.join(r.dir, "docs/refactor")]).out, /Set aside by folder name: tools\/build\/ \(2\)/);
+});
+
+test("a checkout reached through a symlink measures the same, with paths given either way", () => {
+  const r = project();
+  const link = path.join(tempDir(), "repo-link");
+  fs.symlinkSync(r.dir, link, "dir");
+  const direct = JSON.parse(run("measure.mjs", ["src/orders", "--root", r.dir, "--json"]).out);
+  const viaRoot = run("measure.mjs", ["src/orders", "--root", link, "--json"]);
+  assert.equal(viaRoot.code, 0, viaRoot.err);
+  assert.equal(JSON.parse(viaRoot.out).size.code.lines, direct.size.code.lines);
+  const viaPath = run("measure.mjs", [path.join(link, "src/orders"), "--root", r.dir, "--json"]);
+  assert.equal(viaPath.code, 0, viaPath.err);
+  assert.equal(run("replay.mjs", [path.join(link, "src/billing"), "--root", link, "--json"]).code, 0);
+});
+
 test("the instruments run the same through a symlinked folder", () => {
   const r = project();
   const link = path.join(tempDir(), "linked");

@@ -120,3 +120,36 @@ test("credential-like environment variables are withheld from the commands unles
   assert.equal(run("golden.mjs", ["capture", cases, "--with-secrets"], { env }).code, 0);
   assert.equal(kept(), "token=<DEMO_API_TOKEN withheld> plain=visible\n", "the value reaches the command and is taken out of what is kept");
 });
+
+test("a name is judged a credential by what it holds: AUTHORIZATION is, Git's author fields are not", async () => {
+  const { looksSecret } = await import("../scripts/golden.mjs");
+  for (const name of ["AUTHORIZATION", "AUTHORIZATION_HEADER", "HTTP_AUTHORIZATION", "GITHUB_TOKEN", "DATABASE_URL", "NPM_AUTH_TOKEN", "API_KEY"]) assert.equal(looksSecret(name), true, name);
+  for (const name of ["GIT_AUTHOR_NAME", "GIT_COMMITTER_EMAIL", "SSH_AUTH_SOCK", "PATH", "HOME", "NODE_ENV"]) assert.equal(looksSecret(name), false, name);
+});
+
+test("a captured case that leaves the cases file fails a full check and is named", () => {
+  const p = project();
+  run("golden.mjs", ["capture", p.cases]);
+  const spec = JSON.parse(fs.readFileSync(p.cases, "utf8"));
+  spec.cases = spec.cases.filter((c) => c.name !== "empty");
+  fs.writeFileSync(p.cases, JSON.stringify(spec));
+  const out = run("golden.mjs", ["check", p.cases]);
+  assert.equal(out.code, 1);
+  assert.match(out.out, /NO LONGER RUN {2}empty/);
+  assert.equal(run("golden.mjs", ["check", p.cases, "--only", "two"]).code, 0, "checking one case by name is not a full check");
+});
+
+test("long output is cleaned before it is hashed, so the same code in a different copy compares equal", () => {
+  const p = project();
+  p.write("big.js", `const line = "made in " + __dirname + " at " + Date.now() + " ms\\n";\nprocess.stdout.write(line.repeat(200000));\n`);
+  p.write("refactor/big.json", JSON.stringify({ scrub: [["at \\d+ ms", "at <time>"]], cases: [{ name: "big", run: "node big.js" }] }));
+  p.commit("big case");
+  const cases = path.join(p.dir, "refactor/big.json");
+  assert.equal(run("golden.mjs", ["capture", cases]).code, 0);
+  const kept = JSON.parse(fs.readFileSync(path.join(p.dir, "refactor/big.golden.json"), "utf8")).results.big.stdout;
+  assert.equal(typeof kept.sha256, "string", "over the limit, so kept as a digest");
+  const again = run("golden.mjs", ["check", cases]);
+  assert.equal(again.code, 0, again.out);
+  p.write("refactor/link.json", JSON.stringify({ link: ["../elsewhere"], cases: [{ name: "x", run: "true" }] }));
+  assert.equal(run("golden.mjs", ["capture", path.join(p.dir, "refactor/link.json")]).code, 2);
+});

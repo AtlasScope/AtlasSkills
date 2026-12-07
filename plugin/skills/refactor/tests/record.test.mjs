@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { run, makeRepo, lines } from "./helpers.mjs";
+import { run, makeRepo, lines, tempDir } from "./helpers.mjs";
 
 function project() {
   const r = makeRepo();
@@ -86,10 +86,50 @@ test("status checks the record against Git and check exits 1 while anything is o
   assert.equal(problems.pay, undefined, "a new file inside the unit's folder belongs to it");
   assert.deepEqual(s.unchangedWithoutReason.find((x) => x.unit === "pay").files.sort(), ["pay/charge_test.go", "pay/refund.go"]);
   assert.equal(run("record.mjs", ["check", p.folder]).code, 1);
-  assert.match(run("record.mjs", ["status", p.folder]).out, /The record and Git disagree \(2\)/);
+  const text = run("record.mjs", ["status", p.folder]).out;
+  assert.match(text, /The record and Git disagree \(2\)/);
+  assert.match(text, /--adopt <file or folder>/, "it says how to give a new file to a unit");
 });
 
-test("a recorded commit that is not on the current branch is flagged, and a settled record passes", () => {
+test("a new folder or file is adopted by a unit, one reason covers the rest, and the record then passes", () => {
+  const p = project();
+  run("record.mjs", ["init", p.folder]);
+  p.commit("record");
+  p.write("pay/charge.go", lines(1100));
+  p.write("money/round.go", lines(80));
+  p.write("cmd.go", lines(10));
+  const landed = p.commit("reshape pay, with a shared money folder");
+  run("record.mjs", ["set", p.folder, "ship", "--state", "left", "--how", "one job, clear"]);
+  run("record.mjs", ["set", p.folder, "web", "--state", "left", "--how", "one job, clear"]);
+  assert.deepEqual(JSON.parse(run("record.mjs", ["status", p.folder, "--json"]).out).unaccounted.sort(), ["cmd.go", "money/round.go"]);
+  assert.equal(run("record.mjs", ["set", p.folder, "pay", "--adopt", path.join(p.dir, "nope")]).code, 2, "the path must exist");
+  assert.equal(run("record.mjs", ["set", p.folder, "ship", "--adopt", path.join(p.dir, "pay/charge.go")]).code, 2, "a file another unit owns is refused");
+  const set = run("record.mjs", ["set", p.folder, "pay", "--state", "reshaped", "--proof", "run", "--how", "tests", "--commit", landed,
+    "--adopt", path.join(p.dir, "money"), "--adopt", "cmd.go", "--left-rest", "read: already one job each"], { cwd: p.dir });
+  assert.equal(set.code, 0, set.err);
+  assert.match(set.out, /2 unchanged file\(s\) given the reason/);
+  p.write("money/cents.go", lines(5));
+  const after = run("record.mjs", ["check", p.folder]);
+  assert.equal(after.code, 0, after.out);
+  assert.match(run("record.mjs", ["show", p.folder, "pay"]).out, /pay\/refund.go {3}\(left: read: already one job each\)/);
+});
+
+test("a file added beside loose files in a split folder belongs to that folder's unit", () => {
+  const r = makeRepo();
+  r.write("main.go", lines(40));
+  r.write("a/x.go", lines(2000));
+  r.write("a/y.go", lines(1500));
+  r.write("b/z.go", lines(2500));
+  r.commit("start");
+  const folder = path.join(r.dir, "docs/refactor");
+  run("record.mjs", ["init", folder]);
+  r.write("util.go", lines(12));
+  const s = JSON.parse(run("record.mjs", ["status", folder, "--json"]).out);
+  assert.deepEqual(s.unaccounted, []);
+  assert.match(run("record.mjs", ["set", folder, "nope"]).err, /in quotes/);
+});
+
+test("work that has not landed fails the check, and a squashed landing passes with its commit worth a look", () => {
   const p = project();
   run("record.mjs", ["init", p.folder, path.join(p.dir, "pay")]);
   p.commit("record");
@@ -101,9 +141,15 @@ test("a recorded commit that is not on the current branch is flagged, and a sett
   p.git("checkout", "-q", "main");
   run("record.mjs", ["set", p.folder, "pay", "--state", "reshaped", "--proof", "checked", "--how", "compiler-verified renames", "--commit", side]);
   const before = JSON.parse(run("record.mjs", ["status", p.folder, "--json"]).out);
-  assert.match(before.problems[0].problems.join(" "), /is not on the current branch/);
-  p.git("merge", "-q", "--no-edit", "unit/pay");
-  const after = run("record.mjs", ["check", p.folder]);
-  assert.equal(after.code, 0, after.out);
-  assert.match(after.out, /Every unit has a verdict and the record agrees with Git/);
+  assert.match(before.problems[0].problems.join(" "), /none of its files changed/, "the work is not on this branch yet");
+  assert.match(before.notes[0].notes.join(" "), /not in this branch's history/);
+  assert.equal(run("record.mjs", ["check", p.folder]).code, 1);
+  p.git("merge", "-q", "--squash", "unit/pay");
+  p.commit("pay, squashed");
+  const squashed = run("record.mjs", ["check", p.folder]);
+  assert.equal(squashed.code, 0, squashed.out);
+  assert.match(squashed.out, /Worth a look, and does not fail the check \(1\)/);
+  assert.match(squashed.out, /Every unit has a verdict and the record agrees with Git/);
+  run("record.mjs", ["set", p.folder, "pay", "--commit", "HEAD"], { cwd: p.dir });
+  assert.doesNotMatch(run("record.mjs", ["check", p.folder]).out, /Worth a look/);
 });

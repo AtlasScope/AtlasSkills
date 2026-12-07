@@ -5,6 +5,7 @@
 //   node record.mjs init   <folder> [path...] [--base <commit>] [--unit-lines <n>]
 //   node record.mjs set    <folder> <unit> [--state todo|doing|reshaped|left|deferred|out] [--proof run|checked|read|none]
 //                          [--how <text>] [--branch <name>] [--commit <sha>] [--found <text>]... [--left "<file>: <reason>"]...
+//                          [--left-rest <reason>] [--adopt <file or folder>]...
 //   node record.mjs decide <folder> <text>
 //   node record.mjs show   <folder> <unit>
 //   node record.mjs status <folder> [--json]
@@ -14,10 +15,14 @@
 // default 3000) and writes record.json and RECORD.md into the folder. Paths limit the record to part of the repository.
 // `set` records a decision about one unit. A unit marked reshaped needs --proof and --how; one marked left, deferred
 // or out needs --how, which is the reason. --found notes something that looks wrong and was kept; --left gives the
-// reason one file in a reshaped unit was not touched. `decide` appends to the decisions log. `show` prints one
-// unit with its files, for the worker taking it. `status` compares the record with Git: what changed since the base,
-// what is marked done but did not change, what changed but is not marked, which files belong to no unit, and whether
-// each recorded commit is on the current branch. `check` is `status` that exits 1 while anything is open.
+// reason one file in a reshaped unit was not touched, and --left-rest gives one reason to every file of the unit that
+// has not changed and has none. --adopt gives the unit a file or folder created since the record began, which no
+// unit owns. A unit name holding braces, * or # needs quotes in a shell. `decide` appends to the decisions log.
+// `show` prints one unit with its files, for the worker taking it. `status` compares the record with Git: what
+// changed since the base, what is marked done but did not change, what changed but is not marked, and which files
+// belong to no unit. A recorded commit that is not in the current branch's history is listed as worth a look, not
+// as a failure, because a squash or a rebase lands the same work under a new commit. `check` is `status` that
+// exits 1 while anything is open.
 //
 // RECORD.md is written from record.json on every change; edit through this script, not by hand. Proof grades:
 // run (old and new were executed and compared), checked (a compiler, type checker or refactoring tool guarantees
@@ -26,14 +31,19 @@
 // whether a comparison was really run. If the folder is one Git ignores, the record exists only in this checkout.
 import fs from "node:fs";
 import path from "node:path";
-import { UsageError, parseArgs, repoRoot, revParse, git, inventory, unitsOf, unitFor, fmt, invokedDirectly } from "./lib/repo.mjs";
+import { UsageError, parseArgs, repoRoot, revParse, git, scopesFrom, inventory, unitsOf, unitFor, vendoredFolder, languageOf, fmt, invokedDirectly } from "./lib/repo.mjs";
 
-const SPEC = { base: "string", "unit-lines": "number", state: "string", proof: "string", how: "string", branch: "string", commit: "string", found: "list", left: "list", json: "boolean", help: "boolean" };
+const SPEC = { base: "string", "unit-lines": "number", state: "string", proof: "string", how: "string", branch: "string", commit: "string", found: "list", left: "list", "left-rest": "string", adopt: "list", json: "boolean", help: "boolean" };
 const USAGE = "Usage: record.mjs init|set|decide|show|status|check <folder> ...  (see the top of this file)";
 const STATES = ["todo", "doing", "reshaped", "left", "deferred", "out"];
 const PROOFS = ["run", "checked", "read", "none"];
 const today = () => new Date().toISOString().slice(0, 10);
 const rel = (root, p) => path.relative(root, path.resolve(p)).split(path.sep).join("/") || ".";
+/** Every path that differs from the starting commit: committed, uncommitted and new. */
+const changedSince = (root, base) => new Set([
+  ...git(root, ["diff", "--name-only", "--no-renames", "-z", base]).split("\0"),
+  ...git(root, ["ls-files", "-o", "--exclude-standard", "-z"]).split("\0"),
+].filter(Boolean));
 
 function load(folder) {
   const file = path.join(folder, "record.json");
@@ -67,8 +77,7 @@ function save(folder, rec) {
 function init(root, folder, o) {
   if (fs.existsSync(path.join(folder, "record.json"))) throw new UsageError(`${folder} already holds a record. Use set, or start a new folder.`);
   const base = revParse(root, o.base || "HEAD");
-  const scopes = o._.slice(2).map((p) => rel(root, fs.existsSync(p) ? fs.realpathSync(p) : p));
-  for (const s of scopes) if (s.startsWith("..")) throw new UsageError(`${s} is outside the checkout at ${root}.`);
+  const scopes = scopesFrom(root, process.cwd(), o._.slice(2));
   const files = inventory(root, { rev: base, scopes });
   const units = unitsOf(files, o["unit-lines"] || 3000).map((u) => ({ ...u, state: "todo", proof: null, how: "", branch: "", commit: "", found: [], left: {}, updated: today() }));
   if (!units.length) throw new UsageError("No code or test files found at that commit and those paths.");
@@ -77,6 +86,10 @@ function init(root, folder, o) {
   const skipped = files.filter((f) => f.kind === "generated" || f.kind === "vendored").length;
   console.log(`Recorded ${units.length} units, ${fmt(units.reduce((n, u) => n + u.lines, 0))} lines, at ${base.slice(0, 10)} in ${rel(root, folder)}.`);
   if (skipped) console.log(`${skipped} generated, vendored or built files are outside the record.`);
+  const aside = new Map();
+  for (const f of files) { const d = f.kind === "vendored" && languageOf(f.path) ? vendoredFolder(f.path) : null; if (d) aside.set(d, (aside.get(d) || 0) + 1); }
+  const folders = [...aside.entries()].sort((a, b) => b[1] - a[1]);
+  if (folders.length) console.log(`Set aside by folder name: ${folders.slice(0, 6).map(([d, n]) => `${d} (${n})`).join(", ")}${folders.length > 6 ? `, and ${folders.length - 6} more` : ""}. If one holds this project's own source it is not in the record: name it to the user.`);
   const oversized = units.filter((u) => u.oversized);
   if (oversized.length) console.log(`${oversized.length} unit(s) hold a single file larger than the limit: take each in more than one pass (${oversized.slice(0, 3).map((u) => u.id).join(", ")}).`);
   if (git(root, ["check-ignore", "-q", folder], { allowFail: true }) !== null) console.log(`Note: Git ignores ${rel(root, folder)}. The record exists only in this checkout; say so, or keep it in a tracked folder.`);
@@ -85,7 +98,7 @@ function init(root, folder, o) {
 
 function find(rec, id) {
   const u = rec.units.find((x) => x.id === id);
-  if (!u) throw new UsageError(`There is no unit ${id}. Units: ${rec.units.slice(0, 8).map((x) => x.id).join(", ")}${rec.units.length > 8 ? ", …" : ""}`);
+  if (!u) throw new UsageError(`There is no unit ${id || "named"}. Units: ${rec.units.slice(0, 8).map((x) => x.id).join(", ")}${rec.units.length > 8 ? ", …" : ""}. Put a name that holds braces, * or # in quotes, or the shell rewrites it.`);
   return u;
 }
 
@@ -107,11 +120,28 @@ function set(root, folder, o) {
     if (!u.files.includes(file)) throw new UsageError(`${file} is not a file of unit ${u.id}.`);
     u.left[file] = entry.slice(at + 1).trim();
   }
+  let rest = 0;
+  if (o["left-rest"]) {
+    const changed = changedSince(root, rec.base);
+    for (const f of u.files) if (!changed.has(f) && !u.left[f]) { u.left[f] = o["left-rest"]; rest++; }
+  }
+  for (const given of o.adopt || []) {
+    // A path as typed from the current folder, or failing that from the checkout root.
+    const base = fs.existsSync(path.resolve(given)) || !fs.existsSync(path.join(root, given)) ? process.cwd() : root;
+    const [target] = scopesFrom(root, base, [given]);
+    const full = path.join(root, target);
+    if (!fs.existsSync(full)) throw new UsageError(`--adopt takes a file or folder that exists; ${given} does not.`);
+    const isDir = fs.statSync(full).isDirectory();
+    const owner = rec.units.find((x) => x !== u && (isDir ? (x.dirs || []).includes(target) : x.files.includes(target)));
+    if (owner) throw new UsageError(`${target} already belongs to unit ${owner.id}.`);
+    if (isDir) { u.dirs ??= []; if (!u.dirs.includes(target)) u.dirs.push(target); }
+    else if (!u.files.includes(target)) u.files.push(target);
+  }
   if (u.state === "reshaped" && (!u.proof || !u.how)) throw new UsageError(`A reshaped unit needs --proof (${PROOFS.join(", ")}) and --how: what was run or checked.`);
   if (["left", "deferred", "out"].includes(u.state) && !u.how) throw new UsageError(`A unit marked ${u.state} needs --how: the reason.`);
   u.updated = today();
   save(folder, rec);
-  console.log(`${u.id}: ${u.state}${u.proof ? `, proof ${u.proof}` : ""}.`);
+  console.log(`${u.id}: ${u.state}${u.proof ? `, proof ${u.proof}` : ""}.${rest ? ` ${rest} unchanged file(s) given the reason.` : ""}${(o.adopt || []).length ? ` Adopted ${o.adopt.join(", ")}.` : ""}`);
   return 0;
 }
 
@@ -136,10 +166,7 @@ function show(folder, o) {
 }
 
 export function status(root, rec) {
-  const changed = new Set([
-    ...git(root, ["diff", "--name-only", "--no-renames", "-z", rec.base]).split("\0"),
-    ...git(root, ["ls-files", "-o", "--exclude-standard", "-z"]).split("\0"),
-  ].filter(Boolean));
+  const changed = changedSince(root, rec.base);
   const now = inventory(root, { scopes: rec.scopes }).filter((f) => f.kind === "code" || f.kind === "test");
   const known = new Set(rec.units.flatMap((u) => u.files));
   const added = new Map();
@@ -156,9 +183,12 @@ export function status(root, rec) {
     if (u.state === "reshaped" && !touched.length) problems.push("marked reshaped, but none of its files changed since the starting commit");
     if (["todo", "left", "deferred", "out"].includes(u.state) && touched.length) problems.push(`marked ${u.state}, but ${touched.length} of its files changed (${touched.slice(0, 3).join(", ")}${touched.length > 3 ? ", …" : ""})`);
     if (u.state === "doing") problems.push("still marked doing");
-    if (u.commit && git(root, ["merge-base", "--is-ancestor", u.commit, "HEAD"], { allowFail: true }) === null) problems.push(`its commit ${u.commit.slice(0, 10)} is not on the current branch`);
+    // A squash or a rebase lands the same work under a new commit, so this is something to look at, not a failure:
+    // work that never landed shows up above as a reshaped unit whose files did not change.
+    const notes = [];
+    if (u.commit && git(root, ["merge-base", "--is-ancestor", u.commit, "HEAD"], { allowFail: true }) === null) notes.push(`its recorded commit ${u.commit.slice(0, 10)} is not in this branch's history; if the work landed squashed or rebased, record the commit that landed (set --commit)`);
     const silent = u.state === "reshaped" ? u.files.filter((f) => !changed.has(f) && !u.left[f]) : [];
-    return { id: u.id, state: u.state, proof: u.proof, lines: u.lines, touched: touched.length, problems, unchangedWithoutReason: silent };
+    return { id: u.id, state: u.state, proof: u.proof, lines: u.lines, touched: touched.length, problems, notes, unchangedWithoutReason: silent };
   });
   const by = (s) => units.filter((u) => u.state === s);
   const total = units.reduce((n, u) => n + u.lines, 0);
@@ -170,6 +200,7 @@ export function status(root, rec) {
     proof: Object.fromEntries(PROOFS.map((p) => [p, by("reshaped").filter((u) => u.proof === p).length])),
     open: units.filter((u) => u.state === "todo" || u.state === "doing").map((u) => u.id),
     problems: units.filter((u) => u.problems.length).map((u) => ({ unit: u.id, problems: u.problems })),
+    notes: units.filter((u) => u.notes.length).map((u) => ({ unit: u.id, notes: u.notes })),
     unchangedWithoutReason: units.filter((u) => u.unchangedWithoutReason.length).map((u) => ({ unit: u.id, files: u.unchangedWithoutReason })),
     unaccounted,
   };
@@ -181,9 +212,10 @@ function renderStatus(s) {
   if (s.states.reshaped) out.push(`  reshaped units by proof: ${PROOFS.filter((p) => s.proof[p]).map((p) => `${p} ${s.proof[p]}`).join(" · ") || "none entered"}`);
   if (s.open.length) { out.push("", `Not yet decided (${s.open.length})`); for (const id of s.open.slice(0, 20)) out.push(`  ${id}`); if (s.open.length > 20) out.push(`  and ${s.open.length - 20} more (--json lists all)`); }
   if (s.problems.length) { out.push("", `The record and Git disagree (${s.problems.length})`); for (const p of s.problems) for (const line of p.problems) out.push(`  ${p.unit}: ${line}`); }
-  if (s.unaccounted.length) { out.push("", `Code files that belong to no unit (${s.unaccounted.length})`); for (const f of s.unaccounted.slice(0, 20)) out.push(`  ${f}`); }
+  if (s.unaccounted.length) { out.push("", `Code files that belong to no unit (${s.unaccounted.length})`); for (const f of s.unaccounted.slice(0, 20)) out.push(`  ${f}`); if (s.unaccounted.length > 20) out.push(`  and ${s.unaccounted.length - 20} more (--json lists all)`); out.push("  Give each to the unit it belongs with: record.mjs set <folder> <unit> --adopt <file or folder>"); }
   const silent = s.unchangedWithoutReason.reduce((n, u) => n + u.files.length, 0);
   if (silent) { out.push("", `Files in reshaped units that did not change and have no reason recorded (${silent})`); for (const u of s.unchangedWithoutReason.slice(0, 12)) out.push(`  ${u.unit}: ${u.files.slice(0, 4).join(", ")}${u.files.length > 4 ? `, and ${u.files.length - 4} more` : ""}`); }
+  if (s.notes.length) { out.push("", `Worth a look, and does not fail the check (${s.notes.length})`); for (const n of s.notes) for (const line of n.notes) out.push(`  ${n.unit}: ${line}`); }
   if (!s.open.length && !s.problems.length && !s.unaccounted.length && !silent) out.push("", "Every unit has a verdict and the record agrees with Git.");
   return out.join("\n");
 }

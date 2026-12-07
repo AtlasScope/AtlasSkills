@@ -14,7 +14,7 @@
 // together, not why: read the commit before treating a pair as coupled. Replaying is done by the reader; this
 // script only chooses the changes and measures how they landed in the structure as it was.
 import path from "node:path";
-import { UsageError, parseArgs, repoRoot, history, kindOf, languageOf, invokedDirectly } from "./lib/repo.mjs";
+import { UsageError, parseArgs, repoRoot, scopesFrom, history, kindOf, languageOf, invokedDirectly } from "./lib/repo.mjs";
 
 const SPEC = { root: "string", since: "string", top: "number", "max-files": "number", json: "boolean", help: "boolean" };
 const USAGE = 'Usage: replay.mjs <path>... [--root <checkout>] [--since "24 months ago"] [--top <n>] [--max-files <n>] [--json]';
@@ -72,8 +72,7 @@ function main(argv) {
   if (o.help) { console.log(USAGE); return 0; }
   if (!o._.length) throw new UsageError("Name at least one folder or file.");
   const root = repoRoot(path.resolve(o.root || "."));
-  const scopes = o._.map((p) => path.relative(root, path.resolve(o.root || ".", p)).split(path.sep).join("/") || ".");
-  for (const s of scopes) if (s.startsWith("..")) throw new UsageError(`${s} is outside the checkout at ${root}.`);
+  const scopes = scopesFrom(root, path.resolve(o.root || "."), o._);
   const r = replay(root, { scopes, since: o.since || "24 months ago", top: o.top || 12, maxFiles: o["max-files"] || 40 });
   console.log(o.json ? JSON.stringify(r, null, 1) : render(r));
   return 0;

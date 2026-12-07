@@ -20,7 +20,8 @@
 // `capture` runs every case in a throwaway clone at --rev (default HEAD) and writes <cases>.golden.json next to the
 // cases file: exit code, stdout, stderr and a hash of each listed file. `check` runs them on the working tree as it
 // is now (tracked files plus untracked ones Git does not ignore), or on --rev, and exits 1 if anything differs,
-// naming the case, the stream and the first differing line. Exit 2 is a usage error; 3 means nothing was captured yet.
+// naming the case, the stream and the first differing line. A captured case that has since left the cases file also
+// fails the check. Exit 2 is a usage error; 3 means nothing was captured yet.
 //
 // Each run happens in a clone under the system temp folder, so the commands cannot alter the checkout. The clone's
 // path is replaced by <copy> in output, and TZ is UTC and NO_COLOR is set so runs compare. Environment variables
@@ -42,7 +43,8 @@ const SPEC = { rev: "string", only: "string", json: "boolean", help: "boolean", 
 const USAGE = "Usage: golden.mjs capture|check <cases.json> [--rev <commit>] [--only <name>] [--with-secrets] [--json]";
 // The same rule Engineer's instruments use, kept here so this skill stands alone.
 const SECRET_NAME = /(TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|PRIVATE|API_?KEY|_KEY$|^KEY$|AUTH|DATABASE_URL|_DSN$|CONNECTION_STRING|WEBHOOK|EDGE_CONFIG|COOKIE)/i;
-export const looksSecret = (name) => SECRET_NAME.test(name) && name !== "SSH_AUTH_SOCK" && !/AUTHOR/i.test(name);
+// Git's author and committer names are not credentials; AUTHORIZATION and its like are.
+export const looksSecret = (name) => SECRET_NAME.test(name) && name !== "SSH_AUTH_SOCK" && !/^GIT_(AUTHOR|COMMITTER)_/.test(name);
 const KEEP = 4 * 1024 * 1024;
 const sha = (buf) => createHash("sha256").update(buf).digest("hex");
 
@@ -57,15 +59,22 @@ function readCases(file) {
     names.add(c.name);
     for (const rel of [c.cwd || "", ...(c.files || [])]) if (path.isAbsolute(rel) || rel.split(/[\\/]/).includes("..")) throw new UsageError(`Case ${c.name}: "${rel}" must be a path inside the repository.`);
   }
+  for (const rel of spec.link || []) if (typeof rel !== "string" || path.isAbsolute(rel) || rel.split(/[\\/]/).includes("..")) throw new UsageError(`"link" entry ${JSON.stringify(rel)} must be a path inside the repository.`);
   for (const pair of spec.scrub || []) { try { new RegExp(pair[0]); } catch { throw new UsageError(`Scrub pattern ${JSON.stringify(pair[0])} is not a valid regular expression.`); } }
   return spec;
 }
 
 // A throwaway clone holding either a commit or the working tree as it is now. The source checkout is only read.
 function makeCopy(root, rev, link) {
+  const head = revParse(root, rev || "HEAD");
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "refactor-golden-"));
   const copy = path.join(dir, "copy");
-  const head = revParse(root, rev || "HEAD");
+  try { fillCopy(root, copy, head, rev, link); }
+  catch (error) { fs.rmSync(dir, { recursive: true, force: true }); throw error; }
+  return { dir, copy, head };
+}
+
+function fillCopy(root, copy, head, rev, link) {
   git(root, ["clone", "--quiet", "--shared", "--no-checkout", root, copy]);
   git(copy, ["checkout", "--quiet", "--detach", head]);
   if (!rev) {
@@ -87,7 +96,6 @@ function makeCopy(root, rev, link) {
     fs.mkdirSync(path.dirname(to), { recursive: true });
     fs.symlinkSync(from, to, "junction");
   }
-  return { dir, copy, head };
 }
 
 function hashTree(copy, rel) {
@@ -114,7 +122,8 @@ function runAll(root, spec, { rev, only, secrets }) {
     for (const [re, to] of scrubs) text = text.replace(re, to);
     return text;
   };
-  const stream = (buf) => (buf.length > KEEP ? { sha256: sha(buf), bytes: buf.length } : clean(buf.toString("utf8")));
+  // Clean first, so a long output is hashed without the clone's path or a scrubbed value in it.
+  const stream = (buf) => { const text = clean(buf.toString("utf8")); return Buffer.byteLength(text) > KEEP ? { sha256: sha(text), bytes: Buffer.byteLength(text) } : text; };
   const env = { ...process.env, TZ: "UTC", NO_COLOR: "1" };
   if (!secrets) for (const k of withheld) delete env[k];
   const results = {};
@@ -193,17 +202,20 @@ function main(argv) {
   const { head, results, withheld } = runAll(root, spec, { rev: o.rev || null, only: o.only, secrets: o["with-secrets"] });
   const rows = compare(golden.results, results);
   const missing = spec.cases.filter((c) => (!o.only || c.name === o.only) && !(c.name in golden.results)).map((c) => c.name);
+  // A captured case that has left the cases file is protection that quietly went away.
+  const dropped = o.only ? [] : Object.keys(golden.results).filter((name) => !spec.cases.some((c) => c.name === name));
   const different = rows.filter((r) => !r.same);
-  const report = { tool: "golden", against: golden.commit, checked: o.rev ? head : "working tree", cases: rows.length, different: different.length, notCaptured: missing, withheld, rows };
+  const report = { tool: "golden", against: golden.commit, checked: o.rev ? head : "working tree", cases: rows.length, different: different.length, notCaptured: missing, noLongerRun: dropped, withheld, rows };
   if (o.json) console.log(JSON.stringify(report, null, 1));
   else {
     console.log(`golden: ${rows.length} case(s) on ${o.rev ? head.slice(0, 10) : "the working tree"} against ${String(golden.commit).slice(0, 10)}`);
     for (const r of different) { console.log(`  DIFFERENT  ${r.name}`); for (const d of r.diffs) console.log(`      ${d}`); }
     for (const name of missing) console.log(`  NOT CAPTURED  ${name} (added after the capture; capture it at the starting commit with --only)`);
+    for (const name of dropped) console.log(`  NO LONGER RUN  ${name} (captured, but gone from the cases file; put it back, or capture again and say why it went)`);
     console.log(different.length ? `${different.length} of ${rows.length} differ.` : `All ${rows.length} identical.`);
     if (withheld) console.log(`${withheld} environment variable(s) with credential-like names were withheld from the commands (--with-secrets passes them).`);
   }
-  return different.length || missing.length ? 1 : 0;
+  return different.length || missing.length || dropped.length ? 1 : 0;
 }
 
 if (invokedDirectly(import.meta.url)) {

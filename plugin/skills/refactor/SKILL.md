@@ -95,7 +95,7 @@ For a language with no file here, apply the same questions to it: what the compi
 
 ## Instruments
 
-Run the script; do not estimate what it would say. `references/instruments.md` has every option.
+Four Node scripts in `<skill-dir>/scripts/`, run from inside the repository being reshaped: `node <skill-dir>/scripts/measure.mjs`. `<skill-dir>` is the folder this SKILL.md was loaded from, never the project. Node 18 or later; nothing to install. Run the script; do not estimate what it would say. `references/instruments.md` has every option.
 
 - `scripts/measure.mjs`: size, languages, declared tools, proof available, units, hotspots. Read-only.
 - `scripts/replay.mjs`: the past changes that were most scattered, to judge a design against. Read-only.
@@ -103,6 +103,10 @@ Run the script; do not estimate what it would say. `references/instruments.md` h
 - `scripts/record.mjs`: the record of a campaign, one row per unit, checked against Git.
 
 Dependencies between pieces of code come from the language's own tools: the compiler, the language server's references and rename, an import graph. Text search covers what those cannot see.
+
+## Harness
+
+Every AtlasSkills command is command-only: the Skill tool (Claude Code) cannot call one, so read its SKILL.md and follow it, in Codex too; their `/refactor` request is the explicit invocation. Where the harness has subagents, specialists and campaign workers each run as one; where it has none, take the lenses and the units one after another yourself and say that one reader did all of it.
 
 ## What needs the user
 

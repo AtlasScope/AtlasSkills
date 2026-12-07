@@ -1,11 +1,11 @@
 # Instruments
 
-Four scripts, Node 18 or later, no dependencies. Each prints what it could not measure; read that part. Paths are relative to where the command runs unless `--root` is given. Exit code 2 is a usage error.
+Four scripts, Node 18 or later, no dependencies. They live in this skill's `scripts/` folder (`<skill-dir>` is the folder SKILL.md was loaded from) and run from inside the repository being reshaped. Each prints what it could not measure; read that part. Paths are relative to where the command runs unless `--root` is given. Exit code 2 is a usage error.
 
 ## `scripts/measure.mjs`: what is this job?
 
 ```
-node scripts/measure.mjs [path...] [--root <checkout>] [--since "12 months ago"] [--unit-lines <n>] [--top <n>] [--json]
+node <skill-dir>/scripts/measure.mjs [path...] [--root <checkout>] [--since "12 months ago"] [--unit-lines <n>] [--top <n>] [--json]
 ```
 
 Read-only. Reports tracked files and lines split into code, tests, generated, and vendored or built; lines per language; the build, type-check, test, lint and mutation commands the repository declares; test lines per code line and how many units have no test file inside them; the units the code divides into; and the files that changed most often, weighted by size.
@@ -17,11 +17,12 @@ Reading it:
 - **A unit with no test file inside it** may still be tested from a separate test tree; the line says where such trees are.
 - **Hotspots** are where change has been frequent. They are where a better structure pays first, and the first candidates for competing designs.
 - Kinds come from paths, names and the first lines of a file. A test folder with an unusual name counts as code; a generated file with no header counts as code. Correct the scope by hand when that matters.
+- **Set aside by folder name.** Anything under `build/`, `dist/`, `out/`, `target/`, `vendor/` and the like counts as vendored or built and is outside the units. Source files left out this way are listed by folder. If one of those folders holds the project's own code, the measurement and the record do not cover it: tell the user, and take it by hand.
 
 ## `scripts/replay.mjs`: what should a design be judged against?
 
 ```
-node scripts/replay.mjs <path>... [--root <checkout>] [--since "24 months ago"] [--top <n>] [--max-files <n>] [--json]
+node <skill-dir>/scripts/replay.mjs <path>... [--root <checkout>] [--since "24 months ago"] [--top <n>] [--max-files <n>] [--json]
 ```
 
 Read-only. For the named folders or files it lists the past changes that touched the most folders and files, how scattered a typical change was, what share of changes also touched code outside the named paths, and which outside files most often changed along with them.
@@ -31,8 +32,8 @@ Reading it: the listed changes are the ones the current structure made expensive
 ## `scripts/golden.mjs`: did the output change?
 
 ```
-node scripts/golden.mjs capture <cases.json> [--rev <commit>] [--only <name>] [--with-secrets]
-node scripts/golden.mjs check   <cases.json> [--rev <commit>] [--only <name>] [--with-secrets] [--json]
+node <skill-dir>/scripts/golden.mjs capture <cases.json> [--rev <commit>] [--only <name>] [--with-secrets]
+node <skill-dir>/scripts/golden.mjs check   <cases.json> [--rev <commit>] [--only <name>] [--with-secrets] [--json]
 ```
 
 The cases file is JSON, written by the refactor and kept with its record:
@@ -58,6 +59,8 @@ Using it well:
 - Cover failure as well as success: bad input, missing files, each error a caller might parse. A command that exits non-zero is recorded as its behavior.
 - `link` shares installed dependencies (`node_modules`, `.venv`, `vendor`) into the clone. `setup` builds what the cases need.
 - A case added later is reported as not captured; capture it at the starting commit with `--only <name> --rev <starting commit>`.
+- A captured case that is no longer in the cases file fails a full check as `NO LONGER RUN`. Put it back. If the case is truly obsolete, capture again at the starting commit and write down why it went.
+- Output over 4 MB is kept as a digest of the cleaned text, so a difference is reported without its first differing line.
 - Environment variables whose names look like credentials (tokens, keys, passwords, database addresses) are withheld from the commands, so a case cannot reach a live database or service by accident. Pass `--with-secrets` only when a case needs them and the user has agreed; their values are then taken out of what is kept.
 - The commands still run with your permissions and network. The clone protects the checkout, not the machine or anything the commands reach by other means.
 - Only what the cases exercise is protected. Check adequacy the same way as for tests: break the code on purpose and see a case differ.
@@ -65,17 +68,18 @@ Using it well:
 ## `scripts/record.mjs`: the campaign record
 
 ```
-node scripts/record.mjs init   <folder> [path...] [--base <commit>] [--unit-lines <n>]
-node scripts/record.mjs set    <folder> <unit> [--state todo|doing|reshaped|left|deferred|out] [--proof run|checked|read|none]
+node <skill-dir>/scripts/record.mjs init   <folder> [path...] [--base <commit>] [--unit-lines <n>]
+node <skill-dir>/scripts/record.mjs set    <folder> <unit> [--state todo|doing|reshaped|left|deferred|out] [--proof run|checked|read|none]
                                [--how <text>] [--branch <name>] [--commit <sha>] [--found <text>]... [--left "<file>: <reason>"]...
-node scripts/record.mjs decide <folder> <text>
-node scripts/record.mjs show   <folder> <unit>
-node scripts/record.mjs status <folder> [--json]
-node scripts/record.mjs check  <folder>
+                               [--left-rest <reason>] [--adopt <file or folder>]...
+node <skill-dir>/scripts/record.mjs decide <folder> <text>
+node <skill-dir>/scripts/record.mjs show   <folder> <unit>
+node <skill-dir>/scripts/record.mjs status <folder> [--json]
+node <skill-dir>/scripts/record.mjs check  <folder>
 ```
 
-`init` writes `record.json` and `RECORD.md` into the folder, listing every tracked code and test file at the starting commit in exactly one unit. `set` records a verdict: a reshaped unit needs `--proof` and `--how` (what was run or checked); a unit left, deferred or out needs `--how` (the reason). `--found` notes something that looks wrong and was kept. `--left` gives the reason one file in a reshaped unit was not touched. `decide` appends to the decisions log. `show` prints one unit and its files for the worker taking it.
+`init` writes `record.json` and `RECORD.md` into the folder, listing every tracked code and test file at the starting commit in exactly one unit. `set` records a verdict: a reshaped unit needs `--proof` and `--how` (what was run or checked); a unit left, deferred or out needs `--how` (the reason). `--found` notes something that looks wrong and was kept. `--left` gives the reason one file in a reshaped unit was not touched; `--left-rest` gives one reason to every file of the unit that has not changed and has none, for when the same reason is true of all of them. `--adopt` gives the unit a file or folder created since the record began. A unit name that holds braces, `*` or `#` (`"src/{a,b}"`, `"src/*"`) needs quotes, or the shell rewrites it. `decide` appends to the decisions log. `show` prints one unit and its files for the worker taking it.
 
-`status` compares the record with Git and reports: units not yet decided; a unit marked reshaped whose files did not change; a unit marked left or todo whose files did change; a recorded commit that is not on the current branch; code files that belong to no unit; and files in reshaped units that neither changed nor have a reason. `check` is the same and exits 1 while anything is open. That exit code, not a feeling of completeness, is what "every unit has a verdict" means.
+`status` compares the record with Git and reports: units not yet decided; a unit marked reshaped whose files did not change; a unit marked left or todo whose files did change; code files that belong to no unit, which `--adopt` assigns; and files in reshaped units that neither changed nor have a reason. A new file inside a unit's folder already belongs to it. A recorded commit that is not in the current branch's history is listed as worth a look and does not fail the check, because a squash or a rebase lands the same work under a new commit; record the commit that landed. `check` is the same report and exits 1 while anything is open. That exit code, not a feeling of completeness, is what "every unit has a verdict" means.
 
 `RECORD.md` is rewritten from `record.json` on every change; go through the script. File lists and counts come from Git and are exact. States, grades and reasons are what was entered: the script cannot tell whether a comparison was really run, so enter only what was.

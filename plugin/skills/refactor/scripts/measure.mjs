@@ -18,7 +18,7 @@
 // included. Languages are recognised by file extension. A command listed under toolchain may need installing first.
 import fs from "node:fs";
 import path from "node:path";
-import { UsageError, parseArgs, repoRoot, inventory, unitsOf, history, fmt, invokedDirectly, isVendored, isTestPath, git } from "./lib/repo.mjs";
+import { UsageError, parseArgs, repoRoot, scopesFrom, inventory, unitsOf, history, fmt, invokedDirectly, isVendored, isTestPath, vendoredFolder, languageOf, git } from "./lib/repo.mjs";
 
 const SPEC = { root: "string", since: "string", "unit-lines": "number", top: "number", json: "boolean", help: "boolean" };
 const USAGE = 'Usage: measure.mjs [path...] [--root <checkout>] [--since "12 months ago"] [--unit-lines <n>] [--top <n>] [--json]';
@@ -41,17 +41,20 @@ export function toolchain(root, tracked) {
   const add = (purpose, command, from) => found.push({ purpose, command, from });
 
   if (has("package.json")) {
-    const lock = (name) => tracked.includes(name);
+    // The manifest may sit below the root (web/package.json); its lock file is beside it or at the root.
+    const manifest = names.get("package.json");
+    const beside = path.posix.dirname(manifest);
+    const lock = (name) => tracked.includes(name) || tracked.includes(path.posix.join(beside, name));
     const manager = lock("pnpm-lock.yaml") ? "pnpm" : lock("yarn.lock") ? "yarn" : lock("bun.lockb") || lock("bun.lock") ? "bun" : "npm";
     let pkg = {};
-    try { pkg = JSON.parse(readText(root, "package.json") || "{}"); } catch { /* unreadable manifest: fall through with none */ }
+    try { pkg = JSON.parse(readText(root, manifest) || "{}"); } catch { /* unreadable manifest: fall through with none */ }
     const scripts = pkg.scripts || {};
     for (const [name, purpose] of [["build", "build"], ["typecheck", "type-check"], ["type-check", "type-check"], ["tsc", "type-check"], ["lint", "lint"], ["test", "test"], ["test:unit", "test"], ["test:e2e", "test (end to end)"]]) {
-      if (scripts[name]) add(purpose, `${manager} run ${name}`, "package.json");
+      if (scripts[name]) add(purpose, `${manager} run ${name}`, manifest);
     }
     const deps = { ...pkg.dependencies, ...pkg.devDependencies };
-    if (deps["@stryker-mutator/core"]) add("mutation", "npx stryker run", "package.json");
-    if (deps["fast-check"]) add("property tests", "fast-check is installed", "package.json");
+    if (deps["@stryker-mutator/core"]) add("mutation", "npx stryker run", manifest);
+    if (deps["fast-check"]) add("property tests", "fast-check is installed", manifest);
   }
   if (!found.some((t) => t.purpose === "test") && tracked.some((f) => /\.test\.(mjs|cjs|js)$/.test(f) && !isVendored(f))) add("test", "node --test", "*.test.js, .mjs or .cjs files");
   if (has("tsconfig.json")) add("type-check", "npx tsc --noEmit", names.get("tsconfig.json"));
@@ -140,9 +143,13 @@ export function measure(root, { scopes = [], since = "12 months ago", unitLines 
   // The build, test and CI files usually sit above a scoped folder, so tools are read from the whole repository.
   const { tools, ci } = toolchain(root, scopes.length ? git(root, ["ls-files", "-z"]).split("\0").filter(Boolean) : files.map((f) => f.path));
   const have = (purpose) => tools.some((t) => t.purpose.startsWith(purpose));
+  // Source files left out because a folder's name says vendored or built: named, so a wrong call can be seen.
+  const setAside = new Map();
+  for (const f of files) { const d = f.kind === "vendored" && languageOf(f.path) ? vendoredFolder(f.path) : null; if (d) setAside.set(d, (setAside.get(d) || 0) + 1); }
+  const setAsideFolders = [...setAside.entries()].sort((a, b) => b[1] - a[1]).map(([folder, count]) => ({ folder, files: count }));
   return {
     tool: "measure", root, scopes, since, unitLines,
-    size, languages, toolchain: tools, ci,
+    size, languages, setAsideFolders, toolchain: tools, ci,
     proof: {
       testToCodeLines: size.code.lines ? +(size.test.lines / size.code.lines).toFixed(2) : null,
       unitsWithCode: codeUnits.length, unitsWithoutTestsInside: untested.length, separateTestTrees: testTrees,
@@ -160,6 +167,7 @@ function render(m, top) {
   out.push("", "Size", `  code       ${fmt(s.code.lines)} lines in ${fmt(s.code.files)} files`, `  tests      ${fmt(s.test.lines)} lines in ${fmt(s.test.files)} files`);
   if (s.generated.files) out.push(`  generated  ${fmt(s.generated.lines)} lines in ${fmt(s.generated.files)} files (out of scope unless their generator is the target)`);
   if (s.vendored.files) out.push(`  vendored or built  ${fmt(s.vendored.files)} files (out of scope)`);
+  if (m.setAsideFolders.length) out.push(`    set aside by folder name; if one of these holds this project's own source, name it to the user: ${m.setAsideFolders.slice(0, 6).map((d) => `${d.folder} (${d.files})`).join(", ")}${m.setAsideFolders.length > 6 ? `, and ${m.setAsideFolders.length - 6} more` : ""}`);
   out.push("", "Languages");
   for (const l of m.languages.slice(0, 8)) out.push(`  ${l.language.padEnd(14)} ${fmt(l.lines)} lines (${Math.round((100 * l.lines) / (s.code.lines || 1))}%)`);
   if (!m.languages.length) out.push("  no file in a recognised programming language");
@@ -187,8 +195,7 @@ function main(argv) {
   const o = parseArgs(argv, SPEC);
   if (o.help) { console.log(USAGE); return 0; }
   const root = repoRoot(path.resolve(o.root || "."));
-  const scopes = o._.map((p) => path.relative(root, path.resolve(o.root || ".", p)).split(path.sep).join("/") || ".");
-  for (const s of scopes) if (s.startsWith("..")) throw new UsageError(`${s} is outside the checkout at ${root}.`);
+  const scopes = scopesFrom(root, path.resolve(o.root || "."), o._);
   const top = o.top || 15;
   const m = measure(root, { scopes, since: o.since || "12 months ago", unitLines: o["unit-lines"] || 3000, top });
   console.log(o.json ? JSON.stringify(m, null, 1) : render(m, top));

@@ -23,7 +23,20 @@ export function git(root, args, { input, allowFail = false, raw = false } = {}) 
 export function repoRoot(start) {
   const out = git(start, ["rev-parse", "--show-toplevel"], { allowFail: true });
   if (!out) throw new UsageError(`${start} is not inside a Git checkout.`);
-  return out.trim();
+  // Git may spell the root through a symlink (/tmp on macOS); every path is compared in its real spelling.
+  try { return fs.realpathSync(out.trim()); } catch { return out.trim(); }
+}
+
+/** Paths given on the command line, relative to the checkout root, with symlinks resolved. A path outside the checkout is a usage error. */
+export function scopesFrom(root, base, args) {
+  return args.map((p) => {
+    const full = path.resolve(base, p);
+    const spell = (abs) => path.relative(root, abs).split(path.sep).join("/") || ".";
+    let rel = spell(full);
+    if (rel.startsWith("..")) { try { rel = spell(fs.realpathSync(full)); } catch { /* not on disk: keep the spelling given */ } }
+    if (rel.startsWith("..") || path.isAbsolute(rel)) throw new UsageError(`${p} is outside the checkout at ${root}.`);
+    return rel;
+  });
 }
 
 export const revParse = (root, rev) => {
@@ -73,9 +86,12 @@ const LANGUAGES = {
 const BY_EXT = new Map(Object.entries(LANGUAGES).flatMap(([lang, exts]) => exts.split(" ").map((e) => [e, lang])));
 
 export const isVendored = (file) => VENDORED.test(file);
+/** The folder that made a file count as vendored or built ("tools/build/"), or null when it was its name. */
+export const vendoredFolder = (file) => { const m = VENDORED_DIR.exec(file); return m ? file.slice(0, m.index + m[0].length) : null; };
 export const isTestPath = (file) => TEST.test(file);
 export const languageOf = (file) => BY_EXT.get(path.extname(file).slice(1).toLowerCase()) || null;
 
+const VENDORED_DIR = /(^|\/)(node_modules|vendor|vendored|third[_-]party|bower_components|Pods|Carthage|\.venv|venv|dist|build|out|target|\.next|coverage|\.yarn)\//;
 const VENDORED = /(^|\/)(node_modules|vendor|vendored|third[_-]party|bower_components|Pods|Carthage|\.venv|venv|dist|build|out|target|\.next|coverage|\.yarn)\/|\.min\.(js|css)$|(^|\/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|Cargo\.lock|go\.sum|poetry\.lock|Gemfile\.lock|composer\.lock)$/;
 const GENERATED_NAME = /(\.pb\.(go|cc|h)|_pb2(_grpc)?\.pyi?|\.g\.dart|\.generated\.[a-z]+|\.designer\.cs|\.gen\.[a-z]+)$/i;
 const GENERATED_HEAD = /@generated|code generated .{0,80}do not edit|do not edit(?: by hand| manually| directly)?[.!]? ?(?:this file|generated)|auto-?generated (?:file|code|by)|this file (?:was|is) (?:auto-?)?generated/i;
@@ -106,10 +122,10 @@ function blobsAt(root, rev, files) {
     for (const f of chunk) {
       const nl = buf.indexOf(10, at);
       const head = buf.subarray(at, nl).toString("utf8");
-      const m = /^[0-9a-f]+ blob (\d+)$/.exec(head);
+      const m = /^[0-9a-f]+ (\w+) (\d+)$/.exec(head);
       if (!m) { at = nl + 1; out.set(f, Buffer.alloc(0)); continue; }
-      const size = Number(m[1]);
-      out.set(f, buf.subarray(nl + 1, nl + 1 + size));
+      const size = Number(m[2]);
+      out.set(f, m[1] === "blob" ? buf.subarray(nl + 1, nl + 1 + size) : Buffer.alloc(0));
       at = nl + 1 + size + 1;
     }
   }
@@ -215,13 +231,18 @@ export function unitsOf(files, budget = 3000) {
   return out;
 }
 
-/** The unit a file belongs to: the one that listed it, else the one whose folder holds it, else null. */
+/** The unit a file belongs to: the one that listed it, else the one whose folder holds it most closely, else null. */
 export function unitFor(file, units) {
   const listed = units.find((u) => u.files.includes(file));
   if (listed) return listed;
+  const dir = path.posix.dirname(file);
   let best = null;
-  for (const u of units) for (const d of u.dirs || []) {
-    if ((d === "." || file.startsWith(d + "/")) && (!best || d.length > best.d.length)) best = { u, d };
+  const offer = (u, d, exact) => { const rank = d.length * 2 + (exact ? 1 : 0); if (!best || rank > best.rank) best = { u, rank }; };
+  for (const u of units) {
+    for (const d of u.dirs || []) if (d === "." || file === d || file.startsWith(d + "/")) offer(u, d === "." ? "" : d, false);
+    // A unit of the files sitting directly in a split folder ("src/*", or "*" at the root) takes new files in that folder.
+    if (u.id === "*" && dir === ".") offer(u, "", true);
+    else if (u.id.endsWith("/*") && dir === u.id.slice(0, -2)) offer(u, dir, true);
   }
   return best ? best.u : null;
 }
