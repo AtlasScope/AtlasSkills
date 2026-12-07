@@ -28,7 +28,9 @@ The number is the user's. There is no standard size.
   under 5), and ask once: "How many do you want? I'd suggest N for a site this size." Then stop. Start when they
   answer.
 - **Never pad.** A site with fewer real findings than the number gets a shorter board. The heading carries the
-  true count and the first line of the reply says how many were asked for and how many held up.
+  true count and the first line of the reply says how many were asked for and how many held up. If no finding
+  survives the gates, build no board: say so in chat, with what was reviewed, what was dropped and why, and the
+  limits.
 
 Collect about twice what was asked, so the cut is a real choice:
 

@@ -354,12 +354,18 @@ function text() {
   applyFilter();
 }));
 $("area").addEventListener("change", () => { area = $("area").value; applyFilter(); });
+// Undo takes back only the bulk approval: the items it approved that still hold that choice. Comments and
+// choices made since are left as they are.
 $("approveall").addEventListener("click", () => {
-  undoSnap = JSON.stringify(state);
-  items.forEach((it) => { if (PLAIN(it) && !get(it.id).c) set(it.id, { c: it.choices[0][0] }); });
+  undoSnap = items.filter((it) => PLAIN(it) && !get(it.id).c).map((it) => it.id);
+  items.forEach((it) => { if (undoSnap.includes(it.id)) set(it.id, { c: it.choices[0][0] }); });
   applyFilter(); paint();
 });
-$("undo").addEventListener("click", () => { if (!undoSnap) return; state = JSON.parse(undoSnap); undoSnap = null; save(); applyFilter(); paint(); });
+$("undo").addEventListener("click", () => {
+  if (!undoSnap) return;
+  items.forEach((it) => { if (undoSnap.includes(it.id) && get(it.id).c === it.choices[0][0]) set(it.id, { c: "" }); });
+  undoSnap = null; applyFilter(); paint();
+});
 $("copy").addEventListener("click", () => {
   const t = text();
   $("out").hidden = false;

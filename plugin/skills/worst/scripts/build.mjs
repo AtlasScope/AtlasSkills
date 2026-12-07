@@ -74,7 +74,8 @@ export function choices(pick) {
  */
 export function assemble(P, findings) {
   for (const k of ["title", "brand", "key", "sub", "date", "note"]) if (typeof P[k] !== "string") throw new Error(`picks.json: "${k}" is missing`);
-  if (!Array.isArray(P.picks) || !P.picks.length) throw new Error('picks.json: "picks" must list at least one pick');
+  if (!Array.isArray(P.picks)) throw new Error('picks.json: "picks" must be a list');
+  if (!P.picks.length) throw new Error("picks.json: no picks. When no finding survives there is no board to build: tell the user in chat what was reviewed, what was dropped and why.");
   const asked = P.asked === undefined ? null : Number(P.asked);
   if (asked !== null && (!Number.isInteger(asked) || asked < 1)) throw new Error('picks.json: "asked" must be a whole number of 1 or more');
   if (asked !== null && P.picks.length > asked) throw new Error(`picks.json: ${P.picks.length} picks, but the user asked for ${asked}. Cut the list to the worst ${asked}.`);

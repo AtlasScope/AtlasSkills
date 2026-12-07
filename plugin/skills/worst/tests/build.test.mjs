@@ -74,6 +74,7 @@ test("any number works: one item, and seventy-five", () => {
 
 test("bad picks are refused with the reason", () => {
   assert.throws(() => assemble(picks({ picks: ["a1", "a1"] }), findings()), /picked twice: a1/);
+  assert.throws(() => assemble(picks({ picks: [] }), findings()), /no board to build/);
   assert.throws(() => assemble(picks({ picks: ["b1"] }), findings()), /no findings-b\.json/);
   assert.throws(() => assemble(picks({ picks: ["a9"] }), findings()), /only 4 findings/);
   assert.throws(() => assemble(picks({ picks: ["first"] }), findings()), /lens letter and a number/);
