@@ -32,7 +32,7 @@ In a scratch copy, make one small fault at a time in the code about to move and 
 - a default changed, an error's type or text changed, null for empty;
 - a tie order reversed, a rounding moved across a sum.
 
-A fault that survives marks behavior nothing pins. Pin it before the code around it moves, or say that it is unpinned. Use the project's mutation tool when it has one, limited to the files in play. Coverage shows what ran, not what was checked.
+A fault that survives marks behavior nothing pins. Pin it before the code around it moves, or say that it is unpinned. Use the project's mutation tool when it has one, limited to the files in play. Coverage shows which lines ran, and says nothing about whether a wrong result would be noticed.
 
 ## Tests that stand in the way
 
@@ -52,7 +52,7 @@ Leaving such code alone is the last resort, taken file by file with the reason w
 1. **Make it run.** Read CI and the README for the real commands. Start throwaway instances of what the code talks to (a database, a queue) from the project's own migrations and fixtures. Never point a check at a shared or production service; if the shell exports production credentials, unset them for every command. Record-and-replay stands in for hardware and third-party APIs. Say what could not be made to run, with the command and the error.
 2. **Open a seam with tool-checked moves only**: rename, extract, introduce a parameter, pass in what was created inside. Change nothing else until a test stands on the result.
 3. **Pin from the outside in.** One test at a narrow place that everything behind it flows through (a facade method, a serializer, a response builder) covers a large region.
-4. **To understand tangled code**, reshape it freely in a throwaway copy until the structure shows, then discard every edit. Keep the understanding, not the code.
+4. **To understand tangled code**, reshape it freely in a throwaway copy until the structure shows, then discard every edit. Keep what you learned and none of the edits.
 
 What still cannot be run gets tool-checked moves only, each listed, and the report says how much of the whole that is.
 
@@ -90,15 +90,15 @@ Each language adds its own. Check the ones your move touches: truthiness, `this`
 
 ## The final review
 
-Give a fresh reader what is fixed and the full diff against the starting commit, without your reasoning, and ask for one thing: a difference a caller could observe. Tell it to skip style and to use the list above. Then rerun all the evidence against the starting commit, not the previous step, because small differences add up.
+Give a fresh reader what is fixed and the full diff against the starting commit, without your reasoning, and ask for one thing: a difference a caller could observe. Tell it to skip style and to use the list above. With no fresh reader, make it a separate pass of your own: for each move in the diff, find its entry above, name the difference a caller could most plausibly observe, and say how you ruled it out. Then rerun all the evidence against the starting commit, not the previous step, because small differences add up.
 
 ## Judging a change someone already made (`/refactor prove`)
 
-Nothing is edited. Work in a throwaway worktree or copy.
+Nothing in the user's checkout is edited. Work in a throwaway worktree or copy, and keep any cases file and its baseline there or outside the repository.
 
 1. Find the true base (`git merge-base`) and read the whole diff. State what is fixed.
 2. Look at how the checks moved. List every test added, edited, deleted or newly skipped, every expectation or snapshot that changed, and every commit that changed code and its tests together. Tests that changed with the code are not evidence for that code.
-3. Run the base's tests against the new code where they still apply: in a scratch copy of the new tree, restore the test files from the base and run them. Report which pass, which fail, and which can no longer run and why.
+3. Run the base's tests against the new code where they still apply: in a scratch copy of the new tree, restore the test files from the base and run them. Where the change moved or renamed modules, re-point the base tests' imports and change nothing else, and list each test you re-pointed. Report which pass, which fail, and which can no longer run and why.
 4. Compare the exported surface, and what the commands produce, between the base and the change (`scripts/golden.mjs` with `--rev <base>`).
 5. Read the diff against the list above.
 
@@ -121,11 +121,13 @@ For behavior that shows in what commands print, exit with and write. Write the c
 }
 ```
 
-Only `cases`, and each case's `name` and `run`, are required. `setup` runs once per capture or check, before the cases. `copy` brings in folders Git ignores, such as installed dependencies, so nothing is reinstalled. `files` lists what a case writes, compared by content. `scrub` replaces a pattern in output before comparing.
+Only `cases`, and each case's `name` and `run`, are required. `setup` runs once per capture or check, before the cases. `copy` brings in folders Git ignores, such as installed dependencies, so nothing is reinstalled; when the refactor changes the dependencies themselves, install in `setup` instead, because `copy` gives the starting commit today's folder. `files` lists what a case writes, compared by content. `scrub` replaces a pattern in output before comparing.
 
 - `node <skill-dir>/scripts/golden.mjs capture cases.json --rev <starting commit>` runs every case twice in a private copy of that commit and stores the result beside the cases file, as `cases.golden.json`. A case whose two runs differ is refused: pin the clock, the seed or the order in the command, or scrub the part that varies.
-- `node <skill-dir>/scripts/golden.mjs check cases.json` runs the same cases on the working tree as it is now, uncommitted edits and new files included. Exit 0: all the same. 1: something differs, with the case and the first differing line. 2: no valid comparison was made (a command could not run, a timeout, a changed case). 3: nothing captured yet. `--rev <commit>` checks a commit instead of the working tree, and `--only <name>` one case.
+- `node <skill-dir>/scripts/golden.mjs check cases.json` runs the same cases on the working tree as it is now, uncommitted edits and new files included. Exit 0: all the same. 1: something differs, with the case and the first differing line. 2: no valid comparison was made (a command could not run, a timeout, a changed case). 3: nothing captured yet. `--rev <commit>` checks a commit instead of the working tree, and `--only <name>` one case. The first line of the report names the checkout and whether the working tree or a commit was tested; read it, because a check run from the wrong checkout passes.
 
 A baseline is never overwritten. Add a case later with `capture --only <name>`, which captures it at the same starting commit. To change a captured case or the setup, start a new cases file and keep the old one: an expectation edited after the code moved is not evidence.
 
-What it cannot see: anything the cases do not exercise, effects that leave no output and no listed file (a request, a query, a subprocess), timing and concurrency. Choose cases as you would choose test inputs: each branch, each error, each boundary, and input that is malformed. A case that exits nonzero at capture is recorded as today's behavior, so read why it failed before trusting it. Every case starts from the same prepared copy with a small environment: `PATH` and variables that name a toolchain's location are passed through, and ones that look like credentials are not. It is not a sandbox. Commands run with your permissions and network, so list only commands you have read, and nothing that reaches a shared or production service.
+What it cannot see: anything the cases do not exercise, effects that leave no output and no listed file (a request, a query, a subprocess), timing and concurrency. Choose cases as you would choose test inputs: each branch, each error, each boundary, and input that is malformed. A case that exits nonzero at capture is recorded as today's behavior, and both capture and check say so: when it fails because a dependency is missing from the copy, the check compares one failure with another and passes whatever the code does. Fix the case.
+
+Every case starts from the same prepared copy; what one case writes there is put back before the next, and background processes it leaves are stopped. The environment is small: `PATH`, the home folder, variables that name a location, and a private temp folder. A variable whose name looks like a credential is not passed, so a case that needs a dummy value sets it inside `run`. It is not a sandbox. Commands run with your permissions, your home folder and your network, so list only commands you have read, and nothing that reaches a shared or production service.

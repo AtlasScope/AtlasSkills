@@ -10,7 +10,7 @@ export const script = (name) => fileURLToPath(new URL(`../scripts/${name}`, impo
 // No personal or system Git configuration, and no repository override a hook might have left in the environment.
 export const ENV = Object.fromEntries(Object.entries({ ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", GIT_TERMINAL_PROMPT: "0", LC_ALL: "C" })
   .filter(([name]) => !/^GIT_(DIR|WORK_TREE|INDEX_FILE|OBJECT_DIRECTORY|COMMON_DIR|PREFIX)$/.test(name)));
-const AUTHOR = { GIT_AUTHOR_NAME: "Test", GIT_AUTHOR_EMAIL: "test@example.invalid", GIT_COMMITTER_NAME: "Test", GIT_COMMITTER_EMAIL: "test@example.invalid" };
+export const AUTHOR = { GIT_AUTHOR_NAME: "Test", GIT_AUTHOR_EMAIL: "test@example.invalid", GIT_COMMITTER_NAME: "Test", GIT_COMMITTER_EMAIL: "test@example.invalid" };
 
 export function run(name, args, opts = {}) {
   const r = spawnSync(process.execPath, [script(name), ...args], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, ...opts, env: { ...ENV, ...(opts.env || {}) } });

@@ -70,7 +70,8 @@ export function parseArgs(argv, spec) {
     if (!kind) throw new UsageError(`Unknown option --${name}.`);
     if (kind === "boolean") { out[name] = true; continue; }
     const value = eq === -1 ? argv[++i] : arg.slice(eq + 1);
-    if (value === undefined || (eq === -1 && value.startsWith("--"))) throw new UsageError(`Option --${name} needs a value.`);
+    const missing = value === undefined || (eq === -1 && value.startsWith("--"));
+    if (missing) throw new UsageError(`Option --${name} needs a value.`);
     out[name] = value;
   }
   return out;

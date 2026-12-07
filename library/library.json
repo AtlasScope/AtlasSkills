@@ -2789,7 +2789,7 @@
    "dmode": "Changes code",
    "fresh": true,
    "line": "Reshapes code so the next change is cheaper and what it does stays the same, from one function to a whole repository. `/refactor plan` gives the diagnosis and edits nothing, `/refactor resume` continues a large job from its notes, and `/refactor prove` judges whether a refactor someone already made kept behavior the same. (In Codex: `$refactor`.)",
-   "gets": "Code that is cheaper to change, with a before and after from your own code, then how it was shown to behave the same: what was run, what was only read and what is unproven. Nothing is pushed or merged without your go."
+   "gets": "Code that is cheaper to change, on a branch of its own with a commit for each move, and a before and after from your own code. Then how it was shown to behave the same: what was run, what was only read and what is unproven. Nothing is pushed or merged without your go."
   },
   {
    "id": "EC23",
