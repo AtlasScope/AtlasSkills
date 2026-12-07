@@ -3824,7 +3824,7 @@
    "key": "ship",
    "title": "Before you ship",
    "cmd": null,
-   "blurb": "Reviews that report first, so you decide what gets fixed: bugs, security, how it looks on every screen size, and whether merged really means live.",
+   "blurb": "Reviews that report first, so you decide what gets fixed: bugs, security, and whether merged really means live.",
    "groups": [
     [
      "Review the change",

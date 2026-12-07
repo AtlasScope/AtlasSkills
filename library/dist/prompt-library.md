@@ -1329,7 +1329,7 @@ Before adding any new code, layer, setting, table, or dependency, look for somet
 
 ## Before you ship
 
-Reviews that report first, so you decide what gets fixed: bugs, security, how it looks on every screen size, and whether merged really means live.
+Reviews that report first, so you decide what gets fixed: bugs, security, and whether merged really means live.
 
 ### Review the change
 
