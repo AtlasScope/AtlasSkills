@@ -54,7 +54,7 @@ Give a product an original look, or find out what is wrong with a screen and fix
 
 **/keen harden** Makes a screen survive real use: real data, slow connections, mistakes and bad luck. Demo data is short, complete and always loads. Real data is none of those.
 
-**/keen adapt** Makes a screen work properly at other sizes and with other ways of pointing: a phone held in one hand, a tablet, a wide monitor, a finger where a mouse was assumed.
+**/keen adapt** Makes a screen work properly at other sizes and with other ways of pointing: a phone held in one hand, a tablet, a 13-inch laptop, half a window beside another app, a wide monitor, a finger where a mouse was assumed.
 
 **/keen native** Makes a phone or tablet app behave the way its platform's own apps do, so people can use it without learning anything new.
 
