@@ -56,7 +56,7 @@ test("the hook is declared for writes and artifact publishes", () => {
   assert.ok(!m.test("Read") && !m.test("Bash"));
 });
 
-test("an artifact published from a file map is read, as Viewport Proof prints it", () => {
+test("an artifact published from a file map is read", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "hook-map-"));
   const index = path.join(dir, "index.html");
   fs.writeFileSync(index, TEMPLATE);

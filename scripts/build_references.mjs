@@ -18,7 +18,7 @@ const INV = new Set(inv.map((e) => e.id));
 const think = L.entries.filter((e) => e.sec === "think");
 const cmds = L.entries.filter((e) => e.sec === "ecmd");
 // Commands the person types for themselves; the router does not pick them.
-const ELSEWHERE = ["/harsh-review", "/viewport-proof", "/recommend"];
+const ELSEWHERE = ["/harsh-review", "/recommend"];
 // Each command group as the router sees it. Every command ships in the same plugin as /engineer and runs only when typed.
 const PACK = {
   "Engineering": ["Engineering", "AtlasSkills' other engineering commands."],

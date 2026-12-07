@@ -628,8 +628,7 @@
    "scope": "wide",
    "tools": "Playwright or the in-app browser for the full start-to-finish check.",
    "kit": [
-    "/engineer test-first",
-    "/viewport-proof"
+    "/engineer test-first"
    ],
    "rel": [
     "T02",
@@ -2918,23 +2917,6 @@
    "gets": "A ranked critique, plus edits to your code for small certain fixes."
   },
   {
-   "id": "EC32",
-   "sec": "ecmd",
-   "group": "Design",
-   "gnote": "Part of the AtlasSkills plugin. It runs only when you type it.",
-   "badge": "atlasskills plugin",
-   "t": "/viewport-proof",
-   "cmd": "/viewport-proof",
-   "p": "/viewport-proof",
-   "why": "Takes screenshots at phone, tablet and desktop sizes and says whether it's ready to ship.",
-   "rel": [
-    "T01"
-   ],
-   "dmode": "Report only",
-   "line": "Opens your app at phone, tablet, and desktop sizes, captures screenshots, and reports whether the layout is ready to ship.",
-   "gets": "A visual report with screenshots. Nothing changes."
-  },
-  {
    "id": "EC34",
    "sec": "ecmd",
    "group": "Working methods",
@@ -2988,22 +2970,6 @@
    "p": "/harsh-review the settings page",
    "why": "A blunt review of code or product work, with problems ranked by how serious they are and proof for each one. It then makes the small fixes it is sure of and checks them.",
    "dmode": "Changes code"
-  },
-  {
-   "id": "UI031",
-   "sec": "dcmd",
-   "group": "Design",
-   "sub": "Commands",
-   "badge": "atlasskills plugin",
-   "gnote": "Part of the AtlasSkills plugin. It runs only when you type it.",
-   "best": "Proving a page works at every screen size.",
-   "skipw": "Design work itself. That is /keen.",
-   "note": "",
-   "t": "/viewport-proof",
-   "cmd": "/viewport-proof",
-   "p": "/viewport-proof the inbox page",
-   "why": "Takes screenshots of the real page at phone, tablet and desktop sizes, checks the layout automatically, and gives one of three ship verdicts with a sheet of proof. Heavier than /keen audit, so save it for a final check on a big page.",
-   "dmode": "Report only"
   },
   {
    "id": "UI109",
@@ -3327,15 +3293,11 @@
    "sec": "recipe",
    "group": "Design recipes",
    "t": "Pre-ship check",
-   "why": "Catch problems before users do. The first two only report.",
+   "why": "Catch problems before users do. The first step only reports.",
    "steps": [
     [
      "/keen audit",
      "measured: can everyone read it, press it and use it"
-    ],
-    [
-     "/viewport-proof",
-     "proof it works at every screen size"
     ],
     [
      "/keen harden",
@@ -3346,7 +3308,7 @@
      "fix the small things the reports found"
     ]
    ],
-   "p": "Pre-ship check. Catch problems before users do. The first two only report.\nRun these in order, and check in with me between steps:\n1. /keen audit: measured: can everyone read it, press it and use it\n2. /viewport-proof: proof it works at every screen size\n3. /keen harden: real data, errors and slow loads\n4. /keen polish: fix the small things the reports found",
+   "p": "Pre-ship check. Catch problems before users do. The first step only reports.\nRun these in order, and check in with me between steps:\n1. /keen audit: measured: can everyone read it, press it and use it\n2. /keen harden: real data, errors and slow loads\n3. /keen polish: fix the small things the reports found",
    "dmode": "Changes code"
   },
   {
@@ -3363,13 +3325,9 @@
     [
      "/motion build",
      "gestures, sheets and springs where it matters"
-    ],
-    [
-     "/viewport-proof",
-     "screenshots at each size as proof"
     ]
    ],
-   "p": "Feels right on a phone. Make a web app feel like an installed app instead of a website.\nRun these in order, and check in with me between steps:\n1. /keen adapt: layout and touch at phone size\n2. /motion build: gestures, sheets and springs where it matters\n3. /viewport-proof: screenshots at each size as proof",
+   "p": "Feels right on a phone. Make a web app feel like an installed app instead of a website.\nRun these in order, and check in with me between steps:\n1. /keen adapt: layout and touch at phone size\n2. /motion build: gestures, sheets and springs where it matters",
    "dmode": "Changes code"
   },
   {
@@ -3488,15 +3446,15 @@
      "what to cut for focus"
     ],
     [
-     "/viewport-proof",
-     "proof it works at every screen size"
+     "/keen audit",
+     "measured checks at phone and desktop widths, changes nothing"
     ],
     [
      "/keen polish",
      "the last detail pass"
     ]
    ],
-   "p": "Brutal pre-launch review. Every tough review angle at once, then the fixes. Only when you ask for it.\nRun these in order, and check in with me between steps:\n1. /harsh-review: blunt, evidence-backed, ships the small fixes\n2. /keen distill: what to cut for focus\n3. /viewport-proof: proof it works at every screen size\n4. /keen polish: the last detail pass",
+   "p": "Brutal pre-launch review. Every tough review angle at once, then the fixes. Only when you ask for it.\nRun these in order, and check in with me between steps:\n1. /harsh-review: blunt, evidence-backed, ships the small fixes\n2. /keen distill: what to cut for focus\n3. /keen audit: measured checks at phone and desktop widths, changes nothing\n4. /keen polish: the last detail pass",
    "dmode": "Changes code"
   },
   {
@@ -3517,13 +3475,9 @@
     [
      "/keen audit",
      "contrast checks"
-    ],
-    [
-     "/viewport-proof",
-     "screenshots of both themes at each size"
     ]
    ],
-   "p": "Dark mode done right. Colors that keep their contrast and character in both light and dark themes.\nRun these in order, and check in with me between steps:\n1. /studio colours: choose the dark palette on a live page, matched to the light one\n2. /keen colour: apply it with intent, not inversion\n3. /keen audit: contrast checks\n4. /viewport-proof: screenshots of both themes at each size",
+   "p": "Dark mode done right. Colors that keep their contrast and character in both light and dark themes.\nRun these in order, and check in with me between steps:\n1. /studio colours: choose the dark palette on a live page, matched to the light one\n2. /keen colour: apply it with intent, not inversion\n3. /keen audit: contrast checks",
    "dmode": "Changes code"
   },
   {
@@ -3877,7 +3831,6 @@
      [
       "EC41",
       "EC31",
-      "EC32",
       "EC42"
      ]
     ],
@@ -4119,8 +4072,7 @@
    "I'm about to ship and want a sanity check",
    [
     "AD04",
-    "EC41",
-    "EC32"
+    "EC41"
    ]
   ],
   [
@@ -4148,7 +4100,6 @@
  ],
  "notShown": {
   "UI029": "EC31",
-  "UI031": "EC32",
   "M11": "X17",
   "A07": "P07",
   "P06": "P01",
@@ -4917,7 +4868,6 @@
    "EC38": "The agent dropped a wall of jargon and you just want a clear briefing on what is happening.",
    "EC34": "You are weighing two or three directions and want a clear opinion with tradeoffs spelled out.",
    "EC31": "You want tough, no-sugarcoating feedback on finished work and are comfortable letting the agent apply small obvious fixes immediately.",
-   "EC32": "Before shipping any UI change, to make sure nothing overflows or breaks across screen sizes.",
    "RC23": "Animations were added one at a time and the app moves inconsistently.",
    "DBR01": "The data in a Postgres database has to be right, and you want it proved before anything is fixed.",
    "DBR02": "Imports into Postgres are slow, costly or more complicated than they should be.",
@@ -4965,8 +4915,7 @@
      "UI102",
      "UI103",
      "UI104",
-     "UI105",
-     "EC32"
+     "UI105"
     ],
     "idsTitle": "Also for design"
    },
@@ -5096,7 +5045,7 @@
    {
     "id": "RX02",
     "t": "Fix a screen that feels off",
-    "line": "Diagnoses what isn't working on an existing screen, lets you compare alternatives for the weakest area, strips clutter, and checks every screen size.",
+    "line": "Diagnoses what isn't working on an existing screen, lets you compare alternatives for the weakest area, strips clutter, and measures it at phone and desktop widths.",
     "when": "An existing screen feels awkward or messy and you aren't sure what to fix first.",
     "steps": [
      [
@@ -5116,8 +5065,8 @@
       "tidy final spacing and alignment details"
      ],
      [
-      "EC32",
-      "verify screenshots at phone, tablet, and desktop widths"
+      "K:audit",
+      "measure it at phone and desktop widths (changes nothing)"
      ]
     ],
     "split": true
@@ -5143,10 +5092,6 @@
      [
       "K:optimize",
       "fix layout jumps or sluggish loads if the page feels slow"
-     ],
-     [
-      "EC32",
-      "capture final proof across phone, tablet, and desktop"
      ]
     ],
     "split": true
@@ -5323,7 +5268,7 @@
    {
     "id": "RX10",
     "t": "Before you ship a change",
-    "line": "A readiness check, a security trace of outside input, a plain-English tour of the change, a blunt critique with small fixes, and screenshots at every screen size.",
+    "line": "A readiness check, a security trace of outside input, a plain-English tour of the change, a blunt critique with small fixes, and measured checks at phone and desktop widths.",
     "when": "A meaningful branch is finished and you want thorough checks before merging and deploying.",
     "steps": [
      [
@@ -5343,8 +5288,8 @@
       "blunt severity-ranked critique plus small certain fixes"
      ],
      [
-      "EC32",
-      "final screenshots on phone, tablet, and desktop (read-only)"
+      "K:audit",
+      "measured checks at phone and desktop widths (read-only)"
      ]
     ],
     "split": true
@@ -6372,6 +6317,16 @@
    "UI099",
    "sg-v",
    "/write"
+  ],
+  [
+   "EC32",
+   "viewport-proof",
+   "/keen"
+  ],
+  [
+   "UI031",
+   "viewport-proof",
+   "/keen"
   ]
  ]
 }

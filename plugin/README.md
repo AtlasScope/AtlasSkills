@@ -17,10 +17,9 @@ One thing runs without being typed, in Claude Code only: a page check (`hooks/pa
 | `/database` | PostgreSQL investigations, read-only, from wrong numbers to risky migrations, and a review of migration files before they run |
 | `/shipshape` | Whether a change is ready, whether a release is live, how to undo it, and a project health check |
 | `/ceo`, `/recommend`, `/harsh-review` | Explain in plain English, make the call, give direct critique with bounded fixes |
-| `/viewport-proof` | Judge a screen across sizes with a proof sheet |
 | `/method` | Seven working methods, from challenging a plan to a retrospective |
 
-Specialist material sits in each skill's `references/` and `jobs/` folders and is read only when a job needs it. The scripts need Node 18 or later. Browser checks use Playwright when the project has it, and `/worst` uses the project's own Playwright; `/database` needs `psql`; `/viewport-proof` needs Python 3.
+Specialist material sits in each skill's `references/` and `jobs/` folders and is read only when a job needs it. The scripts need Node 18 or later. Browser checks use Playwright when the project has it, and `/worst` uses the project's own Playwright; `/database` needs `psql`.
 
 ## Install
 
