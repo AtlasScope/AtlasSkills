@@ -1,10 +1,10 @@
 # Credits
 
-AtlasSkills wrote all 14 of the skills it ships, and none of them calls or recommends another author's plugin. It no longer ships skills by other authors; the people whose skills it used to carry are credited under "Inspired by" below.
+AtlasSkills wrote all 13 of the skills it ships, and none of them calls or recommends another author's plugin. It no longer ships skills by other authors; the people whose skills it used to carry are credited under "Inspired by" below.
 
 ## Skills written for AtlasSkills
 
-`/keen`, `/studio`, `/motion`, `/write`, `/experience`, `/traction`, `/worst`, `/engineer`, `/database`, `/shipshape`, `/ceo`, `/recommend`, `/harsh-review` and `/method`. MIT, © AtlasScope.
+`/keen`, `/studio`, `/motion`, `/write`, `/experience`, `/traction`, `/worst`, `/engineer`, `/database`, `/shipshape`, `/recommend`, `/harsh-review` and `/method`. MIT, © AtlasScope.
 
 ## Inspired by
 

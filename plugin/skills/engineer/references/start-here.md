@@ -52,7 +52,6 @@ How the agent explains, and working methods from a plan interview to a retrospec
 
 | Command | What it does | Covers |
 |---|---|---|
-| `/ceo` | Explains the status of the work, a system or a problem in plain English for someone who doesn't read code. Explains without deciding. |  |
 | `/method` | Runs one of seven working methods, picked from what you say: pressure-test a plan by interview, write a questionnaire for someone else, research a question against primary sources, run a retro on a session that went badly, say the last message again more plainly, walk you through steps only you can do, or write a document agents read. | `A01`, `A02`, `D05`, `G01` |
 
 ## Thinking prompts
