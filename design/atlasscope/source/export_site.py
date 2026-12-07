@@ -1,12 +1,29 @@
-"""Copies the AtlasScope logo into the site: icons, share image and the header logo component.
+"""Copies the AtlasScope logo into the website: icons, share image and the header logo component.
 
-Run after build.py:  python3 design/atlasscope/source/export_site.py
+The website is its own repository, AtlasScope/AtlasScope, which deploys www.atlasscope.dev. Run after build.py,
+with a checkout of it beside this one or named explicitly:
+
+  python3 design/atlasscope/source/export_site.py ../AtlasScope
+  ATLASSCOPE_SITE=../AtlasScope python3 design/atlasscope/source/export_site.py
+
+With neither, it looks for ../AtlasScope next to this repository. Then open a pull request in AtlasScope.
 """
 import os, shutil, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-SITE = os.path.join(os.path.dirname(os.path.dirname(ROOT)), "site")
+REPO = os.path.dirname(os.path.dirname(ROOT))
+
+
+def site_dir():
+    arg = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("ATLASSCOPE_SITE")
+    path = os.path.abspath(arg) if arg else os.path.join(os.path.dirname(REPO), "AtlasScope")
+    # The site checkout has app/ and components/ at its root. Refuse anything else, including this
+    # repository's own old site/ folder, which no longer deploys.
+    if not all(os.path.isdir(os.path.join(path, d)) for d in ("app", "components")) or path.startswith(REPO + os.sep):
+        sys.exit(f"export_site.py: {path} is not a checkout of AtlasScope/AtlasScope. "
+                 "Pass the path to one, or set ATLASSCOPE_SITE.")
+    return path
 sys.path.insert(0, HERE)
 import geometry as G
 import build as B
@@ -24,6 +41,7 @@ COPIES = {
 
 
 def main():
+    SITE = site_dir()
     for src, dst in COPIES.items():
         target = os.path.join(SITE, dst)
         os.makedirs(os.path.dirname(target), exist_ok=True)
@@ -58,7 +76,7 @@ export function AtlasScopeLogo({{ sticky = false }}: {{ sticky?: boolean }}) {{
 '''
     with open(os.path.join(SITE, "components/AtlasScopeLogo.tsx"), "w") as fh:
         fh.write(tsx)
-    print("header lockup", full_w, "x", HDR_H, "symbol", mark_w, "x", HDR_H)
+    print("wrote into", SITE, "· header lockup", full_w, "x", HDR_H, "symbol", mark_w, "x", HDR_H)
 
 
 # ---- Header logo, fitted to the pixel grid ---------------------------------------------------

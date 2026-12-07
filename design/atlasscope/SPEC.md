@@ -162,4 +162,4 @@ Checked in the SVG source of the v0.1 handoff package.
 
 - Desktop header and shared footer use the 159 × 32 CSS px lockup. The compact header uses a 24 × 32 CSS px symbol. Keep both at intrinsic size; the site aligns the SVG origin to the device grid.
 - The site uses the refined 1200 × 630 card for Open Graph and X, the 512 × 512 light icon for organization metadata, and advertises dedicated 16, 32 and 48 px PNG favicons alongside the fallback ICO. The SVG is available at `/icon.svg`.
-- The favicon, Apple touch icon, social card, organization logo and generated navigation component are copied into the site by `source/export_site.py`.
+- The favicon, Apple touch icon, social card, organization logo and generated navigation component are copied into the website repository, AtlasScope/AtlasScope, by `source/export_site.py <path to its checkout>`.
