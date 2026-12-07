@@ -85,7 +85,7 @@ test("in a browser, the person points at two parts, tunes two values and asks: t
   assert.equal(await done, 0);
   const lines = out.trimEnd().split("\n");
   assert.equal(lines.length, 2, "one CHOSEN line, then one NOTE line");
-  assert.equal(lines[0], "CHOSEN: /keen variants the sign-up list: revise version A (Menu)");
+  assert.equal(lines[0], "CHOSEN: /keen shape the sign-up list: revise version A (Menu)");
   assert.ok(lines[1].startsWith("NOTE: {"));
   const note = JSON.parse(lines[1].slice("NOTE: ".length));
   assert.equal(note.say, "Warmer overall.");

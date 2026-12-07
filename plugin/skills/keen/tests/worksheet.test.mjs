@@ -18,7 +18,7 @@ const page1 = {
       suggested: true,
       options: [
         { label: "Simplify", why: "Removes things.", command: "/keen distill Today" },
-        { label: "Tidy only", why: "Lighter.", command: "/keen polish Today" },
+        { label: "Tidy only", why: "Lighter.", command: "/keen type Today" },
       ],
     },
     { label: "Fix the phone", why: "Second.", command: '/keen adapt "Today" </script><script>alert(1)</script>' },
@@ -40,13 +40,13 @@ const post = (s, route, data = {}, k = s.token) => fetch(`http://127.0.0.1:${s.p
 const state = async (s) => (await (await get(s, "/state")).json()).live;
 
 test("a step offers its options best first, and a plain step is its own option", () => {
-  assert.deepEqual(optionsOf(page1.steps[0]).map((o) => o.command), ["/keen distill Today", "/keen polish Today"]);
+  assert.deepEqual(optionsOf(page1.steps[0]).map((o) => o.command), ["/keen distill Today", "/keen type Today"]);
   assert.deepEqual(optionsOf(page1.steps[1]).map((o) => o.label), ["Fix the phone"]);
   assert.equal(commands(page1).length, 4);
 });
 
 test("a pick resolves only to a command the page lists", () => {
-  assert.equal(commandFor(page1, ["s", 0, 1]), "/keen polish Today");
+  assert.equal(commandFor(page1, ["s", 0, 1]), "/keen type Today");
   assert.equal(commandFor(page1, ["s", 1]), page1.steps[1].command);
   assert.equal(commandFor(page1, ["m", 0]), "/keen harden Today");
   for (const bad of [["s", 9, 0], ["s", 0, 9], ["m", 4], ["m", -1], ["x", 0], ["s", "0", 0], "rm -rf /", null, { command: "x" }]) assert.equal(commandFor(page1, bad), undefined);
@@ -142,7 +142,7 @@ test("the server needs the key, and a start reaches a waiting agent in the perso
   assert.equal((await state(s)).listening, true);
   const res = await (await post(s, "/choose", { page: 0, picks: [["s", 1], ["s", 0, 1], ["m", 0]] })).json();
   assert.equal(res.delivered, true);
-  assert.deepEqual((await waiting).chosen, [page1.steps[1].command, "/keen polish Today", "/keen harden Today"]);
+  assert.deepEqual((await waiting).chosen, [page1.steps[1].command, "/keen type Today", "/keen harden Today"]);
   assert.deepEqual((await state(s)).working, ["Fix the phone", "Tidy only", "Harden"]);
 });
 
@@ -187,7 +187,7 @@ test("a wait that nobody answers is told to ask again, and a stop ends it", asyn
 test("a page with too many words is refused, and the refusal names each part to shorten", () => {
   const long = "word ".repeat(LIMITS.verdict + 1).trim();
   assert.deepEqual(tooLong({ title: "x", verdict: "Short and true." }), []);
-  const found = tooLong({ title: "x", verdict: long, problems: [{ title: "a" }, { title: "b" }, { title: "c" }, { title: "d" }], steps: [{ label: "ok", why: long + " more words here to go over", command: "/keen polish" }] });
+  const found = tooLong({ title: "x", verdict: long, problems: [{ title: "a" }, { title: "b" }, { title: "c" }, { title: "d" }], steps: [{ label: "ok", why: long + " more words here to go over", command: "/keen type" }] });
   assert.equal(found.length, 3);
   assert.match(found[0], /^verdict is 17 words; 16 at most\./);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "keen-long-"));

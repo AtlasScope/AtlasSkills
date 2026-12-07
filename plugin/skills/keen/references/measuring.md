@@ -38,7 +38,7 @@ Three more instruments answer questions that reading code cannot. Each file's op
 
 | Instrument | What it answers | Used by |
 |---|---|---|
-| `node <skill-dir>/scripts/colour.mjs <command>` | Runs in the terminal, not the page. `show` a colour in every notation and whether an ordinary screen can show it; `contrast` and `matrix` for pairs; `fix` for the nearest lightness that passes with the hue kept; `ramp` and `neutrals` for an even scale from one colour; `blind` for colours that merge for colour-blind people; `scan <folder>` for every colour written in the source, grouped by look | `colour`, `audit`, `extract`, `document`, `create` |
+| `node <skill-dir>/scripts/colour.mjs <command>` | Runs in the terminal, not the page. `show` a colour in every notation and whether an ordinary screen can show it; `contrast` and `matrix` for pairs; `fix` for the nearest lightness that passes with the hue kept; `ramp` and `neutrals` for an even scale from one colour; `blind` for colours that merge for colour-blind people; `scan <folder>` for every colour written in the source, grouped by look | `colour`, `audit`, `document`, `create` |
 | `node <skill-dir>/scripts/stress.mjs <case>` | Prints a script for the page. Swaps the screen's short text for worst-case text (`long`, `unbroken`, `short`, `scripts`, `numbers`) and reports what is cut off, spills, overlaps or scrolls sideways. `stress.mjs restore` puts the words back | `harden` |
 | `node <skill-dir>/scripts/phone.mjs` | Prints a script for the page. At a phone size, finds what makes a website feel like a website on a phone: blocked zoom, `vh` heights, fields that zoom or raise the wrong keyboard, bars with no room for the notch, scroll that leaks to the page behind, hover that sticks | `adapt`, `audit` |
 

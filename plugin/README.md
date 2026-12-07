@@ -65,19 +65,19 @@ Until version 2.0.0, AtlasSkills also shipped skills by other authors (credited 
 | `/design next` (recipes, one step at a time) | Run the recipe's steps from the [library](https://www.atlasscope.dev/prompts), one per message |
 | `/palette-builder` | `/studio` |
 | `/web-typography` | `/keen type` |
-| `/refactoring-ui` | `/keen layout` |
+| `/refactoring-ui` | `/keen distill` |
 | `/top-design` | `/keen create` |
 | `/hallmark`, `/hallmark redesign`, and choosing a genre | `/keen create` |
 | `/hallmark audit` | `/keen critique` |
 | `/ux-heuristics`, `/steve-jobs-design-review`, `/design-everyday-things` | `/keen critique` |
-| `/prototype` | `/keen variants` |
+| `/prototype` | `/keen shape` |
 | `/oklch-skill`, `/color-expert` | `/keen colour`, or `/studio` to choose a palette by looking |
 | `/ux-writing` | `/keen words` |
-| `/cro` | `/keen convert` for the page itself |
+| `/cro` | `/traction conversion` |
 | `/ios-hig-design` | `/keen native` |
 | `/mobile-native` | `/keen adapt` |
 | `/break-ui` | `/keen harden` |
-| `/emil-design-eng` | `/keen polish` |
+| `/emil-design-eng` | The finishing passes of `/keen distill`, `/keen type` and `/keen colour` |
 | `/animate`, `/animate-expo`, `/apple-design`, `/microinteractions` | `/motion build` |
 | `/review-animations`, `/find-animation-opportunities`, `/improve-animations` | `/motion review` |
 | `/animation-performance` | `/motion fix` |

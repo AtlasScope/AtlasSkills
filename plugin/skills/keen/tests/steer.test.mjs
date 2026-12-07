@@ -134,7 +134,7 @@ test("a revise with parts and tuned values reaches the waiting agent as CHOSEN, 
   const res = await post(s, { page: 0, picks: [["r", 1]], note: "Warmer overall.", points: [{ say: "Make this the loudest thing in the row", el: button }, { say: "Smaller, so the list leads", el: { ...button, tag: "h1", selector: "main > h1", text: "Who brings what" } }], tuned: { "--accent": "#c2410c", "--step": "1.4" } });
   assert.equal(res.status, 200);
   const chosen = await waiting;
-  assert.deepEqual([...chosen], ["/keen variants the sign-up list: revise version A (Menu)"]);
+  assert.deepEqual([...chosen], ["/keen shape the sign-up list: revise version A (Menu)"]);
   const note = JSON.parse(chosen.notes[0]);
   assert.equal(note.say, "Warmer overall.");
   assert.deepEqual(note.points.map((p) => [p.n, p.tag, p.selector, p.say]), [[1, "button", button.selector, "Make this the loudest thing in the row"], [2, "h1", "main > h1", "Smaller, so the list leads"]]);
@@ -145,7 +145,7 @@ test("a revise with parts and tuned values reaches the waiting agent as CHOSEN, 
   await new Promise((r) => setTimeout(r, 150));
   await post(s, { page: 0, picks: [["a", 2]], tuned: { "--radius": "22px", "--density": "20" } });
   const applied = await again;
-  assert.deepEqual([...applied], ["/keen variants the sign-up list: apply version B (Table)"]);
+  assert.deepEqual([...applied], ["/keen shape the sign-up list: apply version B (Table)"]);
   assert.deepEqual(JSON.parse(applied.notes[0]).tuned, [{ var: "--radius", label: "Corners", from: "10px", to: "22px" }, { var: "--density", label: "Spacing", from: "14px", to: "20px" }]);
 });
 

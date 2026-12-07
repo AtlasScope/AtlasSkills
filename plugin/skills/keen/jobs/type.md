@@ -8,6 +8,10 @@ Aggressive. Edits files. Does the whole screen in one go.
 
 Most of a screen is text, so most of how a screen looks is decided here. Two things go wrong. Text is hard to read: too small, too light, lines too long or too tight. Or text has no order: nine sizes chosen by eye, so nothing tells the reader which line is the heading. The fix for both is a short ladder of sizes where every rung has one purpose and the rungs are far enough apart to tell at a glance.
 
+## Finishing only
+
+When the text is already readable and in order and only looks unfinished (also as part of `polish`), do the finishing pass and nothing else: every size, weight and line height moves onto the project's scale, each role (heading, body, label, caption) uses one style, body lines run roughly 45 to 75 characters, and no heading is left with one word alone where a small width change fixes it. Where DESIGN.md and the screen disagree, DESIGN.md wins: a stray moves to the nearest value the file names, not to whichever stray is most common; if the file's value would look wrong here, leave the stray and list it as a question. Do not introduce a value the project lacks when an existing one is within a step of it, and do not build a new ladder: with none written down, take the styles used most on this screen as the scale and say so. Skip steps 4 and 6 below. Report how many fixes were made, with each value before and after under Details.
+
 ## Steps
 
 1. **Capture before**, at 390 and 1440 wide.
@@ -43,7 +47,7 @@ Most of a screen is text, so most of how a screen looks is decided here. Two thi
 - At 200 percent zoom nothing is cut off and nothing overlaps (WCAG 2.2, 1.4.4).
 - With line height 1.5, paragraph spacing twice the text size and letter spacing 0.12 of it, no text is clipped (WCAG 2.2, 1.4.12). This catches boxes with a fixed height.
 - No heading is left with a single word alone on its last line where a small width change fixes it.
-- Wording, colours and positions are unchanged. Those are `/keen words`, `/keen colour` and `/keen layout`. Text that fails the contrast row is listed with its measured ratio, and `/keen colour` is the first next step.
+- Wording, colours and positions are unchanged. Those are `/keen words`, `/keen colour` and `/keen distill`. Text that fails the contrast row is listed with its measured ratio, and `/keen colour` is the first next step.
 
 ## Report
 

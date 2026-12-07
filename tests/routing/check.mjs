@@ -39,6 +39,10 @@ if (!jobRoutes.size) fail("No jobs found in Engineer's SKILL.md");
 const methodJobs = [...read("plugin/skills/method/SKILL.md").matchAll(/^\| `([a-z]+)` \|/gm)].map((m) => "/method " + m[1]);
 if (!methodJobs.length) fail("No jobs found in Method's SKILL.md");
 for (const j of methodJobs) jobRoutes.add(j);
+// Traction names its jobs in its argument hint: [diagnose|activation|...].
+const tractionJobs = (/argument-hint: "\[([a-z|]+)\]/.exec(read("plugin/skills/traction/SKILL.md"))?.[1] || "").split("|").filter(Boolean);
+if (!tractionJobs.length) fail("No jobs found in Traction's SKILL.md");
+for (const j of tractionJobs) jobRoutes.add("/traction " + j);
 const SPECIAL = new Set(["ask", "none"]);
 
 // Every route is something AtlasSkills ships: a skill, one of its jobs, a library command, a library ID or a recipe.

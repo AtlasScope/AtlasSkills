@@ -116,13 +116,13 @@ export const TUNE_B = [
 export function steerPage(folder, { hostile = false } = {}) {
   const write = (name, html) => { const file = path.join(folder, name); fs.writeFileSync(file, html); return file; };
   const views = [
-    { name: "Now", original: true, live: write("now.html", nowHtml), apply: "/keen variants the sign-up list: keep it as it is" },
+    { name: "Now", original: true, live: write("now.html", nowHtml), apply: "/keen shape the sign-up list: keep it as it is" },
     { name: "A: Menu", bet: "Course order tells guests what the dinner still needs.", suggested: true, live: write("menu.html", menuHtml), tune: TUNE_A,
-      apply: "/keen variants the sign-up list: apply version A (Menu)", revise: "/keen variants the sign-up list: revise version A (Menu)" },
+      apply: "/keen shape the sign-up list: apply version A (Menu)", revise: "/keen shape the sign-up list: revise version A (Menu)" },
     { name: "B: Table", bet: "One seat per dish makes the gaps visible at a glance.", live: write("table.html", tableHtml), tune: TUNE_B,
-      apply: "/keen variants the sign-up list: apply version B (Table)", revise: "/keen variants the sign-up list: revise version B (Table)" },
+      apply: "/keen shape the sign-up list: apply version B (Table)", revise: "/keen shape the sign-up list: revise version B (Table)" },
   ];
-  if (hostile) views.push({ name: "C: Hostile", bet: "Tries to steer the page by itself.", live: write("hostile.html", hostileHtml), apply: "/keen variants the sign-up list: apply version C", revise: "/keen variants the sign-up list: revise version C" });
+  if (hostile) views.push({ name: "C: Hostile", bet: "Tries to steer the page by itself.", live: write("hostile.html", hostileHtml), apply: "/keen shape the sign-up list: apply version C", revise: "/keen shape the sign-up list: revise version C" });
   return {
     tab: "Versions",
     title: "Keen variants: sign-up list",

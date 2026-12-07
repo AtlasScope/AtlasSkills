@@ -11,14 +11,14 @@ Keen's other jobs make a screen better on its own terms. Create decides what the
 ## When it applies
 
 - A product or screen that does not exist yet, described in a sentence or a brief.
-- A screen that works but has no point of view, where `bolder` would only turn up the volume on nothing.
+- A screen that works but has no point of view, where `tone` would only turn up the volume on nothing.
 - A request for a direction, a concept, a launch page, a redesign.
 
-If the person needs a plan before anything is built (several screens, unclear content, no agreement on who it is for), `shape` comes first. If the screen has a direction and only the execution is off, the stance is refine and the right job may be `polish`, `type` or `layout`; say so in one line and run that job instead.
+If the person needs a plan before anything is built (several screens, unclear content, no agreement on who it is for), `shape` comes first. If the screen has a direction and only the execution is off, the stance is refine and the right job may be `distill`, `type` or `colour`; say so in one line and run that job instead.
 
 ## Steps
 
-1. **Read the direction.** Know what is fixed and what is open in the project: invariants, commitments, history and opportunities ([../references/direction.md](../references/direction.md)). This is for your judgment; write nothing out unless something would be undone. Look at the existing screens if there are any. With no PRODUCT.md, work out who the product is for and what it must never do from the request, and list both in the report as assumed (PRODUCT.md is `init`'s to write); do not stop for `init` unless the request gives nothing to go on.
+1. **Read the direction.** Know what is fixed and what is open in the project: invariants, commitments, history and opportunities ([../references/direction.md](../references/direction.md)). This is for your judgment; write nothing out unless something would be undone. Look at the existing screens if there are any. With no PRODUCT.md, work out who the product is for and what it must never do from the request, and list both in the report as assumed (PRODUCT.md is `document`'s to write); do not stop for `document` unless the request gives nothing to go on.
 2. **Choose the stance** (refine, reinvent, experiment, restrain), with the reason. A commitment that would have to break means the stance is reinvent: say which commitment and why, and continue only if the person's request already asked for a new direction; otherwise ask that one question before building.
 3. **Gather the material.** Before any idea, collect what the product is made of: its real data and the range of its numbers, the words its people use, the documents or objects it replaces, its rhythm and its worst cases. Every explorer and every value works from this list.
 4. **Explore two or three concepts** for a new product, a new first screen or a reinvent, even when one idea already looks right; only one part with a clear brief goes straight to step 6. Follow the kernel: different ideas, each one sentence plus one structure line, each a working prototype of the first screen. With subagents, give each the brief below in parallel; otherwise build them one at a time without revisiting. A concept you build yourself gets the same brief. Prototypes live in a temporary folder outside the project. Capture each at 390 and 1440 wide.
