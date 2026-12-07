@@ -12,7 +12,7 @@ A loud screen is one where everything was made to stand out, so nothing does. Th
 
 1. **Name what should still be noticed** when you are done: the screen's main thing and its main action. Everything else is a candidate for turning down.
 2. **Capture before**, at 390 and 1440 wide.
-3. **Count the noise.** Run `node <skill-dir>/scripts/measure.mjs` and run what it prints inside the page, for the number of colours, text sizes and corner shapes (`variety`) and of filled buttons, bordered boxes, shadows and endless movement (`noise`). Then count by eye what the script does not: filled buttons, bold runs of text, boxes with borders, shadows, badges, icons, anything that moves without being asked. If the counts are already low, the screen is already quiet: say so, fix only the one or two things that still shout, and report it as a small change.
+3. **Count the noise.** Run `node <skill-dir>/scripts/measure.mjs` and run what it prints inside the page, for the number of colours, text sizes and corner shapes (`variety`) and of filled buttons, bordered boxes, shadows and endless movement (`noise`). Then count by eye what the script does not: bold runs of text, badges and icons. If the counts are already low, the screen is already quiet: say so, fix only the one or two things that still shout, and report it as a small change.
 4. **Turn things down** in the order below. After each, look again; stop when the main thing is the first thing you see.
 5. **Capture after**, count again, and report on the Keen page with the before and after shots.
 
@@ -31,7 +31,7 @@ A loud screen is one where everything was made to stand out, so nothing does. Th
 - Quiet is not faint. Text stays at 4.5 to 1 against its background, or 3 to 1 for large text, and the edges of fields and controls at 3 to 1 (WCAG 2.2, 1.4.3 and 1.4.11). Turning text grey until it fails is the common mistake of this job.
 - A control must still look like something you can press, and the focused control must still show a clear outline (WCAG 2.2, 2.4.7).
 - Errors and warnings stay loud. They are meant to interrupt.
-- Nothing is removed or moved, and no wording changes.
+- No content or control is removed or moved, and no words change. What goes is decoration: a box inside a box, an icon that says nothing, capitals, exclamation marks.
 
 ## Report
 

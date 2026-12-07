@@ -30,4 +30,4 @@ Keep it under one page. Short sentences. No adjectives that could describe any p
 
 ## Report
 
-Follow the report shape in SKILL.md. The Keen page for this job has no screenshot and no problems: the headline says the file was written, and `also` lists the guessed lines to check. "What you need to do" is usually to read the file once and correct anything that sounds wrong. If there is no DESIGN.md, say so under "Not checked" and that Keen cannot write one yet.
+Follow the report shape in SKILL.md. The Keen page for this job has no screenshot and no problems: the headline says the file was written, and `also` lists the guessed lines to check. "What you need to do" is usually to read the file once and correct anything that sounds wrong. If there is no DESIGN.md, offer `/keen document` as the next step once the product has screens to read.

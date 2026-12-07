@@ -10,7 +10,7 @@ Most screens that need a critique later were built before anyone decided what th
 
 ## Before you start
 
-Read PRODUCT.md and DESIGN.md. Look at two or three screens the product already has, so the new one belongs with them. If there is no PRODUCT.md, stop and suggest `/keen init`.
+Read PRODUCT.md and DESIGN.md. Look at two or three screens the product already has, so the new one belongs with them. If there is no PRODUCT.md, work out who the product is for from the request and its screens, say in the brief what you assumed, and carry on. Suggest `/keen init` only when there is nothing to go on.
 
 ## Steps
 
@@ -20,7 +20,7 @@ Read PRODUCT.md and DESIGN.md. Look at two or three screens the product already 
    - What do you already have to show them? Real things that exist today, not things that would be nice. If the content does not exist yet, who will write it and keep it current?
    - What must never happen on this screen?
    - Is anything fixed: a deadline, an existing screen it must match, a phone-first audience?
-2. **Write the screen's job in one sentence.** "A returning customer reorders last month's box in two taps." If the sentence needs "and", it is two screens. Say so and ask which comes first.
+2. **Write the screen's job in one sentence.** "A returning customer reorders last month's box in two taps." If the sentence needs "and", it is two screens. Say so, plan the one the person reaches first, and name the other as a next step.
 3. **List the content, ranked.** Everything the person needs to see or do, in three groups: needed to do the job, helpful, and can wait for another screen. Use real examples from the product where they exist, with a realistic longest and shortest case. Nothing goes on the list because screens of this kind usually have it.
 4. **Walk the path.** Number the steps from arriving to done. Then name the states this screen will have: nothing yet, loading, a failure, too much, not allowed. One line each on what the person sees.
 5. **Draw three arrangements that differ in kind**, not in decoration. They should disagree about what comes first or how the work is split, for example one long page, a step at a time, or a list beside a detail. Draw each in the product's real look when it has one (a DESIGN.md, a design system, real assets or a running app): its colours, type, logo, imagery and real content, so the person sees what users would see. A project with no visual system yet gets plain grey drawings, and the page says so. Draw phone width first, then desk width. Draw them in a temporary folder outside the project, each as one self-contained page, and capture each at both widths. When the screen already exists, capture it too as Today. For each, one line on what it is best at and one on what it costs.

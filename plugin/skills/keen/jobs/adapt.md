@@ -47,7 +47,7 @@ The fingertip count (`controls.under44`) matters only where `touch` is true. On 
 
 - Keep every capability at every size. If something truly cannot work on a phone, say so and ask before hiding it there.
 - Do not change the look at the size that already worked unless a fix requires it, and list it if so.
-- Native app screens follow the platform's own layout rules. If the project is native, say which of these checks you applied and which you left to the platform.
+- An app installed on a phone or tablet is `/keen native`, which follows the platform's own layout rules. If you run this job on one anyway, say which of these checks you applied and which you left to the platform.
 
 ## Report
 

@@ -14,9 +14,9 @@ An audit that passes does not mean the screen works. A page can meet every stand
 
 1. **Open the screen** at 390 wide as a touch device and at 1440 wide, in the state a real person usually sees.
 2. **Run the measuring script** at each width, and once more at 320 wide for sideways scrolling, before any full-page capture. Then capture. `node <skill-dir>/scripts/measure.mjs` prints a script; run that inside the page with the tool's way of running JavaScript in a page. It returns counts and the first 25 examples of each failure, with where each one sits on the page. It reads the page and changes nothing.
-   At 390 wide, also run `node <skill-dir>/scripts/phone.mjs` the same way and add its `problems` to the findings: blocked pinch-zoom is a level AA failure (1.4.4), and the rest are what stops a phone user who has no accessibility need at all.
+   At 390 wide, also run `node <skill-dir>/scripts/phone.mjs` the same way and add its `problems` to the report: blocked pinch-zoom is a level AA failure (1.4.4) and goes with the failed checks; the rest go under phone comfort, and are what stops a phone user who has no accessibility need at all.
 3. **Do the checks the script cannot do**, marked "by hand" in the table below. Write a short script for the repetitive ones, such as tabbing through every control. For each, say in the report how you checked it. Also look at every piece of text the script lists under `overPictureNotMeasured`.
-4. **Measure speed** if the tool can: load the page fresh, press the screen's main control once, and read the three numbers in the speed table. Speed only counts on a built, production copy of the product. On a development copy the numbers run slow: give them as a rough reading, do not call them a pass or a fail, and say so. If you cannot measure, say so under "Not checked". Do not estimate.
+4. **Measure speed** if the tool can: load the page fresh, press the screen's main control once (a harmless control if the main one sends, pays or deletes), and read the three numbers in the speed table. Speed only counts on a built, production copy of the product. On a development copy the numbers run slow: give them as a rough reading, do not call them a pass or a fail, and say so. If you cannot measure, say so under "Not checked". Do not estimate.
 5. **Rank** by who is stopped, using the order below.
 6. **Report** on the Keen page, with the worst failures pinned on the screenshot. The script gives each failure's position in pixels; a pin wants a percentage of the image.
 
@@ -51,7 +51,7 @@ Speed, from Google's Core Web Vitals. "Good" is the published threshold.
 | Interaction to Next Paint | How long the page takes to react to a tap | 200 milliseconds or less |
 | Cumulative Layout Shift | How much things jump around while loading | 0.1 or less |
 
-Phone comfort. This is guidance from the platform owners, not part of the standard, so it is reported separately and never as a failed check.
+Phone comfort. This is guidance from the platform owners, not part of the standard, so it is reported separately and is not counted as a failed check of the standard. It still takes its place in the ranking below.
 
 | Check | Guidance | How |
 |---|---|---|
@@ -89,4 +89,4 @@ Do not turn the result into a score out of 100. A score hides which people are s
 
 ## Report
 
-Follow the report shape in SKILL.md. "What happened" is the verdict. Teach each term the first time it appears: most people have never heard "contrast ratio" or "Layout Shift". Under Details, a few lines summarising the script's output for each width, with the numbers that matter. Keep the full output in a temporary folder outside the project and say it is there if they want it. Under "Not checked", every row you could not measure, and every state of the screen you did not open.
+Follow the report shape in SKILL.md. "What happened" is the verdict. Teach each term the first time it appears: most people have never heard "contrast ratio" or "Layout Shift". Under Details, a few lines summarising the script's output for each width, with the numbers that matter. Keep the full output in a temporary folder outside the project and give its path under Details. Under "Not checked", every row you could not measure, and every state of the screen you did not open.

@@ -48,7 +48,8 @@ The words on a screen are part of how it works. A button that says "Submit" make
 
 ## Limits
 
-- Change text only. Do not move, resize, restyle or remove anything.
+- Change text only. Do not move, resize, restyle or remove anything. A label, hint or error message the table asks for and the screen lacks is text: add it where the form's existing ones sit, in their style.
+- Look at 1440 wide as well before you report. A longer label that fits a phone can break a desktop bar.
 - Find where each piece of text is used before changing it. Text shared with other screens changes only if the new wording is right in every place it appears; say which other places it now shows in.
 - Do not change a legal notice, a price, a name of a plan or anything a contract depends on. List what you would change and why.
 - Do not change the meaning. If you cannot tell what a message is for from the code, leave it and list it.
