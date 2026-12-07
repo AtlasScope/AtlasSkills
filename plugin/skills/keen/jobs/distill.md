@@ -10,7 +10,7 @@ A screen is crowded when things that matter a little are shown as loudly as the 
 
 ## Steps
 
-1. **Name the screen's one job** from PRODUCT.md or from the screen itself. Write it in one sentence. If you cannot, stop and suggest `/keen critique`.
+1. **Name the screen's one job** from PRODUCT.md or from the screen itself. Write it in one sentence. If you cannot, say so in one line and run `critique` instead.
 2. **Capture before**, at 390 and 1440 wide.
 3. **List everything on the screen**: every heading, block of text, control, image, badge, divider and box. Take the counts from the measuring script (`onScreen`, and `variety` for text sizes and colours, `noise.borderedBoxes` for boxes).
 4. **Sort each item into one of five piles.** When the screen is a list of many like items (a directory, a feed, a table), sort each part of one item, and each thing around the list, not every item: the question is what one row needs to show.

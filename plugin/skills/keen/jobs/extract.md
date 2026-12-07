@@ -10,7 +10,7 @@ When the same blue is written out in forty places, changing the blue means findi
 
 ## Steps
 
-1. **Read DESIGN.md** and the theme or token file. If there is neither, stop and suggest `/keen document`: extracting needs to know which values are the system and which are strays. With a token file and no DESIGN.md, the token file is the system: carry on, and offer `/keen document` afterwards.
+1. **Read DESIGN.md** and the theme or token file. If there is neither, say so in one line and run `document` instead: extracting needs to know which values are the system and which are strays, and the person should see that written down before anything is swapped. With a token file and no DESIGN.md, the token file is the system: carry on, and offer `/keen document` afterwards.
 2. **Set the scope.** The screens or folder the person named, or the whole product if they said so. Say in one line what is in and what is out.
 3. **Capture before**: every screen in scope at 390 and 1440 wide, in each theme (switch with the product's own control, or by telling the browser to prefer light or dark). These are the proof, so keep the page still: same data, same scroll position, animations off. Capture each one twice before changing anything and compare the two: whatever differs between two captures of unchanged code is the noise on this machine, and only a difference larger than that counts later.
 4. **Find the repeats.**

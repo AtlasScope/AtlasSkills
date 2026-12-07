@@ -4,9 +4,9 @@ The finishing pass on a screen whose structure is already right. It fixes the sm
 
 Aggressive. Edits files. Does not change what is on the screen, what it says or where things sit.
 
-## When to stop instead
+## When polish is the wrong job
 
-Polish cannot rescue a screen that is crowded, confusing or doing two jobs. If that is what you see, stop, say so in two lines and suggest `/keen distill` or `/keen critique`. Polishing it would hide the problem for a week.
+Polish cannot rescue a screen that is crowded, confusing or doing two jobs. If that is what you see, say so in one line and run `distill` (crowded) or `critique` (confusing, or doing two jobs) instead. Polishing it would hide the problem for a week.
 
 ## Steps
 
