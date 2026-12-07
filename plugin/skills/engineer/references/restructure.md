@@ -1,6 +1,6 @@
 # Restructuring
 
-Use this for "clean this up", "this codebase fights every change", "where should we refactor", and for finding the few fixes worth making across a whole codebase. `change-impact.md` covers a single change that crosses a boundary; this covers changing the boundaries themselves. When they want every unit refactored, not the few places where it pays, use `refactor-codebase.md`.
+Use this for "this codebase fights every change", "where should we refactor", and for finding the few fixes worth making across a whole codebase. `change-impact.md` covers a single change that crosses a boundary; this covers the boundaries themselves. It is a survey: it reads, ranks and recommends, and edits nothing. Reshaping the code is `/refactor`, its own command, which the user types with the fix they chose.
 
 ## The one question
 
@@ -51,16 +51,12 @@ Test each proposed fix against the one question: afterwards, do the pieces that 
 
 Prefer, in this order: deleting; merging two things that are really one; giving a hidden link a name and a home; splitting what changes for two reasons; adding an abstraction. Keep the thin adapter that isolates a vendor, a permission check or a seam, and keep similar-looking code apart when it means different things.
 
-## Doing it
+## Reporting
 
-- **Agree the scope first.** A whole-codebase pass, or a rewrite of a module, is the person's decision. Show the grouped list and what each fix buys in plain words, and get a yes. Offer two optional extras and do only the ones chosen: removing comments that merely restate the code (keep any that record something outside it), and removing tests that could not fail or that only repeat the implementation (done last, because tests are the safety net).
-- **Behavior stays identical** unless they asked otherwise. Carry out each chosen fix by `refactor.md`: what counts as behavior, how to tell the checks would notice a change, small reversible steps that never move and change at once, and the independent check before reporting.
-- **Rerun the survey and the import graph** as you go. Cycles should fall, and the painful change from step 2 should now touch fewer places. That is the measure, not lines removed.
+Three to seven candidates, each with what the evidence is, what it costs today in terms they would recognise ("every pricing change touches four files"), the kind of fix, and how big it is. Recommend one to start with and say why. On the AtlasScope page each candidate is a step they can start.
 
-Done means: the change you followed lands in one place; few special cases remain and each has a stated reason; nothing imports something more volatile than itself; behavior is shown unchanged.
+## Handing over
 
-## Reporting a survey without a refactor
-
-When they asked only where to look: three to seven candidates, each with what the evidence is, what it costs today in terms they would recognise ("every pricing change touches four files"), the kind of fix, and how big it is. Recommend one to start with and say why. On the AtlasScope page each candidate is a step they can start.
+The survey ends at the grouped list. Carrying a fix out is `/refactor`, which the user types. Under the fix you recommend, give the line to type, with the anchors and the real change you followed so the work starts from evidence: `/refactor the three copies of the proration rule (billing/invoice.ts, billing/preview.ts, emails/receipt.ts) into one`. After a fix lands, the survey can be run again. Cycles should fall, and the change you followed should touch fewer places. That is the measure, not lines removed.
 
 Sources: Parnas, "On the Criteria to Be Used in Decomposing Systems into Modules" (CACM, 1972), for hiding one decision per module; Ousterhout, *A Philosophy of Software Design* (2nd ed., 2021), for depth; Feathers, *Working Effectively with Legacy Code* (2004), for seams; Martin, "Stability" (C++ Report, 1997), for depending in the direction of stability; Tornhill, *Your Code as a Crime Scene* (2nd ed., 2024), for hotspots; Nagappan and Ball, "Use of Relative Code Churn Measures to Predict System Defect Density" (ICSE, 2005); Zimmermann et al., "Mining Version Histories to Guide Software Changes" (ICSE, 2004); Hindle, Godfrey and Holt, "Reading Beside the Lines: Indentation as a Proxy for Complexity Metrics" (ICPC, 2008).

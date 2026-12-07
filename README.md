@@ -4,7 +4,7 @@ AtlasSkills by AtlasScope is a free, open set of skills and prompts for AI codin
 
 It's for people who use Claude Code, Codex, Cursor, or another coding agent and want it to follow a clear method for design, motion, writing, engineering, database, shipping and product work. If you've never used a coding agent before, the site also has an eight-step [first-app guide](https://www.atlasscope.dev/start).
 
-AtlasSkills wrote all 13 of its skills, and none of them needs another plugin. It used to ship skills by other authors too; they are credited under "Inspired by" in [CREDITS.md](CREDITS.md).
+AtlasSkills wrote all 14 of its skills, and none of them needs another plugin. It used to ship skills by other authors too; they are credited under "Inspired by" in [CREDITS.md](CREDITS.md).
 
 ## Get one result
 
@@ -16,14 +16,14 @@ In Claude Code:
 
 ## What's inside
 
-One plugin, [`plugin/`](plugin/README.md), with 13 commands. Each runs only when you type it, and each runs on your own computer. In Claude Code one check also runs after a file is written or an artifact published, and only on pages an AtlasSkills command made: it says what is missing (the AtlasScope header, a part of a decision page) and stays silent on every other file.
+One plugin, [`plugin/`](plugin/README.md), with 14 commands. Each runs only when you type it, and each runs on your own computer. In Claude Code one check also runs after a file is written or an artifact published, and only on pages an AtlasSkills command made: it says what is missing (the AtlasScope header, a part of a decision page) and stays silent on every other file.
 
 | For | Commands | What they do |
 |---|---|---|
 | Design | `/keen`, `/studio`, `/motion` | `/keen` gives a product an original look, or finds what is wrong with a screen and fixes it, across 13 jobs from critique and audit to distill, type, colour, words and tone. `/studio` opens a live page for choosing colours, type, buttons and other parts by looking at real options. `/motion` sets up a motion system, storyboards a sequence, builds an animation, and reviews or fixes existing motion using code scans and browser frame captures. |
 | Writing | `/write` | Checks, tightens or rewrites prose, with before-and-after numbers and a check that every fact survived. |
 | Product | `/experience`, `/traction`, `/worst` | `/experience` has four jobs for how a web app's pages, navigation, URLs and Back button hang together: `diagnose`, `rethink`, `verify` and `walkthrough` (preview). `/traction` works on whether people start, reach the product's value, come back and pay, with scripts that read funnels, retention, A/B tests and landing pages. `/worst` walks your real site as several kinds of user and hands back a ranked decision board of the worst things, with a screenshot for each, and changes nothing. |
-| Engineering | `/engineer`, `/database`, `/shipshape` | `/engineer` understands, diagnoses and fixes difficult codebases with evidence. It also hunts a stubborn bug, works test-first, refactors code and shows it still behaves the same, finds where restructuring pays and records decisions, with a field guide for Swift and SwiftUI code. `/database` picks and runs a read-only PostgreSQL investigation, and reviews a migration for locks, rewrites and data loss before it runs. `/shipshape` says whether a change is ready to ship, confirms a release is live, undoes one and checks a project's health. |
+| Engineering | `/engineer`, `/refactor`, `/database`, `/shipshape` | `/engineer` understands, diagnoses and fixes difficult codebases with evidence. It also hunts a stubborn bug, works test-first, finds where a codebase is costly to change and records decisions, with a field guide for Swift and SwiftUI code. `/refactor` reshapes code so the next change is cheaper, from one function to a whole repository, and shows what was and was not proven to behave the same. `/database` picks and runs a read-only PostgreSQL investigation, and reviews a migration for locks, rewrites and data loss before it runs. `/shipshape` says whether a change is ready to ship, confirms a release is live, undoes one and checks a project's health. |
 | Working with the agent | `/recommend`, `/harsh-review`, `/method` | `/recommend` makes the call, or with `explain` briefs you in plain English and picks nothing. `/harsh-review` gives direct critique. `/method` runs one of seven working methods: a plan interview, a questionnaire for someone else, sourced research, a retro, a plainer second explanation, a guided walkthrough, or a document agents read. |
 
 ## Install

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Refactor"
+  short_description: "Reshape code so change gets cheaper, behavior unchanged"
+  default_prompt: "Use $refactor to reshape this code so real changes get cheaper, keep everything observable the same, and tell me what was and was not shown unchanged."
+
+policy:
+  allow_implicit_invocation: false

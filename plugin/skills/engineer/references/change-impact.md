@@ -31,10 +31,10 @@ Write down the observable behavior that must hold before and after. Check each r
 
 When two places implement one meaning, decide with the user whether they must agree. If they must, the durable fix is one source of truth with thin adapters, or a test that runs both on the same real inputs (`contracts.md`). If they serve different needs, write down why next to the code, so the next change keeps the difference on purpose.
 
-## Restructuring
+## Simplifying on the way
 
-For a refactor or simplification, pick one real change that is painful today and follow it through the code: the places it touches and the decisions a reader must hold to make it. A better structure makes that change local. Deleting a layer, a duplicate path or a special case is often the best improvement. Keep a thin adapter that isolates a vendor, a permission boundary or a test seam, and keep similar-looking code with different meanings apart.
+When a fix calls for simplifying the code it touches, pick one real change that is painful today and follow it through the code: the places it touches and the decisions a reader must hold to make it. A better structure makes that change local. Deleting a layer, a duplicate path or a special case is often the best improvement. Keep a thin adapter that isolates a vendor, a permission boundary or a test seam, and keep similar-looking code with different meanings apart.
 
-Keep behavior identical unless the user asked to change it: run the existing checks before and after, and run `scripts/case.mjs` with the old revision as baseline when the change touches what a command writes or prints. Prefer small reversible steps; a rewrite needs the user's agreement and a reason stronger than taste. For a pass over a whole area or the whole codebase, and the vocabulary for talking about structure, read `restructure.md`.
+Keep behavior identical unless the user asked to change it: run the existing checks before and after, and run `scripts/case.mjs` with the old revision as baseline when the change touches what a command writes or prints. Prefer small reversible steps; a rewrite needs the user's agreement and a reason stronger than taste. Reshaping code beyond what the fix needs is `/refactor`, which the user types. For where a whole codebase is costly to change, and the vocabulary for talking about structure, read `restructure.md`.
 
 Sources: Parnas, "On the Criteria to Be Used in Decomposing Systems into Modules" (CACM, 1972); Zimmermann, Weißgerber, Diehl and Zeller, "Mining Version Histories to Guide Software Changes" (ICSE, 2004).
