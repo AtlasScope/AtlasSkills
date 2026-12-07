@@ -17,7 +17,7 @@ Every unit is examined and ends with a written verdict: reshaped, left as it is 
 
 ## The record
 
-Keep the campaign in files in the repository, where the project keeps working documents or where the user says: the map, the target, a decisions log, and a table with one row per unit (state, branch, how behavior was shown unchanged, what was found and not fixed, date). Every worker reads the target and its own row before starting and writes its row before finishing. The record is the memory. A session can end at any point and the next one resumes from it, so it is updated before and after each unit, never in a batch at the end.
+Keep the campaign in files in the repository, where the project keeps working documents or where the user says: the map, the target, a decisions log, and a table with one row per unit (state, branch, how behavior was shown unchanged, what was found and not fixed, date). Every worker reads the target and its own row before starting and hands back its finished row; the coordinator puts it in the table. The record is the memory. A session can end at any point and the next one resumes from it, so it is updated before and after each unit, never in a batch at the end.
 
 Two things decide whether the next session can use it. If the place is one Git ignores, the record exists only in this checkout: say so in the first report, because a fresh clone or a second machine will not have it. And the evidence has to outlive the session: the inputs and commands behind each golden master go next to the record, not in a temporary folder, so a later wave can run them again.
 

@@ -1,6 +1,6 @@
 # Restructuring
 
-Use this for "clean this up", "this codebase fights every change", "where should we refactor", and for a whole-codebase pass. `change-impact.md` covers a single change that crosses a boundary; this covers changing the boundaries themselves. When they want every unit refactored, not the few places where it pays, use `refactor-codebase.md`.
+Use this for "clean this up", "this codebase fights every change", "where should we refactor", and for finding the few fixes worth making across a whole codebase. `change-impact.md` covers a single change that crosses a boundary; this covers changing the boundaries themselves. When they want every unit refactored, not the few places where it pays, use `refactor-codebase.md`.
 
 ## The one question
 
