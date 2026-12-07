@@ -72,7 +72,7 @@ Jobs marked "report" change nothing. Jobs marked "writes" add or update one proj
 | Job | Use it when | Kind | Instructions |
 |---|---|---|---|
 | `harden` | It looks fine with demo data and breaks with real data | Edits | [jobs/harden.md](jobs/harden.md) |
-| `adapt` | A website works on one screen size and not on others | Edits | [jobs/adapt.md](jobs/adapt.md) |
+| `adapt` | A website is cut off, cramped or awkward on a phone, a tablet, a laptop or a big screen | Edits | [jobs/adapt.md](jobs/adapt.md) |
 | `native` | A phone or tablet app does not feel like it belongs on the device | Edits | [jobs/native.md](jobs/native.md) |
 | `optimize` | The screen feels slow or jumps while loading | Edits | [jobs/optimize.md](jobs/optimize.md) |
 | `extract` | The same values and parts are repeated everywhere and changes keep missing some | Edits, nothing looks different | [jobs/extract.md](jobs/extract.md) |
