@@ -1,12 +1,13 @@
 """Copies the AtlasScope logo into the website: icons, share image and the header logo component.
 
-The website is its own repository, AtlasScope/AtlasScope, which deploys www.atlasscope.dev. Run after build.py,
+The website is its own repository, AtlasScope/AtlasScopeSite, which deploys www.atlasscope.dev. Run after build.py,
 with a checkout of it beside this one or named explicitly:
 
-  python3 design/atlasscope/source/export_site.py ../AtlasScope
-  ATLASSCOPE_SITE=../AtlasScope python3 design/atlasscope/source/export_site.py
+  python3 design/atlasscope/source/export_site.py ../AtlasScopeSite
+  ATLASSCOPE_SITE=../AtlasScopeSite python3 design/atlasscope/source/export_site.py
 
-With neither, it looks for ../AtlasScope next to this repository. Then open a pull request in AtlasScope.
+With neither, it looks next to this repository for a checkout named AtlasScopeSite, then atlasscope-site.
+Then open a pull request in AtlasScopeSite.
 """
 import os, shutil, sys
 
@@ -15,13 +16,20 @@ ROOT = os.path.dirname(HERE)
 REPO = os.path.dirname(os.path.dirname(ROOT))
 
 
+SIBLINGS = ("AtlasScopeSite", "atlasscope-site")
+
+
 def site_dir():
     arg = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("ATLASSCOPE_SITE")
-    path = os.path.abspath(arg) if arg else os.path.join(os.path.dirname(REPO), "AtlasScope")
-    # The site checkout has app/ and components/ at its root. Refuse anything else, including this
-    # repository's own old site/ folder, which no longer deploys.
+    if arg:
+        path = os.path.abspath(arg)
+    else:
+        near = [os.path.join(os.path.dirname(REPO), name) for name in SIBLINGS]
+        path = next((p for p in near if os.path.isdir(p)), near[0])
+    # The site checkout has app/ and components/ at its root. Refuse anything else, including any
+    # folder inside this repository.
     if not all(os.path.isdir(os.path.join(path, d)) for d in ("app", "components")) or path.startswith(REPO + os.sep):
-        sys.exit(f"export_site.py: {path} is not a checkout of AtlasScope/AtlasScope. "
+        sys.exit(f"export_site.py: {path} is not a checkout of AtlasScope/AtlasScopeSite. "
                  "Pass the path to one, or set ATLASSCOPE_SITE.")
     return path
 sys.path.insert(0, HERE)

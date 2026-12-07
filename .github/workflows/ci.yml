@@ -1,7 +1,7 @@
 # Fast checks for pull requests. One job, named "ci", which branch rules require.
 # It always reports, and skips the steps whose files the PR does not touch, so a
-# docs-only PR finishes quickly. Catalog content gets site validation and a
-# production build; site behavior changes also get browser smoke journeys.
+# docs-only PR finishes quickly. The website, in AtlasScope/AtlasScopeSite, builds
+# and tests against this repository when its pin to it moves.
 name: CI
 
 on:
@@ -27,7 +27,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
         run: |
-          # Use statuses as well as paths: a modified nested reference is not site data,
+          # Use statuses as well as paths: a modified nested reference changes no manifest,
           # but an added/removed file can change the skill folder's published file list.
           diff=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" --jq '.[] | [.status, .filename, (.previous_filename // "")] | @tsv')
           files=$(printf '%s\n' "$diff" | cut -f2,3 | tr '\t' '\n' | sed '/^$/d')
@@ -39,17 +39,6 @@ jobs:
           # GitHub caps the PR-files API at 3000; never silently skip checks on a huge change.
           [ "$(printf '%s\n' "$diff" | wc -l)" -ge 3000 ] && all=true
           skillshape=$(changed_shape '^plugin/')
-          content=$(has '^(library/(library\.json|copy\.mjs)$|CREDITS\.md$|plugin/(\.claude-plugin/plugin\.json$|skills/[^/]+/(SKILL\.md|LICENSE)$))')
-          [ "$skillshape" = true ] && content=true
-          runtime=$(has '^site/(app/|components/|lib/|public/|db/|next\.config\.ts$|proxy\.ts$|package(-lock)?\.json$|tsconfig\.json$|scripts/(build-content|catalog|migrate)\.mjs$)')
-          unit=$(has '^(site/tests/[^/]+|tests/library/page)\.mjs$')
-          browser=$(has '^site/tests/smoke/')
-          [ "$runtime" = true ] && browser=true
-          build=false
-          [ "$runtime" = true ] || [ "$content" = true ] || [ "$browser" = true ] && build=true
-          [ "$runtime" = true ] || [ "$content" = true ] && unit=true
-          site=false
-          [ "$build" = true ] || [ "$unit" = true ] && site=true
           library=$(has '^(library/(library\.json|audit\.json|build\.mjs|check\.mjs|copy\.mjs|template\.html|dist/)|tests/library/(copy\.test|page)\.mjs$|scripts/build_(database_)?references\.mjs$|plugin/skills/(keen/(SKILL\.md$|jobs/)|engineer/(SKILL\.md$|references/(start-here|investigations)\.md$)|database/references/prompts\.md$|method/SKILL\.md$))')
           routing=$(has '^(library/library\.json$|tests/routing/|plugin/(\.claude-plugin/plugin\.json$|skills/[^/]+/(SKILL\.md$|agents/openai\.yaml$)))')
           [ "$skillshape" = true ] && routing=true
@@ -67,13 +56,13 @@ jobs:
           node_only=$(skilltests '(shipshape|method|traction|write)')
           viewport=$(skilltests viewport-proof)
           ea=$(has '^(plugin/(bin/|skills/experience/scripts/)|tests/experience/(tests/(data/|journeys/|proposals/|[^/]+\.test\.mjs$)|fixtures/(northwind|fernway|kestrel)/|package(-lock)?\.json$))')
-          [ "$all" = true ] && site=true build=true unit=true browser=true library=true routing=true checker=true public=true catalog=true motion=true keen=true engineer=true database=true node_only=true viewport=true ea=true
+          [ "$all" = true ] && library=true routing=true checker=true public=true catalog=true motion=true keen=true engineer=true database=true node_only=true viewport=true ea=true
           # A required check always reports, but irrelevant changes need no checkout or install.
           checkout=false
-          for flag in "$site" "$library" "$routing" "$checker" "$public" "$catalog" "$motion" "$keen" "$engineer" "$database" "$node_only" "$viewport" "$ea"; do
+          for flag in "$library" "$routing" "$checker" "$public" "$catalog" "$motion" "$keen" "$engineer" "$database" "$node_only" "$viewport" "$ea"; do
             [ "$flag" = true ] && checkout=true
           done
-          for name in site build unit browser library routing checker public catalog motion keen engineer database node_only viewport ea checkout; do
+          for name in library routing checker public catalog motion keen engineer database node_only viewport ea checkout; do
             echo "$name=${!name}" >> "$GITHUB_OUTPUT"
           done
 
@@ -86,8 +75,6 @@ jobs:
         if: steps.changes.outputs.checkout == 'true'
         with:
           node-version-file: .nvmrc
-          cache: ${{ steps.changes.outputs.site == 'true' && 'npm' || '' }}
-          cache-dependency-path: site/package-lock.json
 
       - name: Check shipped files for personal references
         if: steps.changes.outputs.public == 'true'
@@ -121,7 +108,7 @@ jobs:
       - name: Install a browser for the Motion and Keen browser tests
         if: steps.changes.outputs.motion == 'true' || steps.changes.outputs.keen == 'true'
         run: |
-          version="$(node -p "require('./site/package.json').devDependencies.playwright")"
+          version="$(node -p "require('./tests/experience/package.json').devDependencies.playwright")"
           npm install --prefix "$RUNNER_TEMP/motion-playwright" --no-audit --no-fund "playwright@$version"
           "$RUNNER_TEMP/motion-playwright/node_modules/.bin/playwright" install --with-deps chromium
           echo "MOTION_PLAYWRIGHT_DIR=$RUNNER_TEMP/motion-playwright" >> "$GITHUB_ENV"
@@ -178,28 +165,3 @@ jobs:
         # The browser scenarios require a running fixture app. Keep them opt-in; do
         # not skip the static, privacy, transition and installer regressions.
         run: node --test "tests/*.test.mjs"
-
-      - name: Prepare site content
-        if: steps.changes.outputs.site == 'true'
-        working-directory: site
-        run: |
-          npm ci --prefer-offline --no-audit --no-fund
-          npm run content
-
-      - name: Test site logic
-        if: steps.changes.outputs.unit == 'true'
-        working-directory: site
-        run: node --test "tests/**/*.test.mjs"
-
-      # Next's production build already runs TypeScript validation.
-      - name: Build the site
-        if: steps.changes.outputs.build == 'true'
-        working-directory: site
-        run: npx next build
-
-      - name: Run browser smoke journeys
-        if: steps.changes.outputs.browser == 'true'
-        working-directory: site
-        run: |
-          if [ -z "${MOTION_PLAYWRIGHT_DIR:-}" ]; then npx playwright install --with-deps chromium; fi
-          npm run smoke

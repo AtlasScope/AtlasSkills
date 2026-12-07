@@ -5,12 +5,25 @@ Own the outcome. AtlasSkills gives people the creative and technical capabilitie
 ## Find your way
 
 - [PRODUCT.md](PRODUCT.md): what we ship, where it is going and the promises we keep.
-- [CONTRIBUTING.md](CONTRIBUTING.md): content, plugin compatibility, versions and generated releases.
-- [DESIGN.md](DESIGN.md) and [DESIGN-CONTRACT.md](DESIGN-CONTRACT.md): current site direction and actual shared interfaces.
-- `plugin/`: the one installable plugin: manifests and every shipped skill with its references, scripts and tests. `library/`: prompt and recipe source, standalone exports. `site/`: Next.js website and public read-only MCP; [operations](site/README.md).
+- [CONTRIBUTING.md](CONTRIBUTING.md): content, plugin compatibility, versions, generated releases and what the website reads from here.
+- `plugin/`: the one installable plugin: manifests and every shipped skill with its references, scripts and tests. `library/`: prompt and recipe source, standalone exports. `design/atlasscope/`: the AtlasScope logo and its source; [spec](design/atlasscope/SPEC.md).
 - `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json` and `.cursor-plugin/marketplace.json`: distribution catalogs. `CLAUDE.md` imports this file.
+- The website at www.atlasscope.dev is not in this repository; see [Sister repositories](#sister-repositories).
 
 Current code and explicit user direction outrank historical plans. Use the existing project Spaces for ongoing strategy and research when accessible; do not replicate them in the public repo. Git is the history.
+
+## Sister repositories
+
+AtlasScope is one brand with four repositories. Each product repository owns its own facts; the website presents them.
+
+| Repository | What it is |
+|---|---|
+| AtlasScope/AtlasScopeSite | The website at www.atlasscope.dev, for all three products. Private. |
+| AtlasScope/AtlasScopeMCP | AtlasScope, the paid product: a task board for coding agents, reached through an MCP server. Private. |
+| **AtlasScope/AtlasSkills (this repository)** | AtlasSkills, the free plugin of skills. Public. The website reads it from a pinned copy. |
+| AtlasScope/AtlasDeploy | AtlasDeploy, the free iPhone app for Vercel. Private. |
+
+A change belongs in the repository that owns the fact. Work that crosses repositories gets one pull request in each. A checkout may not have the others beside it, so never assume a local path.
 
 ## Work like an owner
 

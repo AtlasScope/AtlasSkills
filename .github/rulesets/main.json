@@ -48,19 +48,12 @@
             "integration_id": 15368
           },
           {
-            "context": "codex-review",
-            "integration_id": 15368
-          },
-          {
             "context": "osv",
             "integration_id": 15368
           },
           {
             "context": "codeql",
             "integration_id": 15368
-          },
-          {
-            "context": "Vercel"
           }
         ]
       }
