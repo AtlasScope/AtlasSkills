@@ -20,9 +20,9 @@ Read the request and run one job. With no job named and no clear request, run **
 | Job | Run it when they ask | Read first |
 |---|---|---|
 | diagnose | where are we losing people, what should I fix first, here is my funnel | `references/diagnose.md` |
-| activation | onboarding, first-run, empty states, people sign up and do nothing | `references/activation.md` |
+| activation | onboarding, first-run, empty states, people sign up and do nothing, new people get lost before the product is useful to them (walk the path and fix it) | `references/activation.md` |
 | retention | people do not come back, churn, habit, notifications and emails | `references/retention.md` |
-| conversion | landing page, pricing page, sign-up, checkout, trial to paid, what to charge | `references/conversion.md` |
+| conversion | landing page, pricing page, sign-up, checkout, trial to paid, what to charge, a page that is not getting people to act (rework it) | `references/conversion.md` |
 | positioning | who is it for, how do I describe it, the headline, why us | `references/positioning.md` |
 | next | what should I build next, is this idea worth building, how do I test it | `references/experiments.md` |
 
