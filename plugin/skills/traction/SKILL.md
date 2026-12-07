@@ -60,7 +60,7 @@ Paths are relative to the folder holding this file.
 2. Gather the evidence that exists: files they named, analytics exports in the repo, the running product or page, notes from users. Say what is missing in one line and carry on with what there is.
 3. Run the instruments that fit. Keep raw output for the detail.
 4. Apply the job's method from its reference file.
-5. Make the change only when the job is an edit they asked for (copy, an empty state, a page). Diagnoses and plans end with a recommendation and wait.
+5. Make the change only when the job is an edit they asked for (copy, an empty state, a page, the first-run path). Diagnoses and plans end with a recommendation and wait.
 
 ## What comes back
 
@@ -73,4 +73,4 @@ Plain English, short, in this order:
 5. **Does the user need to do anything.** A decision, a missing export, an approval. "Nothing" is a valid answer.
 6. **Detail.** Script output, files read, method notes, sources. One section, underneath, for whoever wants it.
 
-For a diagnosis or a plan with more than one screen of content, publish the result as an HTML page in Claude (Artifact tool); in Codex and Cursor write the file under the repo's `.artifacts/` folder and give the path. Edits report in a few lines.
+For a diagnosis or a plan with more than one screen of content, publish the result as an HTML page in Claude (Artifact tool); in Codex and Cursor write the file under the repo's `.artifacts/` folder and give the path. Edits report in a few lines; their before and after captures go on that page in Claude, or under `.artifacts/` elsewhere, with the path.

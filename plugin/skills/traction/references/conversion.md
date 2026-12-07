@@ -54,10 +54,9 @@ The table describes a long page. When the page is short on purpose (the project'
 
 Rules for rewriting the page:
 
-- **Nothing invented.** No made-up testimonials, customer counts, logos, ratings or "as seen in". If there is no proof yet, the page says what is true and leaves the space out. List what proof would help most.
+- **No proof yet means no proof shown.** Proof follows "Proof" below; with none, the page says what is true and leaves the space out. List what proof would help most.
 - **Claims stay as they are unless the user confirms them.** Rewrite for clarity; do not strengthen a promise.
 - **Clear before clever.** If a line needs to be read twice, rewrite it.
-- **The price, if there is one, is easy to find.**
 
 ## Words
 
