@@ -13,7 +13,7 @@ This job is for apps installed on a device, built with the platform's own tools 
 ## Steps
 
 0. **Check it is an installed app.** If the target is a website or a web app in a browser, stop here and name `/keen adapt`.
-1. **Pick the platform**: iPhone and iPad, or Android. If the project ships both and the person did not say, ask which first. Do one, then offer the other as a next step.
+1. **Pick the platform**: iPhone and iPad, or Android. If the project ships both and the person did not say, take the one their words point to, or the one you can run here, and say which. Do one, then offer the other as a next step.
 2. **Run the app** in a simulator or emulator. Capture the screen in question in light and dark, at the default text size and at the largest, and on the smallest and largest device the app supports.
 3. **Use it with one hand**, doing the screen's main job. Note every place you reached for something that was not where the platform puts it.
 4. **Check each row** of the table below and fix what departs, using the platform's own controls before custom ones.
@@ -29,8 +29,9 @@ This job is for apps installed on a device, built with the platform's own tools 
 | Temporary tasks | A sheet that slides up and can be pulled down to dismiss | A bottom sheet or a full-screen dialog |
 | Choices and alerts | The system's own menus, action sheets and alerts | The system's own menus, dialogs and snackbars |
 | Touch | Controls at least 44 by 44 points | Controls at least 48 by 48 density-independent pixels |
-| Text | The system font, and text styles that grow with the person's text-size setting | The system or brand font, sized in units that grow with the person's setting |
+| Text | The system font, or the brand's own where the product has one, in text styles that grow with the person's text-size setting | The system or brand font, sized in units that grow with the person's setting |
 | Screen edges | Content clears the notch, the rounded corners and the home indicator; scrolling content runs behind bars | Content draws edge to edge and clears the status and navigation areas |
+| Sizes | Nothing is cut off on the smallest phone the app supports, and an iPad or a split view gets a layout that uses its room | Nothing is cut off on the smallest phone the app supports, and a tablet or an unfolded screen gets a layout that uses its room |
 | Lists | Swipe on a row for its actions, pull down to refresh | Swipe where expected, pull down to refresh |
 | Light and dark | Follows the system setting, using the system's colours for backgrounds and text | Follows the system setting; can follow the person's own colour scheme |
 | Feedback | A light tap of haptics for a confirmed action, never for decoration | Ripple on touch, haptics for confirmed actions |

@@ -24,11 +24,12 @@ Aggressive. Edits files. Tests each case, fixes what breaks, and shows the resul
 | Waiting | A three-second response, a slow image | Something shows at once, the layout does not jump when content arrives, and the person can tell it is working |
 | Failure | A failed request, a timeout, no connection | A message in plain words saying what happened and what to do, a way to try again, and nothing they typed is lost |
 | Looks real but isn't | A failed load that falls back to zero, a stale saved copy | Missing or old data is visibly marked as such. A blank or a dash, never a zero the person could mistake for a real number |
-| Twice | A double tap on submit, the back button after submitting, a refresh mid-way | One result. The button shows it is working and does not accept a second press |
+| Twice | A double tap on submit, the back button after submitting, a refresh mid-way. On sample data only: where the submit sends or pays for real, read the code instead | One result. The button shows it is working and does not accept a second press |
 | Wrong input | Empty required fields, a pasted value with spaces, the wrong format | The message sits beside the field, says how to fix it, and appears without clearing the rest of the form (WCAG 2.2, 3.3.1 and 3.3.3) |
 | Not allowed | Signed out, or signed in without permission | A clear explanation and a way forward, not a blank screen or a spinner that never ends |
 | Bigger text | Browser zoom at 200 percent, or the phone's larger text setting | Everything is still readable and usable with no sideways scrolling (WCAG 2.2, 1.4.4 and 1.4.10) |
 | Keyboard only | Tab through the screen and do its job without a mouse | Every control is reachable in a sensible order, focus is visible, and nothing traps it (WCAG 2.2, 2.1.1 and 2.4.7) |
+| No name | Each control's name as a screen reader says it | Every control says what it does: an icon button has a name and a field has a label (WCAG 2.2, 4.1.2) |
 | Other languages | Only if the product supports them: text a third longer, a right-to-left language | Layout absorbs the longer text and mirrors correctly |
 
 ## Limits

@@ -98,7 +98,8 @@ Rules:
   | `report.happened`, `report.means` | 30 words each |
   | `notChecked` | 40 words |
   | `order` | 20 words |
-  | a step's `options`, and `menu` | label 8 words, why 18 |
+  | a step's `options` | label 8 words, why 18 |
+  | `menu` | why 18 words |
   | `terms` | 3, each meaning 25 words |
   | `changes` | 5, each side 20 words |
   | a view's `tune` | 4, each label 3 words |

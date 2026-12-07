@@ -15,12 +15,12 @@ This job does not add colour to a palette that is small on purpose. If DESIGN.md
 1. **Capture before**, at 390 and 1440 wide, in light and dark if the product has both.
 2. **Count and measure.** Run `node <skill-dir>/scripts/measure.mjs` and run what it prints inside the page. `variety.textColours` and `variety.backgroundColours` say how many colours are in use. `text.lowContrast` lists every piece of text that fails, with its measured ratio.
    Then read the source: `node <skill-dir>/scripts/colour.mjs scan <the project's source folder>` counts every colour value written in the code, groups the ones that look the same, and says how many sit in a named variable and how many are written straight into a rule. Several spellings in one group are one colour written several ways; a group used once is usually a stray.
-3. **Find the project's palette**: DESIGN.md, then the theme or token file. If there is one, this job moves stray colours onto it, fixes the pairs that fail, and stops. If there is none, build the set in step 4 and say so. If the person wants to choose a new palette from scratch by looking, offer `/studio` (its colours studio draws whole palettes on the product's own parts) as the next step when it is installed, and do not invent a brand colour here.
+3. **Find the project's palette**: DESIGN.md, then the theme or token file. If there is one, this job moves stray colours onto it and does not build a new set: skip steps 4 and 5, and still do steps 6 to 9. If there is none, build the set in step 4 and say so. If the person wants to choose a new palette from scratch by looking, offer `/studio` (its colours studio draws whole palettes on the product's own parts) as the next step when it is installed, and do not invent a brand colour here.
 4. **Give each colour one purpose.**
 
    | Purpose | How many | Used for |
    |---|---|---|
-   | Neutrals | One family of greys, eight to ten steps from near white to near black | Backgrounds, text, borders, dividers. Most of the screen |
+   | Neutrals | One family of greys, nine to eleven steps from near white to near black | Backgrounds, text, borders, dividers. Most of the screen |
    | Accent | One | Things that can be pressed, and the one thing on the screen that matters most |
    | Status | Up to four: success, warning, danger, information | Only to report state. Never as decoration |
 
@@ -59,7 +59,7 @@ Contrast is how much one colour stands out from the colour behind it, as a ratio
 - The measuring script shows no text below its minimum, in light and in dark. Text over a photo, video or drawing is not measured by the script: it lists each one, and you look at them.
 - The count of colours went down, or stayed the same with every one now from the set.
 - Seen in greyscale, the screen still makes sense: the main action still stands out and every status can still be told apart.
-- Positions, sizes and wording are unchanged.
+- Positions, sizes and wording are unchanged, apart from a status word or icon added in step 7.
 
 ## Report
 

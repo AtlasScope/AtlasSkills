@@ -23,7 +23,7 @@ Keen has 22 jobs. Movement and animation are not among them: that is `/motion`, 
 
 ## Jobs
 
-Jobs marked "report" change nothing. Jobs marked "writes" add or update one project file after a yes. The rest edit the screen.
+Jobs marked "report" change nothing. Jobs marked "writes" add or update one project file. The rest edit the screen.
 
 **Make something new**
 
@@ -37,7 +37,7 @@ Jobs marked "report" change nothing. Jobs marked "writes" add or update one proj
 |---|---|---|---|
 | `init` | Nobody has written down who the product is for | Writes PRODUCT.md | [jobs/init.md](jobs/init.md) |
 | `document` | The design exists on screen but is not written down anywhere | Writes DESIGN.md | [jobs/document.md](jobs/document.md) |
-| `shape` | A screen or feature is about to be built and nobody has planned it | Writes a brief | [jobs/shape.md](jobs/shape.md) |
+| `shape` | Several screens or a feature need planning out before anything is built: what goes on them, and in what order | Writes a brief | [jobs/shape.md](jobs/shape.md) |
 
 **Find out what is wrong**
 
@@ -51,8 +51,8 @@ Jobs marked "report" change nothing. Jobs marked "writes" add or update one proj
 
 | Job | Use it when | Kind | Instructions |
 |---|---|---|---|
-| `distill` | The screen is crowded, busy or hard to scan | Edits | [jobs/distill.md](jobs/distill.md) |
-| `layout` | Things are in the wrong place, or nothing stands out | Edits | [jobs/layout.md](jobs/layout.md) |
+| `distill` | There is too much on the screen: crowded, busy, or they ask to simplify it | Edits | [jobs/distill.md](jobs/distill.md) |
+| `layout` | The right things are there, in the wrong place or order, or nothing stands out | Edits | [jobs/layout.md](jobs/layout.md) |
 | `words` | Labels, buttons or messages are unclear | Edits text only | [jobs/words.md](jobs/words.md) |
 | `onboard` | New people get lost or give up before the product is useful to them | Edits | [jobs/onboard.md](jobs/onboard.md) |
 | `convert` | A landing, pricing or sign-up page is not getting people to act | Edits | [jobs/convert.md](jobs/convert.md) |
@@ -63,9 +63,9 @@ Jobs marked "report" change nothing. Jobs marked "writes" add or update one proj
 |---|---|---|---|
 | `type` | Text is hard to read, or there are too many sizes | Edits | [jobs/type.md](jobs/type.md) |
 | `colour` | Colours clash, mean nothing, or text is hard to see. `color` works too | Edits | [jobs/colour.md](jobs/colour.md) |
-| `bolder` | It looks safe, flat or like every other product | Edits | [jobs/bolder.md](jobs/bolder.md) |
+| `bolder` | It has a direction and plays it safe: flat, soft, timid, forgettable | Edits | [jobs/bolder.md](jobs/bolder.md) |
 | `quieter` | It shouts: too much colour, weight, boxes or movement | Edits | [jobs/quieter.md](jobs/quieter.md) |
-| `polish` | The screen is right but looks unfinished | Edits | [jobs/polish.md](jobs/polish.md) |
+| `polish` | The screen is right but looks unfinished or sloppy | Edits | [jobs/polish.md](jobs/polish.md) |
 
 **Make it hold up**
 
@@ -109,14 +109,14 @@ Choose the alternatives from what you saw on the screen, not from a fixed list: 
 
 ## Rules for every job
 
-1. **Look at the real screen.** Open it in a browser or simulator and take screenshots. If the live product will not open or sits behind a sign-in, look for a way to run it on this computer with sample data (the README and the project's agent instructions usually say how) before giving up. If you cannot run it at all, say so in the first line, work from the code, and say at the end that nothing was seen. A page that shows but does not react is not running: press one control and see it respond before judging how anything behaves (a development server often works only at the exact address it printed when it started). If the request names something the screen does not have ("the filters" on a page with none), say so in one line and work on what is there.
+1. **Look at the real screen.** Open it in a browser or simulator and take screenshots. If the live product will not open or sits behind a sign-in, look for a way to run it on this computer with sample data (the README and the project's agent instructions usually say how) before giving up. If you cannot run it at all, say so in the first line, work from the code, and say at the end that nothing was seen. A page that shows but does not react is not running: press one control and see it respond before judging how anything behaves (a development server often works only at the exact address it printed when it started). If the request names something the screen does not have ("the filters" on a page with none), say so in one line and work on what is there. Using a screen never includes pressing a control that sends, pays, deletes, publishes, signs people out or changes saved data, unless the product is plainly running on sample data on this computer. Read what that control does in the code, use a harmless control for a measurement, or ask once.
 2. **Read the project's own rules.** AGENTS.md or CLAUDE.md, PRODUCT.md and DESIGN.md come before your taste (in a long file, read the general rules and search for the screen's name; you do not need every section), and so do the notes written in the code of the screen you are working on. Read those notes before you judge or change it. The person outranks their own notes: when they ask for a change, or start a step from the worksheet, that is the decision, even if an older note says otherwise. Say in one line which note you are changing, make the change, and update the note so the code and its notes still agree. Stop only when the request rests on something that turned out not to be true (the thing you said was broken is not broken): say so, and offer what is actually worth doing instead. Where the project has a colour, size or spacing value, use it. Keen never authorizes a commit, merge or deploy.
 3. **Ask once, then go.** If something must be decided by the person, ask every such question together before you start, then finish without stopping. A job that only reports asks at most one question. A job that edits says what it will do in five lines or fewer (skip this when the change is one or two lines) and starts.
 4. **Stay inside the target.** Change the screen or component they named. List anything you noticed elsewhere at the end. Do not fix it. A part this screen shares with other screens (a card, a header, a shared style) is inside the target only when the change is right everywhere that part appears; check those places, or leave it and list it.
 5. **Never remove something a person can do.** Hiding, moving or merging a control is design work. Deleting a capability needs a yes first.
 6. **Leave nothing worse.** After an edit, compare the after with the before as a stranger would, at both sizes. Anything that got worse is fixed or undone before you report. The report never lists damage you could see and chose to ship.
 7. **Do not manufacture work.** When the screen already does what the job is for, say so in the first line, fix only what is actually off, and report a small change as a small change.
-8. **One outcome.** A request may need several jobs; run them in order and report once at the end, before and after across the whole change. If the job turns out to be the wrong one (asked to polish a screen whose structure is the problem), stop, say so in two lines and name the job that fits. That is the whole reply: no report and no Keen page, only the two lines and the command for the right job. Do this before starting anything up.
+8. **One outcome.** A request may need several jobs; run them in order and report once at the end, before and after across the whole change. If the job turns out to be the wrong one (asked to polish a screen whose structure is the problem), stop, say so in two lines and name the job that fits. That is the whole reply: no report and no Keen page, only the two lines and the command for the right job. Do this as soon as you can tell, and before you edit anything.
 
 ## The report
 
@@ -160,7 +160,7 @@ For each: the command, one plain line on what it will do, and one on why it rank
 
 When two or more belong together, say in one line why they run in the order listed. The order that wastes the least work is: remove (`distill`), arrange (`layout`), reword (`words`), then style (`type`, `colour`, `bolder` or `quieter`), then make it hold up (`harden`, `adapt` or `native`, `optimize`), and `polish` last, because every earlier job changes what there is to polish. `extract` runs after the look is settled. `create` comes before all of them: it sets the direction they refine. Next steps the person starts from the page run one at a time, with a page after each; a sequence you composed yourself for one request runs straight through and reports once (rule 8).
 
-Look past Keen too. When what you found is not a design problem (a slow screen, a number that looks wrong, pages that duplicate each other), offer the AtlasSkills command that handles it as a next step, in the same list, if it appears in this tool's list of commands (if you cannot see that list, offer it and say which kit it needs): `/motion` for movement, `/engineer` for speed and code problems, `/database` for wrong or slow data.
+Look past Keen too. When what you found is not a design problem (a slow server or data request, a number that looks wrong, pages that duplicate each other), offer the AtlasSkills command that handles it as a next step, in the same list, if it appears in this tool's list of commands (if you cannot see that list, offer it and say which kit it needs): `/motion` for movement, `/engineer` for speed and code problems, `/database` for wrong or slow data.
 
 The person never has to type any of this. The Keen page below turns each next step into something they pick and start.
 
@@ -170,10 +170,10 @@ Every job that has something to show or a next step ends on the Keen page: one l
 
 A job that changes nothing visible and has no next step reports in text only.
 
-**One run, one page.** When Keen is one of several skills in a run (Experience, then Keen), or the run ends with the person choosing what the product should be, the run ends on one decision page instead: read [references/decision-page.md](references/decision-page.md). Keen then adds no Keen page of its own; its drawn options and findings go into that one page, drawn in the product's real look.
+**One run, one page.** When Keen is one of several skills in a run (Experience, then Keen), the run ends on one decision page instead: read [references/decision-page.md](references/decision-page.md). Keen then adds no Keen page of its own; its drawn options and findings go into that one page, drawn in the product's real look. A run of Keen alone ends on the Keen page, also when it ends in a choice between versions, and a next step started from the Keen page stays there.
 
 - **Show the result on the live page, inside the tool the person is already using**, in your own browser panel. Open it for them. Do not ask them to open anything.
-- **Never hand over a file.** Do not write an HTML file, a report file or a page file into the project, and do not give the person a path to find. A screen that `create` builds is the work itself and belongs in the project.
+- **Never hand over a file.** Do not write an HTML file, a report file or a page file into the project, and do not give the person a path to find. A screen that `create` builds is the work itself and belongs in the project. The decision page has its own fallback, in its reference.
 - **Look at the page yourself before you say it is ready**, and confirm Start is there.
 - **Keep listening.** Whenever you are not working, you are waiting on the page (`worksheet.mjs wait`, in the background). If you stop, the page says "Your agent is not listening", which is true and is your fault.
 - **If the tool cannot keep a command running or has no browser**, say the live page is not possible here and why, and put the next steps in the reply, each command on its own line.
@@ -192,7 +192,7 @@ Any job that states a number about the screen gets it from Keen's instruments. A
 | `scripts/stress.mjs` | What breaks when the screen's text is swapped for worst-case text |
 | `scripts/phone.mjs` | What makes a website feel like a website on a phone |
 
-Read [references/measuring.md](references/measuring.md) before the first measurement of a conversation: how each is run, the three things that change the answers, what the answers mean, and how to capture before and after. Run only the instruments the job's file asks for.
+Read [references/measuring.md](references/measuring.md) before the first measurement of a conversation: how each is run, the three things that change the answers, what the answers mean, and how to capture before and after. Run the instruments the job's file asks for, and any other that a number or colour you report needs.
 
 ## Sources
 

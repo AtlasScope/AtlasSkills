@@ -10,12 +10,12 @@ A new person arrives with a reason and no patience. The product they see is the 
 
 ## Before you start
 
-Ask once, in one message, with your best guess as the default for each:
+Work these out from PRODUCT.md and the product itself, and state your answers in the plan. Ask only when you cannot tell what the first real result is:
 
 - What is the first real result for a new person? One thing they can see or hold, such as "their first invoice sent" or "their own data on the chart".
 - What does the product truly need from them before that can happen?
 
-If PRODUCT.md already answers both, do not ask. If it answers one, ask the other. If it names who the newcomer is but not their first result on this screen, propose one and say you did.
+If PRODUCT.md names who the newcomer is but not their first result on this screen, propose one and say you did.
 
 ## When there is nothing to sign up for
 
@@ -29,7 +29,7 @@ Then go on from step 4. An explanation must not push the first action down the s
 
 ## Steps
 
-1. **Walk it as a new person.** Create a fresh account, or use the project's way of starting empty. Go from the first screen to the first real result. Capture every screen at 390 wide. Count the screens, the fields to fill in, and the decisions to make. Time it.
+1. **Walk it as a new person.** Start empty on this computer: the project's own way of starting fresh, or a new account on a copy running here. Create an account on the live product only after a yes. Go from the first screen to the first real result. Capture every screen at 390 wide. Count the screens, the fields to fill in, and the decisions to make. Note roughly how long a person would take, reading and typing; your own tool time is not that number.
 2. **Sort every step and field** on that path: needed for the first result, needed later, or never needed. Be strict. A profile photo, a team name, a phone number and a tour are almost never needed for the first result.
 3. **Shorten the path.** Remove what is never needed. Move what is needed later to the moment it is needed. Fill in what the product can work out or sensibly assume, and let the person change it afterwards.
 4. **Design each empty screen** on the path using the table below.
@@ -58,4 +58,4 @@ Then go on from step 4. An explanation must not push the first action down the s
 
 ## Report
 
-Follow the report shape in SKILL.md. In "What happened", give the three numbers before and after: screens, fields and time to the first result (for a page with nothing to sign up for, the two counts from that section). Under "What you need to do", anything postponed that the person must now be asked for somewhere else. Under Details, the files and each field's fate. Under "Not checked", sign-up routes you could not walk, such as signing in with another service, and email steps you could not receive.
+Follow the report shape in SKILL.md. In "What happened", give the three numbers before and after: screens, fields and a rough time to the first result, said to be an estimate (for a page with nothing to sign up for, the two counts from that section). Under "What you need to do", anything postponed that the person must now be asked for somewhere else. Under Details, the files and each field's fate. Under "Not checked", sign-up routes you could not walk, such as signing in with another service, and email steps you could not receive.

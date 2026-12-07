@@ -12,7 +12,7 @@ No one can know in advance that a change will lift sign-ups. This job makes the 
 
 ## Before you start
 
-Ask once, with your best guess as the default for each. Ask only the ones PRODUCT.md leaves open:
+Work these out from PRODUCT.md and the page, and state your answers in the plan. Ask only when a wrong guess would waste the whole job:
 
 - What is the one thing a visitor should do on this page?
 - Who is arriving, and from where: a search, an advert, a recommendation?
@@ -38,7 +38,7 @@ Ask once, with your best guess as the default for each. Ask only the ones PRODUC
 | Proof | It is specific and real: a named customer, a number with its source, a quoted review. It sits near the button |
 | Benefits | Each is something the visitor gets, followed by the feature that delivers it. Three to five, not twelve |
 | Doubts | The page answers the questions that stop people: price, effort to set up, what happens to their data, how to leave |
-| Form | It asks only for what is needed to start. Every extra field loses people. Errors appear beside the field in plain words |
+| Form | It asks only for what is needed to start. Every extra field loses people. Removing a field needs a yes first, as in `/keen onboard`. Errors appear beside the field in plain words |
 | Other links | Nothing on the page competes with the main action. Menus and footers are quiet |
 | End of the page | The offer and the button again, for the person who read everything |
 

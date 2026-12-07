@@ -11,8 +11,8 @@ Most of a screen is text, so most of how a screen looks is decided here. Two thi
 ## Steps
 
 1. **Capture before**, at 390 and 1440 wide.
-2. **Count what is there.** Run `node <skill-dir>/scripts/measure.mjs` and run what it prints inside the page: `variety.textSizes` and `variety.fontFamilies` give every size and family on the screen and how often each is used. Note the weights and line heights in use as well.
-3. **Find the project's own ladder**: DESIGN.md, then the theme or token file. If there is one, this job moves stray text onto it and stops there. If there is none, build one in step 4 and say so.
+2. **Count what is there.** Run `node <skill-dir>/scripts/measure.mjs` and run what it prints inside the page: `variety.textSizes` and `variety.fontFamilies` give every size and family on the screen. Note the weights and line heights in use as well.
+3. **Find the project's own ladder**: DESIGN.md, then the theme or token file. If there is one, this job moves stray text onto it and does not build a new one: step 4's two size floors and all of step 5 still apply. Where a floor or the reading table means changing one of the project's own values, say which value and why. If there is none, build one in step 4 and say so.
 4. **Set the ladder.** Give each purpose on this screen one style, and no more purposes than the screen has. Most screens need four or five: a page heading, a section heading, body text, a label, a caption.
    - Body text is 16px or larger on the web. On a phone, text in a field is never under 16px, because Safari on iPhone zooms the page when a smaller field is tapped.
    - Each rung is visibly different from the next: at least a fifth larger, or the same size with a clear change of weight. Two sizes one pixel apart read as a mistake.
@@ -43,7 +43,7 @@ Most of a screen is text, so most of how a screen looks is decided here. Two thi
 - At 200 percent zoom nothing is cut off and nothing overlaps (WCAG 2.2, 1.4.4).
 - With line height 1.5, paragraph spacing twice the text size and letter spacing 0.12 of it, no text is clipped (WCAG 2.2, 1.4.12). This catches boxes with a fixed height.
 - No heading is left with a single word alone on its last line where a small width change fixes it.
-- Wording, colours and positions are unchanged. Those are `/keen words`, `/keen colour` and `/keen layout`.
+- Wording, colours and positions are unchanged. Those are `/keen words`, `/keen colour` and `/keen layout`. Text that fails the contrast row is listed with its measured ratio, and `/keen colour` is the first next step.
 
 ## Report
 
