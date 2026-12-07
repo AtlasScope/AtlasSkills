@@ -3,6 +3,8 @@
 # satisfied. Off unless the repository variable AUTO_MERGE is "on" (the kill
 # switch: Settings > Secrets and variables > Actions > Variables). Add the label
 # "no-auto-merge" to keep a PR open; drafts are skipped.
+# One of the required checks is merge-gate (merge-gate.yml): it holds anything
+# but docs until the pull request is labelled "simple" or "reviewed".
 name: Auto-merge
 
 on:
