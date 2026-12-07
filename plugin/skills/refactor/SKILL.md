@@ -54,13 +54,16 @@ When a move separates deciding from effects, compare the effects themselves, wha
 
 Before treating a name as internal, search the whole repository for it as text. What you cannot trace is public: keep it, or add the new form beside it.
 
-The fast comparison is for the work in progress. Before reporting, run everything the project has once on the final code: the full test suite, the build, the type checker and linter, and the comparison across all its inputs. Read a project script before running it, run nothing that needs production credentials, and say what you left unrun.
+The fast comparison is for the work in progress. Before reporting, run everything the project has once on the final code: the full test suite, the build, the type checker and linter, and the comparison across all its inputs.
+
+Tests, builds and scripts are the project's code and can run anything. Run every one of them, the fast comparison included, without the credentials your shell inherited: in the agent's sandbox where it has one, otherwise with a cleared environment that keeps only what the command needs (`env -i` with `PATH`, `HOME` and the like), so no token, key, cloud or database setting reaches it. A check that cannot run without a credential waits for the user's yes; say which checks were left unrun.
 
 ## What needs the user
 
 - A behavior change, including a fix to something that looks wrong.
 - Which copy is right, when two places implement one rule and disagree.
 - Removing or changing something callers outside the repository may use.
+- Giving a project command a credential.
 - Anything that leaves the machine: a push, a pull request, a deploy.
 
 Everything else is yours to decide. Commit when the user or the project's rules allow it, and only files this work changed. Decide it, note why where a reader would wonder, and keep going. If the user is away, write the question down, take the choice that preserves the most, and continue.
