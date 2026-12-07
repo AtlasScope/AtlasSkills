@@ -17,7 +17,8 @@
 // source files (default 40: formatting sweeps, mass renames, vendor updates) and merge commits are left out. A
 // squash-merged feature counts as one change, and a change of more than 500 lines is a feature, not an edit, so it
 // is kept out of the scattered list while smaller ones exist. A renamed file loses the history under its old name. Code is
-// recognised by file extension and tests by path, so a test folder with an unusual name counts as code. Lines are
+// recognised by file extension and tests by path, so a test folder with an unusual name counts as code. Tracked files
+// under node_modules, vendor, third_party, dist and the like, minified files and generated ones are left out. Lines are
 // physical lines. In a shallow clone only the fetched history is read, and the report says so.
 import fs from "node:fs";
 import path from "node:path";
@@ -28,7 +29,7 @@ const USAGE = 'Usage: measure.mjs [path...] [--since "24 months ago"] [--top <n>
 
 const CODE = new Set(("ts tsx mts cts js jsx mjs cjs py pyi go rs java kt kts scala sc cs fs fsx swift m mm c h cc cpp cxx hpp hh hxx "
   + "rb rake php ex exs erl hrl hs ml mli clj cljs cljc dart lua r jl sh bash zsh ps1 psm1 sql vue svelte zig pl pm groovy gradle tf").split(" "));
-const VENDORED = /(^|\/)(node_modules|vendor|vendored|third[_-]party|bower_components|Pods|Carthage|\.venv|venv|dist|build|out|target|\.next|coverage|\.yarn)\/|\.min\.(js|css)$/;
+const VENDORED = /(^|\/)(node_modules|vendor|vendored|third[_-]party|bower_components|Pods|Carthage|\.venv|venv|dist|\.next|\.yarn)\/|\.min\.(js|css)$/;
 const GENERATED = /(\.pb\.(go|cc|h)|_pb2(_grpc)?\.pyi?|\.g\.dart|\.generated\.[a-z]+|\.designer\.cs|\.gen\.[a-z]+)$/i;
 const EDIT_LINES = 500;   // a change larger than this is a feature: it says little about what a small edit costs
 const TEST = /(^|\/)(tests?|__tests__|specs?|e2e|testing|testdata|fixtures|__mocks__|__snapshots__|[^/]*Tests)\/|[._-](test|spec)s?\.[a-z0-9]+$|_test\.(go|py|rb|exs|c|cc|cpp)$|(^|\/)test_[^/]+\.py$|(Test|Tests|Spec|IT)\.(java|kt|cs|swift|scala|groovy)$/;
@@ -89,16 +90,16 @@ export function measure(root, { scopes = [], since = "24 months ago", top = 12, 
   }
 
   // One pass over history, for the whole repository: a change is judged by everything it touched, in scope or not.
-  const log = git(root, ["-c", "core.quotepath=off", "log", "--no-merges", "--no-renames", `--since=${since}`, "--numstat", "--format=%x01%H%x02%cs%x02%s"], { allowFail: true }) || "";
+  const log = git(root, ["-c", "core.quotepath=off", "log", "--no-merges", "--no-renames", `--since=${since}`, "-z", "--numstat", "--format=%x01%H%x02%cs%x02%s"], { allowFail: true }) || "";
   const changes = [];
   let sweeps = 0;
   for (const block of log.split("\x01")) {
     if (!block) continue;
-    const [head, ...rest] = block.split("\n");
+    const [head, ...rest] = block.split("\0");
     const [sha, date, subject = ""] = head.split("\x02");
     const lines = new Map();                                          // path -> lines added and removed
     for (const row of rest) {
-      const m = /^(\d+|-)\t(\d+|-)\t(.+)$/.exec(row);
+      const m = /^\n?(\d+|-)\t(\d+|-)\t([\s\S]+)$/.exec(row);
       if (m && kindOf(m[3])) lines.set(m[3], (lines.get(m[3]) || 0) + (Number(m[1]) || 0) + (Number(m[2]) || 0));
     }
     const files = [...lines.keys()];

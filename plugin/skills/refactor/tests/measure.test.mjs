@@ -49,6 +49,8 @@ test("a path is code, a test, or left out: by extension, by folder and by name",
   assert.equal(kindOf("pkg/charge_test.go"), "test");
   assert.equal(kindOf("node_modules/x/index.js"), null);
   assert.equal(kindOf("web/dist/app.js"), null);
+  assert.equal(kindOf("build/release.mjs"), "code", "a tracked build folder is source, not output");
+  assert.equal(kindOf("src/target/index.ts"), "code");
   assert.equal(kindOf("api/user_pb2.py"), null);
   assert.equal(kindOf("static/app.min.js"), null);
   assert.equal(kindOf("README.md"), null);
@@ -174,4 +176,12 @@ test("usage errors exit 2 with a plain message, and no history is an answer, not
   const quiet = run("measure.mjs", ["--since", "1 month ago"], { cwd: repo.dir });
   assert.equal(quiet.code, 0);
   assert.match(quiet.out, /No change touched this code in that time/);
+});
+
+test("a file whose name Git would quote keeps its history", { skip: process.platform === "win32" }, () => {
+  const repo = makeRepo();
+  const odd = 'src/a "quoted" name.js';
+  for (let i = 0; i < 3; i++) { repo.write(odd, lines(10 + i)); repo.write("lib/other.js", lines(5 + i)); repo.commit(`edit ${i}`, 10 - i); }
+  const m = JSON.parse(run("measure.mjs", ["--json"], { cwd: repo.dir }).out);
+  assert.deepEqual(m.hotspots.map((h) => [h.file, h.changes]).sort(), [["lib/other.js", 3], [odd, 3]]);
 });

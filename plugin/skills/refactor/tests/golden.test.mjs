@@ -366,6 +366,13 @@ test("copy brings an ignored folder into each run privately, and a case cannot w
   assert.equal(p.baseline().cases.dep.stdout, "dependency\n");
   const original = fs.readFileSync(path.join(p.root, "node_modules/dep/index.js"), "utf8");
   assert.equal(original, 'module.exports = "dependency";\n');
+  // A tracked folder would bring today's code under the starting commit, and every comparison would pass.
+  for (const tracked of ["lib", "."]) {
+    const file = p.setCases({ copy: [tracked], cases: [{ name: "x", run: "true" }] }, path.join(p.dir, "tracked.json"));
+    const refused = p.golden(["capture", file, "--rev", p.base]);
+    assert.equal(refused.code, 2, tracked);
+    assert.match(refused.err, /Git tracks|not the whole repository/);
+  }
   p.setCases({ copy: ["vendor-missing"], cases: [{ name: "x", run: "true" }] }, path.join(p.dir, "missing.json"));
   const r = p.golden(["capture", path.join(p.dir, "missing.json"), "--rev", p.base]);
   assert.equal(r.code, 2);
@@ -472,6 +479,29 @@ test("an untracked cases file and its baseline inside the checkout are not part 
   ok(p.golden(["capture", inside, "--rev", p.base]));
   const r = ok(p.golden(["check", inside]));
   assert.match(r.out, /baseline commit itself, with no changes/);
+});
+
+test("a cases file inside the checkout, named through a symlinked path, is still left out", { skip: !POSIX }, (t) => {
+  const p = project(t);
+  p.setCases({ cases: [{ name: "list", run: "ls" }] }, path.join(p.root, "cases.json"));
+  const link = path.join(p.dir, "repo-link");
+  fs.symlinkSync(p.root, link, "dir");
+  ok(p.golden(["capture", path.join(link, "cases.json"), "--rev", p.base]));
+  const r = ok(p.golden(["check", path.join(link, "cases.json")]));
+  assert.match(r.out, /baseline commit itself, with no changes/);
+});
+
+test("line-ending conversion set for the checkout applies to the copy of a commit too", (t) => {
+  const p = project(t, { cases: { cases: [{ name: "bytes", run: "node -e \"console.log(require('fs').readFileSync('text.txt').length)\"" }] } });
+  p.git("config", "core.autocrlf", "true");
+  p.write("text.txt", "one\ntwo\n");
+  const base = p.commit("text");
+  fs.rmSync(path.join(p.root, "text.txt"));
+  p.git("checkout", "--", "text.txt");
+  assert.equal(fs.readFileSync(path.join(p.root, "text.txt"), "utf8"), "one\r\ntwo\r\n", "the working tree holds CRLF");
+  ok(p.golden(["capture", p.casesFile, "--rev", base]));
+  assert.equal(p.baseline().cases.bytes.stdout, "10\n");
+  ok(p.golden(["check", p.casesFile]));
 });
 
 test("cases see the real home, location variables and PATH, a private temp folder, and no credentials", (t) => {

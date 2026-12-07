@@ -113,6 +113,7 @@ export function readCases(file) {
     `"setup" must be a command.`);
   check(raw.copy === undefined || Array.isArray(raw.copy), `"copy" must be a list of folders.`);
   const copy = (raw.copy ?? []).map((p) => insidePath(p, `"copy" entry`));
+  check(!copy.includes("."), `"copy" names folders Git ignores, such as node_modules, not the whole repository.`);
   check(raw.scrub === undefined || Array.isArray(raw.scrub), `"scrub" must be a list of [pattern, replacement] pairs.`);
   const scrub = (raw.scrub ?? []).map((pair) => {
     check(Array.isArray(pair) && pair.length === 2 && pair.every((x) => typeof x === "string"),
@@ -252,7 +253,7 @@ function restore(tree) {
     fs.rmSync(target, { recursive: true, force: true });
     if (tree.state.has(rel)) {
       fs.mkdirSync(path.dirname(target), { recursive: true });
-      fs.cpSync(path.join(tree.template, rel), target, COPY_ON_WRITE);
+      copyTree(path.join(tree.template, rel), target);
     }
     done.push(rel);
   }
@@ -262,6 +263,7 @@ function restore(tree) {
 
 /** Delete a run's folders without making the caller wait: a large copy can take seconds to remove. */
 function discard(run) {
+  runFolders.delete(run);
   const code = `require("fs").rmSync(${JSON.stringify(run)}, { recursive: true, force: true })`;
   try {
     spawn(process.execPath, ["-e", code], { detached: true, stdio: "ignore", windowsHide: true }).unref();
@@ -292,12 +294,17 @@ function groupStillRunning(pid) {
  * left processes behind. Anything it started is stopped before this returns.
  */
 const running = new Set();
+const runFolders = new Set();
 let stopping = false;
 function stopAllOnSignal() {
   if (stopping) return;
   stopping = true;
   for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {
-    process.once(signal, () => { for (const pid of running) stopTree(pid); process.exit(130); });
+    process.once(signal, () => {
+      for (const pid of running) stopTree(pid);
+      for (const run of runFolders) discard(run);
+      process.exit(130);
+    });
   }
 }
 
@@ -393,11 +400,16 @@ function cloneCommit(root, work, commit, run) {
   // --no-local copies the objects, so nothing in the copy refers back to the checkout's object store.
   const env = commandEnvironment(run);
   const cloneArgs = ["clone", "--quiet", "--no-local", "--no-checkout", "--", root, work];
-  const clone = git(parent, cloneArgs, { env, allowFail: true });
-  check(clone !== null, `Could not clone ${root}.`);
+  git(parent, cloneArgs, { env });
   // A worktree can sit on a commit no branch reaches; fetch it by id when the clone lacks it.
   if (git(work, ["cat-file", "-e", `${commit}^{commit}`], { env, allowFail: true }) === null) {
     git(work, ["fetch", "--quiet", "--no-tags", "--", root, commit], { env });
+  }
+  // The copy sees no user or system configuration, so line-ending conversion set there would apply to the
+  // checkout's working tree and not to this copy of a commit. Carry it over.
+  for (const name of ["core.autocrlf", "core.eol"]) {
+    const value = (git(root, ["config", "--get", name], { allowFail: true }) || "").trim();
+    if (value) gitInCopy(work, ["config", name, value], run);
   }
   gitInCopy(work, ["checkout", "--quiet", "--detach", commit], run);
   const staged = gitInCopy(work, ["ls-files", "--stage", "-z"], run).split("\0");
@@ -446,6 +458,16 @@ function filtersInUse(work, run) {
 
 const COPY_ON_WRITE = { recursive: true, verbatimSymlinks: true, mode: fs.constants.COPYFILE_FICLONE };
 
+/** Copy a file or a folder, copy-on-write where the file system can. Sockets, pipes and devices cannot be copied. */
+function copyTree(from, to) {
+  try { fs.cpSync(from, to, COPY_ON_WRITE); }
+  catch (error) {
+    if (!String(error.code).startsWith("ERR_FS_CP_")) throw error;
+    throw new UsageError(`A socket, pipe or other special file is in the way, left by setup or a case, and cannot be `
+      + `copied: ${error.message}\nNo valid comparison.`);
+  }
+}
+
 /**
  * Build the state every case starts from: a clone at `commit`, with the working tree laid over it when asked,
  * the `copy` folders, and `setup` run once. When more than one case will run, it is kept as a template and each
@@ -453,6 +475,8 @@ const COPY_ON_WRITE = { recursive: true, verbatimSymlinks: true, mode: fs.consta
  */
 async function prepare(root, spec, { commit, workingTree, reusable, ownFiles = [] }) {
   const run = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "refactor-golden-")));
+  runFolders.add(run);
+  stopAllOnSignal();
   const work = path.join(run, "copy"), template = path.join(run, "template");
   const tree = { run, work, template, reusable, ready: true, state: null, notes: [], cleaner: null };
   try {
@@ -467,7 +491,13 @@ async function prepare(root, spec, { commit, workingTree, reusable, ownFiles = [
     for (const rel of spec.copy) {
       const from = safeJoin(root, rel);
       check(lstatOrNull(from), `"copy": ${rel} does not exist in ${root}.`);
-      fs.cpSync(from, safeJoin(work, rel), COPY_ON_WRITE);
+      // Tracked files must come from the commit being tested. Copied from the checkout, they would put today's
+      // code under the starting commit, and the comparison would pass whatever changed.
+      const tracked = gitInCopy(work, ["ls-files", "--", `:(literal)${rel}`], run)
+        || git(root, ["ls-files", "--", `:(literal)${rel}`]);
+      check(!tracked, `"copy": ${rel} holds files Git tracks. Copy only folders Git ignores, such as installed `
+        + "dependencies; tracked files come from the commit being tested.");
+      copyTree(from, safeJoin(work, rel));
     }
     validateTree(work);
     tree.cleaner = makeCleaner([work, run], spec.scrub);
@@ -486,6 +516,7 @@ async function prepare(root, spec, { commit, workingTree, reusable, ownFiles = [
     }
     return tree;
   } catch (error) {
+    runFolders.delete(run);
     fs.rmSync(run, { recursive: true, force: true });
     throw error;
   }
@@ -512,7 +543,7 @@ async function runCase(tree, c) {
     check(tree.reusable, "Internal error: a single-use copy was used twice.");
     if (tree.state) restore(tree);
     else {
-      fs.cpSync(tree.template, tree.work, COPY_ON_WRITE);
+      copyTree(tree.template, tree.work);
       tree.state = snapshot(tree.work);
     }
     tree.ready = true;
@@ -777,7 +808,9 @@ export async function main(argv) {
   const [command, casesArg, ...extra] = o._;
   const valid = ["capture", "check"].includes(command) && casesArg && !extra.length;
   check(valid, "Name capture or check, and one cases file.");
-  const casesFile = path.resolve(casesArg);
+  const named = path.resolve(casesArg);
+  let casesFile = named;
+  try { casesFile = path.join(fs.realpathSync(path.dirname(named)), path.basename(named)); } catch { /* reported below */ }
   check(!casesFile.endsWith(".golden.json"), "Name the cases file, not the baseline.");
   const spec = readCases(casesFile);
   check(!o.only || spec.cases.some((c) => c.name === o.only), `There is no case named ${o.only}.`);

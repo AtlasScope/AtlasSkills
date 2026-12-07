@@ -17,7 +17,14 @@ export function run(name, args, opts = {}) {
   return { code: r.status, out: r.stdout, err: r.stderr };
 }
 
-export const tempDir = (tag = "refactor-test-") => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), tag)));
+const made = [];
+process.on("exit", () => { for (const dir of made) fs.rmSync(dir, { recursive: true, force: true }); });
+/** A new temp folder in its real spelling, removed when the test process ends. */
+export const tempDir = (tag = "refactor-test-") => {
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), tag)));
+  made.push(dir);
+  return dir;
+};
 
 /** A repository with `write(file, text)`, `commit(message, daysAgo)`, `git(...args)` and its `dir`. */
 export function makeRepo() {
