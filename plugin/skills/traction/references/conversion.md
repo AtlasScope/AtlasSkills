@@ -2,13 +2,24 @@
 
 The job is to get more of the right people to start and to pay, using only persuasion that is true. It ends with the page checked by the script, a ranked list of changes, any rewritten copy, and what to measure.
 
+## Before you start
+
+Work these out from PRODUCT.md and the page, and state your answers before the work. Ask only when a wrong guess would waste the whole job:
+
+- What is the one thing a visitor should do on this page?
+- Who is arriving, and from where: a search, an advert, a recommendation?
+- What proof is really there: customer numbers, named customers, reviews, results? Only real ones.
+
 ## Order of work on a page
 
-1. Run `scripts/page-check.mjs` on the page. Remove every deceptive pattern it finds before anything else, and go through its "check by hand" items with the page open. With only source code and no way to render it, write the page's visible text, buttons, links, form fields (with their starting values) and scripts into one HTML file, say that it is a reconstruction, and check that. Then search the source for what a reconstruction misses: boxes that start ticked (`defaultChecked`, `checked`, state that starts `true`), countdowns, and decline labels.
-2. Read the page as a stranger for five seconds, then answer from memory: what is this, who is it for, what do I do next, what does it cost? Whatever you could not answer is the first fix. This is one reader's test; label it as that.
-3. Check the page says the same thing as whatever sent the visitor (the ad, the search result, the post). A mismatch loses people before the page gets read.
-4. Work through the sections below.
-5. Decide how the change will be judged before shipping it (`experiments.md`).
+1. When the page can be opened, capture it whole at 390 and 1440 wide before changing anything. Most visitors are on a phone; judge that one first.
+2. Run `scripts/page-check.mjs` on the page. Remove every deceptive pattern it finds before anything else, and go through its "check by hand" items with the page open. With only source code and no way to render it, write the page's visible text, buttons, links, form fields (with their starting values) and scripts into one HTML file, say that it is a reconstruction, and check that. Then search the source for what a reconstruction misses: boxes that start ticked (`defaultChecked`, `checked`, state that starts `true`), countdowns, and decline labels.
+3. Read the page as a stranger for five seconds, then answer from memory: what is this, who is it for, what do I do next, what does it cost? Whatever you could not answer is the first fix. This is one reader's test; label it as that.
+4. Check the page says the same thing as whatever sent the visitor (the ad, the search result, the post). A mismatch loses people before the page gets read.
+5. Work through the sections below, and the page part by part with "The page, top to bottom".
+6. Check the basics a page checker cannot: text that is hard to read and buttons too small to press are measured by `/keen audit`, and a slow page loses visitors before any of this matters, which is `/engineer`'s to measure. Offer whichever applies as a next step, the slow page first.
+7. Decide how the change will be judged before shipping it (`experiments.md`).
+8. When the job was the edit, capture the page again at both widths; the before and after go with the report.
 
 ## What a landing page has to do
 
@@ -22,6 +33,30 @@ In this order, each in the customer's words (`positioning.md` supplies them):
 6. **State the price or the way to see it.** People asked to commit before learning the cost feel misled even when nothing was hidden.
 
 Cut everything else. Length is fine when every part answers a question the visitor has; padding is not.
+
+## The page, top to bottom
+
+The table describes a long page. When the page is short on purpose (the project's notes say so, or it is plainly one screen by design), judge only the parts it has and do not add a section the design left out. If a missing part is costing visitors, say so as a finding and let the user decide.
+
+| Part | It works when |
+|---|---|
+| Headline | It says what the visitor gets, in their words, and would not fit a competitor's page unchanged. Not a slogan |
+| Line under the headline | It says who it is for and how it works, in one or two sentences |
+| Main button | There is one action, repeated down the page with the same words each time. The label says what happens ("Start free trial"), and what it costs or does not cost is beside it |
+| First screen | On a phone, the headline, the line under it and the button are all visible without scrolling |
+| Picture | It shows the real product doing the thing, not an abstract illustration or a stock photo |
+| Proof | It is specific and real: a named customer, a number with its source, a quoted review. It sits near the button |
+| Benefits | Each is something the visitor gets, followed by the feature that delivers it. Three to five, not twelve |
+| Doubts | The page answers the questions that stop people: price, effort to set up, what happens to their data, how to leave |
+| Form | It asks only for what is needed to start. Removing a field needs a yes first (`activation.md`). Errors appear beside the field in plain words |
+| Other links | Nothing on the page competes with the main action. Menus and footers are quiet |
+| End of the page | The offer and the button again, for the person who read everything |
+
+Rules for rewriting the page:
+
+- **No proof yet means no proof shown.** Proof follows "Proof" below; with none, the page says what is true and leaves the space out. List what proof would help most.
+- **Claims stay as they are unless the user confirms them.** Rewrite for clarity; do not strengthen a promise.
+- **Clear before clever.** If a line needs to be read twice, rewrite it.
 
 ## Words
 
@@ -63,6 +98,8 @@ Evidence about price, weakest to strongest: what the team thinks, what people sa
 ## Judging the result
 
 State the conversion rate before with its range. Run `experiment.mjs plan` for the change you hope to see. If traffic allows a split test, run it to the planned size and check it with `experiment.mjs check`. If it does not, ship the removals of deceptive patterns and plain fixes without a test, and for the rest say what a before-and-after comparison can and cannot show.
+
+When the page was rewritten, the answer says what a visitor now learns in the first five seconds that they did not before and what was cut, and is plain that the change should help and has not been shown to. Name the one number to watch (visits that end in the main action). Under "Does the user need to do anything", list the proof the page still lacks. In the detail, each change before and after.
 
 Removing a deceptive pattern may lower the measured rate. Report that as the true rate becoming visible, and look at refunds, cancellations and complaints alongside it.
 
