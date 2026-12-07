@@ -40,7 +40,9 @@ Collect about twice what was asked, so the cut is a real choice:
 | Over 60 | 7 to 10 | Twice the number, divided by the reviewers, rounded up; 30 at most |
 
 Use fewer reviewers on a site of only a few pages: more reviewers than pages repeat each other. Above 60, say in
-one line before starting how many reviewers that means, then go on.
+one line before starting how many reviewers that means, then go on. Ten reviewers bring 300 findings at most, so
+a number above about 150 will usually come back short; say that in the same line. Do not add reviewers or
+rounds to reach it.
 
 ## Gates
 
@@ -72,8 +74,9 @@ one line before starting how many reviewers that means, then go on.
 - Work in an ignored run folder inside the project: `.artifacts/worst-<count>-<date>/`. Copy the scripts into it
   (step 1). Run from the skill folder they cannot find the project's Playwright, and pictures land in the wrong
   place. If the project does not ignore `.artifacts/`, use a folder beside the project instead and say where;
-  do not edit `.gitignore`.
-- Never install Playwright for this. If the project has none, capture with your own browser tool, save each
+  do not edit `.gitignore`. Run every script from the project's root folder (`node <run>/shot.mjs ...`): the
+  scripts look for Playwright beside themselves and then in the folder they were run from.
+- Never install Playwright or a browser for this. If the project has none, capture with your own browser tool, save each
   picture into the run folder's `shots/` yourself, and say on the board that pictures were not shrunk.
 - Give each run a fresh storage `key` in `picks.json`, or choices from an older board carry over.
 - After any template edit, build again before publishing. The tests do not catch a broken page.

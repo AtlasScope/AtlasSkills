@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { test } from "node:test";
+import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { assemble, build, choices } from "../scripts/build.mjs";
 
@@ -21,8 +21,12 @@ const picks = (extra = {}) => ({
 });
 const findings = (n = 4) => ({ a: Array.from({ length: n }, (_, i) => finding(i + 1)) });
 
+const made = [];
+after(() => { for (const dir of made) fs.rmSync(dir, { recursive: true, force: true }); });
+
 function runFolder(P, F = findings()) {
   const run = fs.mkdtempSync(path.join(os.tmpdir(), "worst-"));
+  made.push(run);
   fs.mkdirSync(path.join(run, "shots"));
   fs.writeFileSync(path.join(run, "picks.json"), JSON.stringify(P));
   for (const [lens, list] of Object.entries(F)) {
@@ -73,6 +77,7 @@ test("bad picks are refused with the reason", () => {
   assert.throws(() => assemble(picks({ picks: ["b1"] }), findings()), /no findings-b\.json/);
   assert.throws(() => assemble(picks({ picks: ["a9"] }), findings()), /only 4 findings/);
   assert.throws(() => assemble(picks({ picks: ["first"] }), findings()), /lens letter and a number/);
+  assert.equal(assemble(picks({ picks: ["A2"], asked: 1 }), findings()).data.items[0].title, "Finding 2");   // a capital lens letter still finds findings-a.json
   assert.throws(() => assemble(picks({ areas: {} }), findings()), /no area/);
   assert.throws(() => assemble(picks({ picks: [{ id: "a1", edit: { fix: "" } }] }), findings()), /no "fix"/);
   const { title, ...untitled } = picks();

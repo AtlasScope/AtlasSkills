@@ -8,14 +8,18 @@
 // Width under 700 is captured as a touch phone. --base defaults to http://localhost:3000 and --scheme to light.
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 async function playwright() {
+  // Look beside this file first, then in the folder the command was run from (the project root).
+  const fromCwd = createRequire(path.join(process.cwd(), "x.js"));
   for (const name of ["@playwright/test", "playwright", "playwright-core"]) {
-    try { const m = await import(name); if (m.chromium) return m.chromium; } catch { /* try the next name */ }
+    try { const m = await import(name); if (m.chromium) return m.chromium; } catch { /* try the next place */ }
+    try { const m = await import(pathToFileURL(fromCwd.resolve(name)).href); const c = m.chromium || m.default?.chromium; if (c) return c; } catch { /* try the next name */ }
   }
-  console.error("Playwright was not found from this folder. Run this script from a run folder inside a project that has Playwright installed. Do not install it for this; capture with your own browser tool instead.");
+  console.error("Playwright was not found beside this script or in the folder you ran it from. Run it from the root of a project that has Playwright installed. Do not install it for this; capture with your own browser tool instead.");
   process.exit(3);
 }
 const chromium = await playwright();

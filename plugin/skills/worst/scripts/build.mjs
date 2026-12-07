@@ -42,6 +42,7 @@
 // same one shot.mjs uses. Without it, or with --no-shrink, they are copied as they are and the build says so.
 import fs from "node:fs";
 import path from "node:path";
+import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -86,7 +87,7 @@ export function assemble(P, findings) {
     if (!m) throw new Error(`pick ${n}: id ${JSON.stringify(pick.id)} must be a lens letter and a number, such as "a3"`);
     if (seen.has(pick.id)) throw new Error(`picked twice: ${pick.id}`);
     seen.add(pick.id);
-    const [, lens, idx] = m;
+    const lens = m[1].toLowerCase(), idx = m[2];
     if (!findings[lens]) throw new Error(`${pick.id}: there is no findings-${lens}.json`);
     const found = findings[lens][Number(idx) - 1];
     if (!found) throw new Error(`${pick.id}: findings-${lens}.json has only ${findings[lens].length} findings`);
@@ -136,8 +137,11 @@ export function pngSize(file) {
 }
 
 async function playwright() {
+  // Look beside this file first, then in the folder the command was run from (the project root).
+  const fromCwd = createRequire(path.join(process.cwd(), "x.js"));
   for (const name of ["@playwright/test", "playwright", "playwright-core"]) {
-    try { const m = await import(name); if (m.chromium) return m.chromium; } catch { /* try the next name */ }
+    try { const m = await import(name); if (m.chromium) return m.chromium; } catch { /* try the next place */ }
+    try { const m = await import(pathToFileURL(fromCwd.resolve(name)).href); const c = m.chromium || m.default?.chromium; if (c) return c; } catch { /* try the next name */ }
   }
   return null;
 }
@@ -146,7 +150,7 @@ async function playwright() {
 export function header(dir) {
   const file = [path.join(dir, "atlasscope-header.html"), path.join(HERE, "atlasscope-header.html"), path.join(HERE, "..", "assets", "atlasscope-header.html")].find((p) => fs.existsSync(p));
   if (!file) throw new Error("atlasscope-header.html is missing. Copy it from the skill's assets folder into the run folder.");
-  return fs.readFileSync(file, "utf8").replace(/^<!--[\s\S]*?-->\n/, "").replaceAll("{{TOOL}}", "Worst");
+  return fs.readFileSync(file, "utf8").replace(/^\s*<!--[\s\S]*?-->\s*/, "").replaceAll("{{TOOL}}", "Worst");
 }
 
 /** Build the board in <run>/site. Returns { items, shrunk, bytes }. */
@@ -168,7 +172,8 @@ export async function build(run = HERE, { shrink = true } = {}) {
   fs.mkdirSync(out, { recursive: true });
 
   const chromium = shrink ? await playwright() : null;
-  const browser = chromium ? await chromium.launch() : null;
+  // Playwright without a downloaded browser cannot launch: keep the pictures as they are instead of failing.
+  const browser = chromium ? await chromium.launch().catch(() => null) : null;
   try {
     const page = browser ? await browser.newPage() : null;
     for (const p of pictures) {
@@ -204,6 +209,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process
     const r = await build(HERE, { shrink: !process.argv.includes("--no-shrink") });
     const tally = (key) => JSON.stringify(r.items.reduce((o, i) => ({ ...o, [i[key]]: (o[i[key]] || 0) + 1 }), {}));
     console.log(`${r.items.length} items${r.asked ? ` of ${r.asked} asked for` : ""}. Kinds ${tally("kind")}. Decisions ${tally("mode")}. Picture bytes ${r.bytes}.`);
-    if (!r.shrunk) console.log("Pictures were copied at full size: Playwright was not found or --no-shrink was given. Say so on the board.");
+    if (!r.shrunk) console.log("Pictures were copied at full size: Playwright or its browser was not found, or --no-shrink was given. Say so on the board.");
   } catch (error) { console.error(error.message); process.exit(1); }
 }

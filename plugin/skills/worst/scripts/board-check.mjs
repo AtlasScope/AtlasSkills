@@ -6,14 +6,18 @@
 // Pass = same item count everywhere, sideways false, broken 1 (the empty enlarge dialog image), no errors.
 // Exits 1 when a run differs from that, and 3 when Playwright cannot be found.
 import path from "node:path";
+import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 async function playwright() {
+  // Look beside this file first, then in the folder the command was run from (the project root).
+  const fromCwd = createRequire(path.join(process.cwd(), "x.js"));
   for (const name of ["@playwright/test", "playwright", "playwright-core"]) {
-    try { const m = await import(name); if (m.chromium) return m.chromium; } catch { /* try the next name */ }
+    try { const m = await import(name); if (m.chromium) return m.chromium; } catch { /* try the next place */ }
+    try { const m = await import(pathToFileURL(fromCwd.resolve(name)).href); const c = m.chromium || m.default?.chromium; if (c) return c; } catch { /* try the next name */ }
   }
-  console.error("Playwright was not found from this folder, so the board was not checked. Open site/index.html in your own browser tool at phone and desktop width, in both themes, and say the scripted check did not run.");
+  console.error("Playwright was not found beside this script or in the folder you ran it from, so the board was not checked. Open site/index.html in your own browser tool at phone and desktop width, in both themes, and say the scripted check did not run.");
   process.exit(3);
 }
 const chromium = await playwright();
