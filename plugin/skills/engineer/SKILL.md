@@ -23,7 +23,9 @@ The user types `/engineer` and what is going on, in their own words. They may kn
 | Fix it | Diagnose as far as the fix needs, make the change, verify it. A bug fix starts with a test that fails for the right reason; before calling the fix tested, run `scripts/redgreen.mjs` so the old code is seen failing it and the change passing it. | In-scope edits |
 | Build it test-first | One behavior at a time: a failing test, the plainest code that passes, tidy (`references/test-first.md`). | In-scope edits |
 | Improve: simplify, tidy, speed up | Find the friction in one real change, make the smallest improvement that removes it, keep behavior identical. | In-scope edits |
+| A screen feels slow, a tap is slow to answer, or things jump while loading (`improve`) | Measure what the person feels on a production build, fix what the wait is made of, measure again (`references/screen-speed.md`). | In-scope edits |
 | Refactor: reshape code without changing what it does | Say what counts as behavior, make sure a check would notice a change, reshape in small steps, and show the result behaves the same (`references/refactor.md`). | In-scope edits |
+| The same colours, sizes and parts are repeated across screens and changes keep missing some (`refactor`) | Give each repeated value one name and each repeated part one shared home, and prove from captures that no screen looks different (`references/design-values.md`). | In-scope edits |
 | Refactor every part of the codebase, or more than one sitting holds | Lock today's behavior, map the units, agree one written target, then reshape unit by unit from a record kept in the repository, each unit landing on its own (`references/refactor-codebase.md`). | The map, target and record first; in-scope edits once the target is settled |
 | Where should we refactor, or which few fixes would untangle this codebase | Survey for where change is costly, list the problems, group them under the few fixes that remove them, and do the ones they choose (`references/restructure.md`). | Nothing until they choose; then in-scope edits |
 | Record a decision, or settle what a word means | Write the decision record or glossary entry in the project's own format (`references/decisions.md`). | The record, when they asked for it |
@@ -79,6 +81,8 @@ Load the one the job needs:
 - `references/refactor.md`: reshaping code and showing behavior did not change.
 - `references/refactor-codebase.md`: a refactor of every unit in a large codebase.
 - `references/restructure.md`: where to restructure, and what to change.
+- `references/screen-speed.md`: a screen that feels slow or jumps while loading.
+- `references/design-values.md`: repeated design values and parts moved onto one name, with nothing looking different.
 - `references/decisions.md`: decision records and vocabulary.
 - `references/contracts.md`: implementations that must agree.
 - `references/verification.md`: showing a change works.
