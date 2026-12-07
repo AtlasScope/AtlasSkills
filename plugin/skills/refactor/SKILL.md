@@ -10,7 +10,7 @@ metadata:
 
 # Refactor
 
-The user types `/refactor` and what they want reshaped, in their own words. They may know the product far better than the code. They get code that is cheaper to change, behaving as it did, and a plain account of both. `/refactor plan …`, or words like look, report or don't change anything, asks for the diagnosis and the moves you would make, with nothing edited. With no target, ask what to reshape and end the turn.
+The user types `/refactor` and what they want reshaped, in their own words. They may know the product far better than the code. They get code that is cheaper to change, behaving as it did, and a plain account of both. `/refactor plan …`, or words like just look, report or don't change anything, asks for the diagnosis and the moves you would make, with nothing edited. With no target, ask what to reshape and end the turn.
 
 ## The standard
 
@@ -18,9 +18,9 @@ A refactor is good when real changes get cheaper. A change that touched six file
 
 Two kinds of work get there, and a good refactor does both. Layout makes the code easy to find your way around: each file has one job, a command line sits apart from the logic it runs, a long function reads as named steps, and things that change together sit side by side. Structure makes a change land in one place: the moves below. Layout alone leaves smaller pieces around the same tangle. Structure alone leaves a clean idea buried in a 900-line file.
 
-One thing is fixed: what callers and users of the target can observe. Results, errors and their text, effects and their order, what is printed, written and stored, the names used from outside, and where each file is found: a script that is run or copied by its path keeps working from that path, and a name that tests or other files import stays importable from where it was. Behavior that looks wrong stays too: report it with its location and let the user decide. Everything else is yours to change, and nothing is kept because it is already there: internal names, files and folders, where a boundary sits, how state is held, and how tests are organized as long as they assert what they did.
+One thing is fixed: what callers and users of the target can observe. Results, errors and their text, effects and their order, what is printed, written and stored, and the names and paths used from outside the repository: a published name, a script people run or copy by its path, a file another tool reads. Inside the repository an import, a path or a boundary can move when every caller and test that uses it moves in the same change. Behavior that looks wrong stays too: report it with its location and let the user decide. Everything else is yours to change, and nothing is kept because it is already there: internal names, files and folders, where a boundary sits, how state is held, and how tests are organized as long as they assert what they did.
 
-Aim for the best structure this code can have, not the smallest diff. "Light", "just tidy" or "only this function" ask for less. A standing preference for small changes does not shrink a refactor the user asked for.
+Aim for the best structure this code can have, not the smallest diff. "Light", "just tidy" or "only this function" ask for less. Your own habit of small diffs does not shrink a refactor the user asked for. The project's written rules still apply.
 
 ## Find what makes change expensive
 
@@ -34,7 +34,7 @@ Read the target, its callers and its tests before editing. Read for what the cod
 
 Let real changes rank what you find. `git log` shows which files change most and which small changes had to touch many places. Open two or three of those commits and see what their author had to know. Work the user says is coming counts the same way. A problem in code that changes often comes first. That ranking sets the order of the work; it is not a reason to leave part of what was asked for as it was.
 
-When the problem sits above or beside what was named, such as a function that is awkward because of what its module asks of it, go there and say so.
+When the problem sits above or beside what was named, such as a function that is awkward because of what its module asks of it, say so and go there when it is inside what the user asked you to change. When it is outside, such as another team's module or a folder they told you to leave alone, report it with the move you would make and leave it.
 
 ## Make the moves that remove something
 
@@ -48,11 +48,13 @@ Before calling it done, name the three changes most likely to come next (history
 
 ## Keep behavior the same
 
-Before the first edit, keep a copy of the starting code and build the fastest comparison you can between old and new at a boundary that will not move: the same inputs through the public functions and commands of both, with results, errors, output and effects compared. Use real inputs from the repository where it has them. Run it after every move, so it has to take seconds. Passing tests show only what the tests assert, so check once that the comparison reaches the code you are moving: break something on purpose and see it fail.
+Before the first edit, keep a copy of the starting code and build the fastest comparison you can between old and new at a boundary that will not move: the same inputs through the public functions and commands of both, with results, errors, output and effects compared. Use real inputs from the repository where it has them. Run it after every move, so it has to take seconds. Passing tests show only what the tests assert, so check once that the comparison reaches the code you are moving: break something on purpose and see it fail. Do that in the copy or revert it at once, and run comparisons against local stand-ins: nothing here writes to a real database, a live service or the user's uncommitted work.
 
 When a move separates deciding from effects, compare the effects themselves, what is written and called and in what order, and keep conditional or lazy effects happening exactly when they did.
 
 Before treating a name as internal, search the whole repository for it as text. What you cannot trace is public: keep it, or add the new form beside it.
+
+The fast comparison is for the work in progress. Before reporting, run everything the project has once on the final code: the full test suite, the build, the type checker and linter, and the comparison across all its inputs. Read a project script before running it, run nothing that needs production credentials, and say what you left unrun.
 
 ## What needs the user
 
@@ -61,11 +63,11 @@ Before treating a name as internal, search the whole repository for it as text. 
 - Removing or changing something callers outside the repository may use.
 - Anything that leaves the machine: a push, a pull request, a deploy.
 
-Everything else is yours to decide. Decide it, note why where a reader would wonder, and keep going. If the user is away, write the question down, take the choice that preserves the most, and continue.
+Everything else is yours to decide. Commit when the user or the project's rules allow it, and only files this work changed. Decide it, note why where a reader would wonder, and keep going. If the user is away, write the question down, take the choice that preserves the most, and continue.
 
 ## Whole codebases
 
-Name each area's worst structural problem before editing. Do the hardest central piece yourself, so the shared conventions come from a real change, and land moves that cross areas before the work fans out. Helpers then work in parallel on areas that share no files. Give each the specific problem to go after, the commit that shows the conventions, the files only it may write and the comparison to run. Every area ends with a stated outcome: reshaped, or read and left alone for a reason. With a time limit, land finished work as you go so a cut-off loses nothing, and spend what is left on the deepest problem still standing.
+Name each area's worst structural problem before editing. Do the hardest central piece yourself, so the shared conventions come from a real change, and land moves that cross areas before the work fans out. Helpers then work in parallel on areas that share no files, each in its own worktree or copy. Give each the specific problem to go after, the commit that shows the conventions, the files only it may write and the comparison to run. Every area ends with a stated outcome: reshaped, or read and left alone for a reason. With a time limit, land finished work as you go so a cut-off loses nothing, and spend what is left on the deepest problem still standing.
 
 ## Reporting
 
