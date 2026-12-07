@@ -1,6 +1,6 @@
 ---
 name: engineer
-description: Use only when the user explicitly invokes /engineer or $engineer. Ordinary engineering talk must not activate it. Helps understand, diagnose, simplify and fix a difficult codebase within the scope the user authorized - traces what a change would reach, reads the real Git history, runs controlled before-and-after comparisons, then fixes and verifies. Asked only what to do, it names one starting move from the Agent Engineering Field Guide and says why in a line.
+description: Use only when the user explicitly invokes /engineer or $engineer. Ordinary engineering talk must not activate it. Helps understand, diagnose, simplify and fix a difficult codebase within the scope the user authorized - traces what a change would reach, reads the real Git history, runs controlled before-and-after comparisons, then fixes and verifies. Also makes a slow screen feel fast and moves repeated design values onto one name without changing how anything looks. Asked only what to do, it names one starting move from the Agent Engineering Field Guide and says why in a line.
 disable-model-invocation: true
 metadata:
   short-description: Understand, diagnose and fix code with evidence

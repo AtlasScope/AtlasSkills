@@ -1,6 +1,6 @@
 # Screen speed
 
-Use this when a screen feels slow, a tap takes a moment to answer, or things jump while it loads. The job makes the screen feel fast: the main thing appears sooner, taps get an answer at once, and nothing jumps. It edits files and measures before and after. Under a read-only request, do steps 1 and 2 only and report.
+Use this when a screen feels slow, a tap takes a moment to answer, or things jump while it loads. The job makes the screen feel fast: the main thing appears sooner, taps get an answer at once, and nothing jumps. It edits files and measures before and after. Under a read-only request, do steps 1 and 2 only and report, building and measuring in a throwaway copy or the project's isolated worktree, as Authority in SKILL.md says.
 
 ## The idea
 
@@ -55,4 +55,4 @@ From Google's Core Web Vitals. "Good" is the published threshold.
 
 ## Report
 
-Lead with the three numbers before and after, each with what it means the first time it appears ("the main picture now appears in 1.8 seconds, down from 4.1"). The captures at 2 seconds before and after are the proof; on the AtlasScope page they are the evidence for the result. Under the details, each fix and the conditions of the measurement. Under what remains unverified: real devices, real networks, and anything fixed without being measured.
+Lead with the three numbers before and after, each with what it means the first time it appears ("the main picture now appears in 1.8 seconds, down from 4.1"). The captures at 2 seconds before and after are the proof. On the AtlasScope page, the measured numbers are the claims, written into the bundle as a hand-made browser-check source (`page.md`), and the captures support them. Under the details, each fix and the conditions of the measurement. Under what remains unverified: real devices, real networks, and anything fixed without being measured.
