@@ -2,7 +2,7 @@
 
 Plans a screen or feature that does not exist yet, before any of it is built. The result is a short brief and three arrangements to choose from, drawn the way the product looks.
 
-Interactive. Writes one file, the brief, after a yes. Builds nothing.
+Interactive. Writes one file, the brief. Builds nothing.
 
 ## The idea
 
@@ -14,7 +14,7 @@ Read PRODUCT.md and DESIGN.md. Look at two or three screens the product already 
 
 ## Steps
 
-1. **Ask once.** Put every question below that the project's files and the request do not already answer into a single message, each with your best guess as the default, so the person can reply "yes to all" or correct one. Skip any you can answer yourself. Ask the five that matter most, never more.
+1. **Answer these.** Work out each one from the project's files and the request, and state your answers at the top of the brief so the person can correct one. Ask only when a wrong guess would waste the whole job, and then once, in a single message, with your best guess as the default.
    - Who lands on this screen, and what did they just do before arriving?
    - What is the one thing they come here to do? What tells them they are done?
    - What do you already have to show them? Real things that exist today, not things that would be nice. If the content does not exist yet, who will write it and keep it current?

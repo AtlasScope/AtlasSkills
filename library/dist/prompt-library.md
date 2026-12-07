@@ -44,7 +44,7 @@ Give a product an original look, or find out what is wrong with a screen and fix
 
 **/keen colour** Gives a screen a small set of colours where each one has a purpose, and makes sure everything can be read. Also answers to /keen color.
 
-**/keen bolder** Gives a screen that looks safe, flat or like every other product a point of view: it finds what the screen is really about and makes that unmistakable.
+**/keen bolder** Gives a screen that has a direction and plays it safe (flat, soft, timid, forgettable) a point of view: it finds what the screen is really about and makes that unmistakable.
 
 **/keen quieter** Calms a screen that shouts: too many colours, weights, borders, shadows or things moving. Everything stays on the screen; it stops competing.
 

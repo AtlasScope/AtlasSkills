@@ -1,6 +1,6 @@
 # bolder
 
-Gives a screen that looks safe, flat or like every other product a point of view: it finds what the screen is really about and makes that unmistakable.
+Gives a screen that has a direction and plays it safe (flat, soft, timid, forgettable) a point of view: it finds what the screen is really about and makes that unmistakable.
 
 Aggressive. Edits files. Does the whole screen in one go.
 
