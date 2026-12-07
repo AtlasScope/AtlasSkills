@@ -1592,13 +1592,7 @@ Go past the first answer. For each claim you make, check the original evidence (
 
 ### Understand and hand off
 
-**EC38 · /ceo** Explains project status, a technical system, or a bug in plain English for a non-coding owner, without pushing you to decide immediately.
-
-```text
-/ceo
-```
-
-**EC34 · /recommend** Lays out the real options and tradeoffs for a decision, then makes one firm recommendation.
+**EC34 · /recommend** Lays out the real options and tradeoffs for a decision, then makes one firm recommendation. Type `/recommend explain` for a plain-English briefing on status, a system or a bug, with no push to decide.
 
 ```text
 /recommend

@@ -2885,21 +2885,6 @@
    "gets": "A decision board to open on phone or desktop, and the worst few in chat. Nothing changes until you decide and say go."
   },
   {
-   "id": "EC38",
-   "sec": "ecmd",
-   "group": "Working methods",
-   "badge": "atlasskills plugin",
-   "t": "/ceo",
-   "cmd": "/ceo",
-   "p": "/ceo",
-   "why": "Explains the status of the work, a system or a problem in plain English for someone who doesn't read code. Explains without deciding.",
-   "dmode": "Advice",
-   "fresh": true,
-   "line": "Explains project status, a technical system, or a bug in plain English for a non-coding owner, without pushing you to decide immediately.",
-   "gets": "Plain-English explanation in chat. Nothing changes.",
-   "gnote": "Part of the AtlasSkills plugin: commands for how the agent explains, decides, critiques and works through a problem. Each runs only when you type it."
-  },
-  {
    "id": "EC31",
    "sec": "ecmd",
    "group": "Working methods",
@@ -2925,13 +2910,13 @@
    "t": "/recommend",
    "cmd": "/recommend",
    "p": "/recommend",
-   "why": "Lays out the options and tradeoffs, then recommends one.",
+   "why": "Lays out the options and tradeoffs, then recommends one. With `explain` it briefs you in plain English and picks nothing.",
    "rel": [
     "A05",
     "M09"
    ],
    "dmode": "Advice",
-   "line": "Lays out the real options and tradeoffs for a decision, then makes one firm recommendation.",
+   "line": "Lays out the real options and tradeoffs for a decision, then makes one firm recommendation. Type `/recommend explain` for a plain-English briefing on status, a system or a bug, with no push to decide.",
    "gets": "Advice in chat. Nothing changes."
   },
   {
@@ -3920,7 +3905,6 @@
     [
      "Understand and hand off",
      [
-      "EC38",
       "EC34",
       "M10"
      ]
@@ -4865,8 +4849,7 @@
    "EC37": "Everything technically works, yet the product feels rough or confusing and you want fresh outside eyes.",
    "EC42": "You want to know what is worst about a site from a visitor's seat, ranked, with pictures, and decide item by item what to fix.",
    "EC40": "People sign up and leave, do not come back or do not pay, and you want to know where they are lost and what to change first.",
-   "EC38": "The agent dropped a wall of jargon and you just want a clear briefing on what is happening.",
-   "EC34": "You are weighing two or three directions and want a clear opinion with tradeoffs spelled out.",
+   "EC34": "You are weighing two or three directions and want a clear opinion with tradeoffs spelled out, or the agent dropped a wall of jargon and you want a clear briefing.",
    "EC31": "You want tough, no-sugarcoating feedback on finished work and are comfortable letting the agent apply small obvious fixes immediately.",
    "RC23": "Animations were added one at a time and the app moves inconsistently.",
    "DBR01": "The data in a Postgres database has to be right, and you want it proved before anything is fixed.",
@@ -4958,7 +4941,6 @@
     "title": "Working methods",
     "blurb": "Commands that control how the agent explains work, makes recommendations and critiques your product, plus /method for a plan interview, research, a retro and other working methods.",
     "ids": [
-     "EC38",
      "EC34",
      "EC31",
      "EC39"
@@ -6322,6 +6304,11 @@
    "EC32",
    "viewport-proof",
    "/keen"
+  ],
+  [
+   "EC38",
+   "ceo",
+   "/recommend"
   ],
   [
    "UI031",

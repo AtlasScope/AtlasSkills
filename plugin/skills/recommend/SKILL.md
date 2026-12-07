@@ -1,14 +1,19 @@
 ---
 name: recommend
-description: Use only when the user explicitly invokes /recommend or $recommend. Turn a real decision into the call first, then the real options, what each costs and risks, why the chosen one wins, and the one thing the user must decide, all in plain English. Unlike /ceo, which explains without deciding, this skill must pick a path. Ordinary questions, "what do you think", or "what should we do" must not activate it.
+description: Use only when the user explicitly invokes /recommend or $recommend. Turn a real decision into the call first, then the real options, what each costs and risks, why the chosen one wins, and the one thing the user must decide, all in plain English. With `explain` it gives a plain-English briefing on status, a system or a problem and picks nothing. Ordinary questions, "what do you think", or "what should we do" must not activate it.
 disable-model-invocation: true
 metadata:
-  short-description: The call, the real options, and why
+  short-description: The call and why, or a plain briefing
 ---
 
 # Recommend
 
-The user invokes this when they have to make a call and want it made clear. They read the first two lines and may stop there. So the call goes first, the reasoning backs it, and they never have to translate anything. `/ceo` explains without deciding. This skill decides.
+The user invokes this when they have to make a call and want it made clear. They read the first two lines and may stop there. So the call goes first, the reasoning backs it, and they never have to translate anything.
+
+Two ways in:
+
+- `/recommend <the decision>`: decide. Everything below up to "Explain" is for this.
+- `/recommend explain <the thing>`: brief them and decide nothing. See "Explain". Take this path too when they typed `/recommend` and there is no decision in what they asked, only "what is happening" or "what does this mean".
 
 ## Before you write
 
@@ -44,7 +49,25 @@ Fit the length to the decision. A small call is five lines: the call, why, the q
 
 Answer in chat. If the user wants it written up for someone else, publish the same content as an HTML artifact in Claude; in Codex or Cursor write it under the repo's `.artifacts/notes/` and give the path.
 
+## Explain
+
+`/recommend explain` answers "what is happening, what does it mean, what should I know?" for someone who does not read code: the status of the work, how a system works, what a bug is. Write as an engineer reporting to an owner short on time: outcomes, cost, risk and time. Analogies are fine.
+
+```markdown
+**Bottom line:** [one sentence]
+
+[Optional 2-3 sentences of plain English]
+
+**Decisions you need to make:** [only if real]
+**Risks worth knowing:** [only if material]
+```
+
+Strip unused sections. A routine update is the bottom line plus one paragraph. If you are reaching a third subheading, cut. Do not manufacture options or a recommendation here. If a real decision turns up, name it under "Decisions you need to make" and offer to make the call. If they ask for code, SQL or deploy steps mid-thread, answer that one question as an engineer, then return to plain English.
+
 ## Plain English
+
+These apply to both paths.
+
 
 - Translate jargon on first use in five words or fewer, or leave it out. If the repo keeps a glossary or vocabulary doc, use its plain terms.
 - Numbers carry a plain name and a unit: "about 2 days of work", "$40 a month", "3 of 12 pages broken".
