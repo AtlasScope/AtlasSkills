@@ -35,7 +35,7 @@ claude plugin marketplace add AtlasScope/atlasskills
 claude plugin install atlasskills@atlasscope
 ```
 
-There is nothing to configure. The plugin has no install questions, no hooks and no background behaviour.
+There is nothing to configure and no install questions. The plugin has one hook: after Claude writes a file or publishes an artifact, it checks the result only when it is a page an AtlasSkills skill made, changes nothing, and stays silent for everything else.
 
 **Claude Code cloud sessions.** Add this to the repo's `.claude/settings.json`:
 
