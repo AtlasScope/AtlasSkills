@@ -502,7 +502,7 @@ If this describes the project, say so and stop instead: Every main flow already 
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**P02 · Steps that wait for no reason** Finds steps that wait on each other for no reason, and batches with no limit that could overload things.
+**P02 · Steps that wait for no reason** Finds steps that wait on each other for no reason, and unlimited batches that could overload your database or APIs.
 
 ```text
 Audit asynchronous hot paths for two opposite problems: (1) independent operations waiting sequentially when they could safely run in parallel without breaking ordering, rate limits, or database transaction boundaries, and (2) parallel fan-outs or queues running with no concurrency cap that could exhaust connection pools, memory, or external API limits at realistic scale.

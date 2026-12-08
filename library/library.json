@@ -285,7 +285,7 @@
    "imp": "H",
    "blind": "Wrapping awaits in Promise.all breaks when calls share a single database transaction or hit a rate-limited API. Check transaction scopes, pool sizes, and vendor rate limits before recommending parallelism.",
    "aka": "Sequential asynchronous work",
-   "line": "Finds steps that wait on each other for no reason, and batches with no limit that could overload things.",
+   "line": "Finds steps that wait on each other for no reason, and unlimited batches that could overload your database or APIs.",
    "shelf": "code/slow"
   },
   {
