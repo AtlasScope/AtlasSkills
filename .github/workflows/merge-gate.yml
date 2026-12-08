@@ -64,6 +64,12 @@ jobs:
           has() {
             case ",$labels," in *",$1,"*) ;; *) return 1 ;; esac
             if printf '%s\n' "$vouched" | grep -Fxq "merge-gate/$1"; then return 0; fi
+            # A status written moments ago can take a few seconds to read back, so look again before removing.
+            for wait in 3 5 8; do
+              sleep "$wait"
+              gh api "repos/$REPO/commits/$head/statuses?per_page=100" --jq '.[] | select(.state == "success") | .context' \
+                | grep -Fxq "merge-gate/$1" && return 0
+            done
             say "The label $1 was added before the newest commit, so it does not count. Removing it."
             gh api -X DELETE "repos/$REPO/issues/$NUMBER/labels/$1" >/dev/null 2>&1 || true
             return 1
