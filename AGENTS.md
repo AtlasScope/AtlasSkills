@@ -8,7 +8,7 @@ Own the outcome. AtlasSkills gives people the creative and technical capabilitie
 - [CONTRIBUTING.md](CONTRIBUTING.md): content, plugin compatibility, versions, generated releases and what the website reads from here.
 - `plugin/`: the one installable plugin: manifests and every shipped skill with its references, scripts and tests. `library/`: prompt and recipe source, standalone exports. `design/atlasscope/`: the AtlasScope logo and its source; [spec](design/atlasscope/SPEC.md).
 - `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json` and `.cursor-plugin/marketplace.json`: distribution catalogs. `CLAUDE.md` imports this file.
-- The website at www.atlasscope.dev is not in this repository; see [Sister repositories](#sister-repositories).
+- The website at atlasscope.dev is not in this repository; see [Sister repositories](#sister-repositories).
 
 Current code and explicit user direction outrank historical plans. Use the existing project Spaces for ongoing strategy and research when accessible; do not replicate them in the public repo. Git is the history.
 
@@ -18,7 +18,7 @@ AtlasScope is one brand with four repositories. Each product repository owns its
 
 | Repository | What it is |
 |---|---|
-| AtlasScope/AtlasScopeSite | The website at www.atlasscope.dev, for all three products. Private. |
+| AtlasScope/AtlasScopeSite | The website at atlasscope.dev, for all three products. Private. |
 | AtlasScope/AtlasScopeMCP | AtlasScope, the paid product: a task board for coding agents, reached through an MCP server. Private. |
 | **AtlasScope/AtlasSkills (this repository)** | AtlasSkills, the free plugin of skills. Public. The website reads it from a pinned copy. |
 | AtlasScope/AtlasDeploy | AtlasDeploy, the free iPhone app for Vercel. Private. |
@@ -43,9 +43,17 @@ Pull requests from the owner's account merge themselves once every required chec
 
 A label vouches for the commit it was added on; after a new push it no longer counts and the gate removes it, so add the label after the last push. Never add a label to get a pull request past the gate: `simple` and `reviewed` are statements about the change, and the owner reads them as such. If a finding is disputed or the fix is not clear, leave the pull request open and tell the owner. To keep any pull request open, add the label `no-auto-merge`. Never merge with `--admin` or any other way around a required check.
 
+Every agent follows these, whatever tool it runs in:
+
+- Commits and pull requests have one author, AtlasScope (`262143381+AtlasScope@users.noreply.github.com`). No `Co-Authored-By` or `Claude-Session` trailers and no "Generated with" footers; remove any your tool adds.
+- Open a pull request as a draft. Before marking it ready, run the code review on the whole diff and fix what it finds, whichever label the change needs: a ready pull request can merge on its own. Name any finding you could not fix, and why, in the pull request.
+- Mark it ready before adding `simple` or `reviewed`, then change nothing on it until `merge-gate` has finished. A push, an edit, another label or Ready for review starts a gate run that cancels the one recording the label, and the gate then removes the label. The gate can also miss its own record on a quiet run; if it removes the label anyway, add it once more.
+- Anything the owner must see before it ships gets `no-auto-merge`. A change people will see carries before and after pictures, on phone and desktop, in the pull request.
+
 ## Ship
 
 - Keep public library access ungated; accounts are optional. Never expose secrets, private project names, local paths or personal data. Never invent test results, counts, claims or provenance.
+- Every card the website lists (each shown prompt, page recipe and skill) sits on one of the six shelves in `library/library.json` and one of its sub-shelves, such as `design/fix`. Its card text has a fixed shape: a title of at most 10 words, a summary of 12 to 20 words and a "use it when" line of 8 to 18 words. `node library/check.mjs` enforces both. Prompt bodies, the text people copy, are not card text: never rewrite one to fit.
 - Follow the contribution guide for versions, credits, stable IDs and rebuilds. Do not hand-edit generated files.
 - Run the narrowest useful checks for the changed behavior; CI is not a reason to run every command locally first. Add a test when it protects a meaningful behavior, not to count coverage. Use a real browser/device when the risk warrants it, not mandatory screenshots or arbitrary scores.
 - Keep pull requests coherent. Describe the outcome, actual verification and genuine remaining risk briefly. Use current required checks and resolve review threads; merge authorized work without bypassing safeguards. No mandatory handoff document, review committee or repeated proof.
