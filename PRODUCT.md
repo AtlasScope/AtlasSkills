@@ -24,7 +24,7 @@ One installable plugin of original skills (design, motion, writing, product, eng
 
 ## What's Next
 
-Grow original capabilities around the existing Keen workspace, with shared evidence and safe acceptance. Develop Engineer and Database into substantive, source-backed instruments; validate them on real work. Expand prompts and recipes where they provide distinct value. Every shipped skill is now original, with the authors of the retired borrowed skills credited. The intended distribution direction is one simple install. Research prototypes are not shipped functionality. Current priorities and research live in the existing Keen/product and website Spaces, separately.
+Grow original capabilities around the existing Keen workspace, with shared evidence and safe acceptance. Develop Engineer and Database into substantive, source-backed instruments; validate them on real work. Expand prompts and recipes where they provide distinct value. Every shipped skill is now original, with the authors of the retired borrowed skills credited. The intended distribution direction is one simple install. Research prototypes are not shipped functionality. Current priorities and research live separately in the existing Keen/product and website Spaces, which are ChatGPT Spaces used only from ChatGPT; Claude agents cannot open them.
 
 ## Key Decisions
 
