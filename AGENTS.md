@@ -10,7 +10,7 @@ Own the outcome. AtlasSkills gives people the creative and technical capabilitie
 - `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json` and `.cursor-plugin/marketplace.json`: distribution catalogs. `CLAUDE.md` imports this file.
 - The website at atlasscope.dev is not in this repository; see [Sister repositories](#sister-repositories).
 
-Current code and explicit user direction outrank historical plans. Use the existing project Spaces for ongoing strategy and research when accessible; do not replicate them in the public repo. Git is the history.
+Current code and explicit user direction outrank historical plans. Ongoing strategy and research live in the existing project Spaces, which are ChatGPT Spaces used only from ChatGPT. Agents working in ChatGPT use them; Claude and other agents outside ChatGPT cannot open them, so do not look for them. Do not replicate them in the public repo. Git is the history.
 
 ## Sister repositories
 
