@@ -47,7 +47,7 @@ Every agent follows these, whatever tool it runs in:
 
 - Commits and pull requests have one author, AtlasScope (`262143381+AtlasScope@users.noreply.github.com`). No `Co-Authored-By` or `Claude-Session` trailers and no "Generated with" footers; remove any your tool adds.
 - Open a pull request as a draft. Before marking it ready, run the code review on the whole diff and fix what it finds, whichever label the change needs: a ready pull request can merge on its own. Name any finding you could not fix, and why, in the pull request.
-- Mark it ready before adding `simple` or `reviewed`, then change nothing on it until `merge-gate` has finished. A push, an edit, another label or Ready for review starts a gate run that cancels the one recording the label, and the gate then removes the label.
+- Mark it ready before adding `simple` or `reviewed`, then change nothing on it until `merge-gate` has finished. A push, an edit, another label or Ready for review starts a gate run that cancels the one recording the label, and the gate then removes the label. The gate can also miss its own record on a quiet run; if it removes the label anyway, add it once more.
 - Anything the owner must see before it ships gets `no-auto-merge`. A change people will see carries before and after pictures, on phone and desktop, in the pull request.
 
 ## Ship
