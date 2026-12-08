@@ -54,7 +54,7 @@ Give a product an original look, or find out what is wrong with a screen and fix
 
 ### Recipes
 
-**RC01 · New landing page** From blank to a shipped page that does not look templated.
+**RC01 · New landing page** Takes a landing page from blank to shipped, with a look that does not feel like a template.
 
 ```text
 New landing page. From blank to a shipped page that does not look templated.
@@ -68,7 +68,7 @@ Run these in order, and check in with me between steps:
 If a command in these steps isn't installed, tell me which one and stop before that step.
 ```
 
-**RC02 · New dashboard or tool** A product screen planned first, built, then tested with ugly data.
+**RC02 · New dashboard or tool** Plans a product screen first, builds it, then tests it with long names, empty states and ugly data.
 
 ```text
 New dashboard or tool. A product screen planned first, built, then tested with ugly data.
@@ -81,7 +81,7 @@ Run these in order, and check in with me between steps:
 If a command in these steps isn't installed, tell me which one and stop before that step.
 ```
 
-**RC03 · This page kind of stinks** Find out why, then fix the worst of it. Stays inside your design system.
+**RC03 · This page kind of stinks** Finds out why a page feels weak, then fixes the worst of it while staying inside your design system.
 
 ```text
 This page kind of stinks. Find out why, then fix the worst of it. Stays inside your design system.
@@ -94,7 +94,7 @@ Run these in order, and check in with me between steps:
 If a command in these steps isn't installed, tell me which one and stop before that step.
 ```
 
-**RC04 · Rethink it, rules off** Let it suggest new fonts, colors and hierarchy even if that breaks the design system.
+**RC04 · Rethink it, rules off** Lets the redesign suggest new fonts, colours and hierarchy, even where that breaks your current design system.
 
 ```text
 Rethink it, rules off. Let it suggest new fonts, colors and hierarchy even if that breaks the design system.
@@ -107,7 +107,7 @@ Run these in order, and check in with me between steps:
 If a command in these steps isn't installed, tell me which one and stop before that step.
 ```
 
-**RC05 · It looks AI-generated** Rescue a bland or generic screen without starting over.
+**RC05 · It looks AI-generated** Rescues a bland or generic-looking screen and gives it character without starting over from scratch.
 
 ```text
 It looks AI-generated. Rescue a bland or generic screen without starting over.
@@ -120,7 +120,7 @@ Run these in order, and check in with me between steps:
 If a command in these steps isn't installed, tell me which one and stop before that step.
 ```
 
-**RC07 · Pre-ship check** Catch problems before users do. The first step only reports.
+**RC07 · Pre-ship check** Catches design problems before users do, with a first step that only reports and changes nothing.
 
 ```text
 Pre-ship check. Catch problems before users do. The first step only reports.
@@ -132,7 +132,7 @@ Run these in order, and check in with me between steps:
 If a command in these steps isn't installed, tell me which one and stop before that step.
 ```
 
-**RC08 · Feels right on a phone** Make a web app feel like an installed app instead of a website.
+**RC08 · Feels right on a phone** Makes a web app feel like an app installed on the phone, with no website habits giving it away.
 
 ```text
 Feels right on a phone. Make a web app feel like an installed app instead of a website.
@@ -143,7 +143,7 @@ Run these in order, and check in with me between steps:
 If a command in these steps isn't installed, tell me which one and stop before that step.
 ```
 
-**RC09 · Explore before committing** See real options instead of arguing about one.
+**RC09 · Explore before committing** Draws several real options side by side so you choose from what you can see, not from arguments.
 
 ```text
 Explore before committing. See real options instead of arguing about one.
@@ -155,7 +155,7 @@ Run these in order, and check in with me between steps:
 If a command in these steps isn't installed, tell me which one and stop before that step.
 ```
 
-**RC12 · Type and color system from scratch** Typefaces and a palette, chosen on a live page and saved so every later pass uses them.
+**RC12 · Type and color system from scratch** Chooses typefaces and a palette on a live page and saves them so every later design pass uses them.
 
 ```text
 Type and color system from scratch. Typefaces and a palette, chosen on a live page and saved so every later pass uses them.
@@ -169,7 +169,7 @@ Run these in order, and check in with me between steps:
 If a command in these steps isn't installed, tell me which one and stop before that step.
 ```
 
-**RC14 · Native iPhone screen** An iPhone screen that behaves the way the platform's own apps do.
+**RC14 · Native iPhone screen** Builds an iPhone screen that behaves the way the platform's own apps do, from layout to gestures.
 
 ```text
 Native iPhone screen. An iPhone screen that behaves the way the platform's own apps do.
@@ -181,7 +181,7 @@ Run these in order, and check in with me between steps:
 If a command in these steps isn't installed, tell me which one and stop before that step.
 ```
 
-**RC15 · Usability rescue** People get lost or make mistakes. Find out where, then fix it.
+**RC15 · Usability rescue** Finds where people get lost or make mistakes on a screen, then fixes those spots and checks again.
 
 ```text
 Usability rescue. People get lost or make mistakes. Find out where, then fix it.
@@ -193,7 +193,7 @@ Run these in order, and check in with me between steps:
 If a command in these steps isn't installed, tell me which one and stop before that step.
 ```
 
-**RC16 · Brutal pre-launch review** Every tough review angle at once, then the fixes. Only when you ask for it.
+**RC16 · Brutal pre-launch review** Runs every tough review angle on a page at once, then makes the fixes, only when you ask.
 
 ```text
 Brutal pre-launch review. Every tough review angle at once, then the fixes. Only when you ask for it.
@@ -206,7 +206,7 @@ Run these in order, and check in with me between steps:
 If a command in these steps isn't installed, tell me which one and stop before that step.
 ```
 
-**RC17 · Dark mode done right** Colors that keep their contrast and character in both light and dark themes.
+**RC17 · Dark mode done right** Sets colours that keep their contrast and character in both light and dark themes across the product.
 
 ```text
 Dark mode done right. Colors that keep their contrast and character in both light and dark themes.
@@ -218,7 +218,7 @@ Run these in order, and check in with me between steps:
 If a command in these steps isn't installed, tell me which one and stop before that step.
 ```
 
-**RC22 · Hierarchy fix in an hour** The page works but looks amateur.
+**RC22 · Hierarchy fix in an hour** Fixes the visual hierarchy of a page that works but looks amateur, in about an hour.
 
 ```text
 Hierarchy fix in an hour. The page works but looks amateur.
@@ -287,7 +287,7 @@ If a command in these steps isn't installed, tell me which one and stop before t
 
 ### Prompts that work without AtlasSkills
 
-**MO02 · Animations that cost frames** Finds animations that trigger expensive browser recalculations and stutter on phones or older laptops, backed by throttled performance recordings.
+**MO02 · Animations that cost frames** Finds animations that force costly browser work and stutter on phones or older laptops, with recordings as proof.
 
 ```text
 Find animations and transitions that trigger expensive layout or paint work per frame (animating width, height, top, left, margin, padding, heavy shadows or blurs, or driving styles from scroll/pointer events through React or component state). For the worst three candidates, record the interaction in a browser with CPU throttling enabled and report layout counts and dropped frames. Propose a cheaper alternative (such as transform or opacity) and note any visual tradeoff.
@@ -311,7 +311,7 @@ If this describes the project, say so and stop instead: Apps with a handful of a
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**MO04 · Animations that restart, block or never finish** Catches animations that look fine when clicked slowly and break under fast, impatient real-world clicking — restarting awkwardly, ignoring taps, or vanishing without exiting.
+**MO04 · Animations that restart, block or never finish** Catches animations that restart, ignore taps or vanish when people click fast instead of slowly.
 
 ```text
 Find animations and transitions that break when users act quickly instead of waiting for them to finish. Check for keyframe animations that restart abruptly on rapid triggers, exit animations skipped because elements unmount immediately, clicks or keyboard input blocked until a transition ends, focus shifting only after an animation completes, and end states that snap back to a different resting style. Reproduce up to three of the most reachable cases by re-triggering mid-animation, and propose the smallest fix for each.
@@ -322,7 +322,7 @@ If this describes the project, say so and stop instead: Apps whose only transiti
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**MO03 · Motion with no off switch** Checks how the app behaves when a user turns on "Reduce Motion" on their phone or computer, catching dizzying loops, trapped gestures, and content that fails to appear.
+**MO03 · Motion with no off switch** Checks how the app behaves with Reduce Motion on, catching dizzying loops, trapped gestures and missing content.
 
 ```text
 Audit how this product behaves when the user's operating system requests reduced motion (`prefers-reduced-motion: reduce`). List every animation that translates, scales, rotates, or loops and check whether it has a reduced-motion fallback. Flag content that stays invisible if an entrance animation is skipped, auto-playing motion lasting over five seconds without a pause control, and drag/swipe gestures lacking a button or keyboard alternative. For each gap, specify the sensible reduced-motion replacement (usually a brief opacity fade or instant change).
@@ -334,7 +334,7 @@ If this describes the project, say so and stop instead: A personal prototype nob
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**MO05 · Motion with no job** Audits every animation and lists the decorative or repetitive ones to delete or shorten so the interface feels snappier right away.
+**MO05 · Motion with no job** Lists every decorative or repetitive animation to delete or shorten, so the interface feels quicker right away.
 
 ```text
 Inventory every animation and transition in this product and state what concrete job it does for the user: confirming input, showing where an element came from or went, orienting navigation, indicating loading, or highlighting a state change. Flag every animation that conveys nothing or runs so frequently that it slows people down (menus, tooltips, keyboard-driven actions). Recommend remove, shorten, or keep for each with one sentence of reasoning. Do not propose adding new animations.
@@ -346,7 +346,7 @@ If this describes the project, say so and stop instead: An app with almost no mo
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**MO06 · State changes with no feedback** Finds the few high-impact moments where something saves, deletes, or shifts silently and leaves users wondering if their click worked.
+**MO06 · State changes with no feedback** Finds the moments where something saves, deletes or moves silently and leaves people unsure their click worked.
 
 ```text
 Walk the product's main user flows and list up to ten moments where the interface changes with no visible feedback: a button press with no response, a deleted row vanishing abruptly, a panel appearing with no spatial cue, a multi-second wait with no loading indicator, or a save/error that happens silently. Exclude rapid, high-frequency actions users trigger dozens of times per minute. Rank the gaps by how much confusion each causes, and write a one-line motion spec (what changes, duration, and reduced-motion behavior) for each.
@@ -360,7 +360,7 @@ Start your report in plain English: what you found, what it means, and whether I
 
 ### Recipes
 
-**RC06 · Motion done properly** Add animation where it helps and nowhere else.
+**RC06 · Motion done properly** Adds animation where it helps people understand what happened, and nowhere else.
 
 ```text
 Motion done properly. Add animation where it helps and nowhere else.
@@ -373,7 +373,7 @@ Run these in order, and check in with me between steps:
 If a command in these steps isn't installed, tell me which one and stop before that step.
 ```
 
-**RC18 · Interactions that feel alive** Feedback on every action, and motion only where it earns its place.
+**RC18 · Interactions that feel alive** Gives every action clear feedback and keeps motion only where it earns its place on the screen.
 
 ```text
 Interactions that feel alive. Feedback on every action, and motion only where it earns its place.
@@ -400,7 +400,7 @@ Find out why something broke or got slow, prove it, and fix the cause. Type /eng
 
 ### Something broke
 
-**A06 · Code that relies on lucky timing** Finds background steps, requests, or UI events that silently assume one thing finishes before another without enforcing it.
+**A06 · Code that relies on lucky timing** Finds steps, requests and screen events that assume one thing finishes before another without making sure it does.
 
 ```text
 Find asynchronous operations whose correctness relies on events arriving in a lucky order without an explicit lock, sequence check, or state guard. Trace scheduling, retries, cancellation, and concurrent writes; reproduce the highest-risk case and propose the smallest enforceable contract.
@@ -411,7 +411,7 @@ If this describes the project, say so and stop instead: Strictly sequential scri
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**R06 · Half-finished failures** Traces what gets left stuck or half-saved when an action crashes, times out, or gets cancelled midway.
+**R06 · Half-finished failures** Traces what gets left stuck or half-saved when an action crashes, times out or is cancelled midway.
 
 ```text
 Trace error, timeout, and cancellation paths for database transactions, locks, file handles, temporary files, background jobs, and external network calls. Find paths that leave resources held open or data half-committed when something fails midway, and demonstrate the highest-risk case with controlled failure injection where practical.
@@ -422,7 +422,7 @@ If this describes the project, say so and stop instead: Simple stateless endpoin
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**R04 · Dates, times and time zones** Hunts down date and clock bugs around midnight, daylight saving shifts, expirations, and users in other time zones.
+**R04 · Dates, times and time zones** Hunts down date and clock bugs around midnight, daylight saving, expiry dates and users in other time zones.
 
 ```text
 Audit how this application handles dates and time: time zones, daylight saving transitions, day boundaries, expirations, scheduled jobs, client-versus-server clock skew, and historical date queries.
@@ -433,7 +433,7 @@ If this describes the project, say so and stop instead: Features that never stor
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**G06 · Screens showing a change that was refused** Checks features that update the screen immediately before the server responds, to see if rejected saves stay stuck on screen looking saved.
+**G06 · Screens showing a change that was refused** Checks screens that update before the server answers, and finds refused saves that still look saved.
 
 ```text
 Trace every flow where the interface updates local state or cache optimistically before the server confirms the write. Show what happens to screen accuracy, queued actions, and error notices when the server rejects the request, times out, or returns different canonical values.
@@ -444,7 +444,7 @@ If this describes the project, say so and stop instead: Every write waits for se
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**G04 · When an outside service goes down** Maps what happens to your app when Stripe, an AI provider, email, or another third-party API hangs, rate-limits you, or goes offline.
+**G04 · When an outside service goes down** Maps what your app does when Stripe, an AI provider, email or another outside service hangs or goes down.
 
 ```text
 Assume each external API, AI provider, or webhook source this product depends on hangs for 30 seconds, returns 429 or 503 for an hour, or delivers a burst of out-of-order webhooks when it recovers. Trace whether database transactions or connection pools stay held open during those calls, and whether core user flows degrade cleanly or lock up.
@@ -455,7 +455,7 @@ If this describes the project, say so and stop instead: A self-contained app tha
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**R02 · Fallbacks that look like real data** Finds places where an error quietly turns into a normal-looking zero, empty list, or stale value so users never know loading failed.
+**R02 · Fallbacks that look like real data** Finds errors that quietly show up as a normal-looking zero, empty list or old value instead of a failure.
 
 ```text
 Trace every place the application quietly substitutes a default, zero, null, stale value, or empty list when a request, query, or calculation fails. Determine whether a user could mistake that fallback for valid, up-to-date information.
@@ -477,7 +477,7 @@ If this describes the project, say so and stop instead: Short-lived scripts and 
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**P07 · Memory that keeps growing** Finds unclosed timers, listeners, connections, and growing caches that make a tab or server sluggish or crash the longer it stays running.
+**P07 · Memory that keeps growing** Finds timers, listeners, connections and caches that keep growing until a tab or server slows down or crashes.
 
 ```text
 Investigate sustained memory growth and leaked resources across the browser and server: unbounded caches, unremoved event listeners, timers and intervals never cleared, unclosed database or network connections, leaked streams or subscriptions, detached DOM nodes, and retained closures or request payloads. Validate top suspects with repeatable growth checks or heap snapshots where available.
@@ -490,7 +490,7 @@ Start your report in plain English: what you found, what it means, and whether I
 
 ### It is slow or costly
 
-**P01 · Slowest journeys, end to end** Measures your five slowest user flows from button click to database reply and pinpoints which steps burn the most time.
+**P01 · Slowest journeys, end to end** Measures your five slowest user journeys from click to database and shows which steps take the most time.
 
 ```text
 Trace and measure the five slowest or heaviest user journeys from browser interaction to database response. Look for unnecessary network round trips, sequential waterfalls, slow queries, repeated work, heavy synchronous handlers blocking other requests, and quadratic loops over growing collections. Measure each step's share of total latency before ranking fixes.
@@ -502,7 +502,7 @@ If this describes the project, say so and stop instead: Every main flow already 
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**P02 · Steps that wait for no reason** Finds slow chains of steps running one after another that could safely run together, as well as parallel batches with no cap that could overload your database or APIs.
+**P02 · Steps that wait for no reason** Finds steps that wait on each other for no reason, and batches with no limit that could overload things.
 
 ```text
 Audit asynchronous hot paths for two opposite problems: (1) independent operations waiting sequentially when they could safely run in parallel without breaking ordering, rate limits, or database transaction boundaries, and (2) parallel fan-outs or queues running with no concurrency cap that could exhaust connection pools, memory, or external API limits at realistic scale.
@@ -514,7 +514,7 @@ If this describes the project, say so and stop instead: Fast paths finishing in 
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**P04 · Work repeated for nothing** Spots expensive calculations, fetches, or renders that rerun on every click or request even when their inputs never changed.
+**P04 · Work repeated for nothing** Spots expensive work that reruns on every click or request even when nothing it depends on has changed.
 
 ```text
 Find expensive computations, queries, API calls, or UI renders that run repeatedly even though their inputs have not changed. Measure how often each runs and what it costs before considering caching, memoization, batching, or incremental updates.
@@ -526,7 +526,7 @@ If this describes the project, say so and stop instead: Operations that are alre
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**P03 · Queries that grow badly** Identifies database queries that are fine with sample data and will bog down as rows, users, or accounts pile up.
+**P03 · Queries that grow badly** Finds database queries that are fine with sample data but will slow down as rows and accounts pile up.
 
 ```text
 Find database queries whose execution cost grows disproportionately as rows, users, tenants, or relationships increase. Inspect query plans, missing or unused indexes, N+1 joins, unbounded pagination, and filtering done in application memory instead of the database.
@@ -571,7 +571,7 @@ If this describes the project, say so and stop instead: Parallel work over a fix
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**P05 · What breaks at ten times the size** Projects your current numbers tenfold to show which database limit, hosting cap, or code bottleneck fails first if growth takes off.
+**P05 · What breaks at ten times the size** Multiplies your current numbers by ten and shows which database, hosting or code limit breaks first.
 
 ```text
 Model what happens when this product's stored data and concurrent active users grow tenfold. Use real table counts, request rates, query plans, and hosting/database plan limits to identify the first bottlenecks that break or spike cost.
@@ -595,7 +595,7 @@ If this describes the project, say so and stop instead: User paths already cover
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**T06 · What the tests really prove** Checks what your tests actually prove about key user flows, exposes mocked-out or toothless tests that still pass when features break, and adds one real check for the biggest gap.
+**T06 · What the tests really prove** Shows what your tests really prove, exposes tests that pass when features break, and adds one real check.
 
 ```text
 Audit the test suite covering this product's critical user journeys. Look for three failure modes: (1) heavy unit-test coverage that mocks away real auth, database, or browser behavior so broken integrations still pass, (2) assertions that test implementation details or cannot fail meaningfully when user behavior breaks, and (3) critical flows with no end-to-end check at all. For the single highest-risk gap, write one independent test that would catch a real user-facing regression.
@@ -630,7 +630,7 @@ Prove the numbers are right, make imports cheaper and safer, and change a databa
 /database
 ```
 
-**PG00 · Make this database easier to trust and operate** Runs one high-level check across a PostgreSQL database and ranks the handful of root issues causing most of the slowness, cost, or data-quality risk.
+**PG00 · Make this database easier to trust and operate** Runs one broad check of a PostgreSQL database and ranks the root causes of its slowness, cost or bad data.
 
 ```text
 Study how this PostgreSQL database actually works today — schema, relationships, data sources, reads, writes, background jobs, migrations, and consumers — using the live database state, repository, and operational evidence instead of documentation alone.
@@ -648,7 +648,7 @@ Start your report in plain English: what you found, what it means, and whether I
 
 ### Are the numbers right?
 
-**D02 · Where did this number come from?** Traces every calculated number on screen back to its raw source records and recomputes an example independently to prove it is right.
+**D02 · Where did this number come from?** Traces a number on screen back to its raw records and recomputes it independently to prove it is right.
 
 ```text
 Trace each important derived number shown to users back to its raw source records, transformation logic, filters, and assumptions. Recompute a representative sample independently from raw inputs without relying on the existing calculation code to check itself. Flag discrepancies in definitions, units, dates, or source selection, and distinguish one-off errors from shared calculation bugs.
@@ -659,7 +659,7 @@ If this describes the project, say so and stop instead: Every displayed number i
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**D01 · Missing vs zero vs stale** Spots places where "unknown", "not loaded", or "not applicable" quietly turns into `0` and corrupts averages, charts, or totals.
+**D01 · Missing vs zero vs stale** Finds places where "unknown" or "not loaded" quietly becomes zero and skews averages, charts or totals.
 
 ```text
 Find where this application blurs the difference between missing, zero, unavailable, estimated, stale, and not applicable. Trace how each state is stored, how totals or averages handle it, and what appears on screen.
@@ -682,7 +682,7 @@ If this describes the project, say so and stop instead: The figures are copied s
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**A04 · Two systems that disagree** Finds facts stored in two places (database vs. Stripe, table vs. cache, client state vs. server) that can quietly drift out of sync.
+**A04 · Two systems that disagree** Finds facts kept in two places, such as your database and Stripe, that can quietly drift apart.
 
 ```text
 Find places where the same fact is stored in more than one place — across database tables, derived columns, caches, browser storage, or external services like billing or search. For each pair, trace which copy is authoritative, how they stay in sync, what sequence of failures makes them diverge, and which copies actually earn their keep for speed or history.
@@ -693,7 +693,7 @@ If this describes the project, say so and stop instead: Every fact lives in one 
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**PG02 · Find data that is internally consistent but wrong** Checks cross-table totals, accounting identities, and realistic ranges to catch data that passes every database rule yet is still factually wrong.
+**PG02 · Find data that is internally consistent but wrong** Checks cross-table totals and realistic ranges to catch data that passes every database rule but is still wrong.
 
 ```text
 Look for data in this PostgreSQL database that passes schema constraints and validation yet is analytically wrong. Test cross-table totals, accounting identities, historical continuity, plausible ranges, and expected source coverage. Separate real errors from intentional differences in reporting periods, granularity, or definitions.
@@ -740,7 +740,7 @@ These rules hold for the step that names them, before and after I approve a chan
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**G05 · Rounding and unit mix-ups** Catches pennies lost to floating-point math, percentages off by 100x (`0.05` vs `5`), and cents-versus-dollars mismatches across layers.
+**G05 · Rounding and unit mix-ups** Catches lost pennies, percentages off by 100 and cents-versus-dollars mix-ups between parts of the app.
 
 ```text
 Trace every calculation involving money, percentages, basis points, quantities, weights, or rates across storage, API payloads, math helpers, and UI formatting. Flag binary floating-point arithmetic used where exact integer or decimal math is required, premature rounding that compounds across sums, and unclear unit conventions (such as cents versus dollars, or 0.05 versus 5.0 for 5%).
@@ -751,7 +751,7 @@ If this describes the project, say so and stop instead: Products that handle no 
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**D03 · Old records, new meanings** Checks whether changing a rule, plan tier, or category today accidentally rewrites what historical records meant in the past.
+**D03 · Old records, new meanings** Checks whether changing a rule, plan or category today quietly rewrites what old records meant.
 
 ```text
 Find historical records whose meaning shifts when today's rules, categories, tax rates, plan limits, or schemas are applied retroactively. Check whether the system can still reproduce what a past record or report showed on an earlier date, distinguishing later source corrections from later rule changes. Recommend the smallest reliable fix without over-engineering full bitemporal storage unless truly required.
@@ -774,7 +774,7 @@ If this describes the project, say so and stop instead: Nobody needs past result
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**PG03 · Find where records silently change identity** Catches real-world entities (customers, companies, products) that got split into duplicate rows or accidentally merged into one across imports.
+**PG03 · Find where records silently change identity** Finds customers, companies or products split into duplicate rows or wrongly merged into one across imports.
 
 ```text
 Trace how real-world entities are identified, matched, and linked across imports, source documents, and PostgreSQL tables. Find distinct entities merged by mistake, identical entities duplicated under separate IDs, and historical links that broke across updates. Identify the matching rule responsible and how many rows are affected before proposing fixes.
@@ -811,7 +811,7 @@ Start your report in plain English: what you found, what it means, and whether I
 
 ### Writes, imports and doubles
 
-**R01 · Safe to run twice?** Finds actions — charges, emails, webhooks, imports, and form submits — that cause double-billing, duplicate sends, or corrupted rows if retried.
+**R01 · Safe to run twice?** Finds charges, emails, webhooks and imports that bill twice, send twice or corrupt rows when they are retried.
 
 ```text
 Find write operations, webhooks, imports, and user actions that cannot safely run twice or resume after an interruption. Examine duplicate requests, webhook retries, out-of-order arrivals, idempotency keys, unique constraints, and transaction boundaries. Do not assume an ON CONFLICT clause alone guarantees safe reruns; check side effects like emails, charges, and counters too.
@@ -822,7 +822,7 @@ If this describes the project, say so and stop instead: Read-only apps that neve
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**R05 · Updates that overwrite each other** Finds places where two tabs, users, webhooks, or jobs edit the same record at once and the slower one silently wipes out the newer change.
+**R05 · Updates that overwrite each other** Finds places where two people or jobs edit the same record at once and one change silently wipes the other.
 
 ```text
 Find race conditions and lost-update paths across concurrent UI edits, API calls, caches, webhooks, and background jobs. Prove real risks with a concrete reproduction instead of listing theoretical possibilities.
@@ -834,7 +834,7 @@ If this describes the project, say so and stop instead: Single-user records writ
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**D04 · Imports that fail quietly** Audits CSV uploads, syncs, and data imports for rows that get dropped, overwritten, duplicated, or attached to the wrong record without throwing an error.
+**D04 · Imports that fail quietly** Checks imports and syncs for rows that are dropped, duplicated, overwritten or attached to the wrong record without error.
 
 ```text
 Audit every data import, CSV upload, and external sync for records that can be silently skipped, duplicated, overwritten, or linked to the wrong entity without raising an error. Check matching keys, conflict handling, partial failures, and summary logging.
@@ -845,7 +845,7 @@ If this describes the project, say so and stop instead: Apps where all data is e
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**I04 · Background jobs that hang or stop halfway** Audits scheduled tasks and background queues to see what happens when a job hangs, overlaps with the next run, or dies during a deploy.
+**I04 · Background jobs that hang or stop halfway** Checks what happens when a scheduled or background job hangs, overlaps the next run, or dies during a deploy.
 
 ```text
 Audit every scheduled job, cron task, and background worker for hangs, overlapping runs, partial updates, missing timeouts, unsafe retries, and deploy interruptions.
@@ -869,7 +869,7 @@ If this describes the project, say so and stop instead: Every import runs once, 
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**PG05 · Map every place that writes to the database** Lists every API route, script, trigger, background job, and agent that writes to your core tables, highlighting where two writers can collide.
+**PG05 · Map every place that writes to the database** Lists every route, job, trigger and agent that writes to your core tables, and where two of them collide.
 
 ```text
 Map every code path that creates, updates, or deletes rows in the core PostgreSQL tables: API endpoints, scripts, scheduled jobs, database functions, triggers, and automated agents. Show which writer owns each column, where writers overlap, and where two writers can overwrite or contradict each other. Recommend the simplest ownership model the current design supports.
@@ -881,7 +881,7 @@ If this describes the project, say so and stop instead: One code path writes eac
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**PG06 · Stop rewriting data that hasn't changed** Measures how many database writes actually change data versus needlessly rewriting identical rows and inflating Postgres storage and billing.
+**PG06 · Stop rewriting data that hasn't changed** Measures how many database writes rewrite identical rows, and how much storage and money that waste costs.
 
 ```text
 Measure how much PostgreSQL write activity actually changes meaningful data. Look for repeated upserts rewriting identical rows, unnecessary delete-and-reinsert batches, needless index churn, and cascading refreshes. Identify writes that can be skipped safely without losing audit history, intentional last-seen timestamps, or recovery behavior.
@@ -894,7 +894,7 @@ If this describes the project, say so and stop instead: Write volume is small, o
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**PG07 · Is our ingestion process more complicated than necessary?** Follows one full data import from raw source to final Postgres tables and cuts out redundant parsing, intermediate tables, and double work.
+**PG07 · Is our ingestion process more complicated than necessary?** Follows one import from raw source to final tables and cuts the parsing, tables and steps it does twice.
 
 ```text
 Trace one complete data-ingestion run from raw source files or APIs to final PostgreSQL tables. Identify redundant parsing, unnecessary staging tables, repeated validation, duplicate reads, and consolidatable writes. Propose the simplest pipeline that preserves accuracy, source traceability, failure recovery, and re-processing of corrections.
@@ -907,7 +907,7 @@ If this describes the project, say so and stop instead: The pipeline is already 
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**PG09 · Find where write logic should live** Untangles validation and business rules split across app code, Postgres triggers, SQL functions, and background jobs, and picks one clear home for each.
+**PG09 · Find where write logic should live** Untangles rules split across app code, triggers, SQL functions and jobs, and picks one clear home for each.
 
 ```text
 Trace where records are validated, transformed, and written across application code, PostgreSQL functions, triggers, constraints, and background workers. Find rules duplicated across layers or buried where they are hard to test and evolve. Recommend one clear ownership boundary for each rule, without biasing either toward or away from putting logic inside Postgres.
@@ -960,7 +960,7 @@ Start your report in plain English: what you found, what it means, and whether I
 
 ### Schema and cost
 
-**PG10 · Which database objects no longer earn their keep?** Inventories your Postgres views, materialized views, triggers, functions, and indexes to flag unused or redundant objects and what removing each would risk.
+**PG10 · Which database objects no longer earn their keep?** Lists your views, triggers, functions and indexes, flags the unused ones, and says what removing each would risk.
 
 ```text
 Inventory the tables, views, materialized views, functions, triggers, and indexes in this PostgreSQL database. Flag obsolete, redundant, or overlapping objects and unnecessary dependency chains. Verify actual readers and dynamic callers before suggesting removal, and rank candidates by complexity eliminated and migration risk.
@@ -972,7 +972,7 @@ If this describes the project, say so and stop instead: The schema is small and 
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**PG12 · Can the schema be easier to understand without losing depth?** Spots confusing table names, overloaded columns, and tangled schema boundaries that keep tripping up people and coding agents.
+**PG12 · Can the schema be easier to understand without losing depth?** Finds confusing table names, overloaded columns and tangled boundaries that keep tripping up people and agents.
 
 ```text
 Review this PostgreSQL schema's structure and naming as if onboarding a senior engineer unfamiliar with the repo. Identify misleading table or column names, tables mixing unrelated responsibilities, inconsistent naming conventions, and hidden relationships. Recommend only the least disruptive improvements (such as views, comments, or targeted boundary cleanups) that reduce confusion without losing historical detail or triggering risky migrations.
@@ -1019,7 +1019,7 @@ These rules hold for the step that names them, before and after I approve a chan
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**PG13 · Find the true sources of database waste** Measures which Postgres tables, unused indexes, bloated rows, and heavy queries consume the most storage, CPU, and money.
+**PG13 · Find the true sources of database waste** Measures which tables, indexes, bloat and queries use the most storage, CPU and money in your database.
 
 ```text
 Measure which PostgreSQL tables, indexes, queries, and background maintenance tasks consume the most storage, CPU, and write I/O. Separate necessary capacity from avoidable waste — unused indexes, table bloat, row churn, bad query plans, and unnecessary full scans. Base every recommendation on observed workload stats.
@@ -1092,7 +1092,7 @@ If this describes the project, say so and stop instead: The change touches no sc
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**G02 · Database changes during a deploy** Checks a pending database or API change to verify existing records survive, running users and old app versions don't break mid-deploy, and a real rollback path exists.
+**G02 · Database changes during a deploy** Checks a database or API change so old records survive, running users keep working, and a rollback exists.
 
 ```text
 Review the pending database migration or API schema change against the current live schema, previous release's queries, active background workers, and deployment sequence. Check whether it preserves existing data, causes table locks, breaks older client bundles or workers still draining during deploy (such as column renames, drops, or non-nullable additions), and whether a real rollback or recovery path exists. Never assume reverting app code alone rolls back a schema change.
@@ -1143,7 +1143,7 @@ These rules hold for the step that names them, before and after I approve a chan
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**PG15 · Can we rebuild this database from its sources?** Checks whether your Postgres database could be recreated from scratch using your repo, migrations, and raw source files, and exposes what exists only in production.
+**PG15 · Can we rebuild this database from its sources?** Checks whether your database could be rebuilt from the repository and raw sources, and what exists only in production.
 
 ```text
 Determine whether this PostgreSQL database can be rebuilt from the repository, migration files, original source materials, and retained records. Flag anything that exists only in production, manual fixes that cannot be replayed, and data that would be lost forever. Where feasible, test rebuilding onto an isolated test database and compare sampled rows and relationships against production.
@@ -1206,7 +1206,7 @@ People get lost, Back does the wrong thing, a filter resets, or a shared link op
 
 ### Prompts that work without AtlasSkills
 
-**R07 · Lost place: Back, refresh and shared links** Tests Back, Forward, page refresh, new tabs, and shared URLs to find where filters reset, drafts disappear, or pasted links land on the wrong screen.
+**R07 · Lost place: Back, refresh and shared links** Tests Back, refresh, new tabs and shared links to find where filters reset, drafts vanish or links land wrong.
 
 ```text
 Check whether this application preserves the user's place. In a local or staging browser (never production with real accounts), open lists, filters, tabs, modals, and detail records, then test Back, Forward, page refresh, opening links in a new tab, and opening copied URLs in a fresh session both signed out and as another user. Trace every lost filter, scroll jump, wiped draft, broken Back action, or wrong landing screen to the code that owns that state.
@@ -1218,7 +1218,7 @@ If this describes the project, say so and stop instead: A simple static site wit
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**A08 · Screens that fight how people work** Checks whether confusing screens are caused by how pages and menus are organized overall, then proposes a cleaner site map if the structure itself is the problem.
+**A08 · Screens that fight how people work** Checks whether confusing screens come from how pages and menus are organised, and proposes a cleaner map if so.
 
 ```text
 Map this product's pages, routes, and navigation against the real jobs users come to do. Look for pages that should merge, shrink into a tab or panel, or go away; competing menus pointing to the same destinations; and workflows users must piece together across multiple screens. State clearly whether the underlying page structure causes two or more of these issues; if not, keep the structure and recommend local fixes.
@@ -1236,7 +1236,7 @@ Agents break nearby things on small edits, or every change takes longer than it 
 
 ### Find it
 
-**A01 · Status hidden in a pile of flags** Finds features tracking status through scattered yes/no flags (`isPaid`, `isCancelled`, `isPending`) that allow impossible combinations to happen.
+**A01 · Status hidden in a pile of flags** Finds features whose status is split across yes/no flags and shows the impossible combinations users can reach.
 
 ```text
 Find implicit state machines where a feature's lifecycle is scattered across separate boolean flags, conditionals, and UI checks instead of one explicit status. Identify reachable invalid combinations and unclear transitions.
@@ -1248,7 +1248,7 @@ If this describes the project, say so and stop instead: Features already use a s
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**A02 · Meaning drift across the stack** Checks whether one core business word (like "order", "project", or "member") means slightly different things in the UI, API, database, and background jobs.
+**A02 · Meaning drift across the stack** Checks whether one core word, such as "order" or "member", means different things in different parts of the app.
 
 ```text
 Trace one core business concept end to end across the UI, API, database schema, and background jobs. If I did not name a specific concept, pick the single most central entity in this product and state which one you chose. Find every place its meaning, fields, nullability, or validation rules shift between layers.
@@ -1260,7 +1260,7 @@ If this describes the project, say so and stop instead: A simple concept that ex
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**A03 · Layers that don't earn their keep** Identifies unnecessary wrappers, factories, and pass-through helpers you can delete so the codebase is smaller and easier for agents to edit safely.
+**A03 · Layers that don't earn their keep** Finds wrappers and pass-through helpers you can delete so the code is smaller and safer for agents to edit.
 
 ```text
 Find code abstractions that add indirection without real benefit: single-use wrappers, generic factories, deep inheritance, and pass-through utilities that make changes harder to follow than plain direct code. Separate dead weight from thin adapters that legitimately isolate an unstable third-party SDK or create a test boundary.
@@ -1272,7 +1272,7 @@ If this describes the project, say so and stop instead: A small, direct codebase
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**A05 · Old design choices that now cost you** Pinpoints early technical shortcuts that made sense on day one and now cause recurring bugs, workarounds, or slow delivery.
+**A05 · Old design choices that now cost you** Pinpoints early shortcuts that made sense on day one and now cause repeat bugs, workarounds or slow delivery.
 
 ```text
 Examine the codebase and git history for early architectural choices that were reasonable when the project started and now create measurable friction: recurring bugs, repeated workarounds, or slow feature work. Separate real operational liabilities from out-of-fashion tech preferences.
@@ -1283,7 +1283,7 @@ If this describes the project, say so and stop instead: A brand-new codebase und
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**R03 · Rules the data never enforces** Uncovers core business rules everyone assumes are true (such as "no negative balance" or "one owner per account") that neither the server nor database actually blocks.
+**R03 · Rules the data never enforces** Finds business rules everyone assumes, like "no negative balance", that neither the server nor the database enforces.
 
 ```text
 Identify critical business invariants this product assumes (such as non-negative balances, unique ownership, valid status combinations, or plan limits) that are enforced only in UI code or never enforced at all. Recommend the right enforcement layer (database constraint, schema validation, or server check) and write a test demonstrating how the top rule can be broken today.
@@ -1302,13 +1302,13 @@ Start your report in plain English: what you found, what it means, and whether I
 /refactor
 ```
 
-**M12 · Deepen modules, simplify interfaces** Runs a focused cleanup pass over recently changed code to merge duplicated logic and hide messy internals behind one clear entry point.
+**M12 · Deepen modules, simplify interfaces** Cleans up recently changed code, merging duplicated logic and hiding messy internals behind one clear entry point.
 
 ```text
 Run a cleanup pass on the code touched by this branch or recent change. Look for logic duplicated in multiple places, functions whose callers need to know internal details, and thin pass-through wrappers that add indirection without value. Merge duplicates, put the core logic behind one clear entry point, and keep each interface simpler than the work inside it. Keep external behavior identical: run the existing tests before and after, and skip anything you cannot verify is safe. Summarize what you merged, moved, or deleted in plain English first, with file paths underneath.
 ```
 
-**M04 · Simpler first** Makes the agent try solving the problem by removing an existing layer, setting, or special case before adding anything new.
+**M04 · Simpler first** Makes the agent try removing a layer, setting or special case before it adds anything new.
 
 ```text
 Before adding any new code, layer, setting, table, or dependency, look for something you can remove instead. Check whether deleting a redundant wrapper, special case, duplicate path, or unused rule solves the problem or makes it simpler. Only if removal cannot solve it, propose the smallest addition that works and justify each new piece. Judge options by how little there will be to understand and maintain next month, avoiding unnecessary moving parts.
@@ -1340,7 +1340,7 @@ Reviews that report first, so you decide what gets fixed: bugs, security, and wh
 
 ### Security
 
-**T03 · Outside input reaching sensitive actions** Traces every form field, upload, URL parameter, webhook, and AI output from entry to sensitive actions to find missing permission or safety checks.
+**T03 · Outside input reaching sensitive actions** Follows every form, upload, link, webhook and AI output to the sensitive actions it reaches, and finds missing checks.
 
 ```text
 Trace every untrusted external input — forms, URL parameters, file uploads, headers, webhooks, and AI model outputs — from entry point to sensitive operations (database writes, auth changes, billing, file access, admin actions, outbound requests). Check for missing authorization or ownership checks, tenant isolation gaps, injection vectors, and unsafe parsing.
@@ -1351,7 +1351,7 @@ If this describes the project, say so and stop instead: A completely static site
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**T05 · Security checks that fail open** Finds sign-in, permission, or webhook checks that accidentally let people through when a setting is missing, a service errors out, or a request is malformed.
+**T05 · Security checks that fail open** Finds sign-in, permission and webhook checks that let people through when a setting is missing or a service fails.
 
 ```text
 Audit every authentication, authorization, rate-limit, and webhook-signature check for fail-open behavior: cases where a missing environment variable, null user object, thrown exception, network timeout, or malformed request results in access being granted instead of denied.
@@ -1362,7 +1362,7 @@ If this describes the project, say so and stop instead: A public static app with
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**G03 · Hidden data anyone can read** Checks API responses and server-rendered page data for private database fields sent to the browser and merely hidden from view.
+**G03 · Hidden data anyone can read** Checks API responses and page data for private fields that are sent to the browser and merely hidden.
 
 ```text
 Inspect API responses, Server Component props, SSR serialization payloads, and RPC returns sent from server to browser. Find places where full database rows or internal objects (internal flags, private emails, other tenants' IDs, tokens, audit metadata, or large unused blobs) are shipped to the client and merely left unrendered in the UI.
@@ -1373,7 +1373,7 @@ If this describes the project, say so and stop instead: Static public pages with
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**T04 · Risk from outside packages** Audits installed third-party packages and automated GitHub/CI workflows for known vulnerabilities, risky install scripts, and overly broad secret permissions.
+**T04 · Risk from outside packages** Checks installed packages and CI workflows for known holes, risky install scripts and secrets they can reach.
 
 ```text
 Audit dependency and CI supply-chain exposure: known security advisories matching installed versions, package install scripts, GitHub Actions or CI workflows triggered by untrusted pull requests, overly broad workflow permissions, and which jobs can read deployment secrets.
@@ -1386,7 +1386,7 @@ Start your report in plain English: what you found, what it means, and whether I
 
 ### Merged but not live
 
-**I02 · Why production might not match main** Traces every step from merging code to users seeing it live, exposing caches, manual deploys, or skipped migrations that leave production stale.
+**I02 · Why production might not match main** Traces every step from merged code to the live site and finds caches, manual steps or skipped migrations.
 
 ```text
 Trace a code change from merge to live users: build steps, database migrations, deployment triggers, CDN or app caches, background workers, and mobile/client updates. Identify every point where a deploy step can silently skip, fail, or serve stale code without alerting anyone.
@@ -1397,7 +1397,7 @@ If this describes the project, say so and stop instead: You already mapped this 
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**S06 · Settings that differ in production** Compares local, preview, and production configuration to catch missing environment variables and defaults that behave differently once live.
+**S06 · Settings that differ in production** Compares local, preview and production settings to catch missing variables and defaults that change once live.
 
 ```text
 Audit configuration and environment variables across local development, CI, preview, and production. Find ambiguous fallbacks, test-mode switches that could stay on, fail-open permissions, and behavior that silently changes when a variable is unset. Check actual code and deployment config files instead of trusting README examples. Never print or expose secret values.
@@ -1409,7 +1409,7 @@ If this describes the project, say so and stop instead: A local-only tool with a
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**I05 · Dashboard and repo out of sync** Compares infrastructure settings declared in your code against what is actually configured in your hosting or cloud dashboards.
+**I05 · Dashboard and repo out of sync** Compares the infrastructure your code declares with what your hosting and cloud dashboards actually have set.
 
 ```text
 Compare infrastructure, hosting, cron, and environment settings declared in this repository against live configuration where read-only CLI or API access exists. Where dashboard state cannot be inspected from here, list the exact settings and dashboards I need to compare by hand. Flag drift that creates security, billing, or deploy risk.
@@ -1426,7 +1426,7 @@ Checks worth running now and then. Run one when something changed, not on a time
 
 ### Health checks
 
-**D06 · Code health, with proof** Runs a disciplined codebase health check that drops style nitpicks and returns a short ranked list of concrete, repairable problems backed by proof.
+**D06 · Code health, with proof** Runs a code health check that skips style nitpicks and returns a short, ranked list of real problems with proof.
 
 ```text
 Run a focused code-health audit calibrated to this repository's real conventions and operational risks. Every finding must cite a specific file:line, runnable command, trace, or commit; reject generic style preferences. Return a short ranked list of under fifteen repairable problems, each graded by confidence and user/maintenance impact.
@@ -1437,7 +1437,7 @@ If this describes the project, say so and stop instead: You already have a speci
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**G01 · Out-of-date agent instructions** Checks `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, and project docs against the actual repo to catch outdated paths, deleted commands, and dead patterns that mislead agents.
+**G01 · Out-of-date agent instructions** Checks AGENTS.md, CLAUDE.md and project docs against the code to catch paths, commands and patterns that no longer exist.
 
 ```text
 Compare every agent instruction and project doc file (`AGENTS.md`, `CLAUDE.md`, `.cursorrules`, `SKILL.md`, `README.md`, and architecture notes) against the real directory layout, package scripts, and current code patterns. Flag stale rules referencing deleted files, replaced libraries, broken commands, or retired conventions.
@@ -1448,7 +1448,7 @@ If this describes the project, say so and stop instead: You have no agent instru
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**I06 · Packages nobody uses, or that work by luck** Finds installed dependencies nothing uses anymore, imports working only by accident through another package, and huge libraries kept for one tiny helper.
+**I06 · Packages nobody uses, or that work by luck** Finds packages nothing uses, imports that work only by accident, and large libraries kept for one small helper.
 
 ```text
 Audit declared dependencies for unused packages, undeclared imports satisfied only through transitive dependencies, and heavy libraries imported for trivial functionality. Check runtime code, config files (Next, Vite, PostCSS, Tailwind, ESLint), CLI scripts, and dynamic imports before calling any package unused.
@@ -1460,7 +1460,7 @@ If this describes the project, say so and stop instead: A tiny repo with only a 
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**I03 · Check time that catches nothing** Reviews your automated CI checks to spot slow, expensive, or duplicated jobs that burn minutes without catching real bugs.
+**I03 · Check time that catches nothing** Finds slow, costly or duplicated CI jobs that use up minutes without catching real bugs.
 
 ```text
 Analyze CI and deployment workflows against the real failures they catch. Look for duplicated build/install steps, missing caches, redundant checks, and expensive jobs that add little confidence over faster checks.
@@ -1515,19 +1515,19 @@ Short instructions you put in front of any request to change how the agent works
 
 ### Before you start
 
-**M07 · Spec without the interview** Turns your request into a short, checkable plan with clear boundaries, answering technical questions from the codebase before asking you anything.
+**M07 · Spec without the interview** Turns your request into a short, checkable plan and answers technical questions from the code before asking you.
 
 ```text
 Turn my request into a short working specification: desired outcome, what is in scope, what is explicitly out of scope, observable acceptance criteria, and where to stop. Resolve technical questions yourself by reading the repository and primary documentation. Ask me only about product behavior, permissions, or tradeoffs you cannot decide from the codebase. Show me the short spec first and wait for my yes before editing files unless I already told you to proceed immediately.
 ```
 
-**M01 · Deeper, not bigger** Has the agent point out what a experienced engineer would check or verify that you left out, then tighten the plan without growing the scope.
+**M01 · Deeper, not bigger** Has the agent name the checks an experienced engineer would add, then tightens the plan without growing it.
 
 ```text
 Give me the thorough, senior-level version of this task without expanding its scope. Look at what I'm trying to accomplish and identify what an experienced practitioner would check, question, or verify that I overlooked. Inspect the original code and data instead of relying on summaries. Name the specific checks or evidence that will prove the result is right, then refine the task plan accordingly. Keep the objective and scope tight, and skip extra process that adds complexity without improving the result.
 ```
 
-**M09 · Compare three options** Forces the agent to propose three distinct approaches (a minimal patch, a clean long-term fix, and a version that removes complexity) and recommend one before coding.
+**M09 · Compare three options** Makes the agent lay out three different approaches, from smallest patch to cleanest fix, and recommend one.
 
 ```text
 Do not implement the first workable idea you think of. Lay out three meaningfully different ways to solve this: (1) the smallest conservative patch to the existing code, (2) the cleanest long-term design, and (3) a subtractive option that removes an existing layer, constraint, or special case. For each option, compare what else it could break, how easy it is to test, and how it fails. Recommend one in plain English and wait for my decision before editing anything.
@@ -1541,31 +1541,31 @@ Do not implement the first workable idea you think of. Lay out three meaningfull
 
 ### While it works
 
-**M02 · Prove it wrong** Tells the agent to actively hunt for evidence that its own plan will fail before you approve it.
+**M02 · Prove it wrong** Tells the agent to hunt for evidence that its own plan will fail before you approve it.
 
 ```text
 Before we proceed, try to prove the proposed plan wrong. List the key assumptions it relies on, search the code, data, logs, and documentation for evidence against each one, and run the fastest check or test that could break it. Report which assumptions held, which failed, and which you could not check. If any failed, explain what changes and propose the smallest adjustment. Recommend going ahead only if nothing you found contradicts the plan.
 ```
 
-**M03 · Root cause first** Stops the agent from patching symptoms; it must reproduce the bug, trace the exact cause, and find everywhere else that same cause lives.
+**M03 · Root cause first** Stops patching symptoms: the agent reproduces the bug, traces the exact cause and finds everywhere else it lives.
 
 ```text
 Do not patch the visible symptom yet. Reproduce the problem first, then trace backward through code and data until you can explain in one or two plain sentences why it happens, citing the exact files, lines, or records involved. Search the codebase for every other place that shares the same cause. Report the cause, the proof, and every affected location. Then propose one fix that removes the underlying cause everywhere it applies, plus a check that fails if it returns. Wait for my yes before editing.
 ```
 
-**M05 · Let the expert decide** Tells the agent to make routine technical decisions on its own and escalate only product, cost, or risk calls to you.
+**M05 · Let the expert decide** Lets the agent make routine technical calls itself and bring you only product, cost and risk decisions.
 
 ```text
 Make the technical decisions yourself the way a senior engineer on this project would: follow the repository's existing patterns first, then established standards and official documentation, and inspect the codebase when unsure instead of asking me. Bring me only choices about product behavior, user impact, ongoing cost, or risks I must accept — each with your recommendation and how hard it is to change later. At the end, list the technical choices you made in one line each so I have a record.
 ```
 
-**M06 · Check it independently** Requires the agent to prove a fix works using a path that cannot pass just because its own tests agree with its own code.
+**M06 · Check it independently** Makes the agent prove a fix works through a check that cannot pass just because its own tests agree.
 
 ```text
 Prove this works without relying only on the code or unit tests you just wrote. Pick an independent check that will actually fail if the fix is broken: walk through the running app like a real user, call the real endpoint, inspect the real stored data, compare against an outside source, or write a check from the original requirement without reading your implementation. Run that check, show the actual output, and state plainly what it still does not cover.
 ```
 
-**M08 · Reproduce, measure, prove** Enforces a strict before-and-after loop: capture a failing case or baseline measurement first, apply the smallest fix, then rerun an independent check.
+**M08 · Reproduce, measure, prove** Runs a strict loop: capture the failure or baseline first, make the smallest fix, then check again independently.
 
 ```text
 Before editing anything to fix this bug or slowdown, create a reproducible failing case or a measured baseline. Trace the root cause, apply the narrowest fix that removes it, rerun an independent check, and report the exact before-and-after evidence. If you cannot reproduce or measure the problem, stop and tell me what evidence is missing instead of claiming it is fixed.
@@ -1585,7 +1585,7 @@ Go past the first answer. For each claim you make, check the original evidence (
 /recommend
 ```
 
-**M10 · Handoff note before you stop** Produces a compact, factual status note so a fresh agent session can resume right where this one stopped.
+**M10 · Handoff note before you stop** Writes a short, factual status note so a fresh agent session can pick up exactly where this one stopped.
 
 ```text
 Write a compact, self-contained technical handoff so a fresh agent session can resume this work cold. Include only: (1) verified facts and current system state, (2) approaches already tried and why they were ruled out, (3) exact files modified and any uncommitted changes in flight, and (4) the single next verifiable step. Record ground truth from the repository and commands run, skipping conversational recap.
@@ -1597,7 +1597,7 @@ Questions most projects never ask until something goes wrong: promises the code 
 
 ### Your users and your promises
 
-**X01 · Promises the product doesn't keep** Reads every claim your product makes in web pages, pricing tables, buttons, emails, and legal text, then checks whether the code actually keeps each promise.
+**X01 · Promises the product doesn't keep** Reads every promise your pages, pricing, emails and terms make, then checks whether the code keeps each one.
 
 ```text
 First read every user-facing promise in this repository: marketing and pricing copy, onboarding screens, button labels, confirmation and error messages, email templates, help text, and terms/privacy pages. A promise is anything a user could rely on (such as "cancel anytime", "we'll email you when ready", "saved automatically", "permanently deleted", "refunded within 5 days", or "private to your team"). Then trace the code and config responsible for keeping each promise on both normal paths and failure paths (failed payment, bounced email, crashed job, mobile browser). Classify each as Kept, Kept on happy path only, Not kept, or Unverifiable from repo (needs manual/dashboard check). Rank broken promises by trust or legal harm.
@@ -1609,7 +1609,7 @@ If this describes the project, say so and stop instead: An internal prototype wi
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**X02 · Your first support tickets** Reads your main user flows and predicts the confusing screens, vague error messages, and dead ends most likely to generate support emails.
+**X02 · Your first support tickets** Reads your main journeys and predicts the confusing screens, vague errors and dead ends that will become support emails.
 
 ```text
 Walk this product's main user journeys in the code (sign-up, core workflow, billing, account settings, cancellation) and predict up to fifteen real support tickets users will send. Look only for issues grounded in existing code: dead-end error messages that give no next step, states with no escape hatch, buttons that silently do nothing, emails that contradict the screen, hidden limits, and intended behavior that looks broken. Write each ticket in a frustrated user's plain voice, cite the exact code behind it, and propose the smallest fix (often clearer wording, an empty state, or a confirmation). Stop once the real code-backed issues run out instead of padding to fifteen. Rank by how many users will hit each one.
@@ -1621,7 +1621,7 @@ If this describes the project, say so and stop instead: A personal tool used onl
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**X03 · How a clever user games you** Finds loopholes an ordinary signed-in customer could exploit without hacking — infinite trials, stacked coupons, browser-only limits, or running up your AI/SMS bill.
+**X03 · How a clever user games you** Finds loopholes an ordinary customer could use without hacking, such as endless trials, stacked coupons or a runaway AI bill.
 
 ```text
 Think like a clever, opportunistic customer with a normal account and no hacking tools. Audit the code for ways they can get paid features for free or run up your bills: repeating free trials with fresh emails, reusing or stacking discount/referral codes, bypassing usage limits enforced only in browser code, timing upgrades/downgrades to dodge charges, keeping access after refunds or chargebacks, sharing accounts or abusing free invites, and triggering unbounded per-use costs (AI calls, SMS, emails, file storage, exports). For each loophole, give the exact user steps, whether the server enforces the rule today, a rough monthly cost if 100 users did it, and whether fixing it is a small code change or a pricing/product policy call.
@@ -1633,7 +1633,7 @@ If this describes the project, say so and stop instead: A completely free app wi
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**X04 · Features you could delete** Finds unlinked pages, untouched settings, stale feature flags, and dead integrations that cost maintenance while helping almost nobody.
+**X04 · Features you could delete** Finds unlinked pages, unused settings, stale flags and dead integrations that cost upkeep while helping almost nobody.
 
 ```text
 Identify features, screens, settings, feature flags, integrations, legacy plan tiers, export formats, or unfinished experiments that could be deleted with minimal user impact. Use whatever real evidence is accessible — routes with no navigation links, analytics events, database row counts, logs, flag config, and git history. For each candidate, assess its upkeep cost (code, tests, dependencies, support burden), the evidence it is unused, who could still reach it (including direct URLs, email links, bookmarks, or cron jobs), and what removal takes. Recommend the top three cuts with the best maintenance-saved-to-risk ratio.
@@ -1647,7 +1647,7 @@ Start your report in plain English: what you found, what it means, and whether I
 
 ### Money and the companies you depend on
 
-**X05 · Follow one dollar** Traces a single customer payment from checkout through webhooks, database rows, access grants, receipts, refunds, and chargebacks to spot where money or access goes wrong.
+**X05 · Follow one dollar** Follows one payment from checkout through webhooks, access, receipts and refunds, and shows where money or access goes wrong.
 
 ```text
 Trace a single dollar from the moment a customer pays through every system that records or reacts to it: checkout, payment provider, webhooks, database records, feature access grants, receipts/emails, and revenue reporting. Then trace the unhappy paths: declined card, payment retry, duplicate webhook, out-of-order webhook (arriving before the user or checkout row exists), partial refund, full refund, chargeback, mid-cycle plan change, cancellation, and non-default currency. At each step, identify the source of truth, what happens on failure or retry, and where your records or user access can fall out of sync with the payment provider.
@@ -1659,7 +1659,7 @@ If this describes the project, say so and stop instead: A product that takes no 
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**X06 · What one more customer costs** Calculates what each additional active user costs you across hosting, AI models, email, storage, and APIs, and flags features whose cost outruns your subscription price.
+**X06 · What one more customer costs** Works out what each extra user costs across hosting, AI, email and storage, and flags features priced too low.
 
 ```text
 Calculate the marginal monthly cost of adding one typical active customer. List every paid service this product uses (hosting, functions, database, file storage, bandwidth, AI models, email, SMS, search, error tracking, third-party APIs) and trace from code what user actions trigger charges. Estimate monthly usage per active customer using logs or database stats where available, stating assumptions clearly where not. Compare total per-user cost against each pricing tier, and highlight features whose cost scales faster than revenue (such as unthrottled AI calls, full-size image uploads, or unlimited free-tier exports). Fetch current published vendor prices if you have web access and cite the URL; if you cannot verify live pricing, mark every price clearly as an estimate for me to confirm on the vendor's pricing page.
@@ -1671,7 +1671,7 @@ If this describes the project, say so and stop instead: A flat-fee static produc
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**X07 · If a vendor doubles its price or disappears** Shows how tightly your app is wired to each outside vendor, how hard it would be to leave on 30 days' notice, and one cheap safeguard for the top two risks.
+**X07 · If a vendor doubles its price or disappears** Shows how tied you are to each vendor, how hard leaving would be, and a cheap safeguard for the worst.
 
 ```text
 Map this product's dependence on every external vendor, platform, or API (hosting, database, auth, payments, email, AI providers, app stores, analytics, and third-party SDKs). For each, measure how deeply it is embedded: how many files import or call it directly, whether one internal wrapper isolates it, whether your data can be cleanly exported, and which core features stop without it. Stress-test three scenarios for each vendor: price doubles, terms ban your use case, or it shuts down with 30 days' notice. Rank vendors by potential damage and suggest one cheap hedge for the top two without proposing a migration today.
@@ -1683,7 +1683,7 @@ If this describes the project, say so and stop instead: A small project using on
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**X08 · The app's own AI calls** Audits every runtime AI model call inside your app for prompt-injection traps, runaway costs, retired models, missing output checks, and silent slowdowns.
+**X08 · The app's own AI calls** Checks every AI call your app makes for prompt-injection traps, runaway costs, retired models and unchecked output.
 
 ```text
 Audit every place this application calls an AI model at runtime. For each call check: (1) model ID and whether it is deprecated or nearing retirement, (2) what untrusted input enters the prompt (user text, scraped pages, uploaded files, emails) and its prompt-injection exposure, (3) what the model's output can trigger (display text, tool calls, database writes, emails, charges), (4) timeouts, retries, and fallback behavior when the provider is slow or down, (5) schema/length/allowlist validation on outputs before use, (6) cost per call and calls triggered per user action, (7) whether personal user data is sent to the model provider, and (8) whether any eval or test detects answer quality dropping. Rank findings by severity: unauthorized actions first, cost blowups second, silent quality degradation third.
@@ -1697,7 +1697,7 @@ Start your report in plain English: what you found, what it means, and whether I
 
 ### Risks you can't see yet
 
-**X09 · Things that break on a date** Builds a timeline of everything set to expire or fail automatically — certificates, API keys, app store renewals, startup credits, retiring model versions, and hardcoded dates.
+**X09 · Things that break on a date** Builds a timeline of everything set to expire on its own: certificates, keys, credits, renewals and hard-coded dates.
 
 ```text
 Find everything in this project that will break on a future calendar date without any code change. Check: TLS certificates and signing keys, expiring API tokens and OAuth secrets, app store certificates and OAuth verification renewals, domain renewals, free-tier or startup credits expiring, retiring vendor APIs/SDKs/AI model IDs referenced in code, hardcoded years or date cutoffs, scheduled jobs with end dates, and growing counters or storage quotas nearing limits. Put everything on one timeline, soonest first, stating how you found each date and whether any automated alert warns ahead of time. Separate dates verified from code/config from dates you cannot see that I must check in a named dashboard.
@@ -1709,7 +1709,7 @@ If this describes the project, say so and stop instead: A brand-new local protot
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**X10 · How you'd find out it's broken** Checks your core user flows one by one to show which outages would alert you within minutes and which you'd only learn about from an angry user.
+**X10 · How you'd find out it's broken** Shows which outages in your core journeys would alert you in minutes and which you would hear about from users.
 
 ```text
 List the five to ten critical jobs this product must keep working (sign-in, checkout, outgoing emails, core data reads/writes, nightly jobs, imports). For each one, answer directly: if it stopped working at 2am, how would I find out and how long would it take? Inspect only what actually exists in code and config — error trackers, alerting rules, uptime checks, health endpoints, failed-payment hooks, and swallowed exceptions — and flag external alerting dashboards you cannot inspect from the repo. Classify each flow as: alerts within minutes, noticed within a day, or only discovered when a user complains. For each blind spot, propose the single smallest signal that catches it (one alert, one heartbeat check, or one daily count check).
@@ -1721,7 +1721,7 @@ If this describes the project, say so and stop instead: A pre-launch prototype w
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**X11 · Defaults nobody chose** Exposes invisible framework and hosting defaults your app runs on — session lifetimes, upload limits, timeouts, cache lengths, rate limits, and email headers — and flags the risky ones.
+**X11 · Defaults nobody chose** Finds the framework and hosting defaults you never chose, such as session length and upload limits, and flags risky ones.
 
 ```text
 Audit settings left at their framework, library, or hosting defaults that materially affect users, security, or cost: session duration and idle logout, password and reset-token expiry, upload size caps, request timeouts, cache headers, rate limits, retry counts, default time zone/locale/currency, pagination sizes, email sender and reply-to, image storage settings, log retention, backup schedules, data region, and hard vs. soft deletes. Report only defaults that could plausibly hurt this product. Verify each default value against the installed version's source code in `node_modules` (or equivalent lockfile/package source) or official docs; mark anything you could not verify locally as unconfirmed.
@@ -1733,7 +1733,7 @@ If this describes the project, say so and stop instead: Every major runtime, aut
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**X12 · Where people's personal data ends up** Tracks every piece of personal information you collect across databases, logs, error trackers, analytics, emails, and AI calls, and checks what it takes to delete a user completely.
+**X12 · Where people's personal data ends up** Tracks where personal data goes across databases, logs, analytics, emails and AI calls, and what deleting a user takes.
 
 ```text
 Trace all personal user data from collection (forms, sign-up, billing, uploads, analytics, IP/device metadata, support tools) to every destination it reaches: database tables, file buckets, server logs, error trackers, session recordings, analytics, email/CRM tools, AI API calls, exports, and backups. For each destination, note retention, access scope, and whether data leaves to a third party (flagging external tool settings that need manual dashboard checks). Then trace a real account-deletion request: list every place user data would need to be removed from and whether code handles it today. Highlight sensitive data logged in plain text, unused fields still being collected, and any mismatch with your privacy page.
@@ -1745,7 +1745,7 @@ If this describes the project, say so and stop instead: A local or anonymous too
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**X13 · Things you may not be allowed to ship** Checks fonts, icons, images, third-party packages, and copied snippets for licenses that restrict commercial use or require attribution.
+**X13 · Things you may not be allowed to ship** Checks fonts, icons, images, packages and copied code for licences that restrict commercial use or require credit.
 
 ```text
 Audit everything shipped in this project for licensing or usage restrictions: package licenses in lockfiles (especially copyleft licenses like GPL/AGPL in closed-source products, or non-commercial/source-available licenses in paid apps), code snippets copied without attribution, web/app font files and their license terms, images/icons/illustrations/audio in asset folders, third-party logos or brand assets, AI-generated media whose source tool has commercial terms, and scraped or external datasets. For each flagged item, state the license or provenance found, whether this usage fits, and the next step (attribute, replace, purchase a license, or verify). Flag uncertain items for human or legal review without giving legal advice.
@@ -1757,7 +1757,7 @@ If this describes the project, say so and stop instead: A private personal scrip
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**X14 · If you disappeared tomorrow** Finds every account, dashboard setting, manual habit, and secret that lives only in your head or on your computer, and drafts a one-page emergency runbook.
+**X14 · If you disappeared tomorrow** Finds every account, setting, habit and secret that lives only with you, and drafts a one-page emergency runbook.
 
 ```text
 Imagine I became unreachable tomorrow and a capable developer had to keep this product running using only this repository. Identify everything missing from the repo: external accounts and billing ownership (hosting, domain, database, payments, email, app stores), dashboard-only secrets and settings, manual recurring work (deploys, renewals, exports, support replies, data fixes), external cron jobs, undocumented code quirks, and anything tied to my personal machine. For each gap, note what breaks and how soon, plus the smallest fix (a repo doc, script, shared password vault entry, or backup owner). Format the actionable output as a clean one-page emergency runbook naming where each secret lives (names only, never values).
@@ -1771,7 +1771,7 @@ Start your report in plain English: what you found, what it means, and whether I
 
 ### Learn from the project's own history
 
-**X15 · What agents keep getting wrong here** Mines your git history for reverts and fix-on-fix commits to spot mistakes coding agents keep repeating, and drafts exact lines for `AGENTS.md` or `CLAUDE.md` to prevent them.
+**X15 · What agents keep getting wrong here** Reads your git history for mistakes agents keep repeating, and drafts lines for AGENTS.md or CLAUDE.md that prevent them.
 
 ```text
 Analyze this repository's git history to uncover mistakes coding agents keep repeating. Look for reverts, rapid follow-up fix commits, files that repeatedly change together yet live far apart, and edits to generated files or broken conventions. Group recurring mistakes by root cause (undocumented rule, generated file, required rebuild step, misleading name, synced pair of files, broken local test). For each recurring cause, cite two or three commit hashes as proof and draft one or two crisp lines for `AGENTS.md`/`CLAUDE.md` — or an automated check — that would have prevented it. Skip anything already clearly documented.
@@ -1783,7 +1783,7 @@ If this describes the project, say so and stop instead: A new repository with fe
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**X16 · The first bad day** Writes a grounded, hour-by-hour preview of the most likely serious outage, data loss, security leak, or surprise bill waiting in your current setup — and the one fix worth doing this week.
+**X16 · The first bad day** Previews, hour by hour, the most likely serious failure in your setup and the one fix worth doing this week.
 
 ```text
 From the actual code, config, deploy setup, data model, and third-party dependencies in this repository, identify the three likeliest ways this product suffers its first serious incident: data loss or corruption, prolonged outage, security/privacy leak, or a surprise usage bill. Take the #1 likeliest scenario and write a grounded pre-mortem incident report: exact trigger, hour-by-hour timeline, how you find out, what compounds the damage, what gets lost, recovery time, and impact. Every single step in the timeline must cite a real file, setting, or missing safeguard in this repo (or explicitly flag a dashboard setting to check). End with three preventive fixes ordered by effort, naming the single one worth doing this week.
@@ -1797,25 +1797,25 @@ Start your report in plain English: what you found, what it means, and whether I
 
 ### New instructions for any task
 
-**X17 · Mark your guesses** Forces the agent to label every claim as Checked, Inferred, or Guessed so you can tell verified facts from confident assumptions.
+**X17 · Mark your guesses** Makes the agent label every claim as checked, inferred or guessed, so you know what was actually verified.
 
 ```text
 Separate what you verified from what you assumed. In your answer, tag every factual claim as Checked (you ran it, read the file, or measured it — state how), Inferred (it follows from something you checked — state what), or Guessed (unverified). Before replying, verify any Guessed claim that your recommendation depends on. List any remaining guesses clearly along with what would change if they turned out wrong. Never state a guess in the same confident tone as a checked fact.
 ```
 
-**X18 · Plan the failure** Makes the agent imagine the shipped change has already gone wrong, list the likeliest causes specific to your project, and add safeguards before editing.
+**X18 · Plan the failure** Has the agent imagine the change already failed, list the likeliest causes, and add safeguards before editing.
 
 ```text
 Before you start, imagine this change is already shipped and has gone badly wrong. List up to five of the likeliest causes specific to this project, such as a false assumption, an untested edge case, a nearby feature broken by the edit, an unexpected bill, or a user doing something unintended. Stop as soon as the real risks run out instead of padding the list. For each risk, state how we would spot it early and what your plan does to prevent it. Show me that plan before changing files. When the work finishes, report which risks you eliminated and which remain possible.
 ```
 
-**X19 · Teach me what you just did** Wraps up a completed task with a short plain-English explanation of what changed, what could go wrong, and how to test it yourself, plus two quick check-in questions.
+**X19 · Teach me what you just did** Explains a finished task in plain English: what changed, what could go wrong, and how to test it yourself.
 
 ```text
 When you finish, explain what you changed so I could describe it to someone else and spot trouble later. Assume I understand the product and do not read code. In under 250 words of plain English, cover: what the problem was, what you changed and why you picked this over the main alternative, what a user will notice, what could still go wrong and how I would spot it, and one concrete thing I can open, click, or check myself to confirm it works. End with two short questions to verify I understood the parts that matter most.
 ```
 
-**X20 · Who notices this change** Maps everyone and everything affected by a change beyond the code — active users, saved bookmarks, emails already sent, search engines, cached copies, and connected services — and plans the transitions.
+**X20 · Who notices this change** Maps the people, links, emails and services a change will reach outside the code, and plans each transition.
 
 ```text
 Before making this change, list everyone and everything that will feel its impact beyond the files you edit: users on each plan, people mid-task during deploy, saved links and bookmarks, links inside emails already sent, search engines, analytics and reports, external apps or scripts calling this, cached responses, older client or app versions still running, in-flight background jobs, and admins or support. For each item that applies to this project, explain what they will experience and whether it needs a redirect, a migration, a notice, or temporary backwards compatibility. Show me the list before editing anything, include the agreed code transitions when you build the change, and separate what you handled from what needs manual action from me.
@@ -1825,7 +1825,7 @@ Before making this change, list everyone and everything that will feel its impac
 
 Prompts that sit outside the areas above.
 
-**AD07 · Sign-up, sign-in, and locked-out users** Traces every way someone creates an account, signs in, resets a password, switches devices, or deletes an account, and finds where people can get locked out or keep access they shouldn't have.
+**AD07 · Sign-up, sign-in, and locked-out users** Traces sign-up, sign-in, password reset and account deletion, and finds where people get locked out or keep access.
 
 ```text
 Trace the full account lifecycle in this application: sign-up, email verification, password sign-in, magic links, OAuth/social login, password reset, email change, session refresh and expiry, sign-out, role or team revocation, and account deletion. Look for ways a real person gets stuck or locked out (expired links with no resend button, case-sensitive email mismatches, OAuth colliding with an existing password account, redirect loops after sign-in, sessions dropping on refresh) and ways revoked users keep access (cached tokens, active sessions that survive password change or removal). Check both code and auth provider configuration where visible in the repo.
@@ -1837,7 +1837,7 @@ If this describes the project, say so and stop instead: A public tool or static 
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**AD05 · Did the agent actually finish this?** Checks a completed feature or branch for classic coding-agent shortcuts: placeholder data, dead buttons, stubbed functions, skipped error states, and weakened tests.
+**AD05 · Did the agent actually finish this?** Checks a "done" feature for agent shortcuts: placeholder data, dead buttons, stubbed functions and weakened tests.
 
 ```text
 Audit the current branch (or the feature I name) for incomplete or faked implementation. Look for hardcoded or mock data left in real paths, stubbed or empty handlers, buttons or links wired to nothing, TODO/FIXME placeholders, swallowed errors (empty catch blocks), skipped or loosened tests, missing loading/empty/error states, and requirements from my request that were silently dropped. Check every changed file and trace each user action from the UI to storage and back.
@@ -1849,7 +1849,7 @@ If this describes the project, say so and stop instead: A pure documentation cha
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**AD06 · How this whole product works** Draws a plain-English map of your app — its screens, user roles, stored data, scheduled jobs, and outside services — so you can see how the pieces connect without reading code.
+**AD06 · How this whole product works** Draws a plain-English map of your screens, users, data, jobs and outside services, so you can see how they connect.
 
 ```text
 Read the repository and build a plain-English map of how this product actually works today, written for the owner who directs changes and does not read code. Cover: (1) the main user roles and what each can see or do, (2) the key screens and how users move between them, (3) the core data records stored and how they relate, (4) every background job or scheduled task, (5) every external service or API the app depends on, and (6) where the highest-risk logic lives (payments, auth, writes, AI calls). Base every statement on the code and config files present today, ignoring outdated README descriptions.
@@ -1861,7 +1861,7 @@ If this describes the project, say so and stop instead: A single-file script or 
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**AD04 · Walk me through what changed before I merge** Explains an entire branch or pull request in plain English, flags edits outside your original request, and gives you a short manual test checklist you can click through yourself.
+**AD04 · Walk me through what changed before I merge** Explains a branch in plain English, flags edits you did not ask for, and lists checks to click through.
 
 ```text
 Inspect the current branch diff against the default branch (or the pull request I name) and explain it for a product owner who does not read code. Group the changes by what a user or operator will experience, call out any file touched outside the stated goal, flag risky areas (data writes, permissions, billing, migrations, config changes, deleted checks), and write a five-minute manual click-test checklist I can run myself to verify the change works and did not break nearby flows.
@@ -1873,7 +1873,7 @@ If this describes the project, say so and stop instead: A single-line wording fi
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**AD09 · Links, previews, and what Google sees** Checks page titles, social share previews, favicons, 404/error pages, broken internal links, and search-engine settings before you share your site publicly.
+**AD09 · Links, previews, and what Google sees** Checks page titles, share previews, icons, error pages, broken links and search settings before you share your site.
 
 ```text
 Audit this web application's public-facing metadata, share previews, error pages, and crawl settings. Check: page titles and meta descriptions across public routes (flag missing, duplicate, or placeholder defaults like "Create Next App"); Open Graph and Twitter/X preview tags and whether their image URLs resolve with absolute production URLs; favicon and app icons; custom 404 and 500 error pages; broken internal links or redirects; canonical URLs, sitemap, and robots.txt (flag accidental noindex tags or blocked public pages, as well as private or admin routes accidentally exposed to crawlers).
@@ -1885,7 +1885,7 @@ If this describes the project, say so and stop instead: A private internal tool 
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**AD08 · Emails and messages people actually receive** Audits every email, text, or notification your app sends for broken links, placeholder wording, wrong sender details, double sends, and silent delivery failures.
+**AD08 · Emails and messages people actually receive** Checks every email, text and notification your app sends for broken links, placeholder words, double sends and silent failures.
 
 ```text
 Find every email, SMS, push notification, or in-app message this application sends. For each one, read the actual template and trigger code and check: what triggers it, whether retries or webhooks can send it twice, whether links inside it could point to localhost or a broken URL in production, what sender name and reply-to address it uses, whether marketing or digest messages include a working unsubscribe link, whether placeholder or embarrassing wording remains, and what happens when the email or SMS provider rejects or bounces it.
@@ -1897,7 +1897,7 @@ If this describes the project, say so and stop instead: An app that sends no ema
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**AD11 · Build it, buy it, or skip it?** Before you ask an agent to build a big feature from scratch, checks whether an existing tool, a simpler manual step, or skipping it makes more sense for a solo builder.
+**AD11 · Build it, buy it, or skip it?** Checks whether an existing tool, a manual step or skipping it beats building a big feature from scratch.
 
 ```text
 Before we build the feature I am describing, evaluate three paths for a solo builder who wants low ongoing maintenance: (1) build it inside this codebase, (2) use an established service or library that already fits our stack, or (3) ship a much simpler or manual version first until usage proves it needs software. Inspect the repository first so your comparison reflects our actual stack, existing dependencies, and hosting limits. For each option, compare upfront work, ongoing maintenance and edge cases I will own forever (security, compliance, retries, deliverability, edge cases), vendor lock-in, and rough cost. Recommend one option and state what would change your mind.
@@ -1909,7 +1909,7 @@ If this describes the project, say so and stop instead: A tiny feature unique to
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**AD10 · Can you get your data back if something goes wrong?** Checks whether your database, uploaded files, and user content are actually backed up and restorable — whatever database or host you use.
+**AD10 · Can you get your data back if something goes wrong?** Checks whether your database, uploaded files and user content are really backed up and can be restored.
 
 ```text
 Audit how this product protects against accidental data loss across every store it uses (SQLite, Postgres, Supabase, Firebase, Convex, cloud file storage, or external SaaS data). From the repository, infrastructure config, and scripts, trace: what destructive operations exist in code or admin tools (hard deletes, cascades, overwrites, migration drops), whether soft-delete or undo exists for user-triggered deletions, what backup or point-in-time recovery settings are declared in config, and what data lives in places with no backup configured. Clearly separate what you verified in the repository from backup settings that live only in a hosting dashboard and require my check.
@@ -1921,19 +1921,19 @@ If this describes the project, say so and stop instead: A stateless tool or stat
 Start your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.
 ```
 
-**AD03 · Stop and untangle** Stops an agent that has been going in circles, maps out what was tried and what failed, and proposes one clean way back to a working state.
+**AD03 · Stop and untangle** Stops an agent going in circles, lists what was tried and failed, and proposes one clean way back.
 
 ```text
 Stop editing files. Step back and untangle where we are right now. Check git status and git diff against the last known working commit, then tell me in plain English: (1) what the original goal was, (2) every fix we already tried and what happened, (3) which uncommitted changes are half-finished patches that should be reverted, and (4) the single cleanest path forward from a clean base. Wait for my approval before reverting or editing anything.
 ```
 
-**AD01 · Stay inside the lines** Keeps the agent strictly inside the task you asked for so it does not refactor neighbouring files, reformat code, or upgrade packages on the side.
+**AD01 · Stay inside the lines** Keeps the agent inside the task you asked for, with no side refactors, reformatting or package upgrades.
 
 ```text
 Stay strictly inside the task I asked for. Do not refactor neighbouring code, rename unrelated variables, reformat untouched files, delete comments, or upgrade dependencies unless the task cannot work without it. If you spot a separate bug or cleanup opportunity while working, leave it untouched and list it at the end under "Spotted outside scope" with the file and line so I can decide whether to do it next. Before finishing, check the diff and revert any accidental edit outside scope.
 ```
 
-**AD02 · Show the plan and wait** Makes the agent explain its plan in plain product terms and stop for your approval before editing a single file.
+**AD02 · Show the plan and wait** Makes the agent explain its plan in plain product terms and wait for your approval before editing anything.
 
 ```text
 Do not edit any files yet. Inspect the codebase and tell me your plan in plain English for someone who knows the product and does not read code. Cover what will change for a user, which areas of the product are touched, any tradeoffs or product choices I need to make, and what could break. Keep it under 200 words, end with any questions that need my call, and wait for my yes before making edits.

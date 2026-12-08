@@ -26,7 +26,8 @@
    "imp": "H",
    "blind": "Do not flag every boolean field as a state machine. Report only flag combinations that are actually reachable and cause bugs.",
    "aka": "Implicit state machines",
-   "line": "Finds features tracking status through scattered yes/no flags (`isPaid`, `isCancelled`, `isPending`) that allow impossible combinations to happen."
+   "line": "Finds features whose status is split across yes/no flags and shows the impossible combinations users can reach.",
+   "shelf": "code/shape"
   },
   {
    "id": "A02",
@@ -53,7 +54,8 @@
    "imp": "H",
    "blind": "Tracing five concepts at once produces a vague essay. Keep the trace tightly focused on one concept.",
    "aka": "Semantic drift through the stack",
-   "line": "Checks whether one core business word (like \"order\", \"project\", or \"member\") means slightly different things in the UI, API, database, and background jobs."
+   "line": "Checks whether one core word, such as \"order\" or \"member\", means different things in different parts of the app.",
+   "shelf": "code/shape"
   },
   {
    "id": "A03",
@@ -80,7 +82,8 @@
    "imp": "H",
    "blind": "Do not flag thin boundary wrappers around external payment, email, or AI SDKs as useless — those protect against vendor changes.",
    "aka": "Abstractions past their usefulness",
-   "line": "Identifies unnecessary wrappers, factories, and pass-through helpers you can delete so the codebase is smaller and easier for agents to edit safely."
+   "line": "Finds wrappers and pass-through helpers you can delete so the code is smaller and safer for agents to edit.",
+   "shelf": "code/shape"
   },
   {
    "id": "A04",
@@ -105,7 +108,8 @@
    ],
    "imp": "H",
    "aka": "Competing sources of truth",
-   "line": "Finds facts stored in two places (database vs. Stripe, table vs. cache, client state vs. server) that can quietly drift out of sync."
+   "line": "Finds facts kept in two places, such as your database and Stripe, that can quietly drift apart.",
+   "shelf": "data/numbers"
   },
   {
    "id": "A05",
@@ -131,7 +135,8 @@
    ],
    "imp": "M",
    "aka": "Obsolete architectural assumptions",
-   "line": "Pinpoints early technical shortcuts that made sense on day one and now cause recurring bugs, workarounds, or slow delivery."
+   "line": "Pinpoints early shortcuts that made sense on day one and now cause repeat bugs, workarounds or slow delivery.",
+   "shelf": "code/shape"
   },
   {
    "id": "A06",
@@ -157,7 +162,8 @@
    ],
    "imp": "H",
    "aka": "Implicit ordering contracts",
-   "line": "Finds background steps, requests, or UI events that silently assume one thing finishes before another without enforcing it."
+   "line": "Finds steps, requests and screen events that assume one thing finishes before another without making sure it does.",
+   "shelf": "code/broke"
   },
   {
    "id": "A07",
@@ -186,7 +192,7 @@
    "group": "Explore",
    "mode": "read",
    "t": "Sign-up, sign-in, and locked-out users",
-   "line": "Traces every way someone creates an account, signs in, resets a password, switches devices, or deletes an account, and finds where people can get locked out or keep access they shouldn't have.",
+   "line": "Traces sign-up, sign-in, password reset and account deletion, and finds where people get locked out or keep access.",
    "p": "Trace the full account lifecycle in this application: sign-up, email verification, password sign-in, magic links, OAuth/social login, password reset, email change, session refresh and expiry, sign-out, role or team revocation, and account deletion. Look for ways a real person gets stuck or locked out (expired links with no resend button, case-sensitive email mismatches, OAuth colliding with an existing password account, redirect loops after sign-in, sessions dropping on refresh) and ways revoked users keep access (cached tokens, active sessions that survive password change or removal). Check both code and auth provider configuration where visible in the repo.",
    "ev": "A walkthrough of each account flow with file:line, every lockout or leftover-access failure found, and any auth provider settings that live outside the repo and need my check in a named dashboard.",
    "skip": "A public tool or static site with no accounts or sign-in.",
@@ -194,7 +200,8 @@
    "fresh": true,
    "why": "Traces every way someone creates an account, signs in, resets a password, switches devices, or deletes an account, and finds where people can get locked out or keep access they shouldn't have.",
    "scope": "wide",
-   "tools": "Repository access."
+   "tools": "Repository access.",
+   "shelf": "code/broke"
   },
   {
    "id": "A08",
@@ -222,7 +229,8 @@
    "imp": "H",
    "blind": "Do not propose a full redesign for isolated screen bugs. Recommend structural changes only when one cause explains multiple problems.",
    "aka": "Structure that fights the users' work",
-   "line": "Checks whether confusing screens are caused by how pages and menus are organized overall, then proposes a cleaner site map if the structure itself is the problem."
+   "line": "Checks whether confusing screens come from how pages and menus are organised, and proposes a cleaner map if so.",
+   "shelf": "design/nav"
   },
   {
    "id": "P01",
@@ -249,7 +257,8 @@
    "imp": "H",
    "blind": "Reading code statically guesses at latency and flags tiny loops that never matter. Require actual measurements at realistic data sizes before ranking anything.",
    "aka": "Expensive journeys",
-   "line": "Measures your five slowest user flows from button click to database reply and pinpoints which steps burn the most time."
+   "line": "Measures your five slowest user journeys from click to database and shows which steps take the most time.",
+   "shelf": "code/slow"
   },
   {
    "id": "P02",
@@ -276,7 +285,8 @@
    "imp": "H",
    "blind": "Wrapping awaits in Promise.all breaks when calls share a single database transaction or hit a rate-limited API. Check transaction scopes, pool sizes, and vendor rate limits before recommending parallelism.",
    "aka": "Sequential asynchronous work",
-   "line": "Finds slow chains of steps running one after another that could safely run together, as well as parallel batches with no cap that could overload your database or APIs."
+   "line": "Finds steps that wait on each other for no reason, and batches with no limit that could overload things.",
+   "shelf": "code/slow"
   },
   {
    "id": "P03",
@@ -300,7 +310,8 @@
    ],
    "imp": "H",
    "aka": "Query scaling",
-   "line": "Identifies database queries that are fine with sample data and will bog down as rows, users, or accounts pile up."
+   "line": "Finds database queries that are fine with sample data but will slow down as rows and accounts pile up.",
+   "shelf": "code/slow"
   },
   {
    "id": "P04",
@@ -324,7 +335,8 @@
    "imp": "H",
    "blind": "Every cache creates a second source of truth. Reject any caching proposal that cannot explain invalidation cleanly.",
    "aka": "Repeated expensive work",
-   "line": "Spots expensive calculations, fetches, or renders that rerun on every click or request even when their inputs never changed."
+   "line": "Spots expensive work that reruns on every click or request even when nothing it depends on has changed.",
+   "shelf": "code/slow"
   },
   {
    "id": "P05",
@@ -346,7 +358,8 @@
    ],
    "imp": "M",
    "aka": "Tenfold growth stress",
-   "line": "Projects your current numbers tenfold to show which database limit, hosting cap, or code bottleneck fails first if growth takes off."
+   "line": "Multiplies your current numbers by ten and shows which database, hosting or code limit breaks first.",
+   "shelf": "code/slow"
   },
   {
    "id": "P06",
@@ -392,7 +405,8 @@
    ],
    "imp": "H",
    "aka": "Allocation and memory retention",
-   "line": "Finds unclosed timers, listeners, connections, and growing caches that make a tab or server sluggish or crash the longer it stays running."
+   "line": "Finds timers, listeners, connections and caches that keep growing until a tab or server slows down or crashes.",
+   "shelf": "code/slow"
   },
   {
    "id": "P08",
@@ -461,7 +475,8 @@
    ],
    "imp": "H",
    "aka": "Retry and idempotency failures",
-   "line": "Finds actions — charges, emails, webhooks, imports, and form submits — that cause double-billing, duplicate sends, or corrupted rows if retried."
+   "line": "Finds charges, emails, webhooks and imports that bill twice, send twice or corrupt rows when they are retried.",
+   "shelf": "data/writes"
   },
   {
    "id": "R02",
@@ -484,7 +499,8 @@
    ],
    "imp": "H",
    "aka": "Misleading fallbacks",
-   "line": "Finds places where an error quietly turns into a normal-looking zero, empty list, or stale value so users never know loading failed."
+   "line": "Finds errors that quietly show up as a normal-looking zero, empty list or old value instead of a failure.",
+   "shelf": "code/broke"
   },
   {
    "id": "R03",
@@ -509,7 +525,8 @@
    ],
    "imp": "H",
    "aka": "Unenforced invariants",
-   "line": "Uncovers core business rules everyone assumes are true (such as \"no negative balance\" or \"one owner per account\") that neither the server nor database actually blocks."
+   "line": "Finds business rules everyone assumes, like \"no negative balance\", that neither the server nor the database enforces.",
+   "shelf": "data/numbers"
   },
   {
    "id": "R04",
@@ -530,7 +547,8 @@
    ],
    "imp": "M",
    "aka": "Time handling",
-   "line": "Hunts down date and clock bugs around midnight, daylight saving shifts, expirations, and users in other time zones."
+   "line": "Hunts down date and clock bugs around midnight, daylight saving, expiry dates and users in other time zones.",
+   "shelf": "code/broke"
   },
   {
    "id": "R05",
@@ -558,7 +576,8 @@
    "imp": "H",
    "blind": "Agents list theoretical race conditions freely. Count only races backed by a concrete reproduction or an exact reachable sequence.",
    "aka": "Races and stale writes",
-   "line": "Finds places where two tabs, users, webhooks, or jobs edit the same record at once and the slower one silently wipes out the newer change."
+   "line": "Finds places where two people or jobs edit the same record at once and one change silently wipes the other.",
+   "shelf": "data/writes"
   },
   {
    "id": "R06",
@@ -584,7 +603,8 @@
    ],
    "imp": "H",
    "aka": "Partial resource cleanup on failure",
-   "line": "Traces what gets left stuck or half-saved when an action crashes, times out, or gets cancelled midway."
+   "line": "Traces what gets left stuck or half-saved when an action crashes, times out or is cancelled midway.",
+   "shelf": "code/broke"
   },
   {
    "id": "R07",
@@ -611,7 +631,8 @@
    ],
    "imp": "H",
    "blind": "Even ordinary page loads can trigger background writes in some apps. Run browser checks only against local development or safe staging test accounts.",
-   "line": "Tests Back, Forward, page refresh, new tabs, and shared URLs to find where filters reset, drafts disappear, or pasted links land on the wrong screen."
+   "line": "Tests Back, refresh, new tabs and shared links to find where filters reset, drafts vanish or links land wrong.",
+   "shelf": "design/nav"
   },
   {
    "id": "T01",
@@ -683,7 +704,8 @@
    ],
    "imp": "H",
    "aka": "Input-to-sensitive-operation tracing",
-   "line": "Traces every form field, upload, URL parameter, webhook, and AI output from entry to sensitive actions to find missing permission or safety checks."
+   "line": "Follows every form, upload, link, webhook and AI output to the sensitive actions it reaches, and finds missing checks.",
+   "shelf": "ship/security"
   },
   {
    "id": "T04",
@@ -705,7 +727,8 @@
    ],
    "imp": "H",
    "aka": "Supply-chain exposure",
-   "line": "Audits installed third-party packages and automated GitHub/CI workflows for known vulnerabilities, risky install scripts, and overly broad secret permissions."
+   "line": "Checks installed packages and CI workflows for known holes, risky install scripts and secrets they can reach.",
+   "shelf": "ship/security"
   },
   {
    "id": "T05",
@@ -728,7 +751,8 @@
    ],
    "imp": "H",
    "aka": "Fail-open security paths",
-   "line": "Finds sign-in, permission, or webhook checks that accidentally let people through when a setting is missing, a service errors out, or a request is malformed."
+   "line": "Finds sign-in, permission and webhook checks that let people through when a setting is missing or a service fails.",
+   "shelf": "ship/security"
   },
   {
    "id": "T06",
@@ -754,8 +778,9 @@
    ],
    "imp": "H",
    "aka": "Test claims versus real evidence",
-   "line": "Checks what your tests actually prove about key user flows, exposes mocked-out or toothless tests that still pass when features break, and adds one real check for the biggest gap.",
-   "blind": "Do not modify application code to \"test the tests.\" Prove toothless assertions by tracing the mocked boundary or writing an independent test against the real requirement."
+   "line": "Shows what your tests really prove, exposes tests that pass when features break, and adds one real check.",
+   "blind": "Do not modify application code to \"test the tests.\" Prove toothless assertions by tracing the mocked boundary or writing an independent test against the real requirement.",
+   "shelf": "ship/health"
   },
   {
    "id": "S06",
@@ -779,7 +804,8 @@
    "imp": "H",
    "blind": "Never print secret values in output or logs. Report only variable names, code paths, and whether a setting exists.",
    "aka": "Configuration and secure default drift",
-   "line": "Compares local, preview, and production configuration to catch missing environment variables and defaults that behave differently once live."
+   "line": "Compares local, preview and production settings to catch missing variables and defaults that change once live.",
+   "shelf": "ship/ready"
   },
   {
    "id": "I01",
@@ -823,7 +849,8 @@
    ],
    "imp": "H",
    "aka": "Merge-to-production trace",
-   "line": "Traces every step from merging code to users seeing it live, exposing caches, manual deploys, or skipped migrations that leave production stale."
+   "line": "Traces every step from merged code to the live site and finds caches, manual steps or skipped migrations.",
+   "shelf": "ship/ready"
   },
   {
    "id": "I03",
@@ -844,7 +871,8 @@
    ],
    "imp": "H",
    "aka": "CI cost versus confidence",
-   "line": "Reviews your automated CI checks to spot slow, expensive, or duplicated jobs that burn minutes without catching real bugs."
+   "line": "Finds slow, costly or duplicated CI jobs that use up minutes without catching real bugs.",
+   "shelf": "ship/health"
   },
   {
    "id": "I04",
@@ -867,7 +895,8 @@
    ],
    "imp": "H",
    "aka": "Blocking and partial background jobs",
-   "line": "Audits scheduled tasks and background queues to see what happens when a job hangs, overlaps with the next run, or dies during a deploy."
+   "line": "Checks what happens when a scheduled or background job hangs, overlaps the next run, or dies during a deploy.",
+   "shelf": "data/writes"
   },
   {
    "id": "I05",
@@ -889,7 +918,8 @@
    ],
    "imp": "M",
    "aka": "Infrastructure drift",
-   "line": "Compares infrastructure settings declared in your code against what is actually configured in your hosting or cloud dashboards."
+   "line": "Compares the infrastructure your code declares with what your hosting and cloud dashboards actually have set.",
+   "shelf": "ship/ready"
   },
   {
    "id": "I06",
@@ -911,7 +941,8 @@
    "imp": "H",
    "blind": "Simple import scanners falsely flag packages loaded by build configs, PostCSS/Tailwind plugins, or CLI scripts. Verify those paths before recommending removal.",
    "aka": "Ghost and phantom dependencies",
-   "line": "Finds installed dependencies nothing uses anymore, imports working only by accident through another package, and huge libraries kept for one tiny helper."
+   "line": "Finds packages nothing uses, imports that work only by accident, and large libraries kept for one small helper.",
+   "shelf": "ship/health"
   },
   {
    "id": "I07",
@@ -940,7 +971,7 @@
    "group": "Explore",
    "mode": "read",
    "t": "Did the agent actually finish this?",
-   "line": "Checks a completed feature or branch for classic coding-agent shortcuts: placeholder data, dead buttons, stubbed functions, skipped error states, and weakened tests.",
+   "line": "Checks a \"done\" feature for agent shortcuts: placeholder data, dead buttons, stubbed functions and weakened tests.",
    "p": "Audit the current branch (or the feature I name) for incomplete or faked implementation. Look for hardcoded or mock data left in real paths, stubbed or empty handlers, buttons or links wired to nothing, TODO/FIXME placeholders, swallowed errors (empty catch blocks), skipped or loosened tests, missing loading/empty/error states, and requirements from my request that were silently dropped. Check every changed file and trace each user action from the UI to storage and back.",
    "ev": "A list of every shortcut, stub, dead control, weakened test, or dropped requirement with file:line and what a user would see if it shipped today, or a clear confirmation of every path you verified end to end.",
    "skip": "A pure documentation change with no UI, logic, or test edits.",
@@ -948,7 +979,8 @@
    "fresh": true,
    "why": "Checks a completed feature or branch for classic coding-agent shortcuts: placeholder data, dead buttons, stubbed functions, skipped error states, and weakened tests.",
    "scope": "narrow",
-   "tools": "Repository and its git history."
+   "tools": "Repository and its git history.",
+   "shelf": "ship/health"
   },
   {
    "id": "AD06",
@@ -956,7 +988,7 @@
    "group": "Explore",
    "mode": "read",
    "t": "How this whole product works",
-   "line": "Draws a plain-English map of your app — its screens, user roles, stored data, scheduled jobs, and outside services — so you can see how the pieces connect without reading code.",
+   "line": "Draws a plain-English map of your screens, users, data, jobs and outside services, so you can see how they connect.",
    "p": "Read the repository and build a plain-English map of how this product actually works today, written for the owner who directs changes and does not read code. Cover: (1) the main user roles and what each can see or do, (2) the key screens and how users move between them, (3) the core data records stored and how they relate, (4) every background job or scheduled task, (5) every external service or API the app depends on, and (6) where the highest-risk logic lives (payments, auth, writes, AI calls). Base every statement on the code and config files present today, ignoring outdated README descriptions.",
    "ev": "A one-page plain-English system map covering those six areas, with key entry-point file paths listed underneath so I can point future sessions to the right folder.",
    "skip": "A single-file script or a repo that already has an up-to-date plain-English architecture map verified against today's code.",
@@ -964,7 +996,8 @@
    "fresh": true,
    "why": "Draws a plain-English map of your app — its screens, user roles, stored data, scheduled jobs, and outside services — so you can see how the pieces connect without reading code.",
    "scope": "wide",
-   "tools": "Repository access."
+   "tools": "Repository access.",
+   "shelf": "ship/health"
   },
   {
    "id": "D01",
@@ -987,7 +1020,8 @@
    ],
    "imp": "H",
    "aka": "Missing versus zero versus stale",
-   "line": "Spots places where \"unknown\", \"not loaded\", or \"not applicable\" quietly turns into `0` and corrupts averages, charts, or totals."
+   "line": "Finds places where \"unknown\" or \"not loaded\" quietly becomes zero and skews averages, charts or totals.",
+   "shelf": "data/numbers"
   },
   {
    "id": "D02",
@@ -1011,7 +1045,8 @@
    ],
    "imp": "H",
    "aka": "Derived-metric provenance",
-   "line": "Traces every calculated number on screen back to its raw source records and recomputes an example independently to prove it is right."
+   "line": "Traces a number on screen back to its raw records and recomputes it independently to prove it is right.",
+   "shelf": "data/numbers"
   },
   {
    "id": "D03",
@@ -1034,7 +1069,8 @@
    ],
    "imp": "H",
    "aka": "Historically changing meaning",
-   "line": "Checks whether changing a rule, plan tier, or category today accidentally rewrites what historical records meant in the past."
+   "line": "Checks whether changing a rule, plan or category today quietly rewrites what old records meant.",
+   "shelf": "data/numbers"
   },
   {
    "id": "D04",
@@ -1056,7 +1092,8 @@
    ],
    "imp": "H",
    "aka": "Silent ingestion errors",
-   "line": "Audits CSV uploads, syncs, and data imports for rows that get dropped, overwritten, duplicated, or attached to the wrong record without throwing an error."
+   "line": "Checks imports and syncs for rows that are dropped, duplicated, overwritten or attached to the wrong record without error.",
+   "shelf": "data/writes"
   },
   {
    "id": "D05",
@@ -1106,7 +1143,8 @@
    ],
    "imp": "H",
    "aka": "Evidence-required code-health audit",
-   "line": "Runs a disciplined codebase health check that drops style nitpicks and returns a short ranked list of concrete, repairable problems backed by proof."
+   "line": "Runs a code health check that skips style nitpicks and returns a short, ranked list of real problems with proof.",
+   "shelf": "ship/health"
   },
   {
    "id": "G01",
@@ -1130,7 +1168,8 @@
    ],
    "imp": "H",
    "aka": "Context-file drift",
-   "line": "Checks `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, and project docs against the actual repo to catch outdated paths, deleted commands, and dead patterns that mislead agents."
+   "line": "Checks AGENTS.md, CLAUDE.md and project docs against the code to catch paths, commands and patterns that no longer exist.",
+   "shelf": "ship/health"
   },
   {
    "id": "G02",
@@ -1153,9 +1192,10 @@
    ],
    "imp": "H",
    "aka": "Migration and rolling-deploy skew",
-   "line": "Checks a pending database or API change to verify existing records survive, running users and old app versions don't break mid-deploy, and a real rollback path exists.",
+   "line": "Checks a database or API change so old records survive, running users keep working, and a rollback exists.",
    "avoid": "Claiming rollback is safe solely because application code can be reverted.",
-   "iso": true
+   "iso": true,
+   "shelf": "data/safe"
   },
   {
    "id": "AD04",
@@ -1163,7 +1203,7 @@
    "group": "Explore",
    "mode": "read",
    "t": "Walk me through what changed before I merge",
-   "line": "Explains an entire branch or pull request in plain English, flags edits outside your original request, and gives you a short manual test checklist you can click through yourself.",
+   "line": "Explains a branch in plain English, flags edits you did not ask for, and lists checks to click through.",
    "p": "Inspect the current branch diff against the default branch (or the pull request I name) and explain it for a product owner who does not read code. Group the changes by what a user or operator will experience, call out any file touched outside the stated goal, flag risky areas (data writes, permissions, billing, migrations, config changes, deleted checks), and write a five-minute manual click-test checklist I can run myself to verify the change works and did not break nearby flows.",
    "ev": "A plain-English summary of user-visible and behind-the-scenes changes, a list of any out-of-scope edits with file paths, the top risks with file:line, and a numbered checklist of exact screens and actions for me to test.",
    "skip": "A single-line wording fix or a branch with no changes against the default branch.",
@@ -1171,7 +1211,8 @@
    "fresh": true,
    "why": "Explains an entire branch or pull request in plain English, flags edits outside your original request, and gives you a short manual test checklist you can click through yourself.",
    "scope": "narrow",
-   "tools": "Repository and its git history."
+   "tools": "Repository and its git history.",
+   "shelf": "ship/ready"
   },
   {
    "id": "AD09",
@@ -1179,7 +1220,7 @@
    "group": "Explore",
    "mode": "read",
    "t": "Links, previews, and what Google sees",
-   "line": "Checks page titles, social share previews, favicons, 404/error pages, broken internal links, and search-engine settings before you share your site publicly.",
+   "line": "Checks page titles, share previews, icons, error pages, broken links and search settings before you share your site.",
    "p": "Audit this web application's public-facing metadata, share previews, error pages, and crawl settings. Check: page titles and meta descriptions across public routes (flag missing, duplicate, or placeholder defaults like \"Create Next App\"); Open Graph and Twitter/X preview tags and whether their image URLs resolve with absolute production URLs; favicon and app icons; custom 404 and 500 error pages; broken internal links or redirects; canonical URLs, sitemap, and robots.txt (flag accidental noindex tags or blocked public pages, as well as private or admin routes accidentally exposed to crawlers).",
    "ev": "A table of public routes with title, description, share image status, and indexability, plus every missing icon, broken link, default error page, or robots/noindex problem with file:line.",
    "skip": "A private internal tool or native-only app with no public web pages.",
@@ -1187,7 +1228,8 @@
    "fresh": true,
    "why": "Checks page titles, social share previews, favicons, 404/error pages, broken internal links, and search-engine settings before you share your site publicly.",
    "scope": "wide",
-   "tools": "Repository access. Some answers need your hosting, billing or vendor dashboards; the report names them."
+   "tools": "Repository access. Some answers need your hosting, billing or vendor dashboards; the report names them.",
+   "shelf": "ship/ready"
   },
   {
    "id": "G03",
@@ -1209,7 +1251,8 @@
    ],
    "imp": "H",
    "aka": "Wire-boundary over-fetching",
-   "line": "Checks API responses and server-rendered page data for private database fields sent to the browser and merely hidden from view."
+   "line": "Checks API responses and page data for private fields that are sent to the browser and merely hidden.",
+   "shelf": "ship/security"
   },
   {
    "id": "G04",
@@ -1235,7 +1278,8 @@
    ],
    "imp": "H",
    "aka": "Third-party outage blast radius",
-   "line": "Maps what happens to your app when Stripe, an AI provider, email, or another third-party API hangs, rate-limits you, or goes offline."
+   "line": "Maps what your app does when Stripe, an AI provider, email or another outside service hangs or goes down.",
+   "shelf": "code/broke"
   },
   {
    "id": "G05",
@@ -1257,7 +1301,8 @@
    ],
    "imp": "H",
    "aka": "Numerical precision and unit drift",
-   "line": "Catches pennies lost to floating-point math, percentages off by 100x (`0.05` vs `5`), and cents-versus-dollars mismatches across layers."
+   "line": "Catches lost pennies, percentages off by 100 and cents-versus-dollars mix-ups between parts of the app.",
+   "shelf": "data/numbers"
   },
   {
    "id": "G06",
@@ -1282,7 +1327,8 @@
    ],
    "imp": "M",
    "aka": "Optimistic UI rollback failure",
-   "line": "Checks features that update the screen immediately before the server responds, to see if rejected saves stay stuck on screen looking saved."
+   "line": "Checks screens that update before the server answers, and finds refused saves that still look saved.",
+   "shelf": "code/broke"
   },
   {
    "id": "MO01",
@@ -1334,7 +1380,8 @@
    "imp": "H",
    "blind": "Code search flags every height transition, including tiny accordions that cost almost nothing. Measure before recommending a rewrite.",
    "aka": "Layout and paint cost of animation",
-   "line": "Finds animations that trigger expensive browser recalculations and stutter on phones or older laptops, backed by throttled performance recordings."
+   "line": "Finds animations that force costly browser work and stutter on phones or older laptops, with recordings as proof.",
+   "shelf": "design/motion"
   },
   {
    "id": "MO03",
@@ -1360,7 +1407,8 @@
    "imp": "H",
    "blind": "Dropping one global CSS rule that sets all durations to 0ms can hide animated content or break state callbacks. Check what each real transition becomes.",
    "aka": "Reduced-motion coverage",
-   "line": "Checks how the app behaves when a user turns on \"Reduce Motion\" on their phone or computer, catching dizzying loops, trapped gestures, and content that fails to appear."
+   "line": "Checks how the app behaves with Reduce Motion on, catching dizzying loops, trapped gestures and missing content.",
+   "shelf": "design/motion"
   },
   {
    "id": "MO04",
@@ -1385,7 +1433,8 @@
    ],
    "imp": "H",
    "aka": "Interruption and completion defects",
-   "line": "Catches animations that look fine when clicked slowly and break under fast, impatient real-world clicking — restarting awkwardly, ignoring taps, or vanishing without exiting."
+   "line": "Catches animations that restart, ignore taps or vanish when people click fast instead of slowly.",
+   "shelf": "design/motion"
   },
   {
    "id": "MO05",
@@ -1411,7 +1460,8 @@
    "imp": "M",
    "blind": "Do not defend decorative delays as \"polish.\" If an animation teaches the user nothing and slows them down, mark it for removal or shortening.",
    "aka": "Purposeless and over-frequent motion",
-   "line": "Audits every animation and lists the decorative or repetitive ones to delete or shorten so the interface feels snappier right away."
+   "line": "Lists every decorative or repetitive animation to delete or shorten, so the interface feels quicker right away.",
+   "shelf": "design/motion"
   },
   {
    "id": "MO06",
@@ -1437,7 +1487,8 @@
    "imp": "M",
    "blind": "Do not suggest animating every state change. Limit the list to ten moments at most where missing feedback creates real user doubt.",
    "aka": "Missing interaction feedback",
-   "line": "Finds the few high-impact moments where something saves, deletes, or shifts silently and leaves users wondering if their click worked."
+   "line": "Finds the moments where something saves, deletes or moves silently and leaves people unsure their click worked.",
+   "shelf": "design/fix"
   },
   {
    "id": "PG00",
@@ -1466,7 +1517,8 @@
     "pgss",
     "advisors"
    ],
-   "line": "Runs one high-level check across a PostgreSQL database and ranks the handful of root issues causing most of the slowness, cost, or data-quality risk."
+   "line": "Runs one broad check of a PostgreSQL database and ranks the root causes of its slowness, cost or bad data.",
+   "shelf": "data/schema"
   },
   {
    "id": "PG01",
@@ -1519,7 +1571,8 @@
    "refs": [
     "pgtap"
    ],
-   "line": "Checks cross-table totals, accounting identities, and realistic ranges to catch data that passes every database rule yet is still factually wrong."
+   "line": "Checks cross-table totals and realistic ranges to catch data that passes every database rule but is still wrong.",
+   "shelf": "data/numbers"
   },
   {
    "id": "PG03",
@@ -1544,7 +1597,8 @@
     "PG02"
    ],
    "tags": "duplicates, merged records, share classes merged, entity matching, wrong company, identity, dedupe",
-   "line": "Catches real-world entities (customers, companies, products) that got split into duplicate rows or accidentally merged into one across imports."
+   "line": "Finds customers, companies or products split into duplicate rows or wrongly merged into one across imports.",
+   "shelf": "data/numbers"
   },
   {
    "id": "PG04",
@@ -1594,7 +1648,8 @@
     "PG09"
    ],
    "tags": "what writes to this table, mysterious overwrites, who owns this field, multiple writers, write ownership",
-   "line": "Lists every API route, script, trigger, background job, and agent that writes to your core tables, highlighting where two writers can collide."
+   "line": "Lists every route, job, trigger and agent that writes to your core tables, and where two of them collide.",
+   "shelf": "data/writes"
   },
   {
    "id": "PG06",
@@ -1624,7 +1679,8 @@
     "pgss"
    ],
    "iso": true,
-   "line": "Measures how many database writes actually change data versus needlessly rewriting identical rows and inflating Postgres storage and billing."
+   "line": "Measures how many database writes rewrite identical rows, and how much storage and money that waste costs.",
+   "shelf": "data/writes"
   },
   {
    "id": "PG07",
@@ -1651,7 +1707,8 @@
    ],
    "tags": "ingestion, etl, import pipeline, simplify pipeline, sprawling pipeline, data pipeline",
    "iso": true,
-   "line": "Follows one full data import from raw source to final Postgres tables and cuts out redundant parsing, intermediate tables, and double work."
+   "line": "Follows one import from raw source to final tables and cuts the parsing, tables and steps it does twice.",
+   "shelf": "data/writes"
   },
   {
    "id": "PG08",
@@ -1705,7 +1762,8 @@
     "PG10"
    ],
    "tags": "trigger or app code, validation in trigger, business logic in database, edge function, stored procedure, duplicate validation",
-   "line": "Untangles validation and business rules split across app code, Postgres triggers, SQL functions, and background jobs, and picks one clear home for each."
+   "line": "Untangles rules split across app code, triggers, SQL functions and jobs, and picks one clear home for each.",
+   "shelf": "data/writes"
   },
   {
    "id": "PG10",
@@ -1731,7 +1789,8 @@
     "PG12"
    ],
    "tags": "unused views, dead views, unused functions, schema cleanup, too many views, triggers, database clutter, drop unused",
-   "line": "Inventories your Postgres views, materialized views, triggers, functions, and indexes to flag unused or redundant objects and what removing each would risk."
+   "line": "Lists your views, triggers, functions and indexes, flags the unused ones, and says what removing each would risk.",
+   "shelf": "data/schema"
   },
   {
    "id": "PG11",
@@ -1784,7 +1843,8 @@
    "refs": [
     "declarative"
    ],
-   "line": "Spots confusing table names, overloaded columns, and tangled schema boundaries that keep tripping up people and coding agents."
+   "line": "Finds confusing table names, overloaded columns and tangled boundaries that keep tripping up people and agents.",
+   "shelf": "data/schema"
   },
   {
    "id": "PG13",
@@ -1814,7 +1874,8 @@
     "advisors",
     "hypopg"
    ],
-   "line": "Measures which Postgres tables, unused indexes, bloated rows, and heavy queries consume the most storage, CPU, and money."
+   "line": "Measures which tables, indexes, bloat and queries use the most storage, CPU and money in your database.",
+   "shelf": "data/schema"
   },
   {
    "id": "PG14",
@@ -1871,7 +1932,8 @@
     "pgtap"
    ],
    "iso": true,
-   "line": "Checks whether your Postgres database could be recreated from scratch using your repo, migrations, and raw source files, and exposes what exists only in production."
+   "line": "Checks whether your database could be rebuilt from the repository and raw sources, and what exists only in production.",
+   "shelf": "data/safe"
   },
   {
    "id": "PG17",
@@ -2168,8 +2230,9 @@
    "use": "Use it before you hand an agent a task you only half know how to describe.",
    "aka": "Professional-grade, not larger",
    "dmode": "Depends on the task",
-   "line": "Has the agent point out what a experienced engineer would check or verify that you left out, then tighten the plan without growing the scope.",
-   "why": "Has the agent point out what a experienced engineer would check or verify that you left out, then tighten the plan without growing the scope."
+   "line": "Has the agent name the checks an experienced engineer would add, then tightens the plan without growing it.",
+   "why": "Has the agent point out what a experienced engineer would check or verify that you left out, then tighten the plan without growing the scope.",
+   "shelf": "agent/start"
   },
   {
    "id": "M02",
@@ -2180,8 +2243,9 @@
    "use": "Use it when an agent's plan sounds right and you can't see why it might be wrong.",
    "aka": "Falsification",
    "dmode": "Asks before changing",
-   "line": "Tells the agent to actively hunt for evidence that its own plan will fail before you approve it.",
-   "why": "Tells the agent to actively hunt for evidence that its own plan will fail before you approve it."
+   "line": "Tells the agent to hunt for evidence that its own plan will fail before you approve it.",
+   "why": "Tells the agent to actively hunt for evidence that its own plan will fail before you approve it.",
+   "shelf": "agent/honest"
   },
   {
    "id": "M03",
@@ -2192,8 +2256,9 @@
    "use": "Use it the second time the same kind of bug shows up.",
    "aka": "Root cause",
    "dmode": "Report only",
-   "line": "Stops the agent from patching symptoms; it must reproduce the bug, trace the exact cause, and find everywhere else that same cause lives.",
-   "why": "Stops the agent from patching symptoms; it must reproduce the bug, trace the exact cause, and find everywhere else that same cause lives."
+   "line": "Stops patching symptoms: the agent reproduces the bug, traces the exact cause and finds everywhere else it lives.",
+   "why": "Stops the agent from patching symptoms; it must reproduce the bug, trace the exact cause, and find everywhere else that same cause lives.",
+   "shelf": "agent/honest"
   },
   {
    "id": "M04",
@@ -2204,8 +2269,9 @@
    "use": "Use it when the proposed fix adds a new setting, table or service.",
    "aka": "Complexity reduction",
    "dmode": "Changes code",
-   "line": "Makes the agent try solving the problem by removing an existing layer, setting, or special case before adding anything new.",
-   "why": "Makes the agent try solving the problem by removing an existing layer, setting, or special case before adding anything new."
+   "line": "Makes the agent try removing a layer, setting or special case before it adds anything new.",
+   "why": "Makes the agent try solving the problem by removing an existing layer, setting, or special case before adding anything new.",
+   "shelf": "agent/simple"
   },
   {
    "id": "M05",
@@ -2219,8 +2285,9 @@
     "PG16"
    ],
    "dmode": "Depends on the task",
-   "line": "Tells the agent to make routine technical decisions on its own and escalate only product, cost, or risk calls to you.",
-   "why": "Tells the agent to make routine technical decisions on its own and escalate only product, cost, or risk calls to you."
+   "line": "Lets the agent make routine technical calls itself and bring you only product, cost and risk decisions.",
+   "why": "Tells the agent to make routine technical decisions on its own and escalate only product, cost, or risk calls to you.",
+   "shelf": "agent/simple"
   },
   {
    "id": "M06",
@@ -2231,8 +2298,9 @@
    "use": "Use it before you accept 'tests pass' as proof that something works.",
    "aka": "Independent verification",
    "dmode": "Changes code",
-   "line": "Requires the agent to prove a fix works using a path that cannot pass just because its own tests agree with its own code.",
-   "why": "Requires the agent to prove a fix works using a path that cannot pass just because its own tests agree with its own code."
+   "line": "Makes the agent prove a fix works through a check that cannot pass just because its own tests agree.",
+   "why": "Requires the agent to prove a fix works using a path that cannot pass just because its own tests agree with its own code.",
+   "shelf": "agent/honest"
   },
   {
    "id": "M07",
@@ -2246,8 +2314,9 @@
     "PG16"
    ],
    "dmode": "Changes code",
-   "line": "Turns your request into a short, checkable plan with clear boundaries, answering technical questions from the codebase before asking you anything.",
-   "why": "Turns your request into a short, checkable plan with clear boundaries, answering technical questions from the codebase before asking you anything."
+   "line": "Turns your request into a short, checkable plan and answers technical questions from the code before asking you.",
+   "why": "Turns your request into a short, checkable plan with clear boundaries, answering technical questions from the codebase before asking you anything.",
+   "shelf": "agent/start"
   },
   {
    "id": "M08",
@@ -2257,8 +2326,9 @@
    "p": "Before editing anything to fix this bug or slowdown, create a reproducible failing case or a measured baseline. Trace the root cause, apply the narrowest fix that removes it, rerun an independent check, and report the exact before-and-after evidence. If you cannot reproduce or measure the problem, stop and tell me what evidence is missing instead of claiming it is fixed.",
    "use": "Use it in the second session, after a read-only investigation found a real problem.",
    "dmode": "Changes code",
-   "line": "Enforces a strict before-and-after loop: capture a failing case or baseline measurement first, apply the smallest fix, then rerun an independent check.",
-   "why": "Enforces a strict before-and-after loop: capture a failing case or baseline measurement first, apply the smallest fix, then rerun an independent check."
+   "line": "Runs a strict loop: capture the failure or baseline first, make the smallest fix, then check again independently.",
+   "why": "Enforces a strict before-and-after loop: capture a failing case or baseline measurement first, apply the smallest fix, then rerun an independent check.",
+   "shelf": "agent/honest"
   },
   {
    "id": "M09",
@@ -2269,8 +2339,9 @@
    "use": "Use it for decisions that will be expensive to undo.",
    "aka": "Three-way tradeoff",
    "dmode": "Asks before changing",
-   "line": "Forces the agent to propose three distinct approaches (a minimal patch, a clean long-term fix, and a version that removes complexity) and recommend one before coding.",
-   "why": "Forces the agent to propose three distinct approaches (a minimal patch, a clean long-term fix, and a version that removes complexity) and recommend one before coding."
+   "line": "Makes the agent lay out three different approaches, from smallest patch to cleanest fix, and recommend one.",
+   "why": "Forces the agent to propose three distinct approaches (a minimal patch, a clean long-term fix, and a version that removes complexity) and recommend one before coding.",
+   "shelf": "agent/start"
   },
   {
    "id": "M10",
@@ -2281,8 +2352,9 @@
    "use": "Use it before the agent compacts (shrinks its memory of the chat) or a long session ends.",
    "aka": "Cold-start handoff checkpoint",
    "dmode": "Writes notes only",
-   "line": "Produces a compact, factual status note so a fresh agent session can resume right where this one stopped.",
-   "why": "Produces a compact, factual status note so a fresh agent session can resume right where this one stopped."
+   "line": "Writes a short, factual status note so a fresh agent session can pick up exactly where this one stopped.",
+   "why": "Produces a compact, factual status note so a fresh agent session can resume right where this one stopped.",
+   "shelf": "agent/done"
   },
   {
    "id": "M11",
@@ -2310,8 +2382,9 @@
     "M04"
    ],
    "dmode": "Changes code",
-   "line": "Runs a focused cleanup pass over recently changed code to merge duplicated logic and hide messy internals behind one clear entry point.",
-   "why": "Runs a focused cleanup pass over recently changed code to merge duplicated logic and hide messy internals behind one clear entry point."
+   "line": "Cleans up recently changed code, merging duplicated logic and hiding messy internals behind one clear entry point.",
+   "why": "Runs a focused cleanup pass over recently changed code to merge duplicated logic and hide messy internals behind one clear entry point.",
+   "shelf": "agent/simple"
   },
   {
    "id": "X01",
@@ -2319,7 +2392,7 @@
    "group": "Explore",
    "mode": "read",
    "t": "Promises the product doesn't keep",
-   "line": "Reads every claim your product makes in web pages, pricing tables, buttons, emails, and legal text, then checks whether the code actually keeps each promise.",
+   "line": "Reads every promise your pages, pricing, emails and terms make, then checks whether the code keeps each one.",
    "p": "First read every user-facing promise in this repository: marketing and pricing copy, onboarding screens, button labels, confirmation and error messages, email templates, help text, and terms/privacy pages. A promise is anything a user could rely on (such as \"cancel anytime\", \"we'll email you when ready\", \"saved automatically\", \"permanently deleted\", \"refunded within 5 days\", or \"private to your team\"). Then trace the code and config responsible for keeping each promise on both normal paths and failure paths (failed payment, bounced email, crashed job, mobile browser). Classify each as Kept, Kept on happy path only, Not kept, or Unverifiable from repo (needs manual/dashboard check). Rank broken promises by trust or legal harm.",
    "ev": "A table of promises listing where each is stated (file:line), where code enforces it (file:line or \"nowhere\"), its verdict, and for the top three broken ones a concrete scenario showing how a user notices.",
    "skip": "An internal prototype with no public pages, user-facing emails, or billing.",
@@ -2327,7 +2400,8 @@
    "fresh": true,
    "why": "Reads every claim your product makes in web pages, pricing tables, buttons, emails, and legal text, then checks whether the code actually keeps each promise.",
    "scope": "wide",
-   "tools": "Repository access."
+   "tools": "Repository access.",
+   "shelf": "product/users"
   },
   {
    "id": "X02",
@@ -2335,7 +2409,7 @@
    "group": "Explore",
    "mode": "read",
    "t": "Your first support tickets",
-   "line": "Reads your main user flows and predicts the confusing screens, vague error messages, and dead ends most likely to generate support emails.",
+   "line": "Reads your main journeys and predicts the confusing screens, vague errors and dead ends that will become support emails.",
    "p": "Walk this product's main user journeys in the code (sign-up, core workflow, billing, account settings, cancellation) and predict up to fifteen real support tickets users will send. Look only for issues grounded in existing code: dead-end error messages that give no next step, states with no escape hatch, buttons that silently do nothing, emails that contradict the screen, hidden limits, and intended behavior that looks broken. Write each ticket in a frustrated user's plain voice, cite the exact code behind it, and propose the smallest fix (often clearer wording, an empty state, or a confirmation). Stop once the real code-backed issues run out instead of padding to fifteen. Rank by how many users will hit each one.",
    "ev": "Up to fifteen ranked tickets in user language, each tied to a specific screen, message, or state (file:line), expected frequency, and the smallest fix that prevents it.",
    "skip": "A personal tool used only by you.",
@@ -2343,7 +2417,8 @@
    "fresh": true,
    "why": "Reads your main user flows and predicts the confusing screens, vague error messages, and dead ends most likely to generate support emails.",
    "scope": "wide",
-   "tools": "Repository access."
+   "tools": "Repository access.",
+   "shelf": "product/users"
   },
   {
    "id": "X03",
@@ -2351,7 +2426,7 @@
    "group": "Explore",
    "mode": "read",
    "t": "How a clever user games you",
-   "line": "Finds loopholes an ordinary signed-in customer could exploit without hacking — infinite trials, stacked coupons, browser-only limits, or running up your AI/SMS bill.",
+   "line": "Finds loopholes an ordinary customer could use without hacking, such as endless trials, stacked coupons or a runaway AI bill.",
    "p": "Think like a clever, opportunistic customer with a normal account and no hacking tools. Audit the code for ways they can get paid features for free or run up your bills: repeating free trials with fresh emails, reusing or stacking discount/referral codes, bypassing usage limits enforced only in browser code, timing upgrades/downgrades to dodge charges, keeping access after refunds or chargebacks, sharing accounts or abusing free invites, and triggering unbounded per-use costs (AI calls, SMS, emails, file storage, exports). For each loophole, give the exact user steps, whether the server enforces the rule today, a rough monthly cost if 100 users did it, and whether fixing it is a small code change or a pricing/product policy call.",
    "ev": "Each abuse path with reproduction steps, current enforcement (file:line or \"missing\"), rough cost at 100 abusive users, and whether it needs code or a product decision.",
    "skip": "A completely free app with no usage caps and no metered per-action costs.",
@@ -2359,7 +2434,8 @@
    "fresh": true,
    "why": "Finds loopholes an ordinary signed-in customer could exploit without hacking — infinite trials, stacked coupons, browser-only limits, or running up your AI/SMS bill.",
    "scope": "wide",
-   "tools": "Repository access."
+   "tools": "Repository access.",
+   "shelf": "product/money"
   },
   {
    "id": "X04",
@@ -2367,7 +2443,7 @@
    "group": "Explore",
    "mode": "read",
    "t": "Features you could delete",
-   "line": "Finds unlinked pages, untouched settings, stale feature flags, and dead integrations that cost maintenance while helping almost nobody.",
+   "line": "Finds unlinked pages, unused settings, stale flags and dead integrations that cost upkeep while helping almost nobody.",
    "p": "Identify features, screens, settings, feature flags, integrations, legacy plan tiers, export formats, or unfinished experiments that could be deleted with minimal user impact. Use whatever real evidence is accessible — routes with no navigation links, analytics events, database row counts, logs, flag config, and git history. For each candidate, assess its upkeep cost (code, tests, dependencies, support burden), the evidence it is unused, who could still reach it (including direct URLs, email links, bookmarks, or cron jobs), and what removal takes. Recommend the top three cuts with the best maintenance-saved-to-risk ratio.",
    "ev": "A ranked list of deletion candidates with usage evidence (query, count, or analytics check — marking anything that requires your live analytics dashboard), upkeep cost, potential impact, and the top three to remove first.",
    "skip": "A brand-new product under a few months old with no real user history yet.",
@@ -2375,7 +2451,8 @@
    "fresh": true,
    "why": "Finds unlinked pages, untouched settings, stale feature flags, and dead integrations that cost maintenance while helping almost nobody.",
    "scope": "wide",
-   "tools": "Repository access."
+   "tools": "Repository access.",
+   "shelf": "product/users"
   },
   {
    "id": "X05",
@@ -2383,7 +2460,7 @@
    "group": "Explore",
    "mode": "read",
    "t": "Follow one dollar",
-   "line": "Traces a single customer payment from checkout through webhooks, database rows, access grants, receipts, refunds, and chargebacks to spot where money or access goes wrong.",
+   "line": "Follows one payment from checkout through webhooks, access, receipts and refunds, and shows where money or access goes wrong.",
    "p": "Trace a single dollar from the moment a customer pays through every system that records or reacts to it: checkout, payment provider, webhooks, database records, feature access grants, receipts/emails, and revenue reporting. Then trace the unhappy paths: declined card, payment retry, duplicate webhook, out-of-order webhook (arriving before the user or checkout row exists), partial refund, full refund, chargeback, mid-cycle plan change, cancellation, and non-default currency. At each step, identify the source of truth, what happens on failure or retry, and where your records or user access can fall out of sync with the payment provider.",
    "ev": "A step-by-step trace of the happy path and each unhappy path with handler locations (file:line), source of truth per step, and every gap where money can be double-counted, lost, or mismatched against granted access.",
    "skip": "A product that takes no payments, or links out to a hosted payment page and stores zero payment state.",
@@ -2391,7 +2468,8 @@
    "fresh": true,
    "why": "Traces a single customer payment from checkout through webhooks, database rows, access grants, receipts, refunds, and chargebacks to spot where money or access goes wrong.",
    "scope": "wide",
-   "tools": "Repository access. Some answers need your hosting, billing or vendor dashboards; the report names them."
+   "tools": "Repository access. Some answers need your hosting, billing or vendor dashboards; the report names them.",
+   "shelf": "product/money"
   },
   {
    "id": "X06",
@@ -2399,7 +2477,7 @@
    "group": "Explore",
    "mode": "read",
    "t": "What one more customer costs",
-   "line": "Calculates what each additional active user costs you across hosting, AI models, email, storage, and APIs, and flags features whose cost outruns your subscription price.",
+   "line": "Works out what each extra user costs across hosting, AI, email and storage, and flags features priced too low.",
    "p": "Calculate the marginal monthly cost of adding one typical active customer. List every paid service this product uses (hosting, functions, database, file storage, bandwidth, AI models, email, SMS, search, error tracking, third-party APIs) and trace from code what user actions trigger charges. Estimate monthly usage per active customer using logs or database stats where available, stating assumptions clearly where not. Compare total per-user cost against each pricing tier, and highlight features whose cost scales faster than revenue (such as unthrottled AI calls, full-size image uploads, or unlimited free-tier exports). Fetch current published vendor prices if you have web access and cite the URL; if you cannot verify live pricing, mark every price clearly as an estimate for me to confirm on the vendor's pricing page.",
    "ev": "A cost-per-user breakdown by service and feature with triggering code (file:line), stated assumptions, verified vs. estimated prices, margin per plan, and the two or three features that hurt most at 10x users.",
    "skip": "A flat-fee static product with zero metered services and no paid plans.",
@@ -2407,7 +2485,8 @@
    "fresh": true,
    "why": "Calculates what each additional active user costs you across hosting, AI models, email, storage, and APIs, and flags features whose cost outruns your subscription price.",
    "scope": "wide",
-   "tools": "Repository access. Some answers need your hosting, billing or vendor dashboards; the report names them."
+   "tools": "Repository access. Some answers need your hosting, billing or vendor dashboards; the report names them.",
+   "shelf": "product/money"
   },
   {
    "id": "X07",
@@ -2415,7 +2494,7 @@
    "group": "Explore",
    "mode": "read",
    "t": "If a vendor doubles its price or disappears",
-   "line": "Shows how tightly your app is wired to each outside vendor, how hard it would be to leave on 30 days' notice, and one cheap safeguard for the top two risks.",
+   "line": "Shows how tied you are to each vendor, how hard leaving would be, and a cheap safeguard for the worst.",
    "p": "Map this product's dependence on every external vendor, platform, or API (hosting, database, auth, payments, email, AI providers, app stores, analytics, and third-party SDKs). For each, measure how deeply it is embedded: how many files import or call it directly, whether one internal wrapper isolates it, whether your data can be cleanly exported, and which core features stop without it. Stress-test three scenarios for each vendor: price doubles, terms ban your use case, or it shuts down with 30 days' notice. Rank vendors by potential damage and suggest one cheap hedge for the top two without proposing a migration today.",
    "ev": "A vendor table listing file touch count, single wrapper (yes/no), data exportability, features lost on outage, estimated switch effort, and one low-cost hedge for each of the top two risks.",
    "skip": "A small project using only one or two standard services already isolated behind clean wrappers.",
@@ -2423,7 +2502,8 @@
    "fresh": true,
    "why": "Shows how tightly your app is wired to each outside vendor, how hard it would be to leave on 30 days' notice, and one cheap safeguard for the top two risks.",
    "scope": "wide",
-   "tools": "Repository access. Some answers need your hosting, billing or vendor dashboards; the report names them."
+   "tools": "Repository access. Some answers need your hosting, billing or vendor dashboards; the report names them.",
+   "shelf": "product/money"
   },
   {
    "id": "AD08",
@@ -2431,7 +2511,7 @@
    "group": "Explore",
    "mode": "read",
    "t": "Emails and messages people actually receive",
-   "line": "Audits every email, text, or notification your app sends for broken links, placeholder wording, wrong sender details, double sends, and silent delivery failures.",
+   "line": "Checks every email, text and notification your app sends for broken links, placeholder words, double sends and silent failures.",
    "p": "Find every email, SMS, push notification, or in-app message this application sends. For each one, read the actual template and trigger code and check: what triggers it, whether retries or webhooks can send it twice, whether links inside it could point to localhost or a broken URL in production, what sender name and reply-to address it uses, whether marketing or digest messages include a working unsubscribe link, whether placeholder or embarrassing wording remains, and what happens when the email or SMS provider rejects or bounces it.",
    "ev": "A list of every outgoing message with its trigger (file:line), template path, link and wording issues, retry/duplicate risk, and a short checklist of DNS or provider dashboard checks (such as SPF, DKIM, DMARC, or verified sender domain) that cannot be verified from the repo.",
    "skip": "An app that sends no emails, texts, or notifications.",
@@ -2439,7 +2519,8 @@
    "fresh": true,
    "why": "Audits every email, text, or notification your app sends for broken links, placeholder wording, wrong sender details, double sends, and silent delivery failures.",
    "scope": "wide",
-   "tools": "Repository access. Some answers need your hosting, billing or vendor dashboards; the report names them."
+   "tools": "Repository access. Some answers need your hosting, billing or vendor dashboards; the report names them.",
+   "shelf": "product/users"
   },
   {
    "id": "AD11",
@@ -2447,7 +2528,7 @@
    "group": "Explore",
    "mode": "read",
    "t": "Build it, buy it, or skip it?",
-   "line": "Before you ask an agent to build a big feature from scratch, checks whether an existing tool, a simpler manual step, or skipping it makes more sense for a solo builder.",
+   "line": "Checks whether an existing tool, a manual step or skipping it beats building a big feature from scratch.",
    "p": "Before we build the feature I am describing, evaluate three paths for a solo builder who wants low ongoing maintenance: (1) build it inside this codebase, (2) use an established service or library that already fits our stack, or (3) ship a much simpler or manual version first until usage proves it needs software. Inspect the repository first so your comparison reflects our actual stack, existing dependencies, and hosting limits. For each option, compare upfront work, ongoing maintenance and edge cases I will own forever (security, compliance, retries, deliverability, edge cases), vendor lock-in, and rough cost. Recommend one option and state what would change your mind.",
    "ev": "A plain-English comparison of the three options grounded in this repo's stack (citing package.json or equivalent config), the hidden maintenance traps of building it ourselves, and one clear recommendation.",
    "skip": "A tiny feature unique to this product's core value where no off-the-shelf tool applies.",
@@ -2455,7 +2536,8 @@
    "fresh": true,
    "why": "Before you ask an agent to build a big feature from scratch, checks whether an existing tool, a simpler manual step, or skipping it makes more sense for a solo builder.",
    "scope": "wide",
-   "tools": "Repository access."
+   "tools": "Repository access.",
+   "shelf": "product/users"
   },
   {
    "id": "X08",
@@ -2463,7 +2545,7 @@
    "group": "Explore",
    "mode": "read",
    "t": "The app's own AI calls",
-   "line": "Audits every runtime AI model call inside your app for prompt-injection traps, runaway costs, retired models, missing output checks, and silent slowdowns.",
+   "line": "Checks every AI call your app makes for prompt-injection traps, runaway costs, retired models and unchecked output.",
    "p": "Audit every place this application calls an AI model at runtime. For each call check: (1) model ID and whether it is deprecated or nearing retirement, (2) what untrusted input enters the prompt (user text, scraped pages, uploaded files, emails) and its prompt-injection exposure, (3) what the model's output can trigger (display text, tool calls, database writes, emails, charges), (4) timeouts, retries, and fallback behavior when the provider is slow or down, (5) schema/length/allowlist validation on outputs before use, (6) cost per call and calls triggered per user action, (7) whether personal user data is sent to the model provider, and (8) whether any eval or test detects answer quality dropping. Rank findings by severity: unauthorized actions first, cost blowups second, silent quality degradation third.",
    "ev": "Every runtime model call (file:line) with model ID, untrusted inputs, downstream actions triggered by output, timeout/fallback, output validation, estimated calls per action, and ranked risks.",
    "skip": "An application that makes zero AI API calls at runtime.",
@@ -2471,7 +2553,8 @@
    "fresh": true,
    "why": "Audits every runtime AI model call inside your app for prompt-injection traps, runaway costs, retired models, missing output checks, and silent slowdowns.",
    "scope": "wide",
-   "tools": "Repository access."
+   "tools": "Repository access.",
+   "shelf": "ship/risk"
   },
   {
    "id": "X09",
@@ -2479,7 +2562,7 @@
    "group": "Explore",
    "mode": "read",
    "t": "Things that break on a date",
-   "line": "Builds a timeline of everything set to expire or fail automatically — certificates, API keys, app store renewals, startup credits, retiring model versions, and hardcoded dates.",
+   "line": "Builds a timeline of everything set to expire on its own: certificates, keys, credits, renewals and hard-coded dates.",
    "p": "Find everything in this project that will break on a future calendar date without any code change. Check: TLS certificates and signing keys, expiring API tokens and OAuth secrets, app store certificates and OAuth verification renewals, domain renewals, free-tier or startup credits expiring, retiring vendor APIs/SDKs/AI model IDs referenced in code, hardcoded years or date cutoffs, scheduled jobs with end dates, and growing counters or storage quotas nearing limits. Put everything on one timeline, soonest first, stating how you found each date and whether any automated alert warns ahead of time. Separate dates verified from code/config from dates you cannot see that I must check in a named dashboard.",
    "ev": "One chronological risk timeline listing each item, verified date (or \"check in [named dashboard]\"), evidence (file:line or command), what breaks when it hits, and whether any advance warning exists.",
    "skip": "A brand-new local prototype with no deployed domain, external API keys, or scheduled jobs.",
@@ -2487,7 +2570,8 @@
    "fresh": true,
    "why": "Builds a timeline of everything set to expire or fail automatically — certificates, API keys, app store renewals, startup credits, retiring model versions, and hardcoded dates.",
    "scope": "wide",
-   "tools": "Repository access. Some answers need your hosting, billing or vendor dashboards; the report names them."
+   "tools": "Repository access. Some answers need your hosting, billing or vendor dashboards; the report names them.",
+   "shelf": "ship/risk"
   },
   {
    "id": "X10",
@@ -2495,7 +2579,7 @@
    "group": "Explore",
    "mode": "read",
    "t": "How you'd find out it's broken",
-   "line": "Checks your core user flows one by one to show which outages would alert you within minutes and which you'd only learn about from an angry user.",
+   "line": "Shows which outages in your core journeys would alert you in minutes and which you would hear about from users.",
    "p": "List the five to ten critical jobs this product must keep working (sign-in, checkout, outgoing emails, core data reads/writes, nightly jobs, imports). For each one, answer directly: if it stopped working at 2am, how would I find out and how long would it take? Inspect only what actually exists in code and config — error trackers, alerting rules, uptime checks, health endpoints, failed-payment hooks, and swallowed exceptions — and flag external alerting dashboards you cannot inspect from the repo. Classify each flow as: alerts within minutes, noticed within a day, or only discovered when a user complains. For each blind spot, propose the single smallest signal that catches it (one alert, one heartbeat check, or one daily count check).",
    "ev": "A table of critical flows showing current detection (file:line, dashboard to verify, or \"none\"), expected delay before you notice, and one lightweight alert for each gap.",
    "skip": "A pre-launch prototype with no external users yet.",
@@ -2503,7 +2587,8 @@
    "fresh": true,
    "why": "Checks your core user flows one by one to show which outages would alert you within minutes and which you'd only learn about from an angry user.",
    "scope": "wide",
-   "tools": "Repository access. Some answers need your hosting, billing or vendor dashboards; the report names them."
+   "tools": "Repository access. Some answers need your hosting, billing or vendor dashboards; the report names them.",
+   "shelf": "ship/risk"
   },
   {
    "id": "X11",
@@ -2511,7 +2596,7 @@
    "group": "Explore",
    "mode": "read",
    "t": "Defaults nobody chose",
-   "line": "Exposes invisible framework and hosting defaults your app runs on — session lifetimes, upload limits, timeouts, cache lengths, rate limits, and email headers — and flags the risky ones.",
+   "line": "Finds the framework and hosting defaults you never chose, such as session length and upload limits, and flags risky ones.",
    "p": "Audit settings left at their framework, library, or hosting defaults that materially affect users, security, or cost: session duration and idle logout, password and reset-token expiry, upload size caps, request timeouts, cache headers, rate limits, retry counts, default time zone/locale/currency, pagination sizes, email sender and reply-to, image storage settings, log retention, backup schedules, data region, and hard vs. soft deletes. Report only defaults that could plausibly hurt this product. Verify each default value against the installed version's source code in `node_modules` (or equivalent lockfile/package source) or official docs; mark anything you could not verify locally as unconfirmed.",
    "ev": "A focused list of risky defaults showing the setting, current value and where you confirmed it (file:line, installed package source, or doc reference), plain-English user impact, and a suggested explicit value.",
    "skip": "Every major runtime, auth, upload, timeout, and retention setting is already explicitly configured in one documented config file.",
@@ -2519,7 +2604,8 @@
    "fresh": true,
    "why": "Exposes invisible framework and hosting defaults your app runs on — session lifetimes, upload limits, timeouts, cache lengths, rate limits, and email headers — and flags the risky ones.",
    "scope": "wide",
-   "tools": "Repository access."
+   "tools": "Repository access.",
+   "shelf": "ship/risk"
   },
   {
    "id": "X12",
@@ -2527,7 +2613,7 @@
    "group": "Explore",
    "mode": "read",
    "t": "Where people's personal data ends up",
-   "line": "Tracks every piece of personal information you collect across databases, logs, error trackers, analytics, emails, and AI calls, and checks what it takes to delete a user completely.",
+   "line": "Tracks where personal data goes across databases, logs, analytics, emails and AI calls, and what deleting a user takes.",
    "p": "Trace all personal user data from collection (forms, sign-up, billing, uploads, analytics, IP/device metadata, support tools) to every destination it reaches: database tables, file buckets, server logs, error trackers, session recordings, analytics, email/CRM tools, AI API calls, exports, and backups. For each destination, note retention, access scope, and whether data leaves to a third party (flagging external tool settings that need manual dashboard checks). Then trace a real account-deletion request: list every place user data would need to be removed from and whether code handles it today. Highlight sensitive data logged in plain text, unused fields still being collected, and any mismatch with your privacy page.",
    "ev": "A map from each collected personal field to every storage/external destination (file:line), a deletion checklist separating automated cleanup from manual steps, and any mismatch with the privacy page.",
    "skip": "A local or anonymous tool with zero accounts, forms, analytics, or personal data.",
@@ -2535,7 +2621,8 @@
    "fresh": true,
    "why": "Tracks every piece of personal information you collect across databases, logs, error trackers, analytics, emails, and AI calls, and checks what it takes to delete a user completely.",
    "scope": "wide",
-   "tools": "Repository access. Some answers need your hosting, billing or vendor dashboards; the report names them."
+   "tools": "Repository access. Some answers need your hosting, billing or vendor dashboards; the report names them.",
+   "shelf": "ship/risk"
   },
   {
    "id": "X13",
@@ -2543,7 +2630,7 @@
    "group": "Explore",
    "mode": "read",
    "t": "Things you may not be allowed to ship",
-   "line": "Checks fonts, icons, images, third-party packages, and copied snippets for licenses that restrict commercial use or require attribution.",
+   "line": "Checks fonts, icons, images, packages and copied code for licences that restrict commercial use or require credit.",
    "p": "Audit everything shipped in this project for licensing or usage restrictions: package licenses in lockfiles (especially copyleft licenses like GPL/AGPL in closed-source products, or non-commercial/source-available licenses in paid apps), code snippets copied without attribution, web/app font files and their license terms, images/icons/illustrations/audio in asset folders, third-party logos or brand assets, AI-generated media whose source tool has commercial terms, and scraped or external datasets. For each flagged item, state the license or provenance found, whether this usage fits, and the next step (attribute, replace, purchase a license, or verify). Flag uncertain items for human or legal review without giving legal advice.",
    "ev": "Every asset or package with a potential license issue (file path and where the license was found), whether current use fits, and the concrete action needed, separating clear fixes from items needing human confirmation.",
    "skip": "A private personal script nobody else will see, download, or pay for.",
@@ -2551,7 +2638,8 @@
    "fresh": true,
    "why": "Checks fonts, icons, images, third-party packages, and copied snippets for licenses that restrict commercial use or require attribution.",
    "scope": "wide",
-   "tools": "Repository access."
+   "tools": "Repository access.",
+   "shelf": "ship/risk"
   },
   {
    "id": "X14",
@@ -2559,7 +2647,7 @@
    "group": "Explore",
    "mode": "read",
    "t": "If you disappeared tomorrow",
-   "line": "Finds every account, dashboard setting, manual habit, and secret that lives only in your head or on your computer, and drafts a one-page emergency runbook.",
+   "line": "Finds every account, setting, habit and secret that lives only with you, and drafts a one-page emergency runbook.",
    "p": "Imagine I became unreachable tomorrow and a capable developer had to keep this product running using only this repository. Identify everything missing from the repo: external accounts and billing ownership (hosting, domain, database, payments, email, app stores), dashboard-only secrets and settings, manual recurring work (deploys, renewals, exports, support replies, data fixes), external cron jobs, undocumented code quirks, and anything tied to my personal machine. For each gap, note what breaks and how soon, plus the smallest fix (a repo doc, script, shared password vault entry, or backup owner). Format the actionable output as a clean one-page emergency runbook naming where each secret lives (names only, never values).",
    "ev": "Single points of failure ranked by how quickly each breaks, a draft one-page runbook covering accounts, deploys, manual tasks, and secret locations (names only, never secret values), and a short list of account-ownership questions only I can fill in.",
    "skip": "A disposable weekend experiment with no external accounts, users, or ongoing operations.",
@@ -2567,7 +2655,8 @@
    "fresh": true,
    "why": "Finds every account, dashboard setting, manual habit, and secret that lives only in your head or on your computer, and drafts a one-page emergency runbook.",
    "scope": "wide",
-   "tools": "Repository access. Some answers need your hosting, billing or vendor dashboards; the report names them."
+   "tools": "Repository access. Some answers need your hosting, billing or vendor dashboards; the report names them.",
+   "shelf": "ship/risk"
   },
   {
    "id": "X15",
@@ -2575,7 +2664,7 @@
    "group": "Explore",
    "mode": "read",
    "t": "What agents keep getting wrong here",
-   "line": "Mines your git history for reverts and fix-on-fix commits to spot mistakes coding agents keep repeating, and drafts exact lines for `AGENTS.md` or `CLAUDE.md` to prevent them.",
+   "line": "Reads your git history for mistakes agents keep repeating, and drafts lines for AGENTS.md or CLAUDE.md that prevent them.",
    "p": "Analyze this repository's git history to uncover mistakes coding agents keep repeating. Look for reverts, rapid follow-up fix commits, files that repeatedly change together yet live far apart, and edits to generated files or broken conventions. Group recurring mistakes by root cause (undocumented rule, generated file, required rebuild step, misleading name, synced pair of files, broken local test). For each recurring cause, cite two or three commit hashes as proof and draft one or two crisp lines for `AGENTS.md`/`CLAUDE.md` — or an automated check — that would have prevented it. Skip anything already clearly documented.",
    "ev": "Recurring causes ranked by frequency, supporting commit hashes, and exact proposed additions or edits for your instruction file (marked New or Replaces).",
    "skip": "A new repository with fewer than roughly fifty commits of history.",
@@ -2583,7 +2672,8 @@
    "fresh": true,
    "why": "Mines your git history for reverts and fix-on-fix commits to spot mistakes coding agents keep repeating, and drafts exact lines for `AGENTS.md` or `CLAUDE.md` to prevent them.",
    "scope": "wide",
-   "tools": "Repository and its git history."
+   "tools": "Repository and its git history.",
+   "shelf": "ship/health"
   },
   {
    "id": "X16",
@@ -2591,7 +2681,7 @@
    "group": "Explore",
    "mode": "read",
    "t": "The first bad day",
-   "line": "Writes a grounded, hour-by-hour preview of the most likely serious outage, data loss, security leak, or surprise bill waiting in your current setup — and the one fix worth doing this week.",
+   "line": "Previews, hour by hour, the most likely serious failure in your setup and the one fix worth doing this week.",
    "p": "From the actual code, config, deploy setup, data model, and third-party dependencies in this repository, identify the three likeliest ways this product suffers its first serious incident: data loss or corruption, prolonged outage, security/privacy leak, or a surprise usage bill. Take the #1 likeliest scenario and write a grounded pre-mortem incident report: exact trigger, hour-by-hour timeline, how you find out, what compounds the damage, what gets lost, recovery time, and impact. Every single step in the timeline must cite a real file, setting, or missing safeguard in this repo (or explicitly flag a dashboard setting to check). End with three preventive fixes ordered by effort, naming the single one worth doing this week.",
    "ev": "Three ranked incident risks with triggers, one evidence-backed incident timeline citing real files/settings at every step, and three preventive fixes with effort estimates.",
    "skip": "A throwaway prototype with no users, no stored data worth keeping, and no metered billing.",
@@ -2599,7 +2689,8 @@
    "fresh": true,
    "why": "Writes a grounded, hour-by-hour preview of the most likely serious outage, data loss, security leak, or surprise bill waiting in your current setup — and the one fix worth doing this week.",
    "scope": "wide",
-   "tools": "Repository access."
+   "tools": "Repository access.",
+   "shelf": "ship/risk"
   },
   {
    "id": "AD10",
@@ -2607,7 +2698,7 @@
    "group": "Explore",
    "mode": "read",
    "t": "Can you get your data back if something goes wrong?",
-   "line": "Checks whether your database, uploaded files, and user content are actually backed up and restorable — whatever database or host you use.",
+   "line": "Checks whether your database, uploaded files and user content are really backed up and can be restored.",
    "p": "Audit how this product protects against accidental data loss across every store it uses (SQLite, Postgres, Supabase, Firebase, Convex, cloud file storage, or external SaaS data). From the repository, infrastructure config, and scripts, trace: what destructive operations exist in code or admin tools (hard deletes, cascades, overwrites, migration drops), whether soft-delete or undo exists for user-triggered deletions, what backup or point-in-time recovery settings are declared in config, and what data lives in places with no backup configured. Clearly separate what you verified in the repository from backup settings that live only in a hosting dashboard and require my check.",
    "ev": "Every data store and file bucket found (file:line), the destructive paths that can wipe data permanently, what backup/restore mechanism is visible in config, and a short checklist of dashboard settings I must confirm and one safe restore drill to run.",
    "skip": "A stateless tool or static site that stores no user data or uploaded files.",
@@ -2615,7 +2706,8 @@
    "fresh": true,
    "why": "Checks whether your database, uploaded files, and user content are actually backed up and restorable — whatever database or host you use.",
    "scope": "wide",
-   "tools": "Repository access. Some answers need your hosting, billing or vendor dashboards; the report names them."
+   "tools": "Repository access. Some answers need your hosting, billing or vendor dashboards; the report names them.",
+   "shelf": "ship/risk"
   },
   {
    "id": "X17",
@@ -2623,23 +2715,25 @@
    "group": "Explore",
    "dmode": "Advice",
    "t": "Mark your guesses",
-   "line": "Forces the agent to label every claim as Checked, Inferred, or Guessed so you can tell verified facts from confident assumptions.",
+   "line": "Makes the agent label every claim as checked, inferred or guessed, so you know what was actually verified.",
    "use": "Use it when you can't tell whether an agent actually looked or only sounds sure, especially before acting on what it says.",
    "p": "Separate what you verified from what you assumed. In your answer, tag every factual claim as Checked (you ran it, read the file, or measured it — state how), Inferred (it follows from something you checked — state what), or Guessed (unverified). Before replying, verify any Guessed claim that your recommendation depends on. List any remaining guesses clearly along with what would change if they turned out wrong. Never state a guess in the same confident tone as a checked fact.",
    "fresh": true,
-   "why": "Forces the agent to label every claim as Checked, Inferred, or Guessed so you can tell verified facts from confident assumptions."
+   "why": "Forces the agent to label every claim as Checked, Inferred, or Guessed so you can tell verified facts from confident assumptions.",
+   "shelf": "agent/honest"
   },
   {
    "id": "AD03",
    "sec": "think",
    "group": "Thinking prompts",
    "t": "Stop and untangle",
-   "line": "Stops an agent that has been going in circles, maps out what was tried and what failed, and proposes one clean way back to a working state.",
+   "line": "Stops an agent going in circles, lists what was tried and failed, and proposes one clean way back.",
    "p": "Stop editing files. Step back and untangle where we are right now. Check git status and git diff against the last known working commit, then tell me in plain English: (1) what the original goal was, (2) every fix we already tried and what happened, (3) which uncommitted changes are half-finished patches that should be reverted, and (4) the single cleanest path forward from a clean base. Wait for my approval before reverting or editing anything.",
    "fresh": true,
    "dmode": "Asks before changing",
    "use": "The agent has spent several turns patching a bug, each fix broke something else, and you have lost track of what changed.",
-   "why": "Stops an agent that has been going in circles, maps out what was tried and what failed, and proposes one clean way back to a working state."
+   "why": "Stops an agent that has been going in circles, maps out what was tried and what failed, and proposes one clean way back to a working state.",
+   "shelf": "agent/honest"
   },
   {
    "id": "X18",
@@ -2647,11 +2741,12 @@
    "group": "Explore",
    "dmode": "Asks before changing",
    "t": "Plan the failure",
-   "line": "Makes the agent imagine the shipped change has already gone wrong, list the likeliest causes specific to your project, and add safeguards before editing.",
+   "line": "Has the agent imagine the change already failed, list the likeliest causes, and add safeguards before editing.",
    "use": "Use it before a change that would be painful to undo: a migration, a payment change, a launch or a large rewrite.",
    "p": "Before you start, imagine this change is already shipped and has gone badly wrong. List up to five of the likeliest causes specific to this project, such as a false assumption, an untested edge case, a nearby feature broken by the edit, an unexpected bill, or a user doing something unintended. Stop as soon as the real risks run out instead of padding the list. For each risk, state how we would spot it early and what your plan does to prevent it. Show me that plan before changing files. When the work finishes, report which risks you eliminated and which remain possible.",
    "fresh": true,
-   "why": "Makes the agent imagine the shipped change has already gone wrong, list the likeliest causes specific to your project, and add safeguards before editing."
+   "why": "Makes the agent imagine the shipped change has already gone wrong, list the likeliest causes specific to your project, and add safeguards before editing.",
+   "shelf": "agent/start"
   },
   {
    "id": "X19",
@@ -2659,11 +2754,12 @@
    "group": "Explore",
    "dmode": "Advice",
    "t": "Teach me what you just did",
-   "line": "Wraps up a completed task with a short plain-English explanation of what changed, what could go wrong, and how to test it yourself, plus two quick check-in questions.",
+   "line": "Explains a finished task in plain English: what changed, what could go wrong, and how to test it yourself.",
    "use": "Use it on any change you'll have to live with, especially when you don't read the code yourself.",
    "p": "When you finish, explain what you changed so I could describe it to someone else and spot trouble later. Assume I understand the product and do not read code. In under 250 words of plain English, cover: what the problem was, what you changed and why you picked this over the main alternative, what a user will notice, what could still go wrong and how I would spot it, and one concrete thing I can open, click, or check myself to confirm it works. End with two short questions to verify I understood the parts that matter most.",
    "fresh": true,
-   "why": "Wraps up a completed task with a short plain-English explanation of what changed, what could go wrong, and how to test it yourself, plus two quick check-in questions."
+   "why": "Wraps up a completed task with a short plain-English explanation of what changed, what could go wrong, and how to test it yourself, plus two quick check-in questions.",
+   "shelf": "agent/done"
   },
   {
    "id": "X20",
@@ -2671,35 +2767,38 @@
    "group": "Explore",
    "dmode": "Asks before changing",
    "t": "Who notices this change",
-   "line": "Maps everyone and everything affected by a change beyond the code — active users, saved bookmarks, emails already sent, search engines, cached copies, and connected services — and plans the transitions.",
+   "line": "Maps the people, links, emails and services a change will reach outside the code, and plans each transition.",
    "use": "Use it before renaming, moving or removing anything people or other systems rely on: a page, a field, a price, an email or an API.",
    "p": "Before making this change, list everyone and everything that will feel its impact beyond the files you edit: users on each plan, people mid-task during deploy, saved links and bookmarks, links inside emails already sent, search engines, analytics and reports, external apps or scripts calling this, cached responses, older client or app versions still running, in-flight background jobs, and admins or support. For each item that applies to this project, explain what they will experience and whether it needs a redirect, a migration, a notice, or temporary backwards compatibility. Show me the list before editing anything, include the agreed code transitions when you build the change, and separate what you handled from what needs manual action from me.",
    "fresh": true,
-   "why": "Maps everyone and everything affected by a change beyond the code — active users, saved bookmarks, emails already sent, search engines, cached copies, and connected services — and plans the transitions."
+   "why": "Maps everyone and everything affected by a change beyond the code — active users, saved bookmarks, emails already sent, search engines, cached copies, and connected services — and plans the transitions.",
+   "shelf": "agent/start"
   },
   {
    "id": "AD01",
    "sec": "think",
    "group": "Thinking prompts",
    "t": "Stay inside the lines",
-   "line": "Keeps the agent strictly inside the task you asked for so it does not refactor neighbouring files, reformat code, or upgrade packages on the side.",
+   "line": "Keeps the agent inside the task you asked for, with no side refactors, reformatting or package upgrades.",
    "p": "Stay strictly inside the task I asked for. Do not refactor neighbouring code, rename unrelated variables, reformat untouched files, delete comments, or upgrade dependencies unless the task cannot work without it. If you spot a separate bug or cleanup opportunity while working, leave it untouched and list it at the end under \"Spotted outside scope\" with the file and line so I can decide whether to do it next. Before finishing, check the diff and revert any accidental edit outside scope.",
    "fresh": true,
    "dmode": "Asks before changing",
    "use": "Past changes touched files you didn't expect, or you are editing a delicate area right before shipping.",
-   "why": "Keeps the agent strictly inside the task you asked for so it does not refactor neighbouring files, reformat code, or upgrade packages on the side."
+   "why": "Keeps the agent strictly inside the task you asked for so it does not refactor neighbouring files, reformat code, or upgrade packages on the side.",
+   "shelf": "agent/start"
   },
   {
    "id": "AD02",
    "sec": "think",
    "group": "Thinking prompts",
    "t": "Show the plan and wait",
-   "line": "Makes the agent explain its plan in plain product terms and stop for your approval before editing a single file.",
+   "line": "Makes the agent explain its plan in plain product terms and wait for your approval before editing anything.",
    "p": "Do not edit any files yet. Inspect the codebase and tell me your plan in plain English for someone who knows the product and does not read code. Cover what will change for a user, which areas of the product are touched, any tradeoffs or product choices I need to make, and what could break. Keep it under 200 words, end with any questions that need my call, and wait for my yes before making edits.",
    "fresh": true,
    "dmode": "Asks before changing",
    "use": "You want to approve the approach before the agent touches code, especially on a big or unfamiliar change.",
-   "why": "Makes the agent explain its plan in plain product terms and stop for your approval before editing a single file."
+   "why": "Makes the agent explain its plan in plain product terms and stop for your approval before editing a single file.",
+   "shelf": "agent/start"
   },
   {
    "id": "EC01",
@@ -3152,7 +3251,9 @@
     ]
    ],
    "p": "New landing page. From blank to a shipped page that does not look templated.\nRun these in order, and check in with me between steps:\n1. /keen document: once per project, so later jobs know who the product is for\n2. /keen create: an original direction for the page, built\n3. /keen harden: long names, empty states and slow loads\n4. /keen audit: measured checks before shipping\n5. /keen distill: the finishing passes on alignment, spacing and rough edges",
-   "dmode": "Changes code"
+   "dmode": "Changes code",
+   "shelf": "design/new",
+   "line": "Takes a landing page from blank to shipped, with a look that does not feel like a template."
   },
   {
    "id": "RC02",
@@ -3179,7 +3280,9 @@
     ]
    ],
    "p": "New dashboard or tool. A product screen planned first, built, then tested with ugly data.\nRun these in order, and check in with me between steps:\n1. /keen shape: agree the screen's job and pick a layout first\n2. /keen create: build it from the brief\n3. /keen harden: long names, zero rows, huge numbers, errors and loading\n4. /keen critique: what is still wrong, most important first",
-   "dmode": "Changes code"
+   "dmode": "Changes code",
+   "shelf": "design/new",
+   "line": "Plans a product screen first, builds it, then tests it with long names, empty states and ugly data."
   },
   {
    "id": "RC03",
@@ -3206,7 +3309,9 @@
     ]
    ],
    "p": "This page kind of stinks. Find out why, then fix the worst of it. Stays inside your design system.\nRun these in order, and check in with me between steps:\n1. /keen critique <page>: what's wrong and what to fix first\n2. /keen type: if the critique flagged text sizes or reading order\n3. /keen distill: if it flagged clutter, position or grouping\n4. /keen colour: if it flagged flat or clashing colour",
-   "dmode": "Changes code"
+   "dmode": "Changes code",
+   "shelf": "design/fix",
+   "line": "Finds out why a page feels weak, then fixes the worst of it while staying inside your design system."
   },
   {
    "id": "RC04",
@@ -3233,7 +3338,9 @@
     ]
    ],
    "p": "Rethink it, rules off. Let it suggest new fonts, colors and hierarchy even if that breaks the design system.\nRun these in order, and check in with me between steps:\n1. /keen critique <page>, ignore DESIGN.md and suggest new fonts, colours and hierarchy: a critique that isn't held to the current system\n2. /keen create <page>: a new direction for the page, built\n3. /keen tone: push it further\n4. /keen document: save the new look as the design system",
-   "dmode": "Changes code"
+   "dmode": "Changes code",
+   "shelf": "design/fix",
+   "line": "Lets the redesign suggest new fonts, colours and hierarchy, even where that breaks your current design system."
   },
   {
    "id": "RC05",
@@ -3260,7 +3367,9 @@
     ]
    ],
    "p": "It looks AI-generated. Rescue a bland or generic screen without starting over.\nRun these in order, and check in with me between steps:\n1. /keen critique: name what makes it look generic\n2. /keen type: a real order of text sizes\n3. /keen tone: give it a point of view\n4. /keen distill: finish what the bigger passes left",
-   "dmode": "Changes code"
+   "dmode": "Changes code",
+   "shelf": "design/fix",
+   "line": "Rescues a bland or generic-looking screen and gives it character without starting over from scratch."
   },
   {
    "id": "RC06",
@@ -3287,7 +3396,9 @@
     ]
    ],
    "p": "Motion done properly. Add animation where it helps and nowhere else.\nRun these in order, and check in with me between steps:\n1. /motion review: where motion earns its place and what to cut, with frames as evidence\n2. /motion build: build the chosen ones, one at a time\n3. /motion review: check the result\n4. /motion fix: only if anything stutters or drops frames",
-   "dmode": "Changes code"
+   "dmode": "Changes code",
+   "shelf": "design/motion",
+   "line": "Adds animation where it helps people understand what happened, and nowhere else."
   },
   {
    "id": "RC07",
@@ -3310,7 +3421,9 @@
     ]
    ],
    "p": "Pre-ship check. Catch problems before users do. The first step only reports.\nRun these in order, and check in with me between steps:\n1. /keen audit: measured: can everyone read it, press it and use it\n2. /keen harden: real data, errors and slow loads\n3. /keen distill: fix the small things the reports found; type and colour have their own finishing passes",
-   "dmode": "Changes code"
+   "dmode": "Changes code",
+   "shelf": "design/fix",
+   "line": "Catches design problems before users do, with a first step that only reports and changes nothing."
   },
   {
    "id": "RC08",
@@ -3329,7 +3442,9 @@
     ]
    ],
    "p": "Feels right on a phone. Make a web app feel like an installed app instead of a website.\nRun these in order, and check in with me between steps:\n1. /keen adapt: layout and touch at phone size\n2. /motion build: gestures, sheets and springs where it matters",
-   "dmode": "Changes code"
+   "dmode": "Changes code",
+   "shelf": "design/fix",
+   "line": "Makes a web app feel like an app installed on the phone, with no website habits giving it away."
   },
   {
    "id": "RC09",
@@ -3352,7 +3467,9 @@
     ]
    ],
    "p": "Explore before committing. See real options instead of arguing about one.\nRun these in order, and check in with me between steps:\n1. /keen shape: write the brief and choose from three layouts drawn in the product's look\n2. /keen shape <component>: two or three real versions of one part, beside the original\n3. /keen distill: finish the one you picked",
-   "dmode": "Changes code"
+   "dmode": "Changes code",
+   "shelf": "design/new",
+   "line": "Draws several real options side by side so you choose from what you can see, not from arguments."
   },
   {
    "id": "RC12",
@@ -3383,7 +3500,9 @@
     ]
    ],
    "p": "Type and color system from scratch. Typefaces and a palette, chosen on a live page and saved so every later pass uses them.\nRun these in order, and check in with me between steps:\n1. /studio colours and type: choose the palette and typefaces on a live page, then send the proposal\n2. /keen type: a small set of text sizes, each with one purpose\n3. /keen colour: each colour gets a purpose, and everything can be read\n4. /keen document: save both as DESIGN.md\n5. /keen audit: check contrast held up",
-   "dmode": "Changes code"
+   "dmode": "Changes code",
+   "shelf": "design/new",
+   "line": "Chooses typefaces and a palette on a live page and saves them so every later design pass uses them."
   },
   {
    "id": "RC14",
@@ -3406,7 +3525,9 @@
     ]
    ],
    "p": "Native iPhone screen. An iPhone screen that behaves the way the platform's own apps do.\nRun these in order, and check in with me between steps:\n1. /keen shape: agree the screen's job first\n2. /keen native: make it behave like the platform's own apps\n3. /keen audit: accessibility, measured",
-   "dmode": "Changes code"
+   "dmode": "Changes code",
+   "shelf": "design/new",
+   "line": "Builds an iPhone screen that behaves the way the platform's own apps do, from layout to gestures."
   },
   {
    "id": "RC15",
@@ -3429,7 +3550,9 @@
     ]
    ],
    "p": "Usability rescue. People get lost or make mistakes. Find out where, then fix it.\nRun these in order, and check in with me between steps:\n1. /keen critique: what stops people, most important first\n2. /keen distill: cut what is in the way\n3. /keen words: labels and errors that explain themselves",
-   "dmode": "Changes code"
+   "dmode": "Changes code",
+   "shelf": "design/nav",
+   "line": "Finds where people get lost or make mistakes on a screen, then fixes those spots and checks again."
   },
   {
    "id": "RC16",
@@ -3456,7 +3579,9 @@
     ]
    ],
    "p": "Brutal pre-launch review. Every tough review angle at once, then the fixes. Only when you ask for it.\nRun these in order, and check in with me between steps:\n1. /harsh-review: blunt, evidence-backed, ships the small fixes\n2. /keen distill: what to cut for focus\n3. /keen audit: measured checks at phone and desktop widths, changes nothing\n4. /keen distill: the last detail pass",
-   "dmode": "Changes code"
+   "dmode": "Changes code",
+   "shelf": "design/fix",
+   "line": "Runs every tough review angle on a page at once, then makes the fixes, only when you ask."
   },
   {
    "id": "RC17",
@@ -3479,7 +3604,9 @@
     ]
    ],
    "p": "Dark mode done right. Colors that keep their contrast and character in both light and dark themes.\nRun these in order, and check in with me between steps:\n1. /studio colours: choose the dark palette on a live page, matched to the light one\n2. /keen colour: apply it with intent, not inversion\n3. /keen audit: contrast checks",
-   "dmode": "Changes code"
+   "dmode": "Changes code",
+   "shelf": "design/fix",
+   "line": "Sets colours that keep their contrast and character in both light and dark themes across the product."
   },
   {
    "id": "RC18",
@@ -3506,7 +3633,9 @@
     ]
    ],
    "p": "Interactions that feel alive. Feedback on every action, and motion only where it earns its place.\nRun these in order, and check in with me between steps:\n1. /motion storyboard: plan the trigger, the response and the timing before code\n2. /motion build: build the motion properly\n3. /motion review: check the result, with frames as evidence\n4. /motion fix: only if anything drops frames",
-   "dmode": "Changes code"
+   "dmode": "Changes code",
+   "shelf": "design/motion",
+   "line": "Gives every action clear feedback and keeps motion only where it earns its place on the screen."
   },
   {
    "id": "RC22",
@@ -3529,7 +3658,9 @@
     ]
    ],
    "p": "Hierarchy fix in an hour. The page works but looks amateur.\nRun these in order, and check in with me between steps:\n1. /keen distill: what comes first and what groups with what\n2. /keen type: text sizes and weights\n3. /keen colour: finish the hover and focus states and stray colours",
-   "dmode": "Changes code"
+   "dmode": "Changes code",
+   "shelf": "design/fix",
+   "line": "Fixes the visual hierarchy of a page that works but looks amateur, in about an hour."
   },
   {
    "id": "RC23",
@@ -3559,6 +3690,249 @@
    "dmode": "Changes code"
   }
  ],
+ "shelves": [
+  {
+   "key": "design",
+   "title": "Design",
+   "ask": "Screens, looks, motion and getting around.",
+   "subs": [
+    {
+     "key": "new",
+     "title": "Make something new"
+    },
+    {
+     "key": "fix",
+     "title": "Fix what looks off"
+    },
+    {
+     "key": "motion",
+     "title": "Motion"
+    },
+    {
+     "key": "nav",
+     "title": "Navigation"
+    }
+   ]
+  },
+  {
+   "key": "code",
+   "title": "Code",
+   "ask": "Something broke, got slow, or is hard to change.",
+   "subs": [
+    {
+     "key": "broke",
+     "title": "Something broke"
+    },
+    {
+     "key": "slow",
+     "title": "Slow or costly"
+    },
+    {
+     "key": "shape",
+     "title": "Hard to change"
+    }
+   ]
+  },
+  {
+   "key": "data",
+   "title": "Data",
+   "ask": "Numbers you can trust and a database that stays healthy.",
+   "subs": [
+    {
+     "key": "numbers",
+     "title": "Numbers you can trust"
+    },
+    {
+     "key": "writes",
+     "title": "Writes and imports"
+    },
+    {
+     "key": "schema",
+     "title": "Schema and cost"
+    },
+    {
+     "key": "safe",
+     "title": "Changing it safely"
+    }
+   ]
+  },
+  {
+   "key": "ship",
+   "title": "Ship",
+   "ask": "Release safely and find the risks you can't see.",
+   "subs": [
+    {
+     "key": "ready",
+     "title": "Before you ship"
+    },
+    {
+     "key": "security",
+     "title": "Security"
+    },
+    {
+     "key": "health",
+     "title": "Project health"
+    },
+    {
+     "key": "risk",
+     "title": "Risks you can't see yet"
+    }
+   ]
+  },
+  {
+   "key": "product",
+   "title": "Product",
+   "ask": "Users, money and the words on the page.",
+   "subs": [
+    {
+     "key": "users",
+     "title": "Users and promises"
+    },
+    {
+     "key": "money",
+     "title": "Money"
+    },
+    {
+     "key": "writing",
+     "title": "Writing"
+    }
+   ]
+  },
+  {
+   "key": "agent",
+   "title": "Agent",
+   "ask": "Make your agent plan, prove and finish its work.",
+   "subs": [
+    {
+     "key": "start",
+     "title": "Before it starts"
+    },
+    {
+     "key": "honest",
+     "title": "Keep it honest"
+    },
+    {
+     "key": "simple",
+     "title": "Keep it simple"
+    },
+    {
+     "key": "done",
+     "title": "When it's done"
+    },
+    {
+     "key": "methods",
+     "title": "Working methods"
+    }
+   ]
+  }
+ ],
+ "skills": {
+  "keen": {
+   "title": "Interface design",
+   "shelf": "design/fix",
+   "line": "Critiques, plans and changes screens through 13 design jobs, and ends each with proof you can look at.",
+   "when": "A screen looks off, plain or busy, or you are designing a new one."
+  },
+  "studio": {
+   "title": "Choose a look",
+   "shelf": "design/new",
+   "line": "Opens a live studio page where you compare finished looks for colours, type and components before anything changes.",
+   "when": "You want to see real options for a look before your app is touched."
+  },
+  "motion": {
+   "title": "Interface motion",
+   "shelf": "design/motion",
+   "line": "Sets up, plans, builds, reviews or fixes animation, measuring frames in a real browser before judging.",
+   "when": "Animation is missing, stutters, flickers or feels different on every screen."
+  },
+  "experience": {
+   "title": "Navigation and flow",
+   "shelf": "design/nav",
+   "line": "Finds why pages, links and Back feel wrong, rethinks the structure if needed, and proves it in a browser.",
+   "when": "People get lost, or Back, refresh and shared links land in the wrong place."
+  },
+  "engineer": {
+   "title": "Hard code, fixed with evidence",
+   "shelf": "code/broke",
+   "line": "Traces a hard problem to its cause in the real code and history, then fixes and verifies it.",
+   "when": "Something is broken, slow or tangled and you want it fixed with proof."
+  },
+  "refactor": {
+   "title": "Reshape code safely",
+   "shelf": "code/shape",
+   "line": "Reshapes code so future changes get cheaper, and shows what was and was not proven to behave the same.",
+   "when": "Every change to some part of the code takes longer than it should."
+  },
+  "database": {
+   "title": "PostgreSQL problems",
+   "shelf": "data/numbers",
+   "line": "Turns a plain description of a PostgreSQL problem into one starting check and runs it read-only.",
+   "when": "Your Postgres numbers, writes, schema, cost or migrations worry you and you do not know where to start."
+  },
+  "shipshape": {
+   "title": "Ship and check health",
+   "shelf": "ship/ready",
+   "line": "Says whether a change is ready, writes the pull request, confirms a release is live, or checks project health.",
+   "when": "You are about to ship, a release looks wrong, or the repository needs a checkup."
+  },
+  "traction": {
+   "title": "People who stay and pay",
+   "shelf": "product/money",
+   "line": "Finds where people drop off, then works on sign-up, return visits, pricing or what to build next.",
+   "when": "People sign up and leave, do not come back, or do not pay."
+  },
+  "worst": {
+   "title": "Your worst problems, ranked",
+   "shelf": "product/users",
+   "line": "Walks your real site as several kinds of user and ranks the worst problems found, each with a screenshot.",
+   "when": "You want an honest, ranked list of what is wrong with your site before you fix anything."
+  },
+  "write": {
+   "title": "Clear writing",
+   "shelf": "product/writing",
+   "line": "Checks, tightens or rewrites prose with before and after measurements, and checks that every fact survived.",
+   "when": "Your writing reads stiff, wordy or machine-made, or it needs to be plainer."
+  },
+  "recommend": {
+   "title": "A straight recommendation",
+   "shelf": "agent/methods",
+   "line": "Turns a real decision into the call first, then the options, costs and the one thing you must decide.",
+   "when": "You face a real decision and want a clear recommendation, not a list of options."
+  },
+  "harsh-review": {
+   "title": "A blunt critique",
+   "shelf": "agent/methods",
+   "line": "Gives a blunt critique of your product or work, with small fixes you can make right away.",
+   "when": "You want the honest criticism people are too polite to give you."
+  },
+  "method": {
+   "title": "Working methods",
+   "shelf": "agent/methods",
+   "line": "Runs one of seven working methods, from pressure-testing a plan to a retrospective, and answers point first.",
+   "when": "You want a plan tested, a question researched, or a session looked back on."
+  }
+ },
+ "fixShelf": {
+  "Numbers on screen don't match the source": "data",
+  "A workflow got slow, or database cost jumped": "code",
+  "Tests are green but production keeps breaking": "ship",
+  "Agents break nearby features on small edits": "code",
+  "Things happen twice, or not at all": "data",
+  "Merged but not live, or a deploy broke something": "ship",
+  "Worried about who can see or change what": "ship",
+  "The app hangs when an outside service is down": "code",
+  "Your computer is full or browser tests are flaky": "ship",
+  "Users get lost, or Back and shared links misbehave": "design",
+  "Animations stutter, lag or all feel different": "design",
+  "The numbers don't match their source": "data",
+  "Records are merged, duplicated or lose history": "data",
+  "Imports rewrite everything or run twice": "data",
+  "Nobody knows what writes to a table": "data",
+  "Too many views, functions and triggers": "data",
+  "Postgres is slow or costs too much": "data",
+  "A migration is about to ship, or a restore is untested": "data",
+  "Agents keep asking me to decide": "agent"
+ },
  "areas": [
   {
    "key": "design",
@@ -4759,42 +5133,42 @@
    }
   ],
   "when": {
-   "A01": "A record or screen keeps ending up in a weird combination like \"paid and cancelled and draft at the same time.\"",
+   "A01": "Records keep ending up in impossible states, such as paid, cancelled and draft at once.",
    "A02": "Different screens or exports disagree about what counts as an active user, order, or record.",
    "A03": "Simple edits require touching five files, or agents keep getting lost following indirection.",
-   "A04": "One screen or tool shows one answer while another screen, database table, or external service shows a different one.",
-   "A05": "Your project has matured over several months and every new feature feels like fighting the existing setup.",
+   "A04": "One screen, table or outside service shows a different answer from another.",
+   "A05": "Every new feature feels like fighting choices made months ago.",
    "A06": "A glitch appears randomly under real use and disappears whenever you try to reproduce it slowly.",
    "A07": "The app gets slower or misbehaves the longer it stays open.",
    "A08": "Users keep getting lost, and adding more tabs, drawers, or helper text hasn't made the app clearer.",
-   "P01": "People say the app feels sluggish and you do not know whether the bottleneck is the browser, server, or database.",
+   "P01": "The app feels slow and you do not know whether the browser, server or database is to blame.",
    "P02": "A page loads pieces one by one, or batch jobs occasionally spike errors and hit rate limits.",
    "P03": "Screens that used to load instantly are getting slower every month as data accumulates.",
    "P04": "Server load, API bills, or screen lag look much higher than your actual user activity explains.",
-   "P05": "You are preparing for a launch spike, an enterprise customer, or steady growth and want to know your first ceiling.",
+   "P05": "You expect a launch spike, a large customer or steady growth and want to know your first limit.",
    "P06": "Something is fine with a little data and crawls with a lot.",
-   "P07": "The app slows down, uses huge memory, or crashes after staying open for hours or processing many requests.",
+   "P07": "The app slows down or crashes after it has been open for hours or handled many requests.",
    "P08": "One slow request makes everything else wait.",
    "P09": "Jobs run in parallel and sometimes swamp the database or an outside service.",
-   "R01": "A slow connection, double click, webhook retry, or restarted job caused something to happen twice.",
+   "R01": "A double click, retry or restarted job made something happen twice.",
    "R02": "A dashboard or list occasionally shows \"0\" or \"Nothing here\" even when you know data exists.",
-   "R03": "Weird impossible records keep turning up in the database even though the UI shouldn't allow them.",
+   "R03": "Impossible records keep turning up even though the screens should not allow them.",
    "R04": "Deadlines, billing dates, schedules, or reports look off by a day or break for users in other regions.",
-   "R05": "Saved edits mysteriously vanish when two people or a background job touch the same record around the same time.",
-   "R06": "An interrupted save, upload, payment, or background job left records or files in a weird half-done state.",
-   "R07": "Pressing Back closes the whole screen, refreshing wipes filters, or sharing a link sends someone to the wrong view.",
+   "R05": "Saved edits vanish when two people or a job touch the same record at once.",
+   "R06": "An interrupted save, upload, payment or job left records or files half done.",
+   "R07": "Back closes the whole screen, refresh wipes filters, or a shared link opens the wrong view.",
    "T01": "All the checks pass and features still break for real people.",
    "T02": "You suspect some tests would pass even if the feature were broken.",
-   "T03": "Before letting external users submit forms, upload files, connect webhooks, or access other accounts' workspaces.",
-   "T04": "You added several packages or automated workflows and want to know what a compromised dependency or pull request could reach.",
-   "T05": "You want to confirm that a missing environment variable or auth outage locks people out instead of letting everyone in.",
+   "T03": "You are about to let outside users submit forms, upload files or connect webhooks.",
+   "T04": "You added packages or automated workflows and want to know what a bad one could reach.",
+   "T05": "You want a missing setting or a sign-in outage to lock people out, not let everyone in.",
    "T06": "Your test suite shows green, yet real users still hit broken features after deploys.",
    "S06": "Something works locally or on a preview link and breaks after deploying to production.",
    "I01": "Your computer is short on disk space or tools behave inconsistently.",
-   "I02": "A merged fix did not show up on the live site, or you have never mapped your full release path.",
+   "I02": "A merged fix did not reach the live site, or you have never mapped your release path.",
    "I03": "Pull request checks take forever or cost real CI minutes while rarely failing for useful reasons.",
    "I04": "Nightly jobs, email queues, or syncs silently stop running, overlap, or leave partial updates behind.",
-   "I05": "You tweaked domains, cron schedules, environment variables, or permissions directly in a hosting dashboard and suspect the repo no longer matches.",
+   "I05": "You changed domains, schedules, variables or permissions in a hosting dashboard and the repo may not match.",
    "I06": "Installs and builds keep getting slower, or your dependency list has grown across many iterations.",
    "I07": "You want to clean up old runtimes without breaking an app that still needs one.",
    "D01": "Totals or charts look skewed and you suspect missing entries are being treated as zero.",
@@ -4803,52 +5177,52 @@
    "D04": "An import or sync reports \"Success\", yet the row count or matched records look wrong.",
    "D05": "You wonder whether records should be linked, such as a customer to their company.",
    "D06": "You want a periodic checkup on overall code quality and don't have one specific bug to chase.",
-   "G01": "Coding agents keep referencing deleted folders, old scripts, or patterns you replaced weeks ago.",
-   "G02": "You are about to merge a database migration, rename a column, or change an API payload while real users are live.",
-   "G03": "You have user accounts, admin flags, or multi-customer data and want to be sure private fields aren't leaking into the browser's network tab.",
-   "G04": "Your product depends on external APIs or webhooks and you have never tested how it behaves during an outage.",
+   "G01": "Agents keep using deleted folders, old scripts or patterns you replaced weeks ago.",
+   "G02": "You are about to change a database table or API payload while real users are live.",
+   "G03": "You have accounts, admin flags or several customers' data and want no private field reaching the browser.",
+   "G04": "Your product depends on outside APIs or webhooks and you have never tested an outage.",
    "G05": "Money totals are off by a cent, or rates and percentages occasionally jump by a factor of 100.",
-   "G06": "A user edits, deletes, or toggles something, thinks it saved, and discovers after refreshing that it never stuck.",
+   "G06": "Someone thinks a change saved, then finds after refreshing that it never stuck.",
    "MO01": "Animations feel inconsistent, as if each one was made separately.",
    "MO02": "Drawers, lists, scroll effects, or transitions look choppy on mobile devices or slower laptops.",
-   "MO03": "Before launch, if your product uses sliding panels, parallax, looping motion, or entrance animations.",
+   "MO03": "You are launching a product with sliding panels, parallax, loops or entrance animations.",
    "MO04": "Fast clicking makes menus flash, buttons ignore taps mid-transition, or dialogs jump awkwardly.",
    "MO05": "The app feels sluggish or overly bouncy and you suspect animations are getting in users' way.",
-   "MO06": "Users press a button twice because they couldn't tell if their action registered, or lose track of where an item went.",
-   "PG00": "Your Postgres database feels fragile, slow, or expensive and you want to know the top three things to tackle first.",
+   "MO06": "People press a button twice because they could not tell whether it worked.",
+   "PG00": "Your Postgres database feels fragile, slow or costly and you want the top three things to fix.",
    "PG01": "The most important numbers have to be right and you want proof, not reassurance.",
    "PG02": "No errors or constraint failures appear, yet totals or cross-checks across tables feel off.",
-   "PG03": "The same customer or product turns up twice under slightly different IDs, or two unrelated records got combined.",
+   "PG03": "The same customer or product appears twice, or two unrelated records were merged.",
    "PG04": "You need to know what the database said on an earlier date.",
    "PG05": "Unexpected edits appear in key tables and nobody has a complete list of what writes to them.",
-   "PG06": "Frequent syncs or upserts drive high Postgres write load, bloat, or bills even when source data barely changes.",
-   "PG07": "Your import pipeline has grown multi-staged, fragile, or slow and you want to simplify it without losing auditability.",
+   "PG06": "Frequent syncs keep Postgres writes, bloat or bills high even when source data barely changes.",
+   "PG07": "Your import pipeline has grown slow, fragile or multi-stage and you want it simpler.",
    "PG08": "You're afraid to rerun an import or a failed job in case it duplicates data.",
-   "PG09": "Updating one rule forces edits in both application code and SQL triggers, or rules keep contradicting each other.",
+   "PG09": "Changing one rule means editing both app code and SQL, or rules contradict each other.",
    "PG10": "Your database has accumulated old views, triggers, or indexes nobody remembers creating.",
    "PG11": "The same fact is stored in several tables and they've drifted apart.",
    "PG12": "Agents routinely query the wrong column or misunderstand how your tables fit together.",
    "PG13": "Your Postgres hosting bill or CPU usage climbed and you want hard numbers on what is driving it.",
    "PG14": "Your data is growing and you want to know what gets expensive and when.",
-   "PG15": "Your database aggregates imported data and you want to verify nothing irreplaceable lives only in production.",
+   "PG15": "Your database holds imported data and you want to know nothing irreplaceable lives only in production.",
    "PG17": "A database change is about to be merged.",
    "PG16": "An agent keeps asking you data questions it could settle with a clear rule.",
-   "X01": "Before launching or updating pricing, terms, or onboarding copy, to catch promises the app silently breaks.",
+   "X01": "You are launching or changing pricing, terms or onboarding and want every promise kept.",
    "X02": "You are about to invite real strangers into your product and want to fix avoidable confusion before launch.",
-   "X03": "You offer free trials, referral credits, usage caps, paid seats, or features that cost you money per click.",
+   "X03": "You offer free trials, referral credits, usage caps, paid seats or features that cost you per use.",
    "X04": "Your product has grown cluttered over months and you want safe, evidence-backed candidates to cut.",
-   "X05": "You are setting up billing or taking live payments and have never traced failed cards, duplicate webhooks, and refunds end to end.",
-   "X06": "You are setting plan prices, adding AI/metered features, or noticing infrastructure bills climb faster than revenue.",
-   "X07": "Your app relies on several third-party platforms (auth, database, AI, hosting, payments) and you want to know your biggest lock-in risks.",
-   "X08": "Your app calls an LLM or AI API while users interact with it (distinct from using AI to write code).",
-   "X09": "Your product has been live for a while and runs on keys, domains, credits, or third-party APIs that expire on their own.",
+   "X05": "You take payments and have never traced failed cards, duplicate webhooks and refunds end to end.",
+   "X06": "You are setting prices, adding AI features, or watching bills grow faster than revenue.",
+   "X07": "Your app relies on outside platforms for sign-in, data, AI, hosting or payments.",
+   "X08": "Your app calls an AI model while people use it, not just while you write code.",
+   "X09": "Your product runs on keys, domains, credits or outside APIs that expire on their own.",
    "X10": "Your product has live users and you want to catch silent outages before customers report them.",
-   "X11": "You built quickly on a starter template or framework and never explicitly configured session length, upload caps, timeouts, or deletion behavior.",
-   "X12": "You store emails, names, payments, or user uploads and need to know where personal data leaks or how to honor a deletion request.",
-   "X13": "Before launching a paid or public product that uses downloaded fonts, stock assets, icons, datasets, or open-source packages.",
-   "X14": "Your product has active users and you are the only person who knows how deploys, renewals, secrets, and billing work.",
-   "X15": "Coding agents keep making the same kind of blunder in your repo (editing generated files, forgetting a build command, breaking the same convention).",
-   "X16": "Everything seems fine on the surface and you want to surface the biggest lurking operational disaster before users find it.",
+   "X11": "You built fast on a template and never set session length, upload limits, timeouts or deletion yourself.",
+   "X12": "You store personal data and need to know where it goes or how to delete one person completely.",
+   "X13": "You are launching a paid or public product that uses downloaded fonts, images, icons or packages.",
+   "X14": "You are the only person who knows how deploys, renewals, secrets and billing work.",
+   "X15": "Agents keep making the same mistake in your repository, such as editing generated files.",
+   "X16": "Everything seems fine and you want to find the biggest hidden disaster before users do.",
    "UI100": "You want help with animations and don't want to remember which sub-command to pick.",
    "UI101": "Before adding more animations, or when every component moves at a different speed.",
    "UI102": "You are designing a complex entrance, onboarding transition, or choreographed sequence.",
@@ -4879,7 +5253,7 @@
    "M01": "You know the goal well enough to describe it, yet suspect you're missing important edge cases or checks.",
    "M09": "A decision would be expensive or painful to reverse later.",
    "X18": "You are about to run a migration, change billing, launch a major feature, or rewrite a core flow.",
-   "X20": "You are renaming, moving, or removing a URL, database field, plan price, email flow, or API.",
+   "X20": "You are renaming, moving or removing a link, database field, price, email or API.",
    "M02": "A proposal sounds smooth and confident, and you want to test whether it holds up under pressure.",
    "M03": "A bug keeps coming back, or the same kind of glitch just appeared in a second place.",
    "M06": "The agent reports \"all tests pass\" and you want real-world proof the feature actually works.",
@@ -4888,19 +5262,35 @@
    "M04": "The agent wants to add a new config option, database table, helper layer, or external service.",
    "M12": "A feature works, yet the diff left duplicated logic or extra pass-through files behind.",
    "M05": "The agent keeps interrupting you with code-level questions you cannot judge.",
-   "M10": "A chat is getting long, you are about to start a fresh thread, or you are pausing mid-task for the day.",
-   "X19": "The agent just finished an important change you will have to live with and judge yourself.",
-   "AD01": "Past changes touched files you didn't expect, or you are editing a delicate area right before shipping.",
+   "M10": "A chat is getting long, or you are pausing mid-task and will pick it up later.",
+   "X19": "The agent just finished an important change that you will have to live with.",
+   "AD01": "Earlier changes touched files you did not expect, or you are editing something delicate before shipping.",
    "AD02": "You want to approve the approach before the agent touches code, especially on a big or unfamiliar change.",
-   "AD03": "The agent has spent several turns patching a bug, each fix broke something else, and you have lost track of what changed.",
-   "AD04": "An agent finished a branch with many changed files and you want to understand and test it before merging.",
+   "AD03": "Each fix has broken something else for several turns and you have lost track of what changed.",
+   "AD04": "An agent finished a branch with many changed files and you want to understand and test it first.",
    "AD05": "An agent says a feature is \"done\" and you want proof nothing was faked, skipped, or left half-wired.",
-   "AD06": "You are returning to a project after weeks away, taking over code agents wrote, or losing track of how the app fits together.",
-   "AD07": "You are preparing to let real users create accounts, or people report login loops, broken reset links, or unexpected sign-outs.",
-   "AD08": "Before launch, or whenever users say they never got an email or received a broken link.",
-   "AD09": "You are about to share a link to your product on social media, in a newsletter, or on a launch directory.",
-   "AD10": "You have real user data (in any database or file store) and have never checked what happens if something gets deleted by mistake.",
-   "AD11": "You are tempted to build auth, billing, email, search, analytics, scheduling, or an admin panel from scratch."
+   "AD06": "You are coming back after weeks away, or taking over code that agents wrote.",
+   "AD07": "You are about to open sign-up, or people report login loops, broken reset links or sign-outs.",
+   "AD08": "You are about to launch, or people say an email never arrived or had a broken link.",
+   "AD09": "You are about to share your product on social media, in a newsletter or on a launch site.",
+   "AD10": "You have real user data and have never checked what happens after an accidental delete.",
+   "AD11": "You are about to build sign-in, billing, search, analytics or an admin panel yourself.",
+   "RC01": "You need a new landing page and want it to look like nobody else's.",
+   "RC02": "You are building a new dashboard, admin screen or internal tool.",
+   "RC03": "An existing page feels weak and you cannot say exactly why.",
+   "RC04": "Small fixes are not enough and you are open to breaking the current design system.",
+   "RC05": "A screen looks bland, generic or like every other AI-made page.",
+   "RC06": "You want animation in your app and want each one to have a reason.",
+   "RC07": "A design is about to ship and you want problems caught before users see them.",
+   "RC08": "Your web app is used on phones and still feels like a website there.",
+   "RC09": "You are about to commit to one design direction and want to see the alternatives first.",
+   "RC12": "Your product has no deliberate typefaces or palette yet.",
+   "RC14": "You are designing a screen for a native iPhone app.",
+   "RC15": "People get lost or make mistakes on one of your screens.",
+   "RC16": "A page is close to launch and you want the harshest possible review.",
+   "RC17": "You are adding dark mode, or your dark theme looks washed out or harsh.",
+   "RC18": "Your app feels static or unresponsive when people click and type.",
+   "RC22": "A page works but its layout and emphasis look amateur."
   },
   "skillGroups": [
    {
@@ -5013,7 +5403,7 @@
    {
     "id": "RX01",
     "t": "Design a new screen or product",
-    "line": "Takes a screen from a blank idea to a planned, built, critiqued, real-data-tested, and polished result.",
+    "line": "Takes a new screen from blank idea to a planned, built, critiqued, tested and polished result.",
     "when": "You are building a brand-new screen or product area from scratch.",
     "steps": [
      [
@@ -5041,12 +5431,13 @@
       "the finishing passes on alignment, spacing and rough edges"
      ]
     ],
-    "split": true
+    "split": true,
+    "shelf": "design/new"
    },
    {
     "id": "RX02",
     "t": "Fix a screen that feels off",
-    "line": "Diagnoses what isn't working on an existing screen, lets you compare alternatives for the weakest area, strips clutter, and measures it at phone and desktop widths.",
+    "line": "Finds what is not working on a screen, compares fixes for the weakest part, and checks phone and desktop.",
     "when": "An existing screen feels awkward or messy and you aren't sure what to fix first.",
     "steps": [
      [
@@ -5066,13 +5457,14 @@
       "measure it at phone and desktop widths (changes nothing)"
      ]
     ],
-    "split": true
+    "split": true,
+    "shelf": "design/fix"
    },
    {
     "id": "RX03",
     "t": "Get a page ready for launch",
-    "line": "Hardens a finished screen for messy real data, phones and tablets, accessibility rules, and smooth loading.",
-    "when": "A key page looks done on your laptop and needs to hold up for real users across devices.",
+    "line": "Hardens a finished page for messy real data, phones and tablets, accessibility rules and smooth loading.",
+    "when": "A key page looks done on your laptop and has to hold up on every device.",
     "steps": [
      [
       "K:harden",
@@ -5091,12 +5483,13 @@
       "fix layout jumps or sluggish loads if the page feels slow"
      ]
     ],
-    "split": true
+    "split": true,
+    "shelf": "design/fix"
    },
    {
     "id": "RX04",
     "t": "A landing page that gets people to act",
-    "line": "Plans the page around one clear user action, tightens the offer and copy, tightens stiff phrasing, and finishes the visual polish.",
+    "line": "Plans a page around one action, tightens the offer and wording, and finishes the visual polish.",
     "when": "You are building or rescuing a homepage, pricing page, or sign-up page that needs better conversion.",
     "steps": [
      [
@@ -5120,13 +5513,14 @@
       "final visual alignment and spacing pass"
      ]
     ],
-    "split": true
+    "split": true,
+    "shelf": "design/new"
    },
    {
     "id": "RX05",
     "t": "Fix motion that feels off",
-    "line": "Cuts decorative animations first, reviews what remains, fixes real stutters, and checks reduced-motion accessibility.",
-    "when": "Animations feel distracting, choppy, or excessive across your app.",
+    "line": "Cuts decorative animation first, fixes real stutters in what remains, and checks the reduced-motion setting.",
+    "when": "Animations feel distracting, choppy or excessive across your app.",
     "steps": [
      [
       "MO05",
@@ -5145,12 +5539,13 @@
       "verify everything works cleanly when reduced motion is enabled (read-only)"
      ]
     ],
-    "split": true
+    "split": true,
+    "shelf": "design/motion"
    },
    {
     "id": "RX06",
     "t": "A bug you can't explain",
-    "line": "Traces the real root cause, locks in a failing reproduction first, applies one narrow fix after you approve, verifies it independently, and explains what changed in plain English.",
+    "line": "Finds the real cause, reproduces it, and fixes it only after you approve, with proof it worked.",
     "when": "A stubborn or recurring bug keeps resisting quick patches.",
     "steps": [
      [
@@ -5175,12 +5570,13 @@
      ]
     ],
     "split": false,
-    "copy": "A bug you can't explain. Trace the root cause, prove it with a failing check, apply the narrowest fix, verify independently, and explain what changed.\n\nRun these steps one at a time. Wait for my yes after each step before moving on. Do not edit application code during Steps 1, 2, 4, or 5.\n\nStep 1 (root cause — read-only): Do not patch the visible symptom yet. Reproduce the bug, trace backward through code and data until you can explain in one or two plain sentences why it happens (with exact file:line or records), and find every other place sharing that cause. Propose one fix that removes the cause everywhere it applies. Wait for my yes.\n\nStep 2 (reproduction — no app edits): Add one minimal failing test or reproduction script that reliably demonstrates the bug today. Do not change application code yet. Show the failing output and wait for my yes.\n\nStep 3 (narrow fix): Implement the smallest fix that removes the proven root cause and makes Step 2's check pass. Do not refactor unrelated code. Wait for my yes.\n\nStep 4 (independent verification): Prove the fix works without relying only on the code or test you just wrote. Exercise the real flow (browser click-through, real endpoint, or real stored data), show the result, and state plainly what it still does not cover.\n\nStep 5 (plain-English wrap-up): In under 250 words for someone who knows the product and does not read code, cover what went wrong, what you changed and why, what users will see, what could still go wrong and how I'd spot it, and one thing I can check myself. End with two short questions to confirm I understood the key parts.\n\nStart your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath."
+    "copy": "A bug you can't explain. Trace the root cause, prove it with a failing check, apply the narrowest fix, verify independently, and explain what changed.\n\nRun these steps one at a time. Wait for my yes after each step before moving on. Do not edit application code during Steps 1, 2, 4, or 5.\n\nStep 1 (root cause — read-only): Do not patch the visible symptom yet. Reproduce the bug, trace backward through code and data until you can explain in one or two plain sentences why it happens (with exact file:line or records), and find every other place sharing that cause. Propose one fix that removes the cause everywhere it applies. Wait for my yes.\n\nStep 2 (reproduction — no app edits): Add one minimal failing test or reproduction script that reliably demonstrates the bug today. Do not change application code yet. Show the failing output and wait for my yes.\n\nStep 3 (narrow fix): Implement the smallest fix that removes the proven root cause and makes Step 2's check pass. Do not refactor unrelated code. Wait for my yes.\n\nStep 4 (independent verification): Prove the fix works without relying only on the code or test you just wrote. Exercise the real flow (browser click-through, real endpoint, or real stored data), show the result, and state plainly what it still does not cover.\n\nStep 5 (plain-English wrap-up): In under 250 words for someone who knows the product and does not read code, cover what went wrong, what you changed and why, what users will see, what could still go wrong and how I'd spot it, and one thing I can check myself. End with two short questions to confirm I understood the key parts.\n\nStart your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.",
+    "shelf": "code/broke"
    },
    {
     "id": "RX07",
     "t": "It got slow",
-    "line": "Measures where seconds actually go, narrows down waiting chains or repeated work, fixes only the #1 measured bottleneck, and re-measures to prove the speedup.",
+    "line": "Measures where the time goes, fixes only the biggest measured bottleneck, and measures again to prove the speedup.",
     "when": "A screen or workflow feels sluggish and you want measured improvements instead of guesswork.",
     "steps": [
      [
@@ -5205,12 +5601,13 @@
      ]
     ],
     "split": false,
-    "copy": "It got slow. Measure where the time goes, fix only the single biggest measured bottleneck, and prove the speedup with before-and-after numbers.\n\nRun these steps one at a time. Wait for my yes after each step. Stay strictly read-only during Steps 1, 2, 3, and 5 — do not edit code, data, or config until I approve Step 4.\n\nStep 1 (measure end to end — read-only): Trace and measure the slowest user journey(s) from browser click to database response, identifying round trips, waterfalls, slow queries, repeated work, blocking synchronous handlers, or large loops. Bring back: a measured timing breakdown showing each step's share of total latency (file:line). If everything is already fast and costs are flat, say so and stop. Watch out: require real measurements, never guesses from static reading.\n\nStep 2 (waiting chains — read-only, skip if Step 1 showed no sequential waits): Inspect the slow path for independent async steps waiting sequentially, and check shared transactions, pool sizes, and API rate limits before recommending parallelism. Bring back: each sequential chain (file:line), its measured time, and constraints to respect.\n\nStep 3 (repeated work — read-only, skip if Step 1 showed no duplicate work): Inspect the slow path for expensive operations repeated with unchanged inputs. Bring back: each repeated call (file:line), frequency, measured cost, and exact cache-invalidation rules if caching is proposed.\n\nStep 4 (fix the #1 bottleneck): After I approve, apply only the smallest fix targeting the single largest measured cost from Steps 1–3.\n\nStep 5 (prove the speedup): Rerun the exact measurement method from Step 1 on realistic input and report exact before-and-after timings alongside an independent check that behavior stayed identical. If the speedup cannot be measured, state what evidence is missing instead of claiming a win.\n\nStart your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath."
+    "copy": "It got slow. Measure where the time goes, fix only the single biggest measured bottleneck, and prove the speedup with before-and-after numbers.\n\nRun these steps one at a time. Wait for my yes after each step. Stay strictly read-only during Steps 1, 2, 3, and 5 — do not edit code, data, or config until I approve Step 4.\n\nStep 1 (measure end to end — read-only): Trace and measure the slowest user journey(s) from browser click to database response, identifying round trips, waterfalls, slow queries, repeated work, blocking synchronous handlers, or large loops. Bring back: a measured timing breakdown showing each step's share of total latency (file:line). If everything is already fast and costs are flat, say so and stop. Watch out: require real measurements, never guesses from static reading.\n\nStep 2 (waiting chains — read-only, skip if Step 1 showed no sequential waits): Inspect the slow path for independent async steps waiting sequentially, and check shared transactions, pool sizes, and API rate limits before recommending parallelism. Bring back: each sequential chain (file:line), its measured time, and constraints to respect.\n\nStep 3 (repeated work — read-only, skip if Step 1 showed no duplicate work): Inspect the slow path for expensive operations repeated with unchanged inputs. Bring back: each repeated call (file:line), frequency, measured cost, and exact cache-invalidation rules if caching is proposed.\n\nStep 4 (fix the #1 bottleneck): After I approve, apply only the smallest fix targeting the single largest measured cost from Steps 1–3.\n\nStep 5 (prove the speedup): Rerun the exact measurement method from Step 1 on realistic input and report exact before-and-after timings alongside an independent check that behavior stayed identical. If the speedup cannot be measured, state what evidence is missing instead of claiming a win.\n\nStart your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.",
+    "shelf": "code/slow"
    },
    {
     "id": "RX08",
     "t": "The numbers look wrong",
-    "line": "Traces a suspect figure to its raw inputs, checks whether missing values turned into zero or units drifted, fixes only confirmed bugs, and verifies independently.",
+    "line": "Traces a suspect figure to its raw inputs, fixes only confirmed bugs, and checks the result independently.",
     "when": "A balance, metric, chart, or total on screen disagrees with what you expect.",
     "steps": [
      [
@@ -5235,13 +5632,14 @@
      ]
     ],
     "split": false,
-    "copy": "The numbers look wrong. Trace a suspect number to its source, check missing-as-zero and unit/rounding bugs, fix only proven causes, and verify independently.\n\nRun these steps one at a time. Wait for my yes after each step. Stay strictly read-only during Steps 1, 2, 3, and 5 — do not edit code, data, or config until I approve Step 4.\n\nStep 1 (source trace — read-only): Trace the suspect metric(s) to raw inputs, transformation logic, filters, and assumptions, and recompute at least one real example independently. Bring back: raw inputs, formula (file:line), and independent recomputation. Stop if displayed numbers are stored verbatim with no calculation.\n\nStep 2 (missing vs zero — read-only): Check where missing, unavailable, stale, or not-applicable values turn into 0 in storage, calculations, or display. Bring back: each affected field (file:line), how absence is stored, how math treats it, and what users see. Stop if no optional numeric fields are involved.\n\nStep 3 (rounding and units — read-only): Trace currency, percentages, and rates across storage, API, and UI for floating-point drift, premature rounding, or scale mismatches (0.05 vs 5.0, cents vs dollars). Bring back: each value's numeric type and unit at every hop (file:line). Stop if no money, rates, or conversions are involved.\n\nStep 4 (fix confirmed causes): After I approve, fix only the causes confirmed in Steps 1–3 and add a test covering each one.\n\nStep 5 (independent check): Verify the fixed calculation directly against raw source records or an independent check outside your new unit tests, show the output, and note anything still uncovered.\n\nStart your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath."
+    "copy": "The numbers look wrong. Trace a suspect number to its source, check missing-as-zero and unit/rounding bugs, fix only proven causes, and verify independently.\n\nRun these steps one at a time. Wait for my yes after each step. Stay strictly read-only during Steps 1, 2, 3, and 5 — do not edit code, data, or config until I approve Step 4.\n\nStep 1 (source trace — read-only): Trace the suspect metric(s) to raw inputs, transformation logic, filters, and assumptions, and recompute at least one real example independently. Bring back: raw inputs, formula (file:line), and independent recomputation. Stop if displayed numbers are stored verbatim with no calculation.\n\nStep 2 (missing vs zero — read-only): Check where missing, unavailable, stale, or not-applicable values turn into 0 in storage, calculations, or display. Bring back: each affected field (file:line), how absence is stored, how math treats it, and what users see. Stop if no optional numeric fields are involved.\n\nStep 3 (rounding and units — read-only): Trace currency, percentages, and rates across storage, API, and UI for floating-point drift, premature rounding, or scale mismatches (0.05 vs 5.0, cents vs dollars). Bring back: each value's numeric type and unit at every hop (file:line). Stop if no money, rates, or conversions are involved.\n\nStep 4 (fix confirmed causes): After I approve, fix only the causes confirmed in Steps 1–3 and add a test covering each one.\n\nStep 5 (independent check): Verify the fixed calculation directly against raw source records or an independent check outside your new unit tests, show the output, and note anything still uncovered.\n\nStart your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.",
+    "shelf": "data/numbers"
    },
    {
     "id": "RX09",
     "t": "People get lost in your product",
-    "line": "Experiences your app like a newcomer, diagnoses why people get lost, rethinks page structure only if needed, and proves the fix in a real browser.",
-    "when": "Users struggle to find features, get confused by menus, or lose their place on Back/refresh.",
+    "line": "Uses your app like a newcomer, finds why people get lost, and proves the fix in a real browser.",
+    "when": "People struggle to find features, get confused by menus, or lose their place.",
     "steps": [
      [
       "EC37",
@@ -5260,13 +5658,14 @@
       "prove the fix works in a real browser and save repeatable checks"
      ]
     ],
-    "split": true
+    "split": true,
+    "shelf": "design/nav"
    },
    {
     "id": "RX10",
     "t": "Before you ship a change",
-    "line": "A readiness check, a security trace of outside input, a plain-English tour of the change, a blunt critique with small fixes, and measured checks at phone and desktop widths.",
-    "when": "A meaningful branch is finished and you want thorough checks before merging and deploying.",
+    "line": "Runs a readiness check, a security trace, a plain tour of the change and a blunt critique before you merge.",
+    "when": "A meaningful branch is finished and you want thorough checks before you merge it.",
     "steps": [
      [
       "EC41",
@@ -5289,12 +5688,13 @@
       "measured checks at phone and desktop widths (read-only)"
      ]
     ],
-    "split": true
+    "split": true,
+    "shelf": "ship/ready"
    },
    {
     "id": "RX11",
     "t": "Before you charge people money",
-    "line": "Checks payments end to end, closes obvious loopholes, verifies your per-user margin, and makes sure pricing promises match the code.",
+    "line": "Checks payments end to end, closes obvious loopholes, verifies your margin per user, and matches pricing promises to the code.",
     "when": "You are turning on paid plans for the first time or changing how billing works.",
     "steps": [
      [
@@ -5314,13 +5714,14 @@
       "verify every claim on your pricing, checkout, and terms pages (fresh chat, read-only)"
      ]
     ],
-    "split": true
+    "split": true,
+    "shelf": "product/money"
    },
    {
     "id": "RX12",
     "t": "Make the project survive without you",
-    "line": "Audits everything that depends only on you — single-owner accounts, silent outage blind spots, expiring keys/domains, and repeated agent pitfalls — so you can turn the findings into a runbook, alerts, and updated `AGENTS.md`.",
-    "when": "Your product has live users and currently survives only because you personally keep an eye on it.",
+    "line": "Finds everything that depends only on you, such as single-owner accounts and expiring keys, ready to turn into a runbook.",
+    "when": "Your product has live users and stays up only because you personally keep watch.",
     "steps": [
      [
       "X14",
@@ -5343,13 +5744,14 @@
       "commit the runbook, add the smallest alerts, calendar the renewals, and update `AGENTS.md`"
      ]
     ],
-    "split": true
+    "split": true,
+    "shelf": "ship/health"
    },
    {
     "id": "RRC23",
     "t": "A motion system for the whole app",
     "fresh": false,
-    "line": "Establishes one consistent set of speeds and curves for your product, reviews existing animations against it, fixes the top three offenders, and re-checks.",
+    "line": "Sets one shared set of speeds and curves for the product, then brings the worst existing animations in line.",
     "when": "Animations were added piecemeal across screens and every component moves differently.",
     "steps": [
      [
@@ -5370,13 +5772,14 @@
      ]
     ],
     "split": true,
-    "iso": false
+    "iso": false,
+    "shelf": "design/motion"
    },
    {
     "id": "RDBR01",
     "t": "Is the data actually right?",
     "fresh": false,
-    "line": "Checks a PostgreSQL database from raw sources up — recomputing key figures, running cross-table sanity checks, spotting duplicate entities, and fixing only proven shared causes.",
+    "line": "Rebuilds key figures from raw sources, checks across tables, finds duplicates, and fixes only proven shared causes.",
     "when": "Important numbers in a Postgres database must be verified before anyone relies on them.",
     "steps": [
      [
@@ -5398,13 +5801,14 @@
     ],
     "split": false,
     "copy": "Is the data actually right? Verify key PostgreSQL figures against original sources before changing anything.\n\nRun these steps one at a time. Wait for my yes after each step. Stay read-only during Steps 1, 2, and 4 — never edit production data, schemas, or app code until I approve Step 3.\n\nStep 1 (prove numbers and cross-check tables — read-only): Pick representative important figures and independently reconstruct them from raw sources without trusting existing calculation code. Also test cross-table totals, accounting identities, plausible ranges, and source coverage for data that passes constraints yet is analytically wrong. Bring back: independent rebuilds, failed cross-table reconciliations, affected row counts, and shared causes (file:line). Stop if the database stores only raw entries with no derived figures.\n\nStep 2 (identity & history — read-only, run only if Step 1 points here): Check whether real-world entities (customers, companies, products) were duplicated or wrongly merged across imports, and whether today's rules rewrite past records' historical meaning. Bring back: concrete duplicate/merge examples with the matching rule (file:line), or past records whose meaning shifted.\n\nStep 3 (targeted fix): After I approve, fix only the confirmed shared causes and add SQL or metric regression tests for them.\n\nStep 4 (proof): Show recomputed examples that now match their sources, how many records were affected, and any source gaps stated plainly.\n\nStart your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.",
-    "iso": false
+    "iso": false,
+    "shelf": "data/numbers"
    },
    {
     "id": "RDBR02",
     "t": "Make ingestion simpler and cheaper",
     "fresh": false,
-    "line": "Maps everything writing to your Postgres tables, traces one full import end to end, trims redundant steps and no-op writes, and keeps retries safe.",
+    "line": "Maps what writes to your tables, traces one full import, and trims redundant steps while keeping retries safe.",
     "when": "Postgres imports are slow, expensive, fragile on retry, or unnecessarily multi-staged.",
     "steps": [
      [
@@ -5426,14 +5830,15 @@
     ],
     "split": false,
     "copy": "Make ingestion simpler and cheaper. Cut wasted Postgres import work without losing source traceability or safe retries.\n\nRun these steps one at a time. Wait for my yes after each step. Stay read-only during Steps 1 and 2. Anything that changes state (replays or rebuild tests) runs only on a separate database with safe test data, never on production.\n\nStep 1 (map writers & trace one import — read-only): Map every script, job, API, trigger, and function that writes to the target tables, flagging conflicting writers. Then trace one complete import from raw source to final rows to spot redundant parsing, staging tables, duplicate validation, and extra writes. Bring back: a writer map (file:line), one full import trace, and the simplest path that keeps provenance and recovery checkpoints.\n\nStep 2 (churn, retries & split rules — read-only / test copy, run only what applies): Check what share of writes rewrite unchanged rows, whether retries or out-of-order files duplicate/corrupt data (never trusting ON CONFLICT alone), and whether validation rules are duplicated across app code and SQL triggers. Bring back: unchanged-write share, unsafe retry cases (file:line), and clearest rule ownership.\n\nStep 3 (incremental fix): After I approve, simplify one confirmed bottleneck at a time while preserving provenance, intentional timestamps, and correction handling.\n\nStep 4 (verify on a test copy): Prove on a separate database that reference inputs produce identical records with measurably fewer writes and safe reruns.\n\nStart your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.",
-    "iso": true
+    "iso": true,
+    "shelf": "data/writes"
    },
    {
     "id": "RDBR03",
     "t": "Simplify a crowded schema",
     "fresh": false,
-    "line": "Inventories unused Postgres views, triggers, functions, and duplicate tables, untangles confusing names, and verifies safe rollout before retiring anything.",
-    "when": "Your Postgres schema has accumulated old views, triggers, and redundant tables nobody dares to delete.",
+    "line": "Lists unused views, triggers, functions and duplicate tables, untangles confusing names, and retires them safely.",
+    "when": "Your Postgres schema is full of old views, triggers and tables nobody dares delete.",
     "steps": [
      [
       "Inventory unused database objects",
@@ -5454,13 +5859,14 @@
     ],
     "split": false,
     "copy": "Simplify a crowded schema. Retire unused PostgreSQL objects and duplicate storage without breaking live readers.\n\nRun these steps one at a time. Wait for my yes after each step. Stay read-only during Steps 1–3. Any migration replay runs only on a separate database with safe test data, never on production.\n\nStep 1 (inventory objects & consumers — read-only): List tables, views, materialized views, triggers, functions, and indexes that look obsolete or redundant, verifying real consumers including dynamic queries and external readers. Bring back: dependency map, ranked removal candidates, and migration risk. Stop if the schema is small and every object has a known reader.\n\nStep 2 (duplicate facts & naming — read-only, if needed): Check for facts maintained in multiple tables/views that can drift apart, and misleading table or column names causing real bugs or agent errors (skip cosmetic renames). Bring back: authoritative vs. duplicate stores and low-risk boundary fixes.\n\nStep 3 (pre-merge safety check — read-only / test copy): Before removing or changing any object, verify existing records stay intact, running app versions survive rollout, locks are safe, and a real rollback exists. Replay the migration on a separate test database.\n\nStep 4 (apply approved removals): After I approve, ship the smallest safe cleanup and confirm unchanged outputs for users and queries.\n\nStart your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.",
-    "iso": true
+    "iso": true,
+    "shelf": "data/schema"
    },
    {
     "id": "RDBR04",
     "t": "Reduce PostgreSQL resource cost",
     "fresh": false,
-    "line": "Measures which Postgres tables, indexes, queries, and write loops actually drive your bill, cuts the biggest measured waste first, and verifies savings.",
+    "line": "Measures what actually drives your PostgreSQL bill, cuts the biggest waste first, and proves the savings.",
     "when": "Your Postgres compute, storage, or hosting bill is climbing faster than your product's growth.",
     "steps": [
      [
@@ -5482,13 +5888,14 @@
     ],
     "split": false,
     "copy": "Reduce PostgreSQL resource cost. Cut measured database waste without breaking queries or adding speculative complexity.\n\nRun these steps one at a time. Wait for my yes after each step. Stay read-only during Steps 1, 2, and 4 — never edit production data, indexes, or queries until I approve Step 3.\n\nStep 1 (measure waste — read-only): Measure which tables, indexes, queries, and maintenance tasks consume the most storage, CPU, and write I/O (unused indexes, bloat, dead tuples, full scans). Bring back: table/index sizes, top statements, index usage counts, EXPLAIN plans, and estimated savings. Stop if usage and cost are already small and flat.\n\nStep 2 (churn & scaling — read-only, run only what Step 1 points to): Measure unchanged row rewrites in write-heavy jobs, and inspect EXPLAIN ANALYZE plans for queries growing badly with row count. Bring back: write-churn share and query plans with realistic row counts.\n\nStep 3 (apply top measured fix): After I approve, implement only the highest-saving measured fix. No speculative indexes or premature partitioning.\n\nStep 4 (verify): Report before-and-after query plans, write/storage figures, and confirmation that query results remain identical.\n\nStart your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.",
-    "iso": false
+    "iso": false,
+    "shelf": "data/schema"
    },
    {
     "id": "RDBR05",
     "t": "Ship or recover safely",
     "fresh": false,
-    "line": "Verifies a risky database migration before deploy — or tests rebuilding/restoring your Postgres database on a separate copy — before anything touches production.",
+    "line": "Proves a risky migration or a database restore on a separate copy before anything touches production.",
     "when": "You are about to ship a breaking schema change, or you have never tested recovering your database.",
     "steps": [
      [
@@ -5510,13 +5917,14 @@
     ],
     "split": false,
     "copy": "Ship or recover safely. Verify a PostgreSQL migration or database rebuild on a separate copy before trusting it in production.\n\nRun these steps one at a time. Wait for my yes after each step. Stay read-only on production at all times — every migration replay or restore test runs only on a separate database with safe test data, never on production.\n\nStep 1 (audit change or rebuild — read-only): For a pending migration, review the diff against the live schema, active consumers, locks, old/new version coexistence, and rollback realism (reverting app code alone is not a schema rollback). For disaster recovery, audit whether the database can be rebuilt from repo migrations, source files, and backups, flagging anything that exists only in production. Bring back: concrete gaps and risks (file:line).\n\nStep 2 (deploy window & partial failures — read-only, if needed): Trace what happens while old client bundles or background workers are still draining during deploy, and check transaction/timeout paths that could leave half-committed data. Bring back: any compatibility break or half-committed failure path (file:line).\n\nStep 3 (isolated rehearsal): On a separate test database only, execute the migration (and rollback plan) or full rebuild/restore, and compare sampled rows and queries before and after.\n\nStep 4 (go/no-go summary): Report what the isolated test proved, any remaining risks or manual steps, and whether it is safe to proceed.\n\nStart your report in plain English: what you found, what it means, and whether I need to do anything. Put files, lines and commands underneath.",
-    "iso": true
+    "iso": true,
+    "shelf": "data/safe"
    },
    {
     "id": "AD12",
     "t": "Unstick an agent that's going in circles",
-    "line": "Stops a spiralling bug-fix session, clears out half-broken patches, proves the real cause, fixes only that, and walks you through the final diff.",
-    "when": "An agent has tried three fixes in a row, things feel messier than when you started, and you want to regain control.",
+    "line": "Stops a spiralling fix session, clears half-broken patches, proves the real cause and fixes only that.",
+    "when": "An agent has tried three fixes in a row and things are messier than when you started.",
     "fresh": true,
     "steps": [
      [
@@ -5536,12 +5944,13 @@
       "get a plain-English diff review and click-test list"
      ]
     ],
-    "split": true
+    "split": true,
+    "shelf": "agent/honest"
    },
    {
     "id": "AD13",
     "t": "Launch your product to strangers",
-    "line": "Checks the five things solo builders forget before opening a product to the public: accounts, outgoing emails, public links and previews, likely support questions, and outage alerts.",
+    "line": "Checks accounts, outgoing emails, public links, likely support questions and outage alerts before strangers arrive.",
     "when": "The product works for you locally and you are about to share it publicly for the first time.",
     "fresh": true,
     "steps": [
@@ -5566,7 +5975,8 @@
       "make sure an outage reaches you before a customer tells you"
      ]
     ],
-    "split": true
+    "split": true,
+    "shelf": "ship/ready"
    }
   ],
   "home": {

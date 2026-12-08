@@ -78,6 +78,33 @@ if (V3) {
 }
 for (const id of Object.keys(lib.tried || {})) if (!known(id)) fail(`tried names missing ${id}`);
 
+// Shelves: the one way the website sorts the library. Every card it lists (each shown entry that is not a command,
+// each page recipe) and every skill sits on one shelf and sub-shelf ("design/fix"), and its card text has a fixed
+// shape: a title of at most 10 words, a summary of 12 to 20 words and a "use it when" of 8 to 18 words.
+const words = (s) => String(s || "").trim().split(/\s+/).filter(Boolean).length;
+const subs = new Set((lib.shelves || []).flatMap((s) => (s.subs || []).map((x) => `${s.key}/${x.key}`)));
+if (!subs.size) fail("library.json needs shelves, each with sub-shelves");
+for (const s of lib.shelves || []) if (!s.key || !s.title || !s.ask || !(s.subs || []).length) fail(`Shelf "${s.title || s.key}" needs a key, title, ask and sub-shelves`);
+const cardText = (what, t, line, when) => {
+  if (words(t) < 1 || words(t) > 10) fail(`${what} title "${t}" has ${words(t)} words; 1 to 10`);
+  if (words(line) < 12 || words(line) > 20) fail(`${what} summary has ${words(line)} words; 12 to 20`);
+  if (words(when) < 8 || words(when) > 18) fail(`${what} "use it when" has ${words(when)} words; 8 to 18`);
+};
+const isCommand = (e) => e.sec === "ecmd" || e.sec === "dcmd";
+for (const e of [...E.filter((x) => !isCommand(x) && !lib.notShown?.[x.id]), ...(V3?.recipes || [])]) {
+  if (!subs.has(e.shelf)) fail(`${e.id} needs a shelf from the shelves list, such as "design/fix" (has ${e.shelf || "none"})`);
+  cardText(e.id, e.t, e.line, V3?.when?.[e.id] || e.when);
+}
+for (const name of shipped) {
+  const s = lib.skills?.[name];
+  if (!s) { fail(`Skill ${name} needs an entry in library.json skills (title, shelf, line, when)`); continue; }
+  if (!subs.has(s.shelf)) fail(`Skill ${name} needs a shelf from the shelves list (has ${s.shelf || "none"})`);
+  cardText(`Skill ${name}`, s.title, s.line, s.when);
+}
+for (const name of Object.keys(lib.skills || {})) if (!shipped.has(name)) fail(`library.json skills names ${name}, which plugin/skills does not have`);
+const shelfKeys = new Set((lib.shelves || []).map((s) => s.key));
+for (const [txt] of [...lib.symptoms, ...(lib.dbSymptoms || [])]) if (!shelfKeys.has(lib.fixShelf?.[txt])) fail(`Problem "${txt}" needs a shelf in fixShelf`);
+
 // Database prompts must be complete and safe to run; their number is not fixed.
 const db = E.filter((e) => e.sec === "db");
 const pg = db.filter((e) => !e.flow).map((e) => e.id);
