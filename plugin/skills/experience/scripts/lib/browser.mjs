@@ -91,7 +91,8 @@ export async function newContext(pw, { viewport, storageState, cookies, base, al
   const vp = viewportOf(viewport);
   const { isMobile, hasTouch, ...size } = vp;
   const state = typeof storageState === 'object' ? storageState : storageState && fs.existsSync(storageState) ? storageState : undefined;
-  const ctx = await browser.newContext({ viewport: size, isMobile: !!isMobile, hasTouch: !!hasTouch, storageState: state });
+  // Service workers can send requests that page routing never sees, so they are blocked: writes stay blocked.
+  const ctx = await browser.newContext({ viewport: size, isMobile: !!isMobile, hasTouch: !!hasTouch, storageState: state, serviceWorkers: 'block' });
   await ctx.addInitScript((o) => { window.__eaOpts = o; }, { text, reveal });
   if (cookies?.length && base) await ctx.addCookies(cookies.map((c) => ({ url: base, ...c })));
   const blocked = [];

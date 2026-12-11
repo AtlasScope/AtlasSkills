@@ -18,6 +18,7 @@ test('controls that pay, delete, send or change an account are never pressed', (
   assert.ok(isDanger({ name: 'Yes, delete it' }));
   assert.ok(isDanger({ name: '', extra: 'delete-btn' }), 'with no name, the id is all there is');
   assert.ok(isDanger({ name: 'Save', formaction: '/api/checkout' }));
+  for (const n of ['Toggle published', 'Go to checkout', 'Next: pay now', 'Open and send', 'Show delete dialog']) assert.ok(isDanger({ name: n }), n);
 });
 
 test('forms with password, payment, file or one-time-code fields are left alone', () => {
@@ -82,6 +83,10 @@ test('a shakedown finds the planted faults and saves nothing by default', live, 
     assert.ok(r.skipped.some((s) => /Delete account/.test(s.what)) && r.skipped.some((s) => /Pay now/.test(s.what)));
     assert.ok(r.skipped.some((s) => /password/.test(s.why)), 'the sign-up form is not filled');
     assert.ok(r.notTested.some((s) => /Contact/.test(s.what) && /would save data/.test(s.why)));
+    assert.equal(has('needs-sign-in', /admin/)?.level, 'check', 'a 403 for a signed-out visitor is not a dead page');
+    assert.ok(!r.findings.some((f) => f.kind === 'dead-page' && /admin/.test(f.title)));
+    assert.ok(!r.blockedWrites.some((w) => /_vercel/.test(w)), 'analytics beacons are not counted as saves');
+    assert.ok(r.notTested.some((s) => /feedback/i.test(s.what) && /would save data/.test(s.why)), 'a plain HTML form that posts is blocked too');
     assert.deepEqual(app.hits, [], 'no write reached the server');
   } finally { app.server.close(); }
 });
@@ -92,6 +97,8 @@ test('safe writes reach the server, but deleting and paying never do', live, asy
     const r = await shakedown(app.base + '/', { minutes: 3, writes: 'safe', confirmHost: '127.0.0.1' });
     assert.ok(r.findings.some((f) => f.kind === 'server-error' && /Submit/.test(f.title) && f.level === 'broken'), 'the contact form fails once it can save');
     assert.ok(app.hits.includes('POST /api/contact'));
-    assert.ok(!app.hits.some((h) => /delete|charge|signup/.test(h)), app.hits.join(', '));
+    assert.ok(!app.hits.some((h) => /delete|charge|signup|items/.test(h)), app.hits.join(', '));
+    assert.ok(r.skipped.some((s) => /unnamed/.test(s.what)), 'an icon-only button is not pressed when saves go through');
+    assert.ok(r.findings.some((f) => f.kind === 'server-error' && /Submit feedback/.test(f.title) && /feedback-submit/.test(f.request)), 'a server-rendered form that fails with a 500 is found');
   } finally { app.server.close(); }
 });

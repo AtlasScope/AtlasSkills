@@ -12,14 +12,15 @@ import path from 'node:path';
 import { loadPlaywright, newContext, scrubUrls } from './browser.mjs';
 
 // Control names that are never pressed, in any mode.
-export const DANGER = /\b(delete|remove|destroy|erase|purge|wipe|pay|payment|purchase|buy|checkout|check out|place order|order now|subscribe|upgrade|downgrade|billing|charge|refund|transfer|withdraw|send|email|e-mail|invite|share|publish|deploy|promote|roll ?back|sign ?out|log ?out|deactivate|disable account|close account|cancel (my )?(account|subscription|plan|order)|revoke|rotate|regenerate|reset|archive|unsubscribe|donate|confirm)\b/i;
-// A name that starts by copying, showing or opening something is not itself the risky act ("Copy prompt: Features
-// you could delete"); the risky step would be a later control, which is judged on its own name.
-const SAFE_LEAD = /^(copy|show|hide|view|open|expand|collapse|read|learn|preview|toggle|filter|sort|search|see|more|less|next|previous|back|go to)\b/i;
+export const DANGER = /\b(delete|remove|trash|destroy|erase|purge|wipe|pay|payment|purchase|buy|checkout|check out|place order|order now|subscribe|upgrade|downgrade|billing|charge|refund|transfer|withdraw|send|email|e-mail|invite|share|publish|deploy|promote|roll ?back|sign ?out|log ?out|deactivate|disable account|close account|cancel (my )?(account|subscription|plan|order)|revoke|rotate|regenerate|reset|archive|unsubscribe|donate|confirm)(s|es|ed|d|ing)?\b/i;
+// Copying only puts text on the clipboard, so "Copy prompt: Features you could delete" is not deleting. Every
+// other name is judged by all of its words.
+const COPY_LEAD = /^copy\b/i;
+// unnamed: a control with no name at all. Whether it is pressed depends on the write mode (see the caller).
 export function isDanger(c) {
   if (c.formaction && DANGER_URL.test(c.formaction)) return true;
   const n = (c.name || c.extra || '').trim();
-  return !!n && !SAFE_LEAD.test(n) && DANGER.test(n);
+  return !!n && !COPY_LEAD.test(n) && DANGER.test(n);
 }
 // Write addresses that stay blocked even in safe mode.
 export const DANGER_URL = /pay|checkout|billing|stripe|charge|subscri|invoice|refund|delete|destroy|remove|send|mail|invite|notify|sms|webhook|deploy|publish|promote|rollback|transfer|account\/(close|delete)/i;
@@ -45,6 +46,7 @@ export const KINDS = {
   'console-error': { rank: 7, level: 'likely', title: 'An error was logged' },
   'no-response': { rank: 8, level: 'check', title: 'Pressing it did nothing' },
   'rejected-input': { rank: 9, level: 'check', title: 'The server rejected the test values' },
+  'needs-sign-in': { rank: 10, level: 'check', title: 'The page needs signing in' },
 };
 
 // Test values by field type. Nothing here is personal data; emails use the reserved example.com domain.
@@ -90,7 +92,7 @@ export function formRisk(form) {
 function inventory() {
   const vis = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && !el.closest('[hidden],[aria-hidden="true"],[inert]'); };
   const clean = (t) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 80);
-  const nameOf = (el) => clean(el.getAttribute('aria-label') || (el.getAttribute('aria-labelledby') && document.getElementById(el.getAttribute('aria-labelledby'))?.innerText) || el.innerText || el.value || el.title || el.getAttribute('alt') || el.querySelector('svg title,img[alt]')?.textContent || el.getAttribute('alt') || el.getAttribute('name') || el.id);
+  const nameOf = (el) => clean(el.getAttribute('aria-label') || (el.getAttribute('aria-labelledby') && document.getElementById(el.getAttribute('aria-labelledby'))?.innerText) || el.innerText || el.value || el.title || el.getAttribute('alt') || el.querySelector('svg title,img[alt]')?.textContent || el.getAttribute('alt'));
   document.querySelectorAll('[data-ea-c],[data-ea-f],[data-ea-field]').forEach((e) => { e.removeAttribute('data-ea-c'); e.removeAttribute('data-ea-f'); e.removeAttribute('data-ea-field'); });
   const controls = [];
   const SEL = 'button,[role=button],[role=tab],[role=menuitem],[role=switch],[role=checkbox]:not(input),[role=option],summary,input[type=button],input[type=submit],input[type=image],a:not([href]),[onclick],[aria-haspopup]:not(a[href]):not(select),[aria-expanded]:not(a[href]):not(select)';
@@ -179,15 +181,19 @@ export async function shakedown(start, opts = {}) {
     const r = route.request(); const m = r.method();
     if (READ.has(m)) return route.continue();
     let u; try { u = new URL(r.url()); } catch { return route.abort('blockedbyclient'); }
+    // Analytics beacons and the host's own endpoints are not the app saving anything: drop them without counting.
+    if (HOST_PATHS.test(u.pathname) || r.resourceType() === 'ping') return route.abort('blockedbyclient');
     const where = `${m} ${u.origin === origin ? u.pathname : u.origin + u.pathname}`;
-    const ok = writes === 'safe' && u.origin === origin && m !== 'DELETE' && !DANGER_URL.test(u.pathname + u.search);
+    // A GraphQL or RPC endpoint hides the operation in the body: judge the body too.
+    const body = /graphql|rpc|trpc/i.test(u.pathname) ? (r.postData() || '').slice(0, 4000) : '';
+    const ok = writes === 'safe' && u.origin === origin && m !== 'DELETE' && !DANGER_URL.test(u.pathname + u.search) && !DANGER_URL.test(body);
     if (ok) { sent.push(where); act.writes.push(where); return route.continue(); }
     blocked.push(where); act.blocked.push(where);
     return route.abort('blockedbyclient');
   });
 
   const events = [];
-  const record = (kind, detail) => { const e = { kind, ...detail, steps: [...act.steps], blockedDuring: act.blocked.length > 0 }; act.events.push(e); events.push(e); };
+  const record = (kind, detail) => { if (act.reopen) return; const e = { kind, ...detail, steps: [...act.steps], blockedDuring: act.blocked.length > 0 }; act.events.push(e); events.push(e); };
   const page = await ctx.newPage();
   ctx.on('page', (p) => { if (p !== page) { act.popup = pathOf(p.url(), origin) || 'a new tab'; p.close().catch(() => {}); } });
   page.on('dialog', (d) => { act.dialog = d.type(); d.dismiss().catch(() => {}); });
@@ -203,8 +209,17 @@ export async function shakedown(start, opts = {}) {
   page.on('response', (resp) => {
     const req = resp.request(); const s = resp.status(); const type = req.resourceType();
     let u; try { u = new URL(resp.url()); } catch { return; }
-    if (u.origin !== origin || HOST_PATHS.test(u.pathname) || (type === 'document' && req.frame() === page.mainFrame())) return; // page loads are judged by their own status
+    if (u.origin !== origin || HOST_PATHS.test(u.pathname)) return;
     const where = `${req.method()} ${u.pathname}`;
+    if (type === 'document' && req.frame() === page.mainFrame()) {
+      // Opening a page is judged by its own status below; a page an action leads to (a submitted form, a button
+      // that navigates) is judged here.
+      if (act.steps.length < 2) return;
+      if (s >= 500) record('server-error', { request: where, status: s });
+      else if (s === 404 || s === 410) record('dead-page', { request: where, status: s });
+      else if ((s === 400 || s === 422) && !READ.has(req.method())) record('rejected-input', { request: where, status: s });
+      return;
+    }
     if (s >= 500) record('server-error', { request: where, status: s });
     else if ((s === 404 || s === 410) && ['script', 'stylesheet', 'image', 'font', 'media'].includes(type)) record('broken-asset', { request: where, status: s });
     else if ((s === 404 || s === 405 || s === 410) && ['fetch', 'xhr'].includes(type)) record('failed-request', { request: where, status: s });
@@ -236,7 +251,8 @@ export async function shakedown(start, opts = {}) {
     if ((shapes.get(sh) || 0) >= 2) return;
     shapes.set(sh, (shapes.get(sh) || 0) + 1); queue.push(k);
   };
-  const begin = (steps) => { act = { steps, events: [], requests: 0, writes: [], blocked: [] }; };
+  // A re-open between actions repeats a page load already recorded; its events are not counted again.
+  const begin = (steps, reopen = false) => { act = { steps, events: [], requests: 0, writes: [], blocked: [], reopen }; };
   const snapshot = async () => { try { return await page.evaluate(() => window.__eaShake?.m || 0); } catch { return -1; } };
   const shoot = async () => {
     if (!screenshots || !act.events.length) return;
@@ -252,6 +268,7 @@ export async function shakedown(start, opts = {}) {
   const outOfTime = () => { if (Date.now() > deadline) stoppedFor = `the ${minutes}-minute limit`; else if (actions >= maxActions) stoppedFor = `the ${maxActions}-action limit`; return !!stoppedFor; };
 
   if (screenshots) fs.mkdirSync(screenshots, { recursive: true });
+  try {
   while (queue.length && pages.length < max && !outOfTime()) {
     const p = queue.shift();
     begin([`Open ${p}`]);
@@ -259,14 +276,16 @@ export async function shakedown(start, opts = {}) {
     try { resp = await open(p); inv = await page.evaluate(inventory); } catch (e) { record('dead-page', { message: clip(e.message), status: 'did not load' }); pages.push({ path: p, error: clip(e.message) }); continue; }
     const finalPath = pathOf(page.url(), origin);
     const status = resp?.status() ?? null;
-    if ((status && status >= 400) || inv.notFound) {
-      const ref = from.get(p);
-      record('dead-page', { status: status || 'shows a not-found page', linkedFrom: ref ? `"${ref.text}" on ${ref.page}` : null });
-    }
+    const ref = from.get(p); const linkedFrom = ref ? `"${ref.text}" on ${ref.page}` : null;
+    if (status === 401 || status === 403) record('needs-sign-in', { status, linkedFrom });
+    else if (status >= 500) record('server-error', { request: `GET ${p.split('?')[0]}`, status });
+    else if ((status && status >= 400) || inv.notFound) record('dead-page', { status: status || 'shows a not-found page', linkedFrom });
     await shoot();
     pages.push({ path: p, final: finalPath, status, title: inv.title, controls: inv.controls.length, forms: inv.forms.length });
     if (new URL(page.url()).origin !== origin) continue;
-    for (const href of await page.$$eval('a[href]', (as) => as.map((a) => [a.getAttribute('href'), (a.getAttribute('aria-label') || a.innerText || '').trim()]))) enqueue(href[0], finalPath, href[1]);
+    const hrefs = await page.$$eval('a[href]', (as) => as.map((a) => [a.getAttribute('href'), (a.getAttribute('aria-label') || a.innerText || '').trim()])).catch(() => []);
+    for (const href of hrefs) enqueue(href[0], finalPath, href[1]);
+    if (pathOf(page.url(), origin) !== finalPath) enqueue(page.url(), finalPath, ''); // a late redirect
     if (status >= 400 || inv.notFound) continue;
     // Controls and forms are tested once per page shape: /orders/1 and /orders/2 have the same buttons.
     const sh = shapeOf(finalPath);
@@ -278,6 +297,7 @@ export async function shakedown(start, opts = {}) {
     for (const c of inv.controls) {
       if (c.submit) continue; // pressed as part of its form
       if (c.reset) continue;
+      if (writes === 'safe' && !c.name) { skipped.push({ page: finalPath, what: `unnamed ${c.role} (${c.tag})`, why: 'it has no name to judge it by, and safe mode lets saves through' }); continue; }
       if (isDanger(c)) { skipped.push({ page: finalPath, what: `${c.role} "${c.name || c.extra || c.tag}"`, why: 'its name looks like paying, deleting, sending, signing out or changing an account' }); continue; }
       todo.push(c);
     }
@@ -287,7 +307,7 @@ export async function shakedown(start, opts = {}) {
       if (outOfTime()) break;
       const label = `${c.role} "${c.name || c.extra || c.tag}"`;
       try {
-        if (dirty || pathOf(page.url(), origin) !== finalPath) { begin([`Open ${finalPath}`]); await open(finalPath); dirty = false; }
+        if (dirty || pathOf(page.url(), origin) !== finalPath) { begin([`Open ${finalPath}`], true); await open(finalPath); dirty = false; }
         const now = await page.evaluate(inventory);
         const match = now.controls.find((x) => x.idx === c.idx && x.name === c.name && x.tag === c.tag) || now.controls.find((x) => x.name === c.name && x.tag === c.tag && x.role === c.role);
         if (!match) { notTested.push({ page: finalPath, what: label, why: 'it was not on the page when reloaded' }); continue; }
@@ -323,12 +343,14 @@ export async function shakedown(start, opts = {}) {
         if (!filled && !f.fields.some((x) => x.required)) continue; // an empty try only matters when something is required
         const steps = [`Open ${finalPath}`, filled ? `Fill the form "${f.name}" with test values` : `Leave the form "${f.name}" empty`, `Press "${f.submit}"`];
         try {
-          begin([`Open ${finalPath}`]); await open(finalPath);
-          await page.evaluate(inventory);
+          begin([`Open ${finalPath}`], true); await open(finalPath);
+          // Indexes are renumbered on every load: find this form and its button again by name, never by number.
+          const nf = (await page.evaluate(inventory)).forms.find((x) => x.name === f.name && x.submit === f.submit && x.fields.length === f.fields.length);
+          if (!nf || nf.submitIdx == null || formRisk(nf)) { notTested.push({ page: finalPath, what: `form "${f.name}"`, why: 'it was not the same form when the page was reloaded' }); break; }
           begin(steps);
           if (filled) {
             let n = 0;
-            for (const fld of f.fields) {
+            for (const fld of nf.fields) {
               const loc = page.locator(`[data-ea-field="${fld.k}"]`).first();
               if (fld.type === 'select') { if (fld.options?.length) await loc.selectOption(fld.options[0], { timeout: 3000 }).catch(() => {}); }
               else if (fld.type === 'checkbox') { if (fld.required && !fld.checked) await loc.check({ timeout: 3000, force: true }).catch(() => {}); }
@@ -338,7 +360,7 @@ export async function shakedown(start, opts = {}) {
           }
           const before = await snapshot(); const url0 = page.url();
           actions++;
-          await page.locator(`[data-ea-c="${f.submitIdx}"]`).first().click({ timeout: 4000 });
+          await page.locator(`form[data-ea-f="${nf.idx}"] [data-ea-c="${nf.submitIdx}"]`).first().click({ timeout: 4000 });
           await quiet(page);
           const after = await snapshot();
           const invalid = await page.evaluate(() => document.querySelectorAll(':invalid:not(form):not(fieldset),[aria-invalid=true]').length).catch(() => 0);
@@ -352,7 +374,7 @@ export async function shakedown(start, opts = {}) {
     }
   }
   if (!stoppedFor && queue.length && pages.length >= max) stoppedFor = `the ${max}-page limit (--max)`;
-  await browser.close();
+  } finally { await browser.close().catch(() => {}); }
   const findings = rankFindings(events, shots);
   return { start: scrubUrls(start), host, viewport: viewport || 'desktop', writes, at: new Date().toISOString(), pages, actions, findings, skipped: dedupe(skipped), notTested: dedupe(notTested), unvisited: queue, stoppedFor, blockedWrites: [...new Set(blocked)], sentWrites: [...new Set(sent)], local: LOCAL_HOST.test(host) };
 }
@@ -363,7 +385,7 @@ const dedupe = (list) => { const s = new Set(); return list.filter((x) => { cons
 export function rankFindings(events, shots = new Map()) {
   // A fault in shared code (a missing script, a failing endpoint, the same error) shows on every page that loads
   // it: one finding with the pages listed. Faults of one control or one page stay per page.
-  const PER_PAGE = new Set(['dead-page', 'no-response', 'form-no-response', 'rejected-input']);
+  const PER_PAGE = new Set(['dead-page', 'needs-sign-in', 'no-response', 'form-no-response', 'rejected-input']);
   const groups = new Map();
   for (const e of events) {
     const page = (e.steps[0] || '').replace(/^Open /, '');
@@ -391,13 +413,15 @@ function titleOf(g) {
   switch (g.kind) {
     case 'crash': return `The page throws an error when ${at}`;
     case 'server-error': return `The server fails (${g.status}) when ${at}`;
-    case 'dead-page': return g.linkedFrom ? `${g.page} is a dead page, linked from ${g.linkedFrom}` : `${g.page} is a dead page`;
+    case 'dead-page': if (action) return `${at[0].toUpperCase() + at.slice(1)} leads to a page that does not exist (${g.status})`;
+      return g.linkedFrom ? `${g.page} is a dead page, linked from ${g.linkedFrom}` : `${g.page} is a dead page`;
     case 'broken-asset': return many ? `A file is missing (${g.status}) on ${g.pages.length} pages` : `A file is missing (${g.status}) on ${g.page}`;
     case 'failed-request': return `A request fails when ${at}`;
     case 'form-no-response': return `Nothing happens when ${at}`;
     case 'console-error': return `An error is logged when ${at}`;
     case 'no-response': return `Nothing happens when ${at}`;
     case 'rejected-input': return `The server rejects the test values when ${at}`;
+    case 'needs-sign-in': return `${g.page} refuses a visitor who is not signed in (${g.status})${g.linkedFrom ? `, linked from ${g.linkedFrom}` : ''}`;
     default: return KINDS[g.kind]?.title || g.kind;
   }
 }
