@@ -164,7 +164,7 @@ export function checkWriteMode(start, { writes = 'none', confirmHost } = {}) {
 }
 
 export async function shakedown(start, opts = {}) {
-  const { max = 25, controlsPerPage = 20, formsPerPage = 5, maxActions = 300, minutes = 15, viewport, storageState, cookies, writes = 'none', confirmHost, screenshots, include, exclude } = opts;
+  const { max = 25, controlsPerPage = 20, formsPerPage = 5, maxActions = 300, minutes = 15, viewport, storageState, cookies, writes = 'none', confirmHost, screenshots } = opts;
   checkWriteMode(start, { writes, confirmHost });
   const pw = await loadPlaywright();
   const origin = new URL(start).origin;
@@ -236,7 +236,6 @@ export async function shakedown(start, opts = {}) {
   const queue = [new URL(start).pathname + new URL(start).search];
   const seen = new Set(queue); const shapes = new Map([[shapeOf(queue[0]), 1]]); const testedShapes = new Set();
   const from = new Map(); // path -> where a link to it was first seen
-  const incRe = include ? new RegExp(include) : null; const excRe = exclude ? new RegExp(exclude) : null;
   const pages = []; const skipped = []; const notTested = []; const shots = new Map();
   let actions = 0; let shotN = 0; let stoppedFor = null;
   const enqueue = (href, base, text) => {
@@ -245,7 +244,7 @@ export async function shakedown(start, opts = {}) {
     if (x.origin !== origin) return;
     const k = x.pathname + x.search;
     if (!from.has(k)) from.set(k, { page: base, text: clip(text, 60) });
-    if (UNSAFE_LINK.test(k) || FILE_EXT.test(x.pathname) || (incRe && !incRe.test(k)) || (excRe && excRe.test(k)) || seen.has(k)) return;
+    if (UNSAFE_LINK.test(k) || FILE_EXT.test(x.pathname) || seen.has(k)) return;
     seen.add(k);
     const sh = shapeOf(k);
     if ((shapes.get(sh) || 0) >= 2) return;

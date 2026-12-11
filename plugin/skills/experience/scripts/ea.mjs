@@ -174,7 +174,7 @@ async function main() {
         if (opts[k] === true || !Number.isFinite(v) || v <= 0) throw new Error(`--${k} needs a positive number (got ${opts[k] === true ? 'nothing' : opts[k]})`);
         return v;
       };
-      const res = await shakedown(opts._[0], { max: num('max', 25), controlsPerPage: num('controls', 20), formsPerPage: num('forms', 5), maxActions: num('max-actions', 300), minutes: num('minutes', 15), viewport: opts.viewport, storageState: opts['storage-state'], cookies, writes: opts.writes || 'none', confirmHost: opts['confirm-host'], screenshots: opts.screenshots ? path.join(dir, 'shots') : null, include: opts.include, exclude: opts.exclude });
+      const res = await shakedown(opts._[0], { max: num('max', 25), controlsPerPage: num('controls', 20), formsPerPage: num('forms', 5), maxActions: num('max-actions', 300), minutes: num('minutes', 15), viewport: opts.viewport, storageState: opts['storage-state'], cookies, writes: opts.writes || 'none', confirmHost: opts['confirm-host'], screenshots: opts.screenshots ? path.join(dir, 'shots') : null });
       const { scrubText } = await import('./lib/browser.mjs');
       const secrets = cookies.map((c) => c.value).filter((v) => v && v.length >= 4);
       const save = (name, data) => write(dir, name, scrubText(typeof data === 'string' ? data : JSON.stringify(data, null, 2), secrets));
