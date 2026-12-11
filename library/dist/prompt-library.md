@@ -1180,6 +1180,12 @@ People get lost, Back does the wrong thing, a filter resets, or a shared link op
 /experience walkthrough
 ```
 
+**EC44 · /experience shakedown** Clicks every button and form in your running app like a first-time user and hands back a ranked list of what broke.
+
+```text
+/experience shakedown
+```
+
 **EC23 · /experience diagnose** Investigates broken navigation, confusing menus, Back-button bugs, reset filters, and broken shared links, stating whether the page structure itself needs rethinking.
 
 ```text
