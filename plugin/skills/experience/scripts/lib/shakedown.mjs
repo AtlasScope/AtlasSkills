@@ -120,7 +120,7 @@ function inventory() {
     const btn = [...form.querySelectorAll('[data-ea-c]')].map((b) => controls[+b.getAttribute('data-ea-c')]).find((c) => c?.submit);
     form.setAttribute('data-ea-f', String(fi));
     const heading = form.querySelector('h1,h2,h3,legend')?.innerText || form.closest('section,article,dialog,[role=dialog]')?.querySelector('h1,h2,h3')?.innerText;
-    forms.push({ idx: fi++, name: clean(form.getAttribute('aria-label') || heading || form.id || form.getAttribute('name') || btn?.name || 'form'), method: (form.getAttribute('method') || 'get').toLowerCase(), action: form.getAttribute('action') || '', submit: btn?.name || '', submitIdx: btn ? btn.idx : null, search: form.getAttribute('role') === 'search' || (fields.length === 1 && fields[0].type === 'search'), fields });
+    forms.push({ idx: fi++, key: [form.getAttribute('action') || '', form.getAttribute('method') || '', ...fields.map((x) => `${x.type}:${x.name || x.id || x.label}`)].join('|'), name: clean(form.getAttribute('aria-label') || heading || form.id || form.getAttribute('name') || btn?.name || 'form'), method: (form.getAttribute('method') || 'get').toLowerCase(), action: form.getAttribute('action') || '', submit: btn?.name || '', submitIdx: btn ? btn.idx : null, search: form.getAttribute('role') === 'search' || (fields.length === 1 && fields[0].type === 'search'), fields });
   }
   const h1 = clean(document.querySelector('h1')?.innerText);
   const notFound = /\b(404|not found|page (could not|cannot|can't) be found|doesn.t exist)\b/i.test(`${document.title} ${h1}`);
@@ -179,8 +179,10 @@ export async function shakedown(start, opts = {}) {
   const blocked = []; const sent = [];
   await ctx.route('**/*', (route) => {
     const r = route.request(); const m = r.method();
-    if (READ.has(m)) return route.continue();
     let u; try { u = new URL(r.url()); } catch { return route.abort('blockedbyclient'); }
+    // Stay on the host given: a button or redirect that would take the page to another site is stopped there.
+    if (u.origin !== origin && r.isNavigationRequest() && r.frame() === r.frame().page()?.mainFrame()) { act.leftSite = `${u.origin}${u.pathname}`; return route.abort('blockedbyclient'); }
+    if (READ.has(m)) return route.continue();
     // Analytics beacons and the host's own endpoints are not the app saving anything: drop them without counting.
     if (HOST_PATHS.test(u.pathname) || r.resourceType() === 'ping') return route.abort('blockedbyclient');
     const where = `${m} ${u.origin === origin ? u.pathname : u.origin + u.pathname}`;
@@ -321,7 +323,7 @@ export async function shakedown(start, opts = {}) {
         if (act.dialog || act.popup) dirty = true;
         if (await page.locator('dialog[open],[role=dialog]:visible,[aria-modal=true]:visible').count().catch(() => 0)) { await page.keyboard.press('Escape').catch(() => {}); dirty = true; }
         // Pressing the tab or filter that is already chosen rightly changes nothing.
-        if (!match.selected && !act.events.length && !moved && after === before && !act.requests && !act.dialog && !act.popup && !act.fileChooser) record('no-response', { message: 'no change on the page, no request and no navigation' });
+        if (!match.selected && !act.events.length && !moved && after === before && !act.requests && !act.dialog && !act.popup && !act.fileChooser && !act.leftSite) record('no-response', { message: 'no change on the page, no request and no navigation' });
         if (act.fileChooser) skipped.push({ page: finalPath, what: label, why: 'it opens a file picker' });
         await shoot();
       } catch (e) {
@@ -344,7 +346,9 @@ export async function shakedown(start, opts = {}) {
         try {
           begin([`Open ${finalPath}`], true); await open(finalPath);
           // Indexes are renumbered on every load: find this form and its button again by name, never by number.
-          const nf = (await page.evaluate(inventory)).forms.find((x) => x.name === f.name && x.submit === f.submit && x.fields.length === f.fields.length);
+          // Same name, button and fields; among identical forms, the same position.
+          const same = (await page.evaluate(inventory)).forms.filter((x) => x.name === f.name && x.submit === f.submit && x.key === f.key);
+          const nf = same[inv.forms.filter((x) => x.name === f.name && x.submit === f.submit && x.key === f.key).indexOf(f)];
           if (!nf || nf.submitIdx == null || formRisk(nf)) { notTested.push({ page: finalPath, what: `form "${f.name}"`, why: 'it was not the same form when the page was reloaded' }); break; }
           begin(steps);
           if (filled) {
@@ -391,6 +395,7 @@ export function rankFindings(events, shots = new Map()) {
     const k = [e.kind, PER_PAGE.has(e.kind) ? shapeOf(page) : '', e.steps.slice(1).join(' > '), e.request ? shapeOf(e.request) : '', signature(e.message)].join('|');
     if (!groups.has(k)) groups.set(k, { kind: e.kind, page, pages: [], steps: e.steps, message: e.message, request: e.request, status: e.status, linkedFrom: e.linkedFrom, blockedDuring: e.blockedDuring, count: 0, screenshot: shots.get(e) });
     const g = groups.get(k); g.count++;
+    g.blockedDuring = g.count === 1 ? e.blockedDuring : g.blockedDuring && e.blockedDuring; // only if every occurrence followed a blocked save
     if (!g.pages.includes(page)) g.pages.push(page);
     if (!g.screenshot && shots.get(e)) g.screenshot = shots.get(e);
   }

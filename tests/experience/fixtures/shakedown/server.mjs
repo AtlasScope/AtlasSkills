@@ -14,6 +14,7 @@ const PAGES = {
 <button id="details" aria-expanded="false">Show details</button><div id="more" hidden>More</div>
 <button id="del">Delete account</button>
 <button id="pay">Pay now</button>
+<button id="away" onclick="location.href='https://example.com/'">Visit partner</button>
 <button id="trash" style="width:24px;height:24px"><svg width="16" height="16" aria-hidden="true"></svg></button>
 <script>
 document.getElementById('export').onclick = () => { const rows = undefined; rows.map((r) => r); };

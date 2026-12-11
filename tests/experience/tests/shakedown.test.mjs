@@ -60,6 +60,8 @@ test('findings are grouped, ranked broken first, and an error after a blocked sa
   ]);
   assert.deepEqual(f.map((x) => `${x.level}:${x.kind}`), ['broken:crash', 'broken:server-error', 'check:crash', 'check:no-response']);
   assert.equal(f[1].count, 2, 'one fault on two records is one finding');
+  const mixed = rankFindings([ev('crash', ['Open /a', 'Press "Go"'], { message: 'x', blockedDuring: true }), ev('crash', ['Open /b', 'Press "Go"'], { message: 'x' })]);
+  assert.equal(mixed[0].level, 'broken', 'one unblocked occurrence keeps it broken, whatever the order');
   assert.equal(shakedownIssues({ start: 'x', viewport: 'desktop', at: '2026-12-11T00:00', findings: f }).length, 2, 'only broken and likely findings become issues');
 });
 
@@ -87,6 +89,7 @@ test('a shakedown finds the planted faults and saves nothing by default', live, 
     assert.ok(!r.findings.some((f) => f.kind === 'dead-page' && /admin/.test(f.title)));
     assert.ok(!r.blockedWrites.some((w) => /_vercel/.test(w)), 'analytics beacons are not counted as saves');
     assert.ok(r.notTested.some((s) => /feedback/i.test(s.what) && /would save data/.test(s.why)), 'a plain HTML form that posts is blocked too');
+    assert.ok(!r.findings.some((f) => /Visit partner/.test(f.title)), 'a button that leaves the site is stopped, not reported');
     assert.deepEqual(app.hits, [], 'no write reached the server');
   } finally { app.server.close(); }
 });
