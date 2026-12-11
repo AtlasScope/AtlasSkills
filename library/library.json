@@ -2894,7 +2894,7 @@
    "id": "EC23",
    "sec": "ecmd",
    "group": "Product",
-   "gnote": "A job of /experience in the AtlasSkills plugin. Its four jobs check how an app's pages, navigation, URLs and remembered settings serve its users. They read the code, prove behaviour in a real browser, judge whether the structure itself is the problem, and explain it in plain English. Read-only until you pick an option and say go. In its tests it was best at judging structure; plain Claude found more individual bugs on the largest test app.",
+   "gnote": "A job of /experience in the AtlasSkills plugin. Its five jobs check how an app's pages, navigation, URLs and remembered settings serve its users, and what breaks when someone clicks through it. They read the code, prove behaviour in a real browser, judge whether the structure itself is the problem, and explain it in plain English. Read-only until you pick an option and say go. In its tests it was best at judging structure; plain Claude found more individual bugs on the largest test app.",
    "badge": "atlasskills plugin",
    "t": "/experience diagnose",
    "cmd": "/experience diagnose",
@@ -2916,7 +2916,7 @@
    "id": "EC24",
    "sec": "ecmd",
    "group": "Product",
-   "gnote": "A job of /experience in the AtlasSkills plugin. Its four jobs check how an app's pages, navigation, URLs and remembered settings serve its users. They read the code, prove behaviour in a real browser, judge whether the structure itself is the problem, and explain it in plain English. Read-only until you pick an option and say go. In its tests it was best at judging structure; plain Claude found more individual bugs on the largest test app.",
+   "gnote": "A job of /experience in the AtlasSkills plugin. Its five jobs check how an app's pages, navigation, URLs and remembered settings serve its users, and what breaks when someone clicks through it. They read the code, prove behaviour in a real browser, judge whether the structure itself is the problem, and explain it in plain English. Read-only until you pick an option and say go. In its tests it was best at judging structure; plain Claude found more individual bugs on the largest test app.",
    "badge": "atlasskills plugin",
    "t": "/experience rethink",
    "cmd": "/experience rethink",
@@ -2937,7 +2937,7 @@
    "id": "EC25",
    "sec": "ecmd",
    "group": "Product",
-   "gnote": "A job of /experience in the AtlasSkills plugin. Its four jobs check how an app's pages, navigation, URLs and remembered settings serve its users. They read the code, prove behaviour in a real browser, judge whether the structure itself is the problem, and explain it in plain English. Read-only until you pick an option and say go. In its tests it was best at judging structure; plain Claude found more individual bugs on the largest test app.",
+   "gnote": "A job of /experience in the AtlasSkills plugin. Its five jobs check how an app's pages, navigation, URLs and remembered settings serve its users, and what breaks when someone clicks through it. They read the code, prove behaviour in a real browser, judge whether the structure itself is the problem, and explain it in plain English. Read-only until you pick an option and say go. In its tests it was best at judging structure; plain Claude found more individual bugs on the largest test app.",
    "badge": "atlasskills plugin",
    "t": "/experience verify",
    "cmd": "/experience verify",
@@ -2970,7 +2970,26 @@
    "was": [
     "experience-architecture-walkthrough"
    ],
-   "gnote": "A job of /experience in the AtlasSkills plugin. Its four jobs check how an app's pages, navigation, URLs and remembered settings serve its users. They read the code, prove behaviour in a real browser, judge whether the structure itself is the problem, and explain it in plain English. Read-only until you pick an option and say go. In its tests it was best at judging structure; plain Claude found more individual bugs on the largest test app."
+   "gnote": "A job of /experience in the AtlasSkills plugin. Its five jobs check how an app's pages, navigation, URLs and remembered settings serve its users, and what breaks when someone clicks through it. They read the code, prove behaviour in a real browser, judge whether the structure itself is the problem, and explain it in plain English. Read-only until you pick an option and say go. In its tests it was best at judging structure; plain Claude found more individual bugs on the largest test app."
+  },
+  {
+   "id": "EC44",
+   "sec": "ecmd",
+   "group": "Product",
+   "badge": "atlasskills plugin",
+   "t": "/experience shakedown",
+   "cmd": "/experience shakedown",
+   "p": "/experience shakedown",
+   "why": "Opens a running copy of your app like a first-time user, presses every safe button, fills and submits every form with test values, and ranks what broke: errors, failed requests, dead pages and buttons that do nothing. Saving is blocked unless you turn on safe mode for a staging copy, and paying, deleting and sending stay blocked even then.",
+   "rel": [
+    "EC25",
+    "EC37"
+   ],
+   "dmode": "Report only",
+   "fresh": true,
+   "line": "Clicks every button and form in your running app like a first-time user and hands back a ranked list of what broke.",
+   "gets": "A ranked list of what broke, with the steps to see it and issues ready to file. Your code does not change.",
+   "gnote": "A job of /experience in the AtlasSkills plugin. Its five jobs check how an app's pages, navigation, URLs and remembered settings serve its users, and what breaks when someone clicks through it. They read the code, prove behaviour in a real browser, judge whether the structure itself is the problem, and explain it in plain English. Read-only until you pick an option and say go. In its tests it was best at judging structure; plain Claude found more individual bugs on the largest test app."
   },
   {
    "id": "EC40",
@@ -3848,8 +3867,8 @@
   "experience": {
    "title": "Navigation and flow",
    "shelf": "design/nav",
-   "line": "Finds why pages, links and Back feel wrong, rethinks the structure if needed, and proves it in a browser.",
-   "when": "People get lost, or Back, refresh and shared links land in the wrong place."
+   "line": "Finds why pages, links and Back feel wrong, rethinks the structure, proves it in a browser, and lists what breaks.",
+   "when": "People get lost, Back and shared links misbehave, or you want to know what breaks."
   },
   "engineer": {
    "title": "Hard code, fixed with evidence",
@@ -4155,6 +4174,7 @@
      "Commands",
      [
       "EC37",
+      "EC44",
       "EC23",
       "EC24",
       "EC25",
@@ -5290,7 +5310,8 @@
    "RC16": "A page is close to launch and you want the harshest possible review.",
    "RC17": "You are adding dark mode, or your dark theme looks washed out or harsh.",
    "RC18": "Your app feels static or unresponsive when people click and type.",
-   "RC22": "A page works but its layout and emphasis look amateur."
+   "RC22": "A page works but its layout and emphasis look amateur.",
+   "EC44": "You want to know what breaks when someone new clicks through your app, before your users find it."
   },
   "skillGroups": [
    {
@@ -5326,6 +5347,7 @@
     "blurb": "Find out why users get lost, decide whether your page structure should change, and prove navigation fixes in a real browser. /traction works on whether people start, come back and pay. /worst ranks the worst things about a site.",
     "ids": [
      "EC37",
+     "EC44",
      "EC23",
      "EC24",
      "EC25",

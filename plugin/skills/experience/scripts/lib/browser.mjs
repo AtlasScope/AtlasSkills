@@ -59,7 +59,7 @@ function viewportOf(v) {
   return m ? { width: +m[1], height: +m[2] } : VIEWPORTS.desktop;
 }
 
-async function settle(page) {
+export async function settle(page) {
   try { await page.waitForLoadState('domcontentloaded', { timeout: 8000 }); } catch { /* ignore */ }
   try { await page.waitForLoadState('networkidle', { timeout: 2500 }); } catch { /* ignore */ }
   let last = page.url();
@@ -86,7 +86,7 @@ const globRe = (g) => new RegExp('^' + String(g).replace(/[.+^${}()|[\]\\]/g, '\
 
 // One browser context. Writes (POST/PUT/PATCH/DELETE) are blocked unless allowWrites lists them, so a journey
 // or crawl cannot change data by accident; every blocked request is recorded and reported.
-async function newContext(pw, { viewport, storageState, cookies, base, allowWrites, text = true, reveal = false, browser: shared }) {
+export async function newContext(pw, { viewport, storageState, cookies, base, allowWrites, text = true, reveal = false, browser: shared }) {
   const browser = shared || await pw.chromium.launch({ headless: process.env.EA_HEADED ? false : true, ...LAUNCH });
   const vp = viewportOf(viewport);
   const { isMobile, hasTouch, ...size } = vp;

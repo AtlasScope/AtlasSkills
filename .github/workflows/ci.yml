@@ -54,7 +54,7 @@ jobs:
           engineer=$(skilltests engineer)
           database=$(skilltests database)
           node_only=$(skilltests '(shipshape|method|traction|worst|write)')
-          ea=$(has '^(plugin/(bin/|skills/experience/scripts/)|tests/experience/(tests/(data/|journeys/|proposals/|[^/]+\.test\.mjs$)|fixtures/(northwind|fernway|kestrel)/|package(-lock)?\.json$))')
+          ea=$(has '^(plugin/(bin/|skills/experience/scripts/)|tests/experience/(tests/(data/|journeys/|proposals/|[^/]+\.test\.mjs$)|fixtures/(northwind|fernway|kestrel|shakedown)/|package(-lock)?\.json$))')
           [ "$all" = true ] && library=true routing=true checker=true public=true catalog=true motion=true keen=true engineer=true database=true node_only=true ea=true
           # A required check always reports, but irrelevant changes need no checkout or install.
           checkout=false

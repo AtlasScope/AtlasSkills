@@ -55,6 +55,14 @@ Browser (needs Playwright; otherwise use 'probe' with your browser tools)
                                          Verdict: PASS (stated checks met, no open defects), FAIL (a check failed, a
                                          journey stopped, or a defect not listed under "accept"), or EXPLORATORY (no
                                          stated check; nothing verified). --ci exits 0 / 1 / 2 for these.
+  shakedown <url> [--max 25] [--controls 20] [--forms 5] [--max-actions 300] [--minutes 15] [--viewport v]
+            [--cookie name=value] [--storage-state f] [--writes none|safe --confirm-host <host>] [--screenshots]
+            [--out dir] [--ci]
+                                         Use the app like a first-time user: open pages, press every safe control,
+                                         fill and submit forms with test values, and rank what broke (errors,
+                                         failed requests, dead pages, controls that do nothing). Writes are blocked
+                                         unless --writes safe, which still blocks delete, pay and send. --ci exits 1
+                                         when something is broken
   probe                                  Print the state-snapshot script to run in any browser tool
   transitions <log.json> [--out dir] [--ci]  Analyze a journey log (from 'journey' or hand-collected probe snapshots)
 
@@ -153,6 +161,22 @@ async function main() {
       const { crawlMarkdown } = await import('./lib/browser.mjs');
       write(dir, 'crawl.md', crawlMarkdown(res));
       console.log(`Crawled ${res.pages.length} pages; ${res.findings.length} findings. Wrote ${dir}/crawl.{json,md}`);
+      break;
+    }
+    case 'shakedown': {
+      const { shakedown, shakedownMarkdown, shakedownIssues } = await import('./lib/shakedown.mjs');
+      if (!opts._[0]) throw new Error('usage: ea shakedown <url> [--writes none|safe --confirm-host <host>]');
+      const dir = outDir('.experience-architecture/shakedown');
+      const cookies = [].concat(opts.cookie || []).filter((c) => typeof c === 'string').map((c) => { const [name, ...v] = c.split('='); return { name, value: v.join('=') }; });
+      const num = (k, d) => (opts[k] === undefined ? d : Number(opts[k]));
+      const res = await shakedown(opts._[0], { max: num('max', 25), controlsPerPage: num('controls', 20), formsPerPage: num('forms', 5), maxActions: num('max-actions', 300), minutes: num('minutes', 15), viewport: opts.viewport, storageState: opts['storage-state'], cookies, writes: opts.writes || 'none', confirmHost: opts['confirm-host'], screenshots: opts.screenshots ? path.join(dir, 'shots') : null, include: opts.include, exclude: opts.exclude });
+      const { scrubText } = await import('./lib/browser.mjs');
+      const secrets = cookies.map((c) => c.value).filter((v) => v && v.length >= 4);
+      const save = (name, data) => write(dir, name, scrubText(typeof data === 'string' ? data : JSON.stringify(data, null, 2), secrets));
+      save('shakedown.json', res); save('shakedown.md', shakedownMarkdown(res)); save('issues.json', shakedownIssues(res));
+      const broken = res.findings.filter((f) => f.level === 'broken').length;
+      console.log(`${res.pages.length} page(s), ${res.actions} action(s): ${res.findings.length} problem(s), ${broken} broken.${res.stoppedFor ? ` Stopped at ${res.stoppedFor}.` : ''}\nWrote ${dir}/{shakedown.md,shakedown.json,issues.json}`);
+      if (opts.ci) process.exitCode = broken ? 1 : 0;
       break;
     }
     case 'journey': {
