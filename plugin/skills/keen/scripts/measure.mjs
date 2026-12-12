@@ -99,6 +99,9 @@ export function measurePage(helpers) {
   const layerOf = (node) => {
     if (PICTURE.test(node.tagName)) return "picture";
     const s = getComputedStyle(node);
+    // A fill clipped to glyphs is foreground paint. Comparing the fallback
+    // text colour against that same paint can report a spurious failure.
+    if (s.backgroundClip.split(",").some(clip => clip.trim() === "text")) return "picture";
     const colour = rgba(s.backgroundColor);
     if (s.backgroundImage === "none") return colour[3] > 0 ? [colour] : "clear";
     if (/url\(/.test(s.backgroundImage)) return "picture";

@@ -71,3 +71,16 @@ test("a skip link that is hidden until focus is not listed as too small, and sti
   assert.equal(got.controls.count, 5, "hidden links are still controls");
   assert.equal(got.controls.unnamed.count, 1, "an unnamed hidden link is still reported as unnamed");
 });
+
+test("a gradient clipped to text needs visual inspection while a background gradient still gets checked", { skip: browserSkip }, async t => {
+  const browser = await launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.setContent(`<!doctype html><style>body{background:black}h1,p{background:linear-gradient(white,#eee);color:white}
+    h1{background-clip:text;-webkit-text-fill-color:transparent}</style>
+    <h1>Painted title</h1><p>Low contrast</p>`);
+  const { text } = await page.evaluate(pageScript());
+  assert.equal(text.overPictureNotMeasured.first[0].text, "Painted title");
+  assert.equal(text.lowContrast.count, 1);
+  assert.equal(text.lowContrast.first[0].text, "Low contrast");
+});
