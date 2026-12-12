@@ -10,8 +10,8 @@
   "plugins": [
     {
       "name": "atlasskills",
-      "description": "AtlasSkills in one plugin, every skill original. /keen for design jobs with proof, /studio to choose a look in a live page, /motion for interface motion, /write for prose that reads badly, /experience for navigation, links, page structure and a click-through that lists what breaks, /traction for whether people start, come back and pay, /worst for a ranked board of the worst things about a site, /engineer to understand and fix difficult code with evidence, /refactor to reshape code so change gets cheaper and show it behaves the same, /database for read-only PostgreSQL investigations, /shipshape for whether a change is ready and a project is healthy, and /recommend, /harsh-review and /method for how the agent explains, decides, critiques and works through a problem. Every command runs only when you type it, and everything runs on your own computer.",
-      "version": "8.2.0",
+      "description": "AtlasSkills in one plugin, every skill original. /keen for design jobs with proof, /studio to choose a look in a live page, /motion for interface motion, /write for prose that reads badly, /experience for navigation, links, page structure and a click-through that lists what breaks, /traction for whether people start, come back and pay, /worst for a ranked board of the worst things about a site, /engineer to understand and fix difficult code with evidence, /refactor to reshape code so change gets cheaper and show it behaves the same, /database for read-only PostgreSQL investigations, /shipshape for whether a change is ready and a project is healthy, and /recommend, /harsh-review, /method and /go for how the agent explains, decides, critiques, works through a problem and carries agreed work through. Every command runs only when you type it, and everything runs on your own computer.",
+      "version": "8.3.0",
       "source": "./plugin",
       "category": "engineering",
       "homepage": "https://github.com/AtlasScope/atlasskills/tree/main/plugin",

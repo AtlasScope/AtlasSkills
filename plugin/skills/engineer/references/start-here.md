@@ -55,6 +55,7 @@ How the agent explains, and working methods from a plan interview to a retrospec
 | Command | What it does | Covers |
 |---|---|---|
 | `/method` | Runs one of seven working methods, picked from what you say: pressure-test a plan by interview, write a questionnaire for someone else, research a question against primary sources, run a retro on a session that went badly, say the last message again more plainly, walk you through steps only you can do, or write a document agents read. | `A01`, `A02`, `D05`, `G01` |
+| `/go` | Turns what you have just agreed in the conversation into a substantial round of real work. It recovers the goal, picks the largest connected body of work it can carry through safely, does it, checks the result and reports what it proved. In Codex it's $go. |  |
 
 ## Thinking prompts
 

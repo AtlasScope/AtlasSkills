@@ -1346,6 +1346,12 @@ Reviews that report first, so you decide what gets fixed: bugs, security, and wh
 /worst
 ```
 
+**EC45 · /go** Turns the current discussion into a substantial round of finished, checked work, then reports what it actually proved.
+
+```text
+/go
+```
+
 ### Security
 
 **T03 · Outside input reaching sensitive actions** Follows every form, upload, link, webhook and AI output to the sensitive actions it reaches, and finds missing checks.

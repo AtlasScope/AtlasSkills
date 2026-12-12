@@ -1,0 +1,7 @@
+interface:
+  display_name: "Go"
+  short_description: "Turn the current discussion into verified progress"
+  default_prompt: "Use $go to turn what we just agreed into a substantial round of work, carry it through and tell me what you proved."
+
+policy:
+  allow_implicit_invocation: false

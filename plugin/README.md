@@ -19,6 +19,7 @@ One thing runs without being typed, in Claude Code only: a page check (`hooks/pa
 | `/shipshape` | Whether a change is ready, whether a release is live, how to undo it, and a project health check |
 | `/recommend`, `/harsh-review` | Make the call, or explain in plain English with `/recommend explain`; give direct critique with bounded fixes |
 | `/method` | Seven working methods, from challenging a plan to a retrospective |
+| `/go` | Turn the current discussion into a substantial round of work, carried through and checked, with a report of what was proven |
 
 Specialist material sits in each skill's `references/` and `jobs/` folders and is read only when a job needs it. The scripts need Node 18 or later. Browser checks use Playwright when the project has it, and `/worst` uses the project's own Playwright; `/database` needs `psql`.
 

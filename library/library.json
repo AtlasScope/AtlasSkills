@@ -3079,6 +3079,21 @@
    "gets": "The method's result in plain English, point first. Research, questionnaires, walkthrough scripts and agent documents are saved as files; changes to standing instructions wait for your yes."
   },
   {
+   "id": "EC45",
+   "sec": "ecmd",
+   "group": "Working methods",
+   "gnote": "Part of the AtlasSkills plugin: commands for how the agent explains, decides, critiques and works through a problem. Each runs only when you type it.",
+   "badge": "atlasskills plugin",
+   "t": "/go",
+   "cmd": "/go",
+   "p": "/go",
+   "why": "Turns what you have just agreed in the conversation into a substantial round of real work. It recovers the goal, picks the largest connected body of work it can carry through safely, does it, checks the result and reports what it proved. In Codex it's $go.",
+   "dmode": "Changes code",
+   "fresh": true,
+   "line": "Turns the current discussion into a substantial round of finished, checked work, then reports what it actually proved.",
+   "gets": "The work done and checked, then a short report: what you can do now, what was proven and what remains. It stops for spending, publishing, deletions and other consequential decisions."
+  },
+  {
    "id": "UI029",
    "sec": "dcmd",
    "group": "Working methods",
@@ -3929,6 +3944,12 @@
    "shelf": "agent/methods",
    "line": "Runs one of seven working methods, from pressure-testing a plan to a retrospective, and answers point first.",
    "when": "You want a plan tested, a question researched, or a session looked back on."
+  },
+  "go": {
+   "title": "A big push on what you agreed",
+   "shelf": "agent/methods",
+   "line": "Turns the current discussion into a substantial round of finished, checked work, then reports what it actually proved.",
+   "when": "You have agreed what to do and want the agent to choose the work and carry it through."
   }
  },
  "fixShelf": {
@@ -4227,7 +4248,8 @@
      [
       "EC41",
       "EC31",
-      "EC42"
+      "EC42",
+      "EC45"
      ]
     ],
     [
@@ -5311,7 +5333,8 @@
    "RC17": "You are adding dark mode, or your dark theme looks washed out or harsh.",
    "RC18": "Your app feels static or unresponsive when people click and type.",
    "RC22": "A page works but its layout and emphasis look amateur.",
-   "EC44": "You want to know what breaks when someone new clicks through your app, before your users find it."
+   "EC44": "You want to know what breaks when someone new clicks through your app, before your users find it.",
+   "EC45": "You have agreed what to do and want the agent to choose the work and carry it through."
   },
   "skillGroups": [
    {
@@ -5374,7 +5397,8 @@
     "ids": [
      "EC34",
      "EC31",
-     "EC39"
+     "EC39",
+     "EC45"
     ]
    }
   ],
