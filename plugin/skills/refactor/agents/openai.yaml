@@ -1,7 +1,7 @@
 interface:
   display_name: "Refactor"
   short_description: "Reshape code so change gets cheaper, behavior unchanged"
-  default_prompt: "Use $refactor to reshape this code so real changes get cheaper, keep everything observable the same, and tell me what was and was not shown unchanged."
+  default_prompt: "Use $refactor to remove work the next maintainer would have to remember. Preserve behavior and show how you checked it."
 
 policy:
   allow_implicit_invocation: false

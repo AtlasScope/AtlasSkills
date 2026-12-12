@@ -1304,7 +1304,7 @@ Start your report in plain English: what you found, what it means, and whether I
 
 ### Fix it
 
-**EC43 · /refactor** Reshapes code so the next change is cheaper and what it does stays the same, from one function to a whole repository. `/refactor plan` gives the diagnosis and the moves it would make, and edits nothing. (In Codex: `$refactor`.)
+**EC43 · /refactor** Remove steps a maintainer could forget. Try `/refactor everything` for the whole repository or `/refactor plan everything` to look without editing. In Codex use `$refactor`.
 
 ```text
 /refactor

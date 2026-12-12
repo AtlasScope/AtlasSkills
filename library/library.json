@@ -2879,7 +2879,7 @@
    "t": "/refactor",
    "cmd": "/refactor",
    "p": "/refactor the billing module",
-   "why": "Reshapes code so real changes get cheaper while everything it does stays the same, from one function to a whole repository, in any language. It looks for what makes change expensive (a rule written in several places, state several places write, decisions tangled with the reads and writes around them), makes the moves that remove it and tidies the layout around them, and compares old against new after every move. Anything that looks wrong is kept and listed for you to decide. In Codex it's $refactor.",
+   "why": "Use /refactor everything to find changes that require hidden steps or edits in several places. It follows those changes across the repository, removes unnecessary work and compares behavior. Name a smaller target to limit the scope. For a longer run, enable persistent mode if your app offers it. In Codex use $refactor everything.",
    "rel": [
     "A03",
     "M12",
@@ -2887,8 +2887,8 @@
    ],
    "dmode": "Changes code",
    "fresh": true,
-   "line": "Reshapes code so the next change is cheaper and what it does stays the same, from one function to a whole repository. `/refactor plan` gives the diagnosis and the moves it would make, and edits nothing. (In Codex: `$refactor`.)",
-   "gets": "Code that is cheaper to change, and where the changes most likely to come next landed before and land now. Then how it was shown to behave the same: what was compared, what was only read and what is unproven. Nothing is pushed or merged without your go."
+   "line": "Remove steps a maintainer could forget. Try `/refactor everything` for the whole repository or `/refactor plan everything` to look without editing. In Codex use `$refactor`.",
+   "gets": "See where a real change starts now, what you can safely forget, what was tested and what remains uncertain. Publishing stays separate."
   },
   {
    "id": "EC23",
