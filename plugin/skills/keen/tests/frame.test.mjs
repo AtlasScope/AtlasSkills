@@ -31,3 +31,34 @@ test("separates clipping, offscreen, missing, hidden and intercepted units", { s
     assert.equal((await page.evaluate(pageScript(["nav"]))).groups[0].matched, 0);
   } finally { await browser.close(); }
 });
+
+test("mobile overflow does not count rows below the screenshot or columns beyond its edge", { skip: browserSkip }, async t => {
+  const browser = await launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  await page.setContent(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
+    <style>body{margin:0;width:948px;padding-top:694px}article{height:400px;width:360px}
+    aside{position:absolute;top:0;left:350px;width:100px;height:40px}</style>
+    <article></article><article></article><article></article><aside></aside>`);
+  const { groups: [rows, column] } = await page.evaluate(pageScript(["article", "aside"]));
+  assert.equal(rows.full, 0);
+  assert.equal(rows.partial, 1);
+  assert.equal(rows.outside, 2);
+  assert.ok(Math.abs(rows.first.fraction - 150 / 400) < 0.001);
+  assert.ok(Math.abs(column.first.fraction - 0.4) < 0.001);
+});
+
+test("a fully visible image box can crop a panorama or a portrait", { skip: browserSkip }, async t => {
+  const browser = await launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.setContent(`<!doctype html><style>img{object-fit:cover;box-sizing:border-box;width:110px;height:110px;padding:4px;border:1px solid}
+    img:first-child{width:210px}</style>
+    <img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'/>">
+    <img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='100'/>">
+    <img><img style="object-fit:contain">`);
+  const { groups: [art] } = await page.evaluate(pageScript(["img"]));
+  assert.equal(art.full, 4);
+  assert.deepEqual(art.coverImages.map(x => [x.index, x.widthShare, x.heightShare]),
+    [[0, 1, 0.5], [1, 0.5, 1], [2, null, null]]);
+});
