@@ -96,7 +96,7 @@ function buildLibrary(args) {
   // what it does. The full instructions (job file plus Keen's shared rules and report) are the text
   // someone without AtlasSkills can paste.
   const KEEN = path.join(here, "../plugin/skills/keen");
-  const keenSkill = fs.readFileSync(path.join(KEEN, "SKILL.md"), "utf8");
+  const keenSkill = fs.readFileSync(path.join(KEEN, "SKILL.md"), "utf8").replace(/\r\n/g, "\n");
   const section = (title) => (keenSkill.split(/^## /m).find((x) => x.startsWith(title + "\n")) || "").replace(/^[^\n]*\n/, "").trim();
   const keenShared = ["Rules for every job", "The report"].map((t) => `## ${t}\n\n${section(t)}`).join("\n\n");
   const keen = [];
@@ -107,7 +107,7 @@ function buildLibrary(args) {
     const row = /^\| `([a-z]+)` \| ([^|]+) \| ([^|]+) \| \[jobs\/([a-z]+)\.md\]/.exec(ln);
     if (!row) continue;
     const [, job, use, kind, file] = row;
-    const body = fs.readFileSync(path.join(KEEN, "jobs", file + ".md"), "utf8").trim();
+    const body = fs.readFileSync(path.join(KEEN, "jobs", file + ".md"), "utf8").replace(/\r\n/g, "\n").trim();
     // The page shows plain text, so code marks around job names come off.
     const line = body.split("\n").map((x) => x.trim()).filter((x) => x && !x.startsWith("#"))[0].replace(/`/g, "");
     keen.push({
@@ -117,7 +117,7 @@ function buildLibrary(args) {
   }
   if (keen.length < 1) throw new Error("No Keen jobs found in " + path.join(KEEN, "SKILL.md"));
 
-  const template = fs.readFileSync(path.join(here, "template.html"), "utf8");
+  const template = fs.readFileSync(path.join(here, "template.html"), "utf8").replace(/\r\n/g, "\n");
   if (template.split("__LIBRARY_DATA__").length !== 2) throw new Error("template.html must contain __LIBRARY_DATA__ once");
   // Each item carries the exact text its Copy gives, composed after any overlay patch, so the page adds no rules
   // of its own. A recipe step copies its entry's payload, or a command as typed.

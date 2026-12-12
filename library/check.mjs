@@ -154,6 +154,8 @@ for (const e of E) {
 // The same registry drives rebuilds and verification. The default check never writes tracked files.
 const tmp = fs.mkdtempSync(path.join(fs.realpathSync(process.env.TMPDIR || process.env.TEMP || "/tmp"), "plcheck-"));
 const root = path.dirname(here);
+// Git may check out these text exports as CRLF on Windows. Compare the content as stored in Git.
+const checkoutBytes = (file) => Buffer.from(fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n"));
 try {
   for (const output of generatedOutputs) {
     let freshDir;
@@ -165,7 +167,7 @@ try {
       const have = path.join(root, rel);
       if (!fs.existsSync(have)) fail(`${rel} is missing: run node library/build.mjs --all`);
       else if (!fs.existsSync(fresh)) fail(`${rel} was not generated: run node library/build.mjs --all`);
-      else if (!fs.readFileSync(fresh).equals(fs.readFileSync(have))) fail(`${rel} is out of date: run node library/build.mjs --all`);
+      else if (!fs.readFileSync(fresh).equals(checkoutBytes(have))) fail(`${rel} is out of date: run node library/build.mjs --all`);
     }
   }
 } finally {
