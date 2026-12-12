@@ -41,7 +41,7 @@ for (const name of new Set([...claudeByName.keys(), ...cursorByName.keys()])) {
 }
 
 const frontmatterName = (file) => {
-  const m = fs.readFileSync(file, "utf8").match(/^---\n([\s\S]*?)\n---/);
+  const m = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n").match(/^---\n([\s\S]*?)\n---/);
   const n = m && m[1].match(/^name:\s*["']?([^"'\n]+?)["']?\s*$/m);
   return n ? n[1] : null;
 };
