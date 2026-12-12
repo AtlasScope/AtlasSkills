@@ -32,7 +32,7 @@ AtlasSkills' other engineering commands.
 |---|---|---|
 | `/database` | Describe a PostgreSQL problem in plain words and it picks one database prompt from this library, says why, and runs it read-only when it can reach the code and database. In Codex it's $database. |  |
 | `/shipshape` | Gets a change out safely and checks a project's health. Picks one of five jobs from what you say: say whether a change is ready to ship, write the commit and pull request honestly, confirm a release is live and working, undo a release, or check what has piled up in branches, CI, dependencies and history. Every finding comes from one of its scripts or a check it ran, and nothing is pushed, merged, deployed or deleted without your go. | `I02`, `G02`, `I03`, `T04` |
-| `/refactor` | Reshapes code so real changes get cheaper while everything it does stays the same, from one function to a whole repository, in any language. It looks for what makes change expensive (a rule written in several places, state several places write, decisions tangled with the reads and writes around them), makes the moves that remove it and tidies the layout around them, and compares old against new after every move. Anything that looks wrong is kept and listed for you to decide. In Codex it's $refactor. | `A03` |
+| `/refactor` | Use /refactor everything to find changes that require hidden steps or edits in several places. It follows those changes across the repository, removes unnecessary work and compares behavior. Name a smaller target to limit the scope. For a longer run, enable persistent mode if your app offers it. In Codex use $refactor everything. | `A03` |
 
 ### Product
 
