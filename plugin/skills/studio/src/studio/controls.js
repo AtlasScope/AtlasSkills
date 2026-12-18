@@ -66,6 +66,7 @@ for (const m of STUDIO.mods) {
     c.mid = m.id;
     CT[c.id] = c;
     if (c.t === 'swatches') {
+      if (c.more === false) return;
       for (const w of moreFor(m, c.k)) if (w.length >= 4 && !c.sw.some((x) => x[0] === String(w[0]))) c.sw.push([String(w[0]), +w[1], +w[2], +w[3], String(w[4] || ''), 'more']);
       return;
     }

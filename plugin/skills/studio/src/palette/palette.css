@@ -59,7 +59,7 @@
 .pl-live .pl-scene{width:100%;min-height:100%}
 
 /* colour roles: one row per job, each opening its families and shades */
-.panel:has(> .pl-rrow){display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:10px;align-items:start}
+.panel:has(> .pl-rrow){display:grid;grid-auto-rows:max-content;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:10px;align-items:start}
 .panel:has(> .pl-rrow)>:not(.pl-rrow){grid-column:1/-1}
 .pl-rrow{border-radius:13px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
 .pl-rrow.open{grid-column:1/-1;box-shadow:inset 0 0 0 1px var(--line2)}
@@ -77,17 +77,6 @@
 .pl-tok,.pl-bad{margin:0;padding:0 12px 9px 64px;font:12px/1.4 var(--mono);color:var(--mut)}
 .pl-tok span{color:var(--dim)}
 .pl-bad{font-family:var(--font);color:var(--amb)}
-.pl-pick{padding:6px 12px 14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
-.pl-fams{display:flex;gap:6px;flex-wrap:wrap;padding-top:8px}
-.pl-fam{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:5px 10px 5px 6px;border-radius:999px;font-size:12.5px;color:#c3cbc8;background:var(--s2);box-shadow:inset 0 0 0 1px var(--line)}
-.pl-fam i{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
-.pl-fam[aria-pressed=true]{background:var(--fg);color:var(--bg)}
-.pl-fam:focus-visible,.pl-shade:focus-visible{outline:2px solid #5b9dff;outline-offset:2px}
-.pl-shades{display:flex;flex-direction:column;gap:6px}
-.pl-shrow{display:grid;grid-template-columns:56px repeat(7,minmax(0,1fr));gap:6px;align-items:center}
-.pl-shrow span{font-size:12px;color:var(--mut)}
-.pl-shade{all:unset;cursor:pointer;height:34px;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-.pl-shade[aria-pressed=true]{box-shadow:0 0 0 2px var(--s1),0 0 0 4px var(--fg)}
 .pl-pacts{display:flex;gap:6px;flex-wrap:wrap}
 
 /* readability: every pair, now and today */
@@ -100,7 +89,7 @@
 .pl-res{display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap}
 .pl-res b{font-size:13px}.pl-res b.ok{color:var(--okc)}.pl-res b.no{color:var(--amb)}
 .pl-res small{font-size:12px;color:var(--mut)}
-@media (max-width:899px){.pl-shrow{grid-template-columns:44px repeat(7,minmax(0,1fr));gap:4px}.pl-shade{height:28px}.pl-tok,.pl-bad{padding-left:12px}}
+@media (max-width:899px){.pl-tok,.pl-bad{padding-left:12px}}
 /* Review and Compare: the palette's piece of the product at full width, never cropped */
 .art:has(.pl-cmp),.cmp-art:has(.pl-cmp){height:auto;place-items:stretch;place-content:stretch}
 .art:has(.pl-cmp)>.art-in,.cmp-art:has(.pl-cmp)>.art-in{width:100%;transform:none!important}

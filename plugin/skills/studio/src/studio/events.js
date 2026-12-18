@@ -15,6 +15,7 @@ function pickSwatch(c, name) {
   commit(c.mid);
   const s = ST[c.mid];
   if (m.swatch) m.swatch(s, w); else s[c.k] = w[0];
+  if (m.fix) m.fix(s);
   unfresh(freshKey(c, w[0]));
   redrawAll(); save();
 }
@@ -53,11 +54,18 @@ panel.addEventListener('input', (e) => {
   if (editing !== c.id) { commit(c.mid); editing = c.id; }
   const s = ST[c.mid], m = STUDIO.by[c.mid];
   if (t.type === 'range') { s[c.k] = +t.value; if (m.touch) m.touch(s, c.k); const v = $('v_' + c.id); if (v) v.textContent = fmt(s[c.k], c); slid(); }
-  else if (t.type === 'text' || t.type === 'color') { s[c.k] = t.value; renderStage(); }
+  else if (t.type === 'text') { s[c.k] = t.value; renderStage(); }
   save();
 });
 panel.addEventListener('change', (e) => {
-  const c = CT[e.target.dataset.c];
+  const input = e.target;
+  if (input.dataset.hex) {
+    const hex = input.value.trim();
+    if (COLOUR.HEX.test(hex)) setValue(input.dataset.hex, hex);
+    else { input.value = input.defaultValue; msg('Use six hex digits with a # in front.', 'warn'); }
+    return;
+  }
+  const c = CT[input.dataset.c];
   if (!c) return;
   editing = null;
   if (e.target.type === 'range') renderPanel(); else { renderTop(); renderStageBar(); }
@@ -163,10 +171,9 @@ const ACTIONS = {
 };
 /** A module's own control setting one value directly: data-mset="module|key" with data-val. The key must already
    exist in that module's state and the value must have the same type; anything else is ignored. */
-function setValue(el) {
-  const [mid, k] = String(el.dataset.mset).split('|'), m = STUDIO.by[mid];
+function setValue(target, v) {
+  const [mid, k] = target.split('|'), m = STUDIO.by[mid];
   if (!m || !(k in DEFS[mid])) return;
-  let v = el.dataset.val;
   if (typeof DEFS[mid][k] === 'number') { v = +v; if (!isFinite(v)) return; }
   commit(mid);
   ST[mid][k] = v;
@@ -181,7 +188,7 @@ document.addEventListener('click', (e) => {
   if (STUDIO.has('button') && S.menuOpen && !onMenuStep() && at('#stage') && !at('#menu,#tog,#tog2,.expand,.lg2')) setMenu(false);
   let el;
   if ((el = at('[data-act]'))) return ACTIONS[el.dataset.act] && ACTIONS[el.dataset.act]();
-  if ((el = at('[data-mset]'))) return setValue(el);
+  if ((el = at('[data-mset]'))) return setValue(el.dataset.mset, el.dataset.val);
   if ((el = at('[data-mopen]'))) { UI.open = UI.open === el.dataset.mopen ? '' : el.dataset.mopen; renderPanel(); return save(); }
   if (at('[data-set="rm"]')) return setRm(false);
   if ((el = at('[data-sw]'))) return pickSwatch(CT[el.dataset.c], el.dataset.sw);
@@ -227,7 +234,7 @@ document.addEventListener('keydown', (e) => {
       if (n) { e.preventDefault(); n.focus(); }
       return;
     }
-    if (NAV.mod !== 'page' && (t === document.body || !t.matches) && !NAV.review && modeNow() === 'alone' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); ACTIONS[e.key === 'ArrowRight' ? 'next' : 'prev'](); return; }
+    if ((t === document.body || !t.matches) && !NAV.review && modeNow() === 'alone' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); ACTIONS[e.key === 'ArrowRight' ? 'next' : 'prev'](); return; }
   }
   if ((e.key === 'Enter' || e.key === ' ') && t.matches && t.matches('[role=button][tabindex]')) { e.preventDefault(); t.click(); return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !(t.matches && t.matches('input[type=text],textarea'))) { e.preventDefault(); (e.shiftKey ? redo : undo)(); }

@@ -19,9 +19,11 @@ edit the assembled `index.html`.
 
 ## When the user chose an Envision page
 
-Open the existing `studio-<id>-<revision>` folder for that direction. Its `project.js` holds the exact page and the fields it makes editable. Keep this session intact. Skip the module picker, generic looks and project setup below. Use the normal open, check and chat commands on that folder. The full design is the starting point in Edit, Page and Compare. The user can save the adjusted HTML or transfer settings between addresses for this exact revision through Review.
+Open the existing `studio-<id>-<revision>` session. The page is Studio's subject. Its `project.js` holds the original document and editable values. Keep it intact. Use the normal check, open and chat commands below. Refresh older sessions in place with `node <skill>/scripts/studio.mjs refresh <session>`. Keep the folder and address stable so existing edits reopen.
 
-If the user already edited the offline copy, carry those changes forward before switching to a live session. Use their saved settings for the same revision or the edited HTML. For a request beyond the controls, use **Try another change**. Its proposal includes the requested change, original revision and current edits. Prepare a separate Envision preview from that state and share its link in chat. Leave this version available. Check the direction and revision in any proposal. Build only on approval, preserving the complete chosen page and applying just the agreed changes.
+Start with **Looks**. Show the original page alongside complete alternatives. **Adjust** opens the relevant visual choices, including clickable colours and sizing tiles. Use **Words** to edit copy, **Shortlist** to keep a version and **Compare** to return to the original. **Save page as HTML** exports the full working page. Transfer settings through **Review** for this same revision before switching between offline and live addresses.
+
+For more choices, add looks to this session in `more.js` as described in [More choices](references/more.md). For a structural request beyond the controls, carry the current edits and original revision into a new preview and share it in chat. Leave this version available. Build in the application only on approval.
 
 ## Assemble only what the request needs
 

@@ -7,7 +7,7 @@ One thing runs without being typed, in Claude Code only: a page check (`hooks/pa
 | Command | What it does |
 | --- | --- |
 | `/keen` | All 14 existing design jobs, including create, shape, critique, audit and distill, with proof you can inspect |
-| `/envision` | Explore a new screen or a redesign. Compare working versions that use your project’s content, get a recommendation and open the full page you choose in Studio to refine it. |
+| `/envision` | Explore a new screen or a redesign. Compare working versions that use your project’s content, get a recommendation and open the full page in Studio to try visual options and refine your favorite. |
 | `/deslop` | Lighten an existing screen by tightening copy, simplifying borders and refining interaction cues. Keep the design recognizable and check the affected sizes. Use `/keen deslop` for a broader rework. |
 | `/studio` | A live page for choosing how an interface looks: colours, type, buttons, surfaces, spacing, motion, icons, fields, navigation, dialogs, data, layout and imagery. It sends a proposal and builds nothing until you say so |
 | `/motion` | Set up a motion system, storyboard, build, review or fix interface motion, measured in a real browser |

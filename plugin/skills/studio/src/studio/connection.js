@@ -136,7 +136,7 @@ const INTENTS = { more: 'More choices for this, clearly different from the ones 
 async function sendAsk(intent, key = null) {
   const m = AM(), w = askWhere(), c = w.ctl, s = AS();
   const wish = key ? '' : (($('ask') || {}).value || '').trim().slice(0, 400); // the one-click offer sends just the request
-  if (m.ask) return m.ask(wish);
+  if (m.ask && !intent) return m.ask(wish);
   if (!intent && !wish) return msg('Describe what you want or choose a suggestion.', 'warn');
   const curName = c ? nameIn(m.id, c.k, s) : '';
   const payload = {
@@ -147,8 +147,12 @@ async function sendAsk(intent, key = null) {
       : m.looks.map((l) => l.id),
     pinned: PINS.filter((p) => p.mod === m.id).map((p) => p.name),
   };
-  const words = `Studio (${P.name}, ${m.title()}): add choices to ${c ? `“${c.label}” under ${w.group.t}` : w.group ? w.group.t : `the ${m.name} looks`}. `
+  let words = `Studio (${P.name}, ${m.title()}): add choices to ${c ? `“${c.label}” under ${w.group.t}` : w.group ? w.group.t : `the ${m.name} looks`}. `
     + (intent ? INTENTS[intent] + ' ' : '') + (wish ? 'What I want: ' + wish + (/[.!?]$/.test(wish) ? '' : '.') : '') + (c ? ` Current choice: ${curName}.` : '');
+  if (m.id === 'page') {
+    payload.wish = `Add options to this Studio session for ${P.page.id}.html, revision ${P.page.revision}. Keep current edits.`;
+    words += '\n' + payload.wish + '\n\n' + specText();
+  }
   UI.ask = { target: null, text: '' };
   await deliver(payload, words, `The agent has your request for ${esc(w.name)}. New choices arrive here on their own, marked New.`, 'When it is done this page updates and keeps your choices.', (kind) => {
     UI.pending = { name: w.name, at: Date.now(), kind, key };

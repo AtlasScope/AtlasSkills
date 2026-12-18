@@ -82,6 +82,12 @@ function choicesHTML(c, s) {
 }
 function swatchDesc(c, s) {
   const w = c.sw.find((x) => x[0] === s[c.k]) || c.sw[0];
+  if (c.shades) {
+    const hex = s[c.k], key = 'shades-' + c.k;
+    return `<details class="fine" data-fine="${key}"${UI.fine[c.mid + '.' + key] ? ' open' : ''}><summary><b>More shades</b><span>${esc(hex)}</span></summary>`
+      + `<div class="pl-pick">${paletteShades(c.shades, hex, c.mid + '|' + c.k)}
+        <label>Exact colour<input type="text" data-hex="${c.mid}|${c.k}" value="${esc(hex)}" maxlength="7" spellcheck="false"></label></div></details>`;
+  }
   return `<b>${esc(w[0])}.</b> ${esc(w[4] || '')}`;
 }
 function ctlHTML(c, s) {
@@ -96,9 +102,10 @@ function ctlHTML(c, s) {
   if (c.t === 'text') return `<div class="ctl"><div class="lrow"><label class="lbl" for="t_${c.id}">${esc(c.label)}</label></div><input id="t_${c.id}" type="text" data-c="${c.id}" value="${esc(s[c.k])}" maxlength="${c.max || 40}"></div>`;
   if (c.t === 'swatches') {
     const m = STUDIO.by[c.mid];
-    const one = (w) => `<button data-c="${c.id}" data-sw="${esc(w[0])}" aria-pressed="${s[c.k] === w[0]}" aria-label="${esc(w[0])}" title="${esc(w[0])}" style="background:${m.swatchColour ? m.swatchColour(s, w) : `oklch(${w[3]} ${w[2]} ${w[1]})`}">${dot(freshKey(c, w[0]))}</button>`;
+    const one = (w) => `<button data-c="${c.id}" data-sw="${esc(w[0])}" aria-pressed="${s[c.k] === w[0]}" aria-label="${esc(c.shades ? w[4] : w[0])}" title="${esc(c.shades ? w[4] : w[0])}" style="background:${m.swatchColour ? m.swatchColour(s, w) : `oklch(${w[3]} ${w[2]} ${w[1]})`}">${dot(freshKey(c, w[0]))}</button>`;
     return `<div class="ctl" data-ctl="${c.id}"><div class="lrow"><span class="lbl" id="l_${c.id}">${esc(c.label)}</span></div>`
-      + `<div class="sw" role="group" aria-labelledby="l_${c.id}">${c.sw.map(one).join('')}</div><p class="desc" id="d_${c.id}">${swatchDesc(c, s)}</p></div>`;
+      + `<div class="sw" role="group" aria-labelledby="l_${c.id}">${c.sw.map(one).join('')}</div>`
+      + (c.shades ? swatchDesc(c, s) : `<p class="desc" id="d_${c.id}">${swatchDesc(c, s)}</p>`) + '</div>';
   }
   return '';
 }
@@ -129,7 +136,7 @@ function askHTML() {
 /* ---- Looks, a category, Review ---- */
 function looksHTML() {
   const m = AM(), now = AS();
-  const base = { id: '@base', n: baseName(m), d: m.measured ? 'Measured from your project.' : 'An example to build on.' };
+  const base = { id: '@base', n: baseName(m), d: m.baseDetail || (m.measured ? 'Measured from your project.' : 'An example to build on.') };
   const start = fresh(m.id);
   // When a preset is already the starting point, show its name once on that card.
   const match = m.looks.find((l) => !isNew(m.id + '.look:' + l.id) && sameLook(m.id, start, lookState(m, l)));
@@ -275,7 +282,6 @@ function prevStep() {
 }
 /** The same picker opens any adjustment directly or walks through just the main ones. */
 function navHTML() {
-  if (AM().id === 'page') return '<span class="page-title">Adjust page</span><button class="chip sm" data-act="resetall">Restore original</button>';
   const m = AM(), cur = NAV.cat[m.id], changed = new Set(changedKeys(m.id)), list = steps(m);
   const main = list.filter((x) => !x.extra), extra = list.filter((x) => x.extra);
   const option = (st, i) => {
@@ -317,7 +323,8 @@ function renderPanel() {
   let refocus = null;
   if (ae && host.contains(ae)) {
     refocus = ae.dataset.o != null ? `[data-c="${ae.dataset.c}"][data-o="${ae.dataset.o}"]`
-      : ae.dataset.sw ? `[data-sw="${CSS.escape(ae.dataset.sw)}"]`
+      : ae.dataset.sw ? `[data-c="${ae.dataset.c}"][data-sw="${CSS.escape(ae.dataset.sw)}"]`
+      : ae.dataset.mset ? `[data-mset="${CSS.escape(ae.dataset.mset)}"][data-val="${CSS.escape(ae.dataset.val)}"]`
       : ae.dataset.look ? `[data-look="${CSS.escape(ae.dataset.look)}"]`
       : ae.dataset.scope ? `[data-scope="${ae.dataset.scope}"]`
       : ae.id ? '#' + CSS.escape(ae.id)
@@ -328,11 +335,11 @@ function renderPanel() {
   let html;
   try {
     if (NAV.review) html = '<h2>Review changes</h2><p class="why">Nothing changes until you approve the proposal in chat.</p>' + reviewHTML();
-    else if (m.id === 'page') html = groupHTML(m.groups[0]) + m.pageActions();
     else html = (g ? `<h2>${esc(g.t)}</h2>${g.why ? `<p class="why">${g.why}</p>` : ''}` + groupHTML(g) : looksHTML()) + askHTML();
   } catch (e) { report('panel: ' + e.message); html = '<p class="why">This page could not be drawn. The agent has been told.</p>'; }
   $('work').classList.toggle('reviewing', NAV.review);
   $('steps').innerHTML = NAV.review ? '' : navHTML();
+  if (!NAV.review && m.download) html += '<button class="chip sm" data-act="download">Save page as HTML</button>';
   host.innerHTML = html;
   fitArt(host);
   $('pfoot').innerHTML = footHTML();
@@ -393,6 +400,7 @@ function specLines(m, skipped = []) {
       if (c.inSpec === false || !shown(c, s) || done.has(c.k)) continue;
       done.add(c.k);
       const same = sameValue(JSON.stringify(s[c.k]), JSON.stringify(DEFS[m.id][c.k]));
+      if (c.shades) { parts.push(`${c.label}: ${s[c.k]}${same ? ' [unchanged]' : ''}`); continue; }
       if (c.t === 'swatches') { const k = m.colourOf ? m.colourOf(s) : null; parts.push(`${s[c.k]}${k ? `, oklch(${(+k.L).toFixed(2)} ${(+k.C).toFixed(2)} ${Math.round(k.H)})` : ''}${same ? ' [unchanged]' : ''}`); continue; }
       if (c.t === 'text') { parts.push(`${c.spec || c.label}: “${s[c.k]}”`); continue; }
       if (c.t === 'range') { parts.push(`${c.label}: ${fmt(s[c.k], c)}`); continue; }

@@ -8,7 +8,7 @@ const BGS = [
 ];
 const MODES = [['alone', 'Edit'], ['context', 'Page'], ['compare', 'Compare'], ['states', 'States']];
 const modeNow = () => (V.mode === 'states' && !AM().states ? 'alone' : V.mode);
-const baseName = (m) => (m.measured ? 'Today' : 'Starting point');
+const baseName = (m) => m.baseLabel || (m.measured ? 'Today' : 'Starting point');
 /** The project's own page: the palette being chosen when there is one, else the project's page colour, else a plain
     light page for a project that has no design yet. Designs are judged where they will live, never on the studio's black. */
 const pageColour = () => { const r = shared('roles'); return (r && r.page) || (COLOUR.HEX.test(P.pageBg) ? P.pageBg : '#F4F6F9'); };
@@ -62,7 +62,7 @@ function compareHTML() {
       + `<figcaption class="cmp-foot"><p>${esc(sum(s))}</p>${note}${key !== 'now' && !(sameLook(mid, s, now) && !diff.length) ? `<button class="mini" data-use="${esc(key)}">Use this</button>` : key !== 'now' ? '<span>In use now</span>' : ''}${extra}</figcaption></figure>`;
   };
   const nowPinned = pins.some((p) => sameLook(mid, p.s, now)) || sameLook(mid, DEFS[mid], now);
-  return card(baseName(m), m.measured ? 'Measured' : 'Example', DEFS[mid], 'base', '', baseCtx)
+  return card(baseName(m), m.baseDetail || (m.measured ? 'Measured' : 'Example'), DEFS[mid], 'base', '', baseCtx)
     + pins.map((p) => card(p.name, 'Shortlisted', p.s, p.id, `<button class="mini q" data-unpin="${esc(p.id)}" aria-label="Remove ${esc(p.name)} from the shortlist">Remove</button>`, p.ctx)).join('')
     + (nowPinned ? '' : card('Now', 'Not shortlisted', now, 'now', '<button class="mini q" data-act="pin">Shortlist</button>'))
     + (pins.length ? '' : `<p class="cmp-tip">Press <b>Shortlist</b> on a version you like, keep exploring, and it waits here beside ${esc(baseName(m).toLowerCase())}. Up to three.</p>`);
