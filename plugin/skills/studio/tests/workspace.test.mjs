@@ -24,7 +24,7 @@ test("the preview, adjustments and proposal stay reachable in a narrow Studio", 
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
-  const html = compile({ modules: ["button", "inputs", "cards"] });
+  const html = compile({ modules: ["button", "inputs", "cards", "motion"] });
   await page.route("http://studio.test/**", route => route.fulfill({ contentType: "text/html", body: html }));
   await page.goto("http://studio.test/#button");
   const el = selector => page.locator(selector);
@@ -66,6 +66,10 @@ test("the preview, adjustments and proposal stay reachable in a narrow Studio", 
   await tap("#msgx");
   await tap('[data-act="next"]');
   assert.equal(await el("#category").inputValue(), "shape");
+  await el("#category").selectOption("material");
+  await page.keyboard.press("Tab");
+  await el(".tile").first().focus();
+  assert.ok(await el(".tile .td").first().isVisible());
   await el("#category").selectOption("interact");
   await el("#category").selectOption("@ask");
   assert.equal(await page.evaluate(() => document.activeElement.id), "ask");
@@ -103,5 +107,10 @@ test("the preview, adjustments and proposal stay reachable in a narrow Studio", 
   await page.reload();
   await el('[data-scope="button|one"][aria-pressed="true"]').waitFor();
   await fits();
+  await page.goto("http://studio.test/#motion/spring");
+  await el(".na").waitFor();
+  assert.equal(await el("#category").inputValue(), "spring");
+  await el("#category").selectOption("looks");
+  assert.ok(await el(".look").first().isVisible());
   assert.deepEqual(errors, []);
 });

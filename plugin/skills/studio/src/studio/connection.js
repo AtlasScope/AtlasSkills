@@ -106,7 +106,7 @@ async function deliver(payload, words, okMsg, after, done = () => {}) {
       renderPanel();
       $('askbox').querySelector('.away')?.scrollIntoView({ block: 'nearest' });
     }
-    else msg('The agent is not watching the studio right now. <button class="chip sm" data-act="sendnow">Copy for chat</button> <button class="chip sm" data-act="queue">Keep in queue</button>', 'warn', true);
+    else msg('The agent is away. Paste a copy in chat to start now. <button class="chip sm" data-act="sendnow">Copy and queue</button> <button class="chip sm" data-act="queue">Keep in queue</button>', 'warn', true);
     return false;
   }
   const ok = await copyText(words);
@@ -121,7 +121,7 @@ async function sendNow() {
   let kept = false;
   try { await api('/api/send', a.payload); kept = true; } catch {} // also queued, so it reaches the agent even if it is never pasted
   renderPanel();
-  msg(ok ? `Copied, not sent yet. Paste it in the chat with the agent (Ctrl+V, then Enter) to start now.${kept ? ' It is also kept in the queue for the next time the agent looks.' : ''} New choices arrive here on their own.` : `Could not copy. Tell the agent: ${esc(a.words)}`, ok ? 'ok' : 'warn', true);
+  msg(ok ? `Copied${kept ? ' and queued' : ''}. Paste in chat to start now.` : `Could not copy. Tell the agent: ${esc(a.words)}`, ok ? 'ok' : 'warn', true);
   a.done(kept ? 'queued' : 'copied');
 }
 async function keepQueued() {
@@ -129,7 +129,7 @@ async function keepQueued() {
   const a = AWAY; AWAY = null;
   renderPanel();
   try { await api('/api/send', a.payload); msg('Kept in the queue. The agent picks it up the next time it looks; say “check the studio” in the chat to make that now.', 'ok'); a.done('queued'); }
-  catch { msg('Could not reach the studio’s server. Use Copy for chat instead.', 'warn', true); AWAY = a; }
+  catch { msg('Could not reach the studio’s server. Try copying again.', 'warn', true); AWAY = a; }
 }
 
 const INTENTS = { more: 'More choices for this, clearly different from the ones already here and suited to this project.', like: 'More choices in the spirit of the current one.', different: 'Something completely different from everything here.', what: 'What else could change here that the studio does not offer yet? Add it.' };

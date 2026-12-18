@@ -123,7 +123,7 @@ function askHTML() {
     : `<p class="wait">Your request for ${esc(p.name)} is copied. Paste it in the chat and the agent adds it here.</p>`;
   return `<div class="ask" id="askbox"><div class="quick"><label for="ask"><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.5 2.5M15.2 15.2l2.5 2.5M6.3 17.7l2.5-2.5M15.2 8.8l2.5-2.5"/></svg>Ask for more</label>${items.map((x) => `<button class="go q morego" data-moreask="${esc(x.id)}">More ${esc(x.what)} <span aria-hidden="true">→</span></button>`).join('')}<button class="chip" data-quick="different">Something different</button><button class="chip" data-quick="what">What else could change?</button></div>`
     + `<div class="askrow"><input id="ask" type="text" maxlength="400" value="${esc(UI.ask.text)}" placeholder="Describe what you want${w.ctl ? ' for ' + esc(w.name) : ''}…"><button class="go q" data-act="ask">${STATUS.live ? 'Ask agent →' : 'Copy request'}</button></div>`
-    + (AWAY ? `<div class="away"><p><b>The agent is away.</b> Copy and paste in chat to start now, or save the request for later.</p><div class="awayb"><button class="go morego" data-act="sendnow">Copy for chat</button><button class="go q" data-act="queue">Keep in queue</button><button class="chip" data-act="awaycancel">Cancel</button></div></div>` : status) + '</div>';
+    + (AWAY ? `<div class="away"><p><b>The agent is away.</b> Both options queue your request. Paste the copy in chat to start now.</p><div class="awayb"><button class="go morego" data-act="sendnow">Copy and queue</button><button class="go q" data-act="queue">Keep in queue</button><button class="chip" data-act="awaycancel">Cancel</button></div></div>` : status) + '</div>';
 }
 
 /* ---- Looks, a category, Review ---- */
@@ -134,12 +134,14 @@ function looksHTML() {
   // When a preset is already the starting point, show its name once on that card.
   const match = m.looks.find((l) => !isNew(m.id + '.look:' + l.id) && sameLook(m.id, start, lookState(m, l)));
   if (match) base.d = match.n + ' · ' + match.d;
+  // Put project-specific looks next to the baseline, ahead of the built-in alternatives.
+  const ideas = m.looks.filter((l) => l !== match).sort((a, b) => Number(!!b.more) - Number(!!a.more));
   const card = (l) => {
     const s = l.id === '@base' ? start : lookState(m, l);
     return `<div class="look" role="button" tabindex="0" data-look="${esc(l.id)}" aria-pressed="${sameLook(m.id, s, now)}">${art(m, s, { look: true }, 'big')}`
       + `<span class="tn">${esc(l.n)}${dot(m.id + '.look:' + l.id)}</span><small>${esc(l.d)}</small></div>`;
   };
-  return `<div class="looks">${[base, ...m.looks.filter((l) => l !== match)].map(card).join('')}</div>`
+  return `<div class="looks">${[base, ...ideas].map(card).join('')}</div>`
     + (m.looks.length > 1 ? '<button class="addc surprise" data-act="surprise">Surprise me</button>' : '');
 }
 function groupHTML(g) {
@@ -274,9 +276,12 @@ function navHTML() {
     return `<option value="${esc(st.id)}"${cur === st.id ? ' selected' : ''}>${st.extra ? '' : i + 1 + '. '}${esc(st.n)}${fresh ? ' · New' : done ? ' ✓' : ''}</option>`;
   };
   const group = (name, items) => items.length ? `<optgroup label="${name}">${items.map(option).join('')}</optgroup>` : '';
+  // A deep link or undo can leave the current adjustment unavailable. Keep its explanation reachable.
+  const unavailable = !list.some((x) => x.id === cur) && m.groups.find((g) => g.id === cur);
+  const current = unavailable ? `<option value="${esc(cur)}" disabled selected>${esc(unavailable.short || unavailable.t)}</option>` : '';
   const nx = nextStep(), back = prevStep();
   const label = nx.cat === 'review' ? 'Review' : cur === 'looks' && main.length ? 'Adjust' : 'Next';
-  return `<select id="category" aria-label="Looks and adjustments"><option value="looks">Looks</option>${group('Adjust', main)}${group('Extras', extra)}<option value="@ask">Ask for more…</option></select>`
+  return `<select id="category" aria-label="Looks and adjustments"><option value="looks">Looks</option>${current}${group('Adjust', main)}${group('Extras', extra)}<option value="@ask">Ask for more…</option></select>`
     + (back ? '<button class="ib" data-act="prev" aria-label="Previous step" title="Previous step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>' : '')
     + `<button class="tb" data-act="next" title="${esc(nx.n)}">${label} →</button>`;
 }

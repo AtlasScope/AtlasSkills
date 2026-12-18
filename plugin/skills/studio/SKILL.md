@@ -23,7 +23,8 @@ Pick the fewest studios that answer it, then leave out the categories inside the
 (`drop` in each studio's part, `dropSteps` for the button). The user can add a studio later from the studio name at the top.
 Infer the subject from the request and the project. Ask only if picking the wrong thing would change the work,
 using names people see on the screen. Choose the studios, preview size and controls yourself. If the user has
-already chosen a direction, start with it as a named look and keep today's design available for comparison.
+already chosen a direction, add it as a named look in `more.js` (see `references/more.md`).
+It appears beside the starting point so the user can compare them.
 
 | They say | Studios |
 | --- | --- |
@@ -57,7 +58,7 @@ studio.
    - `MORE: {json}` or `MODULE: name` or `PAGE ERROR: ...`: read `references/more.md`, handle it, `check`, wait again.
    - `SPEC:` ... `END SPEC`: a proposal. Read `references/proposal.md`. Build nothing until the user says so in the chat.
    - `NO_REQUEST` (exit 3) after 30 quiet minutes: wait again while the work is open, or stop.
-   Requests made while you are not waiting are kept for the next `wait`. Without a listener the page offers Copy for chat; a pasted request is handled the same way. "Check the studio" means run `wait`.
+   Requests made while you are not waiting are kept for the next `wait`. Without a listener the page offers Copy and queue; a pasted request is handled the same way. "Check the studio" means run `wait`.
 7. **Hand over** with the link and one useful starting point. Mention any important gaps in what you could
    measure. Let the user know that Review prepares a proposal and you wait for approval in chat. On narrow
    screens, **Hide choices** expands the preview. **Looks** opens any adjustment or a request for more.
