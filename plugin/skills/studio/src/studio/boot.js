@@ -26,12 +26,12 @@ $('proj').textContent = P.name;
 function fromHash() {
   const [hm, hc] = decodeURIComponent(location.hash.slice(1)).split('/');
   if (!STUDIO.has(hm)) return false;
-  NAV.mod = hm; NAV.review = false;
+  NAV.mod = hm; NAV.review = false; V.mode = 'alone'; UI.scroll = 0;
   if (hc === 'looks' || STUDIO.by[hm].groups.some((g) => g.id === hc)) NAV.cat[hm] = hc;
   history.replaceState(null, '', location.pathname + location.search);
   return true;
 }
-addEventListener('hashchange', () => { if (fromHash()) { redrawAll(); save(); } });
+addEventListener('hashchange', () => { if (fromHash()) { scrollToPanel(); redrawAll(); save(); } });
 if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => fitArt($('panel')));
 
 /* For the agent, from the browser console or a browser tool: draws every tiled choice of every studio and reports the
@@ -103,7 +103,7 @@ function studioCheck() {
     const [mid, key] = added[0].split(':')[0].split('.');
     if (STUDIO.has(mid)) {
       const c = ctlsFor(mid, key)[0];
-      NAV.mod = mid; NAV.review = false;
+      NAV.mod = mid; NAV.review = false; V.mode = 'alone';
       NAV.cat[mid] = c ? c.sid : 'looks';
       added.forEach((k) => { const [m2, k2] = k.split(':')[0].split('.'); ctlsFor(m2, k2).forEach((x) => { UI.expanded[x.id] = true; }); });
     }
@@ -119,6 +119,6 @@ function studioCheck() {
   renderPanel();
   conn();
   save();
-  if (added.length) scrollToPanel(); else if (UI.scroll) scrollTo(0, UI.scroll);
+  if (added.length) scrollToPanel(); else if (UI.scroll) $('panel').scrollTop = UI.scroll;
   connect();
 })();

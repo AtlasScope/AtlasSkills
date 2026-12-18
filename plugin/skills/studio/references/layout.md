@@ -45,7 +45,7 @@ The computer page is drawn 80em (1280px) wide and the phone 24em (about 390px), 
 
 ## What other studios and the page get
 
-`share('layout')` returns `{ pattern, cols, hero, rhythm, phone, head, align }` (raw choices; `cols` may be `'free'`). The example page ("In a page") reads three custom properties on `.sc-grid` and `.sc-hero`: `--sc-ly-cols` (the grid template for the card and the list, by page kind), `--sc-ly-align` and `--sc-ly-justify` (hero text and action alignment, centred for the centred and over-a-picture heroes) and `--sc-ly-hm` (hero side margins). Below a 560px page the grid becomes one column. Sizes stay with Spacing.
+`share('layout')` returns `{ pattern, cols, hero, rhythm, phone, head, align }` (raw choices; `cols` may be `'free'`). The example page ("Page") reads three custom properties on `.sc-grid` and `.sc-hero`: `--sc-ly-cols` (the grid template for the card and the list, by page kind), `--sc-ly-align` and `--sc-ly-justify` (hero text and action alignment, centred for the centred and over-a-picture heroes) and `--sc-ly-hm` (hero side margins). Below a 560px page the grid becomes one column. Sizes stay with Spacing.
 
 ## Warnings
 
