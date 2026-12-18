@@ -5,6 +5,7 @@
 //   node scripts/sync-page.mjs <skill-dir>            copy Keen's page files into that skill (scripts/ and references/)
 //   node scripts/sync-page.mjs <skill-dir> decision   copy the decision page instead: its rule, template and check
 //   node scripts/sync-page.mjs <skill-dir> brand      copy the AtlasScope header every page a skill makes carries
+//   node scripts/sync-page.mjs <skill-dir> inspect    copy the read-only browser instruments
 //
 // scripts/check-catalog.mjs fails when any copy differs from Keen's.
 import fs from "node:fs";
@@ -18,7 +19,9 @@ export const FILES = ["scripts/worksheet.mjs", "scripts/evidence.mjs", "referenc
 // The decision page a run that chains skills ends on (references/decision-page.md). A skill carries it when it has the rule.
 export const DECISION_FILES = ["references/decision-page.md", "scripts/decision-page.mjs", "assets/decision-page.html"];
 export const BRAND_FILES = ["assets/atlasscope-header.html"];
+const INSPECT_FILES = ["scripts/measure.mjs", "scripts/frame.mjs", "scripts/phone.mjs", "scripts/fingerprint.mjs"];
 const GROUPS = [
+  { files: INSPECT_FILES, marker: "scripts/inspect.mjs", arg: " inspect" },
   { files: FILES, marker: "scripts/evidence.mjs", arg: "" },
   { files: DECISION_FILES, marker: "references/decision-page.md", arg: " decision" },
   { files: BRAND_FILES, marker: "assets/atlasscope-header.html", arg: " brand" },
@@ -87,6 +90,6 @@ export function unbranded(root = repo) {
 if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href) {
   const target = process.argv[2];
   if (!target) { console.error("Usage: node scripts/sync-page.mjs <skill-dir>"); process.exit(2); }
-  const files = { decision: DECISION_FILES, brand: BRAND_FILES }[process.argv[3]] || FILES;
+  const files = { decision: DECISION_FILES, brand: BRAND_FILES, inspect: INSPECT_FILES }[process.argv[3]] || FILES;
   try { for (const rel of syncPage(target, repo, files)) console.log(`COPIED: ${rel}`); } catch (error) { console.error(error.message); process.exit(1); }
 }

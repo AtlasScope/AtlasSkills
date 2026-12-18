@@ -1,6 +1,6 @@
 ---
 name: go
-description: Use only when the user explicitly invokes /go or $go. Ordinary requests to start, continue or keep going must not activate it. Turns the active project discussion into a substantial, coordinated round of implementation and verification: it recovers the goal from the conversation, chooses the largest coherent body of work it can carry through safely, does it, and reports what was proven. Not for a prompt, advice, a plan or a status update alone.
+description: "Use only when the user explicitly invokes /go or $go. Ordinary requests to start, continue or keep going must not activate it. Turns the active project discussion into a substantial, coordinated round of implementation and verification: it recovers the goal from the conversation, chooses the largest coherent body of work it can carry through safely, does it, and reports what was proven. Not for a prompt, advice, a plan or a status update alone."
 disable-model-invocation: true
 argument-hint: "[what to push on, or nothing to pick up the latest clear goal]"
 metadata:

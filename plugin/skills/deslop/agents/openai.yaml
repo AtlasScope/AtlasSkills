@@ -1,0 +1,7 @@
+interface:
+  display_name: "Deslop"
+  short_description: "Lighten a busy interface without losing its character"
+  default_prompt: "Use $deslop to simplify this screen without changing its character or how it works."
+
+policy:
+  allow_implicit_invocation: false

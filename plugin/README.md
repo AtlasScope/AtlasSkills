@@ -1,12 +1,13 @@
 # AtlasSkills
 
-One plugin with every AtlasSkills skill. AtlasScope wrote all of them; none is borrowed and none needs another plugin. Each area is one command word. Typed alone, the word shows a short menu; typed with a request, it does the job. Nothing starts unless you type it, and every command runs on your own computer: no account, website or hosted service is needed.
+One plugin with every AtlasSkills skill. AtlasScope wrote all of them; none is borrowed and none needs another plugin. Each area is one command word. Type a command with a request to do the job. Commands with several jobs can show a menu. Nothing starts unless you type it, and every command runs on your own computer: no account, website or hosted service is needed.
 
 One thing runs without being typed, in Claude Code only: a page check (`hooks/page-check.mjs`). After a file is written or an artifact published, it looks at it only if it is a page an AtlasSkills command made, recognised by the AtlasScope header every such page carries, and tells the agent what is missing. Every other file gets no output. It reads text, changes nothing and sends nothing anywhere.
 
 | Command | What it does |
 | --- | --- |
 | `/keen` | Design jobs (create, critique, audit, distill, polish and 17 more), each ending in plain English with proof you can look at |
+| `/deslop` | Lighten an existing screen by tightening copy, simplifying borders and refining interaction cues. Keep the design recognizable and check the affected sizes. Use `/keen deslop` for a broader rework. |
 | `/studio` | A live page for choosing how an interface looks: colours, type, buttons, surfaces, spacing, motion, icons, fields, navigation, dialogs, data, layout and imagery. It sends a proposal and builds nothing until you say so |
 | `/motion` | Set up a motion system, storyboard, build, review or fix interface motion, measured in a real browser |
 | `/write` | Check, tighten or rewrite prose, with before-and-after numbers and a check that every fact survived |
