@@ -24,7 +24,7 @@ function brand() {
 }
 
 /** Every module in src/: { id: { name, css: [], js: [] } }, in a steady order with button first. */
-export function modules() {
+export function modules({ hasPage = false } = {}) {
   const out = {};
   const ids = fs.readdirSync(SRC, { withFileTypes: true })
     .filter((d) => d.isDirectory() && d.name !== "studio" && fs.existsSync(path.join(SRC, d.name, "files.json")))
@@ -32,13 +32,13 @@ export function modules() {
     .sort((a, b) => (a === "button" ? -1 : b === "button" ? 1 : a.localeCompare(b)));
   for (const id of ids) {
     const f = JSON.parse(read(`${id}/files.json`));
+    if (f.requiresPage && !hasPage) continue;
     out[id] = { name: String(f.name || id), order: +f.order || 50, css: (f.css || []).map((x) => `${id}/${x}`), js: (f.js || []).map((x) => `${id}/${x}`) };
   }
   return out;
 }
 /** Checks a list of module ids, and puts them in the order the page shows them. */
-export function pickModules(wanted) {
-  const all = modules();
+export function pickModules(wanted, all = modules()) {
   const ids = [...new Set((wanted && wanted.length ? wanted : ["button"]).map((x) => String(x).trim().toLowerCase()).filter(Boolean))];
   const bad = ids.filter((id) => !all[id]);
   if (bad.length) throw new Error(`No such studio: ${bad.join(", ")}. Available: ${Object.keys(all).join(", ")}.`);
@@ -77,7 +77,9 @@ export function modulesOf(html) {
    plain concatenation and takes milliseconds, so nothing is prebuilt. A session's own files live beside its page
    (see session.mjs). */
 export function compile({ modules: wanted, keep = {} } = {}) {
-  const all = modules(), shown = pickModules(wanted), ids = shown; // only the studios this session shows, and the shell they share
+  // A page is a regular Studio subject, available only with a supplied document.
+  const all = modules({ hasPage: wanted?.includes("page") });
+  const ids = pickModules(wanted, all);
   const icons = read("studio/icons.svg");
   const iconsAt = icons.indexOf(REGIONS.icons[0]);
   const parts = {
@@ -87,8 +89,9 @@ export function compile({ modules: wanted, keep = {} } = {}) {
     more: keep.more ?? "<script>\n" + read("more.js"),
   };
   const id = brand();
-  const css = id.fonts + [...SHELL_CSS, ...ids.flatMap((id) => all[id].css)].map(read).join("\n");
-  const files = [...SHELL_HEAD, ...ids.flatMap((id) => all[id].js), ...SHELL_TAIL];
+  const palette = ids.includes("palette") || ids.includes("page");
+  const css = id.fonts + [...SHELL_CSS, ...(palette ? ["studio/palette.css"] : []), ...ids.flatMap((id) => all[id].css)].map(read).join("\n");
+  const files = [...SHELL_HEAD, ...(palette ? ["studio/palette.js"] : []), ...ids.flatMap((id) => all[id].js), ...SHELL_TAIL];
   // Modules other than the button keep their names to themselves: each file runs in its own function scope, so a helper
   // it declares can never replace one of the shell's (the page is not strict code, so a block alone does not do that).
   const own = (f) => !f.startsWith("studio/") && !f.startsWith("button/");
@@ -99,7 +102,7 @@ export function compile({ modules: wanted, keep = {} } = {}) {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="studio-modules" content="${shown.join(",")}">
+<meta name="studio-modules" content="${ids.join(",")}">
 <meta name="studio-available" content="${Object.entries(all).map(([id, m]) => id + ":" + m.name.replace(/[,:"<>&]/g, "")).join(",")}">
 <title>Studio</title>
 ${id.icon}

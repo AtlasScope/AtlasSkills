@@ -48,7 +48,8 @@ jobs:
           [ "$skillshape" = true ] && catalog=true
           skilltests() { has "^plugin/skills/$1/(scripts|src|tests)/"; }
           motion=$(skilltests motion)
-          keen=$(skilltests '(keen|studio|deslop)')
+          keen=$(skilltests '(keen|studio|deslop|envision)')
+          [ "$(has '^plugin/skills/envision/assets/')" = true ] && keen=true
           # The decision page test also reads the skills' text and the template, which live outside scripts/ and tests/.
           [ "$(has '^plugin/skills/(keen|experience)/(SKILL\.md|jobs/(shape|rethink)\.md|references/decision-page\.md|assets/)')" = true ] && keen=true
           engineer=$(skilltests engineer)
@@ -118,11 +119,11 @@ jobs:
           MOTION_REQUIRE_BROWSER: "1"
         run: node --test "plugin/skills/motion/tests/*.test.mjs"
 
-      - name: Test the Keen, Studio and Deslop scripts
+      - name: Test the Keen, Studio, Deslop and Envision scripts
         if: steps.changes.outputs.keen == 'true'
         env:
           KEEN_REQUIRE_BROWSER: "1"
-        run: node --test "plugin/skills/keen/tests/*.test.mjs" "plugin/skills/studio/tests/*.test.mjs" "plugin/skills/deslop/tests/*.test.mjs"
+        run: node --test "plugin/skills/keen/tests/*.test.mjs" "plugin/skills/studio/tests/*.test.mjs" "plugin/skills/deslop/tests/*.test.mjs" "plugin/skills/envision/tests/*.test.mjs"
 
       # The instruments read and clone Git repositories they make in temp folders; they need git, no browser.
       - name: Test the engineer instruments

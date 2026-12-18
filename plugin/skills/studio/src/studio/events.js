@@ -15,6 +15,7 @@ function pickSwatch(c, name) {
   commit(c.mid);
   const s = ST[c.mid];
   if (m.swatch) m.swatch(s, w); else s[c.k] = w[0];
+  if (m.fix) m.fix(s);
   unfresh(freshKey(c, w[0]));
   redrawAll(); save();
 }
@@ -57,7 +58,14 @@ panel.addEventListener('input', (e) => {
   save();
 });
 panel.addEventListener('change', (e) => {
-  const c = CT[e.target.dataset.c];
+  const input = e.target;
+  if (input.dataset.hex) {
+    const hex = input.value.trim();
+    if (COLOUR.HEX.test(hex)) setValue(input.dataset.hex, hex);
+    else { input.value = input.defaultValue; msg('Use six hex digits with a # in front.', 'warn'); }
+    return;
+  }
+  const c = CT[input.dataset.c];
   if (!c) return;
   editing = null;
   if (e.target.type === 'range') renderPanel(); else { renderTop(); renderStageBar(); }
@@ -91,10 +99,13 @@ panel.addEventListener('focusout', (e) => { const b = e.target.closest('[data-o]
 /* ---- saving to a file and opening one: data only, checked value by value, never run ---- */
 function exportFile() {
   const snap = snapshot();
-  const body = JSON.stringify({ studio: 1, project: P.name, mods: snap.mods, pins: snap.pins, scope: snap.scope, at: new Date().toISOString() }, null, 1);
+  const body = JSON.stringify({ studio: 1, project: P.name, revision: P.page?.revision, mods: snap.mods, pins: snap.pins, scope: snap.scope, at: new Date().toISOString() }, null, 1);
+  downloadFile(new Blob([body], { type: 'application/json' }), (P.name + '-studio').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.json');
+}
+function downloadFile(blob, name) {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([body], { type: 'application/json' }));
-  a.download = (P.name + '-studio').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.json';
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
@@ -104,6 +115,7 @@ async function importFile(f) {
   let d;
   try { d = JSON.parse(await f.text()); } catch { return msg('That file could not be read.', 'warn'); }
   if (!d || typeof d !== 'object' || !d.mods || typeof d.mods !== 'object') return msg('That is not a file saved from the studio.', 'warn');
+  if (STUDIO.has('page') && d.revision !== P.page.revision) return msg('Open these settings in the Envision page they came from.', 'warn');
   const took = STUDIO.mods.filter((m) => d.mods[m.id] && typeof d.mods[m.id] === 'object');
   if (!took.length) return msg('That file has nothing for the studios open here.', 'warn');
   LOST.length = 0;
@@ -145,6 +157,7 @@ const ACTIONS = {
   send: () => sendSpec(),
   back: () => go(null, NAV.cat[NAV.mod]),
   surprise,
+  download: () => AM().download?.(),
   export: exportFile,
   import: () => $('importfile').click(),
   resetall: resetAll,
@@ -158,10 +171,9 @@ const ACTIONS = {
 };
 /** A module's own control setting one value directly: data-mset="module|key" with data-val. The key must already
    exist in that module's state and the value must have the same type; anything else is ignored. */
-function setValue(el) {
-  const [mid, k] = String(el.dataset.mset).split('|'), m = STUDIO.by[mid];
+function setValue(target, v) {
+  const [mid, k] = target.split('|'), m = STUDIO.by[mid];
   if (!m || !(k in DEFS[mid])) return;
-  let v = el.dataset.val;
   if (typeof DEFS[mid][k] === 'number') { v = +v; if (!isFinite(v)) return; }
   commit(mid);
   ST[mid][k] = v;
@@ -176,7 +188,7 @@ document.addEventListener('click', (e) => {
   if (STUDIO.has('button') && S.menuOpen && !onMenuStep() && at('#stage') && !at('#menu,#tog,#tog2,.expand,.lg2')) setMenu(false);
   let el;
   if ((el = at('[data-act]'))) return ACTIONS[el.dataset.act] && ACTIONS[el.dataset.act]();
-  if ((el = at('[data-mset]'))) return setValue(el);
+  if ((el = at('[data-mset]'))) return setValue(el.dataset.mset, el.dataset.val);
   if ((el = at('[data-mopen]'))) { UI.open = UI.open === el.dataset.mopen ? '' : el.dataset.mopen; renderPanel(); return save(); }
   if (at('[data-set="rm"]')) return setRm(false);
   if ((el = at('[data-sw]'))) return pickSwatch(CT[el.dataset.c], el.dataset.sw);

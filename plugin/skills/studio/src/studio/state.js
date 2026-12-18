@@ -17,7 +17,7 @@ setState('button', ST.button || {});
 /* a project with no page colour of its own starts on black, whichever theme the studio is in */
 const V = { device: VIEW, bg: (P.pageBg || (P.palette && P.palette.measured) || (P.palette && P.palette.roles) ? 'page' : 'black'), rm: RM_OS, mode: 'alone' }; // how the preview is shown
 const NAV = { mod: STUDIO.mods[0].id, cat: {}, review: false }; // cat[module] is a group id, or 'looks'
-STUDIO.mods.forEach((m) => { NAV.cat[m.id] = 'looks'; });
+STUDIO.mods.forEach((m) => { NAV.cat[m.id] = m.startAt || 'looks'; });
 const AM = () => STUDIO.by[NAV.mod];
 const AS = () => ST[NAV.mod];
 
@@ -139,7 +139,7 @@ function cleanState(mid, saved, note) {
     if (typeof v !== typeof out[k]) { keep(k, v); continue; }
     const cs = ctlsFor(mid, k);
     const sw = cs.find((c) => c.t === 'swatches');
-    if (sw) { if (sw.sw.some((w) => w[0] === v)) out[k] = v; else keep(k, v); continue; }
+    if (sw && !sw.shades) { if (sw.sw.some((w) => w[0] === v)) out[k] = v; else keep(k, v); continue; }
     const chips = cs.filter((c) => c.t === 'chips');
     const free = cs.some((c) => c.t !== 'chips');
     if (chips.length && !free && !chips.some((c) => optOf(c, v))) { keep(k, v); continue; } // a choice that no longer exists

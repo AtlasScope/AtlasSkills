@@ -17,13 +17,21 @@ small files you edit (`project.js`, `more.js`, `more.css`); the script assembles
 studios the session uses, serves it on this computer, and passes messages between the page and you. Never read or
 edit the assembled `index.html`.
 
+## When the user chose an Envision page
+
+Open the existing `studio-<id>-<revision>` session. The page is Studio's subject. Its `project.js` holds the original document and editable values. Keep it intact. Use the normal check, open and chat commands below. Refresh older sessions in place with `node <skill>/scripts/studio.mjs refresh <session>`. Keep the folder and address stable so existing edits reopen.
+
+Start with **Looks**. Show the original page alongside complete alternatives. **Adjust** opens the relevant visual choices, including clickable colours and sizing tiles. Use **Words** to edit copy, **Shortlist** to keep a version and **Compare** to return to the original. **Save page as HTML** exports the full working page. Transfer settings through **Review** for this same revision before switching between offline and live addresses.
+
+For more choices, add looks to this session in `more.js` as described in [More choices](references/more.md). For a structural request beyond the controls, carry the current edits and original revision into a new preview and share it in chat. Leave this version available. Build in the application only on approval.
+
 ## Assemble only what the request needs
 
 Pick the fewest studios that answer it, then leave out the categories inside them that the project does not have
 (`drop` in each studio's part, `dropSteps` for the button). The user can add a studio later from the studio name at the top.
 Infer the subject from the request and the project. Ask only if picking the wrong thing would change the work,
 using names people see on the screen. Choose the studios, preview size and controls yourself. If the user has
-already chosen a direction, add it as a named look in `more.js` (see `references/more.md`).
+already chosen a style for a component, add it as a named look in `more.js` (see `references/more.md`).
 It appears beside the starting point so the user can compare them.
 
 | They say | Studios |

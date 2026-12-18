@@ -16,7 +16,7 @@ Build beyond what you know. AtlasSkills by AtlasScope gives AI-native builders a
 
 ## Positioning
 
-Free, open, agent-agnostic and useful immediately. Keen is the flagship creative capability: original ideas, working alternatives, decisive execution and craft, not a generic anti-slop checklist. Engineer and Database should bring the same depth to professional investigation and implementation. Skills perform work; prompts stand alone; recipes combine capabilities; a local workspace makes the work tangible.
+Free, open, agent-agnostic and useful immediately. Envision explores design directions through working pages. Studio refines a chosen page. Deslop simplifies a design worth keeping. Keen remains available for existing workflows while its jobs move into focused skills. Engineer and Database should bring the same depth to professional investigation and implementation. Skills perform work; prompts stand alone; recipes combine capabilities; a local workspace makes the work tangible.
 
 ## What It Is Today
 

@@ -8,7 +8,7 @@ const BGS = [
 ];
 const MODES = [['alone', 'Edit'], ['context', 'Page'], ['compare', 'Compare'], ['states', 'States']];
 const modeNow = () => (V.mode === 'states' && !AM().states ? 'alone' : V.mode);
-const baseName = (m) => (m.measured ? 'Today' : 'Starting point');
+const baseName = (m) => m.baseLabel || (m.measured ? 'Today' : 'Starting point');
 /** The project's own page: the palette being chosen when there is one, else the project's page colour, else a plain
     light page for a project that has no design yet. Designs are judged where they will live, never on the studio's black. */
 const pageColour = () => { const r = shared('roles'); return (r && r.page) || (COLOUR.HEX.test(P.pageBg) ? P.pageBg : '#F4F6F9'); };
@@ -62,7 +62,7 @@ function compareHTML() {
       + `<figcaption class="cmp-foot"><p>${esc(sum(s))}</p>${note}${key !== 'now' && !(sameLook(mid, s, now) && !diff.length) ? `<button class="mini" data-use="${esc(key)}">Use this</button>` : key !== 'now' ? '<span>In use now</span>' : ''}${extra}</figcaption></figure>`;
   };
   const nowPinned = pins.some((p) => sameLook(mid, p.s, now)) || sameLook(mid, DEFS[mid], now);
-  return card(baseName(m), m.measured ? 'Measured' : 'Example', DEFS[mid], 'base', '', baseCtx)
+  return card(baseName(m), m.baseDetail || (m.measured ? 'Measured' : 'Example'), DEFS[mid], 'base', '', baseCtx)
     + pins.map((p) => card(p.name, 'Shortlisted', p.s, p.id, `<button class="mini q" data-unpin="${esc(p.id)}" aria-label="Remove ${esc(p.name)} from the shortlist">Remove</button>`, p.ctx)).join('')
     + (nowPinned ? '' : card('Now', 'Not shortlisted', now, 'now', '<button class="mini q" data-act="pin">Shortlist</button>'))
     + (pins.length ? '' : `<p class="cmp-tip">Press <b>Shortlist</b> on a version you like, keep exploring, and it waits here beside ${esc(baseName(m).toLowerCase())}. Up to three.</p>`);
@@ -75,6 +75,7 @@ function statesHTML() {
 function stageHint() {
   const mode = modeNow();
   if (HOLDING) return 'Showing ' + baseName(AM()).toLowerCase();
+  if (AM().id === 'page') return '';
   if (mode === 'context') return CX.real ? 'Your page, simplified' : 'Sample page with your words';
   return mode === 'alone' && NAV.mod === 'button' && !UI.tried ? 'Press it to try it' : '';
 }
@@ -92,7 +93,7 @@ function renderStage() {
     else if (mode === 'states') { cv.innerHTML = ''; board.innerHTML = statesHTML(); }
     else {
       board.innerHTML = '';
-      if (mode === 'context') { cv.innerHTML = sceneHTML(); paintScene(); } else m.live(cv, AS());
+      if (mode === 'context' && m.id !== 'page') { cv.innerHTML = sceneHTML(); paintScene(); } else m.live(cv, AS());
     }
   } catch (e) { report(m.id + ' preview: ' + e.message); (boardMode() ? board : cv).innerHTML = '<p class="cmp-tip">This preview could not be drawn. The agent has been told.</p>'; }
   if (boardMode()) fitArt(board);
@@ -105,7 +106,8 @@ function renderStage() {
 /** Redraws after a slider moves: only as much as the view needs. */
 function refreshLive() {
   const mode = modeNow();
-  if (mode === 'context') { paintSceneVars(); applyVars(); }
+  if (NAV.mod === 'page' && !boardMode()) AM().live($('canvas'), AS());
+  else if (mode === 'context') { paintSceneVars(); applyVars(); }
   else if (mode === 'alone' && NAV.mod === 'button') { applyVars(); layoutDevice(); }
   else if (mode === 'alone') AM().live($('canvas'), AS());
   else renderStage();
@@ -119,7 +121,15 @@ function layoutDevice() {
   if (!w0 || !h0 || boardMode()) return;
   const mode = modeNow();
   let w = w0, h = h0, s = 1, framed = false, hint;
-  if (mode === 'context') {
+  if (AM().id === 'page') {
+    const k = V.device, D = DEV[k];
+    if (k !== 'responsive') {
+      w = k === 'computer' ? 1440 : D.w;
+      h = k === 'computer' ? 900 : D.h;
+      s = Math.min(1, w0 / w, h0 / h);
+    }
+    hint = `${D.n} · ${w} px wide`;
+  } else if (mode === 'context') {
     const k = V.device, D = DEV[k], own = k === VIEW;
     if (!own) { framed = true; w = D.w; s = Math.min(1, (w0 - 32) / w); h = Math.min(D.h, (h0 - 32) / s); }
     hint = `${D.n} · ${own ? 'this screen' : D.w + ' px wide'} · ${s < 1 ? 'shown at ' + Math.round(s * 100) + '%' : 'actual size'}`;
@@ -172,11 +182,13 @@ function renderStageBar() {
   $('modes').innerHTML = seg(MODES.filter(([k]) => k !== 'states' || modeNow() === 'states'), modeNow(), 'mode'); // States opens from preview settings
   $('statesbtn').hidden = !m.states;
   if (modeNow() !== 'alone' || m.ground) $('zoom').hidden = true;
-  $('vmenu').hidden = !m.states && m.ground && modeNow() === 'alone';
-  $('devices').innerHTML = seg(Object.entries(DEV).map(([k, d]) => [k, d.n, d.n + (k === VIEW ? ' (this device)' : '')]), V.device, 'dev');
-  $('devices').hidden = modeNow() !== 'context';
-  $('bgsel').hidden = m.ground && modeNow() === 'alone';
-  $('stbar').hidden = m.ground && modeNow() === 'alone'; // a palette or a type specimen brings its own ground and does not move
+  const page = m.id === 'page';
+  $('rmtog').hidden = page;
+  $('vmenu').hidden = page ? boardMode() : !m.states && m.ground && modeNow() === 'alone';
+  $('devices').innerHTML = seg(Object.entries(DEV).map(([k, d]) => [k, d.n, d.n + (!page && k === VIEW ? ' (this device)' : '')]), V.device, 'dev');
+  $('devices').hidden = page ? boardMode() : modeNow() !== 'context';
+  $('bgsel').hidden = page || m.ground && modeNow() === 'alone';
+  $('stbar').hidden = page ? boardMode() : m.ground && modeNow() === 'alone'; // a palette or a type specimen brings its own ground and does not move
   $('bgsel').value = V.bg;
   /* Your page, black and white, but never two dots that look the same: a page that is almost black or almost white
      is that dot, which then says so. */

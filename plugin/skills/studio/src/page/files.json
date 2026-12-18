@@ -1,0 +1,1 @@
+{ "name": "Page", "requiresPage": true, "css": ["page.css"], "js": ["module.js"] }
