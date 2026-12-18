@@ -77,7 +77,10 @@ export function modulesOf(html) {
    plain concatenation and takes milliseconds, so nothing is prebuilt. A session's own files live beside its page
    (see session.mjs). */
 export function compile({ modules: wanted, keep = {} } = {}) {
-  const all = modules(), shown = pickModules(wanted), ids = shown; // only the studios this session shows, and the shell they share
+  // Envision supplies an entire document. It cannot be mixed with specimen studios.
+  const page = wanted?.length === 1 && wanted[0] === "page";
+  const all = page ? { page: { name: "Page", css: ["studio/page.css"], js: ["studio/page.js"] } } : modules();
+  const shown = page ? ["page"] : pickModules(wanted), ids = shown; // only the studios this session shows, and the shell they share
   const icons = read("studio/icons.svg");
   const iconsAt = icons.indexOf(REGIONS.icons[0]);
   const parts = {

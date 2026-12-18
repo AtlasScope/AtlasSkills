@@ -17,13 +17,19 @@ small files you edit (`project.js`, `more.js`, `more.css`); the script assembles
 studios the session uses, serves it on this computer, and passes messages between the page and you. Never read or
 edit the assembled `index.html`.
 
+## When the user chose an Envision page
+
+Open the existing `studio-<id>-<revision>` folder for that direction. Its `project.js` holds the exact page and the fields it makes editable. Keep this session intact. Skip the module picker, generic looks and project setup below. Use the normal open, check and chat commands on that folder. The full design is the starting point in Edit, Page and Compare. The user can save the adjusted HTML or transfer settings between addresses for this exact revision through Review.
+
+If the user already edited the offline copy, carry those changes forward before switching to a live session. Use their saved settings for the same revision or the edited HTML. For a request beyond the controls, use **Try another change**. Its proposal includes the requested change, original revision and current edits. Prepare a separate Envision preview from that state and share its link in chat. Leave this version available. Check the direction and revision in any proposal. Build only on approval, preserving the complete chosen page and applying just the agreed changes.
+
 ## Assemble only what the request needs
 
 Pick the fewest studios that answer it, then leave out the categories inside them that the project does not have
 (`drop` in each studio's part, `dropSteps` for the button). The user can add a studio later from the studio name at the top.
 Infer the subject from the request and the project. Ask only if picking the wrong thing would change the work,
 using names people see on the screen. Choose the studios, preview size and controls yourself. If the user has
-already chosen a direction, add it as a named look in `more.js` (see `references/more.md`).
+already chosen a style for a component, add it as a named look in `more.js` (see `references/more.md`).
 It appears beside the starting point so the user can compare them.
 
 | They say | Studios |

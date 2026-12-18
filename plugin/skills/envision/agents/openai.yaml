@@ -1,0 +1,7 @@
+interface:
+  display_name: "Envision"
+  short_description: "Try different ways a page could work and refine one"
+  default_prompt: "Use $envision to show me how this page could work and which direction you recommend."
+
+policy:
+  allow_implicit_invocation: false

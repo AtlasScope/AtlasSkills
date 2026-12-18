@@ -136,6 +136,7 @@ const INTENTS = { more: 'More choices for this, clearly different from the ones 
 async function sendAsk(intent, key = null) {
   const m = AM(), w = askWhere(), c = w.ctl, s = AS();
   const wish = key ? '' : (($('ask') || {}).value || '').trim().slice(0, 400); // the one-click offer sends just the request
+  if (m.ask) return m.ask(wish);
   if (!intent && !wish) return msg('Describe what you want or choose a suggestion.', 'warn');
   const curName = c ? nameIn(m.id, c.k, s) : '';
   const payload = {

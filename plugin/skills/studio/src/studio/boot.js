@@ -64,7 +64,7 @@ function studioCheck() {
 
 (async () => {
   let local = null, server = null;
-  try { local = JSON.parse(localStorage.getItem(SKEY) || localStorage.getItem(OLD_KEY) || 'null'); } catch {}
+  try { local = JSON.parse(localStorage.getItem(SKEY) || (!STUDIO.has('page') && localStorage.getItem(OLD_KEY)) || 'null'); } catch {}
   if (LIVE) { try { server = (await api('/api/state')).state; } catch {} }
   else if (CLOUD) {
     try {
@@ -80,11 +80,14 @@ function studioCheck() {
   if (!DEV[V.device] || UI.devAt !== VIEW) V.device = VIEW; // a new device, or a different one: start on the one in hand
   UI.devAt = VIEW;
   if (!BGS.some((b) => b[0] === V.bg)) V.bg = (P.pageBg || (P.palette && P.palette.measured) || (P.palette && P.palette.roles) ? 'page' : 'black');
+  if (AM().id === 'page') {
+    const view = location.hash.slice(1);
+    if (Object.hasOwn(DEV, view)) V.device = view;
+    else if (!had && VIEW !== 'computer') V.device = 'responsive';
+  } else fromHash();
   seen('dev', V.device);
   seen('bg', V.bg);
   seen('mode', V.mode);
-
-  fromHash();
 
   /* Choices the agent added since the last visit are marked New, and the page opens where they are. */
   const all = addedKeys();

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Envision</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#202323;background:#eff1f0;font:14px/1.4 system-ui,sans-serif;height:100vh;height:100dvh;display:flex;flex-direction:column}
+.as-brand,nav{background:#fff;flex-shrink:0}
+nav{padding:14px max(5vw,16px);border-bottom:1px solid #d8dcdb}
+.row,.choices{display:flex;gap:8px;align-items:center}
+.row{flex-wrap:wrap}
+button,select,a{border:1px solid #d5d9d9;padding:8px 13px;border-radius:9px;min-height:38px;background:white;font:600 14px/1.3 system-ui,sans-serif;color:inherit;cursor:pointer;text-decoration:none}
+button:hover,select:hover{background:#eff3f3}
+button[aria-pressed=true]{background:#e5f0f3;border-color:#80adbd;color:#114558}
+a{display:flex;align-items:center;background:#172c37;color:white;border-color:transparent}
+a:hover{background:#27495a}
+select{margin-left:auto;font-weight:500}
+:focus-visible{outline:3px solid #086ea1;outline-offset:2px}
+p{margin:10px 0 0;color:#4b5458;text-wrap:pretty}
+strong{color:#154d60;font-weight:650}
+main{flex:1;min-height:230px;overflow:hidden;display:grid;place-items:center;padding:12px}
+#box{box-shadow:0 3px 10px #0e1e2715;background:white}
+iframe{display:block;transform-origin:0 0;border:none;background:white}
+[hidden]{display:none}
+@media(max-width:760px){
+  nav{padding:10px 12px}
+  .choices{width:100%;gap:4px}
+  button{flex:1;align-self:stretch;overflow-wrap:anywhere}
+  button,select,a{font-size:13px;padding:7px 9px;min-height:40px}
+  select{margin-left:0;margin-right:auto}
+  p{font-size:13px;margin-top:7px}
+  main{padding:0}
+}
+</style>
+</head>
+<body>
+<!-- atlasscope-header.html -->
+<nav aria-label="Design directions">
+  <div class="row">
+    <div class="choices" role="group" aria-label="Choose a direction"></div>
+    <select aria-label="Preview size">
+      <option value="computer">Laptop L</option>
+      <option value="responsive">Responsive</option>
+      <option value="phone">Phone</option>
+    </select>
+    <a hidden>Edit in Studio</a>
+  </div>
+  <p aria-live="polite"><strong></strong> <span></span></p>
+</nav>
+<main>
+  <div id="box"><iframe sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe></div>
+</main>
+<script>
+const {project, recommended, directions} = /* comparison */;
+const get = s => document.querySelector(s);
+const size = get("select"), frame = get("iframe"), box = get("#box"), stage = get("main"), edit = get("a");
+const policy = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; img-src data:; media-src data:; base-uri 'none'; form-action 'none'">`;
+let current;
+size.value = innerWidth < 1000 ? "responsive" : "computer";
+function fit() {
+  const pad = parseFloat(getComputedStyle(stage).paddingLeft) * 2;
+  const w = stage.clientWidth - pad, h = stage.clientHeight - pad;
+  const [width, height] = size.value === "computer" ? [1440,900] : size.value === "phone" ? [390,844] : [w,h];
+  const scale = Math.min(1,w/width,h/height);
+  Object.assign(frame.style, {width: width+"px", height: height+"px", transform: `scale(${scale})`});
+  box.style.width = width*scale+"px";
+  box.style.height = height*scale+"px";
+  if (current.folder) edit.href = current.folder+"/index.html#"+size.value;
+}
+function choose(d) {
+  current = d;
+  document.title = project+" · "+d.name+" · Envision";
+  for (const button of get(".choices").children) button.setAttribute("aria-pressed", button.value === d.id);
+  get("strong").textContent = d.id === recommended && directions.length > 1 ? "Recommended." : "";
+  get("p span").textContent = d.idea+" "+d.tradeoff;
+  edit.hidden = !d.folder;
+  frame.title = d.name;
+  frame.srcdoc = d.html.replace(/<head>/i, () => "<head>"+policy);
+  fit();
+}
+for (const d of directions) {
+  const button = document.createElement("button");
+  button.textContent = d.name;
+  button.value = d.id;
+  button.onclick = () => {
+    if (d === current) return;
+    history.replaceState(null, "", "#"+d.id);
+    choose(d);
+  };
+  get(".choices").append(button);
+}
+choose(directions.find(d => d.id === location.hash.slice(1)) || directions.find(d => d.id === recommended));
+size.onchange = fit;
+new ResizeObserver(fit).observe(stage);
+</script>
+</body>
+</html>

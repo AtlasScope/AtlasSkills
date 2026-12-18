@@ -53,7 +53,7 @@ panel.addEventListener('input', (e) => {
   if (editing !== c.id) { commit(c.mid); editing = c.id; }
   const s = ST[c.mid], m = STUDIO.by[c.mid];
   if (t.type === 'range') { s[c.k] = +t.value; if (m.touch) m.touch(s, c.k); const v = $('v_' + c.id); if (v) v.textContent = fmt(s[c.k], c); slid(); }
-  else if (t.type === 'text') { s[c.k] = t.value; renderStage(); }
+  else if (t.type === 'text' || t.type === 'color') { s[c.k] = t.value; renderStage(); }
   save();
 });
 panel.addEventListener('change', (e) => {
@@ -91,10 +91,13 @@ panel.addEventListener('focusout', (e) => { const b = e.target.closest('[data-o]
 /* ---- saving to a file and opening one: data only, checked value by value, never run ---- */
 function exportFile() {
   const snap = snapshot();
-  const body = JSON.stringify({ studio: 1, project: P.name, mods: snap.mods, pins: snap.pins, scope: snap.scope, at: new Date().toISOString() }, null, 1);
+  const body = JSON.stringify({ studio: 1, project: P.name, revision: P.page?.revision, mods: snap.mods, pins: snap.pins, scope: snap.scope, at: new Date().toISOString() }, null, 1);
+  downloadFile(new Blob([body], { type: 'application/json' }), (P.name + '-studio').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.json');
+}
+function downloadFile(blob, name) {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([body], { type: 'application/json' }));
-  a.download = (P.name + '-studio').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.json';
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
@@ -104,6 +107,7 @@ async function importFile(f) {
   let d;
   try { d = JSON.parse(await f.text()); } catch { return msg('That file could not be read.', 'warn'); }
   if (!d || typeof d !== 'object' || !d.mods || typeof d.mods !== 'object') return msg('That is not a file saved from the studio.', 'warn');
+  if (STUDIO.has('page') && d.revision !== P.page.revision) return msg('Open these settings in the Envision page they came from.', 'warn');
   const took = STUDIO.mods.filter((m) => d.mods[m.id] && typeof d.mods[m.id] === 'object');
   if (!took.length) return msg('That file has nothing for the studios open here.', 'warn');
   LOST.length = 0;
@@ -145,6 +149,7 @@ const ACTIONS = {
   send: () => sendSpec(),
   back: () => go(null, NAV.cat[NAV.mod]),
   surprise,
+  download: () => AM().download?.(),
   export: exportFile,
   import: () => $('importfile').click(),
   resetall: resetAll,
@@ -222,7 +227,7 @@ document.addEventListener('keydown', (e) => {
       if (n) { e.preventDefault(); n.focus(); }
       return;
     }
-    if ((t === document.body || !t.matches) && !NAV.review && modeNow() === 'alone' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); ACTIONS[e.key === 'ArrowRight' ? 'next' : 'prev'](); return; }
+    if (NAV.mod !== 'page' && (t === document.body || !t.matches) && !NAV.review && modeNow() === 'alone' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); ACTIONS[e.key === 'ArrowRight' ? 'next' : 'prev'](); return; }
   }
   if ((e.key === 'Enter' || e.key === ' ') && t.matches && t.matches('[role=button][tabindex]')) { e.preventDefault(); t.click(); return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !(t.matches && t.matches('input[type=text],textarea'))) { e.preventDefault(); (e.shiftKey ? redo : undo)(); }
