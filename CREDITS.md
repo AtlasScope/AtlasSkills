@@ -1,10 +1,10 @@
 # Credits
 
-AtlasSkills wrote all 15 of the skills it ships, and none of them calls or recommends another author's plugin. It no longer ships skills by other authors; the people whose skills it used to carry are credited under "Inspired by" below.
+AtlasSkills wrote all 16 of the skills it ships, and none of them calls or recommends another author's plugin. It no longer ships skills by other authors; the people whose skills it used to carry are credited under "Inspired by" below.
 
 ## Skills written for AtlasSkills
 
-`/keen`, `/studio`, `/motion`, `/write`, `/experience`, `/traction`, `/worst`, `/engineer`, `/refactor`, `/database`, `/shipshape`, `/recommend`, `/harsh-review`, `/method` and `/go`. MIT, © AtlasScope.
+`/keen`, `/deslop`, `/studio`, `/motion`, `/write`, `/experience`, `/traction`, `/worst`, `/engineer`, `/refactor`, `/database`, `/shipshape`, `/recommend`, `/harsh-review`, `/method` and `/go`. MIT, © AtlasScope.
 
 ## Inspired by
 
@@ -33,6 +33,8 @@ Until version 2.0.0 the engineering kit shipped 14 skills by Matt Pocock, copied
 The view from orbit behind the homepage is computed in the browser from NASA imagery. We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS): the cloud of 22 November 2026 seen by VIIRS on NOAA-20, and the cloud-top heights retrieved from the same pass. Land and sea colour is NASA Blue Marble Next Generation (December 2004) and city lights are NASA Black Marble (2016), both by NASA Earth Observatory. NASA does not endorse AtlasSkills. What is observed and what is computed is set out on [About this view](https://www.atlasscope.dev/horizon/about).
 
 ## Plugins by other authors
+
+Paul Bakaus’s Impeccable inspired Deslop’s attention to distilling a screen and adapting it to the space available. AtlasSkills wrote its own guidance and tools.
 
 AtlasSkills does not ship these, and since version 3.0.0 nothing in it calls or recommends them. Before that, `/fix-writing` used Humanizer, Sepia and slop-guard when they were installed, and the prompt library listed the others' commands. They are credited here for what they showed was worth covering. Install them from their authors.
 

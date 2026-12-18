@@ -4,7 +4,7 @@ AtlasSkills by AtlasScope is a free, open set of skills and prompts for AI codin
 
 It's for people who use Claude Code, Codex, Cursor, or another coding agent and want it to follow a clear method for design, motion, writing, engineering, database, shipping and product work. If you've never used a coding agent before, the site also has an eight-step [first-app guide](https://www.atlasscope.dev/start).
 
-AtlasSkills wrote all 15 of its skills, and none of them needs another plugin. It used to ship skills by other authors too; they are credited under "Inspired by" in [CREDITS.md](CREDITS.md).
+AtlasSkills wrote all 16 of its skills, and none of them needs another plugin. It used to ship skills by other authors too; they are credited under "Inspired by" in [CREDITS.md](CREDITS.md).
 
 ## Get one result
 
@@ -16,10 +16,11 @@ In Claude Code:
 
 ## What's inside
 
-One plugin, [`plugin/`](plugin/README.md), with 15 commands. Each runs only when you type it, and each runs on your own computer. In Claude Code one check also runs after a file is written or an artifact published, and only on pages an AtlasSkills command made: it says what is missing (the AtlasScope header, a part of a decision page) and stays silent on every other file.
+One plugin, [`plugin/`](plugin/README.md), with 16 commands. Each runs only when you type it, and each runs on your own computer. In Claude Code one check also runs after a file is written or an artifact published, and only on pages an AtlasSkills command made: it says what is missing (the AtlasScope header, a part of a decision page) and stays silent on every other file.
 
 | For | Commands | What they do |
 |---|---|---|
+| Cleanup | `/deslop` | Lightens an existing screen without changing its character. Try `/deslop simplify the checkout, especially the repeated text and lines`. The existing `/keen deslop` still works for a broader redesign. |
 | Design | `/keen`, `/studio`, `/motion` | `/keen` gives a product an original look, or finds what is wrong with a screen and fixes it, across 14 jobs from critique and audit to distill, type, colour, words and tone. `/studio` opens a live page for choosing colours, type, buttons and other parts by looking at real options. `/motion` sets up a motion system, storyboards a sequence, builds an animation, and reviews or fixes existing motion using code scans and browser frame captures. |
 | Writing | `/write` | Checks, tightens or rewrites prose, with before-and-after numbers and a check that every fact survived. |
 | Product | `/experience`, `/traction`, `/worst` | `/experience` has four jobs for how a web app's pages, navigation, URLs and Back button hang together: `diagnose`, `rethink`, `verify` and `walkthrough` (preview). `/traction` works on whether people start, reach the product's value, come back and pay, with scripts that read funnels, retention, A/B tests and landing pages. `/worst` walks your real site as several kinds of user and hands back a ranked decision board of the worst things, with a screenshot for each, and changes nothing. |
