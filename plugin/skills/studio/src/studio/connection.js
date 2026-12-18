@@ -102,7 +102,10 @@ async function deliver(payload, words, okMsg, after, done = () => {}) {
   if (STATUS.live) {
     if (AWAY) await keepQueued(); // a request still waiting for Copy for chat or Keep in queue is kept, never replaced
     AWAY = { payload, words, after, done, name: payload.stepName || '', wish: payload.wish || '' };
-    if (!NAV.review && typeof renderPanel === 'function') renderPanel(); // the choice appears in the box that was clicked
+    if (payload.kind === 'more' && !NAV.review && modeNow() === 'alone') {
+      renderPanel();
+      $('askbox').querySelector('.away')?.scrollIntoView({ block: 'nearest' });
+    }
     else msg('The agent is not watching the studio right now. <button class="chip sm" data-act="sendnow">Copy for chat</button> <button class="chip sm" data-act="queue">Keep in queue</button>', 'warn', true);
     return false;
   }
@@ -133,7 +136,7 @@ const INTENTS = { more: 'More choices for this, clearly different from the ones 
 async function sendAsk(intent, key = null) {
   const m = AM(), w = askWhere(), c = w.ctl, s = AS();
   const wish = key ? '' : (($('ask') || {}).value || '').trim().slice(0, 400); // the one-click offer sends just the request
-  if (!intent && !wish) return msg('Say what you would like first, or use one of the three buttons underneath.', 'warn');
+  if (!intent && !wish) return msg('Describe what you want or choose a suggestion.', 'warn');
   const curName = c ? nameIn(m.id, c.k, s) : '';
   const payload = {
     kind: 'more', id: 'r' + Date.now().toString(36), module: m.id, step: w.group ? w.group.id : 'looks', stepName: w.group ? w.group.t : 'Looks',
@@ -159,11 +162,11 @@ async function sendModule(id) {
 }
 async function sendSpec() {
   const missing = reachMissing();
-  if (missing.length) { msg(`First choose how far ${esc(list(missing.map((m) => m.name)))} should reach, just above.`, 'warn'); const el = document.querySelector(`[data-scope^="${missing[0].id}|"]`); if (el) el.scrollIntoView({ block: 'center', behavior: RM_OS ? 'auto' : 'smooth' }); return; }
+  if (missing.length) { msg(`Choose where to apply the changes to ${esc(list(missing.map((m) => m.name)))} first.`, 'warn'); const el = document.querySelector(`[data-scope^="${missing[0].id}|"]`); if (el) el.scrollIntoView({ block: 'center', behavior: RM_OS ? 'auto' : 'smooth' }); return; }
   const text = specText();
   if (CLOUD) {
     const copied = await copyText(text), kept = await cloudSend({ kind: 'spec', text });
-    if (!copied && !kept) return msg('Could not copy or save. Open “The exact proposal” and copy it from there.', 'warn', true);
+    if (!copied && !kept) return msg('Could not copy or save. Open “View the full proposal” and copy it from there.', 'warn', true);
     return msg(cloudSentMsg(copied, kept, '', 'Nothing is built until you say so.'), 'ok', true);
   }
   // the same honest path as every other request: straight to a listening agent, or Copy for chat / Keep in queue

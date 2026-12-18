@@ -45,28 +45,25 @@ function slid() {
   frame = requestAnimationFrame(() => { frame = 0; refreshLive(); });
 }
 const panel = $('panel');
-/* The choices and the fine adjustments in the preview card answer the same way. */
-for (const host of [panel, $('ptune')]) {
-  host.addEventListener('input', (e) => {
-    const t = e.target;
-    if (t.id === 'ask') { UI.ask.text = t.value; save(); return; }
-    const c = CT[t.dataset.c];
-    if (!c) return;
-    if (editing !== c.id) { commit(c.mid); editing = c.id; }
-    const s = ST[c.mid], m = STUDIO.by[c.mid];
-    if (t.type === 'range') { s[c.k] = +t.value; if (m.touch) m.touch(s, c.k); const v = $('v_' + c.id); if (v) v.textContent = fmt(s[c.k], c); slid(); }
-    else if (t.type === 'text') { s[c.k] = t.value; renderStage(); }
-    save();
-  });
-  host.addEventListener('change', (e) => {
-    const c = CT[e.target.dataset.c];
-    if (!c) return;
-    editing = null;
-    if (e.target.type === 'range') renderPanel(); else { renderTop(); renderStageBar(); }
-    save();
-  });
-  host.addEventListener('focusout', (e) => { if (e.target.dataset && e.target.dataset.c === editing) editing = null; });
-}
+panel.addEventListener('input', (e) => {
+  const t = e.target;
+  if (t.id === 'ask') { UI.ask.text = t.value; save(); return; }
+  const c = CT[t.dataset.c];
+  if (!c) return;
+  if (editing !== c.id) { commit(c.mid); editing = c.id; }
+  const s = ST[c.mid], m = STUDIO.by[c.mid];
+  if (t.type === 'range') { s[c.k] = +t.value; if (m.touch) m.touch(s, c.k); const v = $('v_' + c.id); if (v) v.textContent = fmt(s[c.k], c); slid(); }
+  else if (t.type === 'text') { s[c.k] = t.value; renderStage(); }
+  save();
+});
+panel.addEventListener('change', (e) => {
+  const c = CT[e.target.dataset.c];
+  if (!c) return;
+  editing = null;
+  if (e.target.type === 'range') renderPanel(); else { renderTop(); renderStageBar(); }
+  save();
+});
+panel.addEventListener('focusout', (e) => { if (e.target.dataset && e.target.dataset.c === editing) editing = null; });
 panel.addEventListener('toggle', (e) => { const d = e.target; if (d.dataset && d.dataset.fine) { UI.fine[d.dataset.fine === 'review' ? 'review' : NAV.mod + '.' + d.dataset.fine] = d.open; save(); } }, true);
 panel.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'ask') sendAsk(''); });
 panel.addEventListener('change', (e) => { if (e.target.id === 'importfile') importFile(e.target.files[0]); });
@@ -174,7 +171,8 @@ function setValue(el) {
 }
 document.addEventListener('click', (e) => {
   const t = e.target, at = (sel) => t.closest(sel);
-  if (SW_OPEN && (!at('.tabs') || at('.swp [data-mod]'))) { SW_OPEN = false; renderTop(); } // the studio list closes on a pick or a click elsewhere
+  if (!at('#vmenu') || at('#statesbtn')) $('vmenu').open = false;
+  if (SW_OPEN && (!at('.tabs') || at('.swp [data-mod]'))) { SW_OPEN = false; renderTop(); }
   if (STUDIO.has('button') && S.menuOpen && !onMenuStep() && at('#stage') && !at('#menu,#tog,#tog2,.expand,.lg2')) setMenu(false);
   let el;
   if ((el = at('[data-act]'))) return ACTIONS[el.dataset.act] && ACTIONS[el.dataset.act]();
@@ -198,9 +196,15 @@ document.addEventListener('click', (e) => {
   if ((el = at('[data-goctl]'))) return goControl(el.dataset.goctl);
   if ((el = at('[data-scope]'))) { const [mid, v] = el.dataset.scope.split('|'); if (STUDIO.has(mid)) SCOPE[mid] = v; renderPanel(); return save(); }
   if ((el = at('[data-pinctx]'))) return usePinCtx(el.dataset.pinctx);
-  if ((el = at('[data-cat]'))) return go(null, el.dataset.cat);
-  if ((el = at('[data-mod]'))) return go(el.dataset.mod, NAV.cat[el.dataset.mod]);
-  if ((el = at('[data-mode]'))) return setMode(el.dataset.mode);
+  if ((el = at('[data-mod]'))) {
+    go(el.dataset.mod, NAV.cat[el.dataset.mod]);
+    return $('tabs').querySelector('.swt').focus();
+  }
+  if ((el = at('[data-mode]'))) {
+    if (at('#msg')) $('msg').classList.remove('show');
+    setMode(el.dataset.mode);
+    return $('modes').querySelector('[aria-checked=true]')?.focus();
+  }
   if ((el = at('[data-dev]'))) return setDevice(el.dataset.dev);
   if ((el = at('[data-use]'))) return usePinned(el.dataset.use);
   if ((el = at('[data-unpin]'))) return unpin(el.dataset.unpin);
@@ -208,6 +212,7 @@ document.addEventListener('click', (e) => {
 /* Tiles and looks are drawn with real buttons inside, so they are not <button>s themselves: give them the keyboard. */
 document.addEventListener('keydown', (e) => {
   const t = e.target;
+  if ($('vmenu').open && e.key === 'Escape') { $('vmenu').open = false; $('vmenu').querySelector('summary').focus(); return; }
   if (SW_OPEN && e.key === 'Escape') { e.preventDefault(); return studiosOpen(false); }
   // Arrows walk the cards of a group; with nothing focused they walk the steps.
   if (/^Arrow(Left|Right|Up|Down)$/.test(e.key) && !e.altKey && !e.ctrlKey && !e.metaKey) {
@@ -217,7 +222,7 @@ document.addEventListener('keydown', (e) => {
       if (n) { e.preventDefault(); n.focus(); }
       return;
     }
-    if ((t === document.body || !t.matches) && !NAV.review && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); ACTIONS[e.key === 'ArrowRight' ? 'next' : 'prev'](); return; }
+    if ((t === document.body || !t.matches) && !NAV.review && modeNow() === 'alone' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); ACTIONS[e.key === 'ArrowRight' ? 'next' : 'prev'](); return; }
   }
   if ((e.key === 'Enter' || e.key === ' ') && t.matches && t.matches('[role=button][tabindex]')) { e.preventDefault(); t.click(); return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !(t.matches && t.matches('input[type=text],textarea'))) { e.preventDefault(); (e.shiftKey ? redo : undo)(); }
@@ -242,29 +247,30 @@ $('pin').onclick = pinNow;
   h.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); holdOn(); } });
   h.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') holdOff(); });
 }
-$('tabs').addEventListener('scroll', tabsEdges, { passive: true });
-$('tabs').addEventListener('wheel', (e) => { const t = $('tabs'); if (t.scrollWidth > t.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { t.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
-addEventListener('resize', tabsEdges, { passive: true });
-$('tabs').addEventListener('change', (e) => { if (e.target.id === 'addmod' && e.target.value) { sendModule(e.target.value); e.target.value = ''; } });
+$('steps').onchange = (e) => {
+  if (e.target.value !== '@ask') return go(null, e.target.value);
+  e.target.value = NAV.cat[NAV.mod];
+  $('ask').focus();
+};
+$('fold').onclick = () => foldChoices(!$('work').classList.contains('folded'));
+$('tabs').addEventListener('change', (e) => { if (e.target.id === 'addmod' && e.target.value) { sendModule(e.target.value); studiosOpen(false); } });
 $('msgx').onclick = () => $('msg').classList.remove('show');
 $('theme').onclick = () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
 $('stage').addEventListener('pointerdown', () => { if (!UI.tried) { UI.tried = true; $('tryhint').hidden = true; } });
 $('zoom').onclick = () => { UI.zoom = UI.zoom === false; layoutDevice(); };
-const segKeys = (id, keys, cur, set, attr) => $(id).addEventListener('keydown', (e) => {
+const segKeys = (id, keys, cur, set) => $(id).addEventListener('keydown', (e) => {
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  e.preventDefault();
   const ks = keys(), k = ks[(ks.indexOf(cur()) + (e.key === 'ArrowRight' ? 1 : ks.length - 1)) % ks.length];
   set(k);
-  const b = $(id).querySelector(`[data-${attr}="${k}"]`); if (b) b.focus();
 });
-segKeys('devices', () => Object.keys(DEV), () => V.device, setDevice, 'dev');
-segKeys('modes', () => MODES.map((x) => x[0]).filter((k) => k !== 'states' || AM().states), modeNow, setMode, 'mode');
+segKeys('devices', () => Object.keys(DEV), () => V.device, setDevice);
+segKeys('modes', () => MODES.map((x) => x[0]).filter((k) => k !== 'states' || AM().states), modeNow, setMode);
 $('bgsel').innerHTML = BGS.map((b) => `<option value="${esc(b[0])}">${esc(b[1])}</option>`).join('');
 $('bgsel').onchange = (e) => setBg(e.target.value);
 $('rmtog').onclick = () => setRm(!V.rm);
 
-let wideWas = WIDE();
 addEventListener('resize', () => {
-  if (WIDE() !== wideWas) { wideWas = WIDE(); renderPanel(); }
   const v = VIEWER();
   if (v === VIEW) return;
 
@@ -275,4 +281,4 @@ addEventListener('resize', () => {
   renderStage();
 });
 new ResizeObserver(() => layoutDevice()).observe($('stage'));
-new ResizeObserver(() => fitArt($('panel'))).observe($('panel'));
+for (const el of [panel, $('board')]) new ResizeObserver(() => fitArt(el)).observe(el);

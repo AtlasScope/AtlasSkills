@@ -6,7 +6,7 @@ const BGS = [
   ['sunset', 'Sunset'], ['paper', 'Paper'], ['grid', 'Grid'], ['checker', 'Checker'],
   ...(Array.isArray(MO.bg) ? MO.bg : []).filter(Array.isArray).map((e) => [String(e[0]), String(e[1] || e[0])]),
 ];
-const MODES = [['alone', 'Up close'], ['context', 'In a page'], ['compare', 'Compare'], ['states', 'States']];
+const MODES = [['alone', 'Edit'], ['context', 'Page'], ['compare', 'Compare'], ['states', 'States']];
 const modeNow = () => (V.mode === 'states' && !AM().states ? 'alone' : V.mode);
 const baseName = (m) => (m.measured ? 'Today' : 'Starting point');
 /** The project's own page: the palette being chosen when there is one, else the project's page colour, else a plain
@@ -62,7 +62,7 @@ function compareHTML() {
       + `<figcaption class="cmp-foot"><p>${esc(sum(s))}</p>${note}${key !== 'now' && !(sameLook(mid, s, now) && !diff.length) ? `<button class="mini" data-use="${esc(key)}">Use this</button>` : key !== 'now' ? '<span>In use now</span>' : ''}${extra}</figcaption></figure>`;
   };
   const nowPinned = pins.some((p) => sameLook(mid, p.s, now)) || sameLook(mid, DEFS[mid], now);
-  return card(baseName(m), m.measured ? 'Measured' : 'Starting point', DEFS[mid], 'base', '', baseCtx)
+  return card(baseName(m), m.measured ? 'Measured' : 'Example', DEFS[mid], 'base', '', baseCtx)
     + pins.map((p) => card(p.name, 'Shortlisted', p.s, p.id, `<button class="mini q" data-unpin="${esc(p.id)}" aria-label="Remove ${esc(p.name)} from the shortlist">Remove</button>`, p.ctx)).join('')
     + (nowPinned ? '' : card('Now', 'Not shortlisted', now, 'now', '<button class="mini q" data-act="pin">Shortlist</button>'))
     + (pins.length ? '' : `<p class="cmp-tip">Press <b>Shortlist</b> on a version you like, keep exploring, and it waits here beside ${esc(baseName(m).toLowerCase())}. Up to three.</p>`);
@@ -75,7 +75,7 @@ function statesHTML() {
 function stageHint() {
   const mode = modeNow();
   if (HOLDING) return 'Showing ' + baseName(AM()).toLowerCase();
-  if (mode === 'context') return CX.real ? 'Your page, simplified' : 'A representative page with your words. Not your live page.';
+  if (mode === 'context') return CX.real ? 'Your page, simplified' : 'Sample page with your words';
   return mode === 'alone' && NAV.mod === 'button' && !UI.tried ? 'Press it to try it' : '';
 }
 function renderStage() {
@@ -99,7 +99,6 @@ function renderStage() {
   $('tryhint').textContent = stageHint();
   $('tryhint').hidden = !stageHint();
   $('ptitle').textContent = 'Your ' + m.title();
-  if (typeof renderHead === 'function') renderHead();
   stageState();
   layoutDevice();
 }
@@ -149,15 +148,10 @@ function layoutDevice() {
   d.classList.toggle('framed', framed);
   Object.assign($('dwrap').style, { width: w * s + 'px', height: h * s + 'px', left: Math.round((w0 - w * s) / 2) + 'px', top: Math.round((h0 - h * s) / 2) + 'px' });
   $('devhint').textContent = mode === 'alone' && !AM().ground ? '' : hint; // the Actual size card says it better
-  // A drawing far taller than the pinned strip on a narrow screen (a list of cards, a form) is marked long, so the
-  // stylesheet lets that preview scroll with the page instead of cutting it off. Measured from the drawing itself,
-  // not the stage, so the taller stage this allows cannot change the answer.
-  const own = cv.firstElementChild ? cv.firstElementChild.offsetHeight : 0;
-  $('pcol').classList.toggle('long', mode === 'alone' && own > 320);
   previewExtras(s);
 }
 /** Beside an enlarged design: the same design at its real size; and, once something has changed, a small Today to
-    compare against (it opens Compare). The View menu disappears when it has nothing to offer. */
+    compare against (it opens Compare). */
 function previewExtras(s) {
   const m = AM(), alone = modeNow() === 'alone' && !m.ground, rs = $('realsz'), tt = $('tthumb');
   rs.hidden = !(alone && s > 1.05);
@@ -168,15 +162,17 @@ function previewExtras(s) {
   }
   tt.hidden = !(alone && (changedKeys(m.id).length || HOLDING));
   if (!tt.hidden && !HOLDING) { tt.innerHTML = art(m, DEFS[m.id], { compare: true }) + `<span class="rl">${esc(baseName(m))} · hold to see it</span>`; fitArt(tt); tt.title = 'Hold to see ' + baseName(m).toLowerCase() + ' in the preview; click to compare side by side'; }
-  $('vmenu').hidden = $('stbar').hidden && $('zoom').hidden;
 }
 
 function seen(kind, v) { if (!UI.seen[kind].includes(v)) UI.seen[kind].push(v); }
-const seg = (items, cur, attr) => items.map(([k, n, title]) => `<button role="radio" data-${attr}="${k}" aria-checked="${cur === k}"${title ? ` title="${esc(title)}"` : ''}>${esc(n)}</button>`).join('');
+const seg = (items, cur, attr) => items.map(([k, n, title]) => `<button role="radio" tabindex="${cur === k ? 0 : -1}" data-${attr}="${k}" aria-checked="${cur === k}"${title ? ` title="${esc(title)}"` : ''}>${esc(n)}</button>`).join('');
 function renderStageBar() {
   const m = AM();
-  $('modes').innerHTML = seg(MODES.filter(([k]) => k !== 'states' || modeNow() === 'states'), modeNow(), 'mode'); // States is in View
+  const activeGroup = document.activeElement?.closest('#devices, #modes');
+  $('modes').innerHTML = seg(MODES.filter(([k]) => k !== 'states' || modeNow() === 'states'), modeNow(), 'mode'); // States opens from preview settings
   $('statesbtn').hidden = !m.states;
+  if (modeNow() !== 'alone' || m.ground) $('zoom').hidden = true;
+  $('vmenu').hidden = !m.states && m.ground && modeNow() === 'alone';
   $('devices').innerHTML = seg(Object.entries(DEV).map(([k, d]) => [k, d.n, d.n + (k === VIEW ? ' (this device)' : '')]), V.device, 'dev');
   $('devices').hidden = modeNow() !== 'context';
   $('bgsel').hidden = m.ground && modeNow() === 'alone';
@@ -197,9 +193,11 @@ function renderStageBar() {
   const isBase = sameLook(m.id, AS(), DEFS[m.id]);
   $('pin').disabled = full || isBase || PINS.some((p) => p.mod === m.id && sameLook(m.id, p.s, AS()));
   $('pin').title = full ? 'Three are shortlisted. Remove one in Compare to add another.' : isBase ? `This is ${baseName(m).toLowerCase()}; Compare always shows it` : 'Keep this version to compare with later ones';
-  $('pin').textContent = PINS.some((p) => p.mod === m.id && sameLook(m.id, p.s, AS())) ? 'Shortlisted' : 'Shortlist';
+  activeGroup?.querySelector('[aria-checked=true]')?.focus({ preventScroll: true });
+  $('pin').textContent = PINS.some((p) => p.mod === m.id && sameLook(m.id, p.s, AS())) ? 'Saved' : 'Shortlist';
 }
 function setMode(k) {
+  if (k !== modeNow()) $('board').scrollTop = 0;
   V.mode = k;
   seen('mode', k);
   renderStageBar(); renderStage(); save();

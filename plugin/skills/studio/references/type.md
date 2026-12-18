@@ -1,6 +1,6 @@
 # Typography studio
 
-Build with `--modules type` (or `button,type`). It designs the lettering: the faces for headings, text and code, the text size, how much bigger each heading gets, thickness, space between lines and letters, line length, capitals and numbers. It opens on "In a page" and paints the shared example page; the button can follow it ("From Typography").
+Build with `--modules type` (or `button,type`). It designs the lettering: the faces for headings, text and code, the text size, how much bigger each heading gets, thickness, space between lines and letters, line length, capitals and numbers. Select "Page" to see the shared example page. The button can follow it ("From Typography").
 
 ## What the agent fills in: `PROJECT.type`
 

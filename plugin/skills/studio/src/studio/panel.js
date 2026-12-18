@@ -1,7 +1,6 @@
-/* ===== Panel: the studio tabs, the navigator, Looks, a category's choices drawn as tiles, Review and the proposal ===== */
+/* ===== Panel: the studio picker, the navigator, Looks, a category's choices drawn as tiles, Review and the proposal ===== */
 
 const MAX_SHOWN = 9; // longer lists show this many plus the current one, then "Show N more"
-const WIDE = () => false; // fine adjustments sit inside the step, under its choices, on every screen
 const fmt = (v, c) => (c.step < 0.01 ? (+v).toFixed(3) : c.step < 1 ? (+v).toFixed(2) : Math.round(v)) + (c.unit || '');
 const isNew = (key) => UI.fresh.includes(key);
 const dot = (key) => (isNew(key) ? '<span class="nw" aria-label="new"></span>' : '');
@@ -59,7 +58,6 @@ function descHTML(c, op, s) {
     + (op.today && !op.n.startsWith('Today') ? ' This is what the project uses now.' : '')
     + (avail(op, s) ? '' : ' <em>It will not show with the current choices.</em>');
 }
-const moreLink = () => ''; // asking the agent for more lives in one box at the end of each step (askHTML)
 function choicesHTML(c, s) {
   const m = STUDIO.by[c.mid], tile = m.tile ? m.tile(c) : null;
   const isOn = (op) => sameValue(s[c.k], op.v);
@@ -76,7 +74,7 @@ function choicesHTML(c, s) {
       + `<span class="tn">${esc(op.n)}${tags(op)}</span>${op.d ? `<span class="td">${esc(op.d)}${avail(op, s) ? '' : ' It will not show with the current choices.'}</span>` : ''}</div>`;
   };
   const g = m.groups.find((x) => x.id === c.sid), same = g && g.t.toLowerCase() === c.label.toLowerCase(); // the heading already says it
-  return `<div class="ctl" data-ctl="${c.id}"><div class="lrow"><span class="lbl${same ? ' sr' : ''}" id="l_${c.id}">${esc(c.label)}</span>${moreLink(c)}</div>`
+  return `<div class="ctl" data-ctl="${c.id}"><div class="lrow"><span class="lbl${same ? ' sr' : ''}" id="l_${c.id}">${esc(c.label)}</span></div>`
     + `<div class="${tile ? 'tiles' + (tile.wide ? ' wide' : '') : 'chips'}" role="group" aria-labelledby="l_${c.id}">${vis.map(one).join('')}`
     + (hidden > 0 ? `<button class="chip ghost" data-expand="${c.id}">Show all ${can.length} ${esc(c.label.toLowerCase())}${tile ? ' choices' : ''}</button>` : '')
     + (c.replay ? '<button class="chip ghost" data-act="replay">Replay</button>' : '') + '</div>'
@@ -99,7 +97,7 @@ function ctlHTML(c, s) {
   if (c.t === 'swatches') {
     const m = STUDIO.by[c.mid];
     const one = (w) => `<button data-c="${c.id}" data-sw="${esc(w[0])}" aria-pressed="${s[c.k] === w[0]}" aria-label="${esc(w[0])}" title="${esc(w[0])}" style="background:${m.swatchColour ? m.swatchColour(s, w) : `oklch(${w[3]} ${w[2]} ${w[1]})`}">${dot(freshKey(c, w[0]))}</button>`;
-    return `<div class="ctl" data-ctl="${c.id}"><div class="lrow"><span class="lbl" id="l_${c.id}">${esc(c.label)}</span>${moreLink(c)}</div>`
+    return `<div class="ctl" data-ctl="${c.id}"><div class="lrow"><span class="lbl" id="l_${c.id}">${esc(c.label)}</span></div>`
       + `<div class="sw" role="group" aria-labelledby="l_${c.id}">${c.sw.map(one).join('')}</div><p class="desc" id="d_${c.id}">${swatchDesc(c, s)}</p></div>`;
   }
   return '';
@@ -123,22 +121,26 @@ function askHTML() {
     ? `<p class="wait"><span class="spin"></span> The agent is adding to ${esc(p.name)}. New ones arrive here marked New; your picks stay.</p>`
     : p.kind === 'queued' ? `<p class="wait">Your request for ${esc(p.name)} is in the queue. Say “check the studio” in the chat and the agent picks it up.</p>`
     : `<p class="wait">Your request for ${esc(p.name)} is copied. Paste it in the chat and the agent adds it here.</p>`;
-  return `<div class="ask" id="askbox"><div class="quick"><label for="ask"><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.5 2.5M15.2 15.2l2.5 2.5M6.3 17.7l2.5-2.5M15.2 8.8l2.5-2.5"/></svg>Want more options?</label>${items.map((x) => `<button class="go q morego" data-moreask="${esc(x.id)}">More ${esc(x.what)} <span aria-hidden="true">→</span></button>`).join('')}<button class="chip" data-quick="different">Something different</button><button class="chip" data-quick="what">What else could change?</button></div>`
-    + `<div class="askrow"><input id="ask" type="text" maxlength="400" value="${esc(UI.ask.text)}" placeholder="Or describe what you want${w.ctl ? ' for ' + esc(w.name) : ''}, and the agent adds it here…"><button class="go q" data-act="ask">${STATUS.live ? 'Ask agent →' : 'Copy request'}</button></div>`
-    + (AWAY ? `<div class="away"><p><b>The agent is not watching the studio right now.</b> Copy for chat copies your request so you can paste it to the agent, where it starts at once; it is queued too. Keep in queue only saves it for the next time the agent looks.</p><div class="awayb"><button class="go morego" data-act="sendnow">Copy for chat</button><button class="go q" data-act="queue">Keep in queue</button><button class="chip" data-act="awaycancel">Cancel</button></div></div>` : status) + '</div>';
+  return `<div class="ask" id="askbox"><div class="quick"><label for="ask"><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.5 2.5M15.2 15.2l2.5 2.5M6.3 17.7l2.5-2.5M15.2 8.8l2.5-2.5"/></svg>Ask for more</label>${items.map((x) => `<button class="go q morego" data-moreask="${esc(x.id)}">More ${esc(x.what)} <span aria-hidden="true">→</span></button>`).join('')}<button class="chip" data-quick="different">Something different</button><button class="chip" data-quick="what">What else could change?</button></div>`
+    + `<div class="askrow"><input id="ask" type="text" maxlength="400" value="${esc(UI.ask.text)}" placeholder="Describe what you want${w.ctl ? ' for ' + esc(w.name) : ''}…"><button class="go q" data-act="ask">${STATUS.live ? 'Ask agent →' : 'Copy request'}</button></div>`
+    + (AWAY ? `<div class="away"><p><b>The agent is away.</b> Copy and paste in chat to start now, or save the request for later.</p><div class="awayb"><button class="go morego" data-act="sendnow">Copy for chat</button><button class="go q" data-act="queue">Keep in queue</button><button class="chip" data-act="awaycancel">Cancel</button></div></div>` : status) + '</div>';
 }
 
 /* ---- Looks, a category, Review ---- */
 function looksHTML() {
   const m = AM(), now = AS();
-  const base = { id: '@base', n: baseName(m), d: m.measured ? 'What the project has now, as measured. Keep it and refine it step by step.' : 'A plain, sensible place to begin. Not taken from your project.', patch: {} };
-  const card = (l, feature) => {
-    const s = l.id === '@base' ? fresh(m.id) : lookState(m, l);
-    return `<div class="look${feature ? ' feature' : ''}" role="button" tabindex="0" data-look="${esc(l.id)}" aria-pressed="${sameLook(m.id, s, now)}">${art(m, s, { look: true }, 'big')}`
-      + `<span class="tn">${esc(l.n)}${feature ? '<span class="now">Recommended</span>' : ''}<span class="sel">Selected</span>${dot(m.id + '.look:' + l.id)}</span><small>${esc(l.d)}</small></div>`;
+  const base = { id: '@base', n: baseName(m), d: m.measured ? 'Measured from your project.' : 'An example to build on.' };
+  const start = fresh(m.id);
+  // When a preset is already the starting point, show its name once on that card.
+  const match = m.looks.find((l) => !isNew(m.id + '.look:' + l.id) && sameLook(m.id, start, lookState(m, l)));
+  if (match) base.d = match.n + ' · ' + match.d;
+  const card = (l) => {
+    const s = l.id === '@base' ? start : lookState(m, l);
+    return `<div class="look" role="button" tabindex="0" data-look="${esc(l.id)}" aria-pressed="${sameLook(m.id, s, now)}">${art(m, s, { look: true }, 'big')}`
+      + `<span class="tn">${esc(l.n)}${dot(m.id + '.look:' + l.id)}</span><small>${esc(l.d)}</small></div>`;
   };
-  return `<div class="looks start">${card(base, true)}</div>`
-    + (m.looks.length ? `<div class="lrow ideas"><span class="lbl">Or start from an idea</span>${m.looks.length > 1 ? '<button class="addc" data-act="surprise">Surprise me</button>' : ''}</div><div class="looks">${m.looks.map((l) => card(l)).join('')}</div>` : '');
+  return `<div class="looks">${[base, ...m.looks.filter((l) => l !== match)].map(card).join('')}</div>`
+    + (m.looks.length > 1 ? '<button class="addc surprise" data-act="surprise">Surprise me</button>' : '');
 }
 function groupHTML(g) {
   const s = AS();
@@ -152,51 +154,14 @@ function groupHTML(g) {
 
   return `${note ? `<div class="note">${note}</div>` : ''}${body}`;
 }
-/** The fine adjustments of the open category, in the preview card under the design they change (wider screens). */
-function tuneHTML() {
-  const m = AM(), g = !NAV.review && m.groups.find((x) => x.id === NAV.cat[m.id]);
-  if (!g || !WIDE() || (g.na && g.na(AS()))) return '';
-  const s = AS(), fine = g.ctl.filter((c) => shown(c, s) && isFine(c));
-  return fine.length ? `<h3>Fine-tune ${esc((g.short || g.t).toLowerCase())}</h3>${fine.map((c) => ctlHTML(c, s)).join('')}` : '';
-}
-/** The page head: where you are and what this is for. */
-function headParts() {
-  const m = AM(), mode = modeNow();
-  if (NAV.review) return { crumb: P.name, t: 'Review', why: 'What you would change, before and after. Sending it is a proposal: the agent builds nothing until you say so in the chat.' };
-  const cat = NAV.cat[m.id], g = m.groups.find((x) => x.id === cat);
-  const crumb = `${m.name} / ${cap(m.title())}`;
-  if (mode === 'compare') return { crumb, t: 'Compare the shortlist', why: `${baseName(m)}, what you pinned and what you have now, at the same scale on the same background.` };
-  if (mode === 'states') return { crumb, t: 'Every state', why: 'The selected design resting, pointed at, pressed, focused and more, side by side.' };
-  if (mode === 'context') return { crumb, t: CX.real ? 'In your page' : 'In a page', why: CX.real ? 'Your page, simplified, with every studio’s choices applied.' : 'A representative page with your words and every studio’s choices applied. It is not your live page.' };
-  if (!g) return { crumb, t: 'Where to start', why: `Begin from ${esc(baseName(m).toLowerCase())}, or from an idea. Either way you refine it step by step.` };
-  return { crumb, t: g.t, why: g.why };
-}
-/** Back, where you are and Next, at the top of every step where they are seen first. */
-function stepHTML() {
-  if (NAV.review || modeNow() !== 'alone') return '';
-  const list = steps(), i = list.findIndex((x) => x.id === NAV.cat[NAV.mod]), pv = prevStep(), nx = nextStep();
-  const where = i < 0 ? 'Start' : list[i].extra ? 'Extra' : `Step ${i + 1} of ${lastMain(list) + 1}`;
-  const skip = i >= lastMain(list) && nx.cat !== 'review' ? '<button class="skip" data-cat="review">Skip to Review</button>' : '';
-  return `<span class="count">${where}</span>${skip}`
-    + (pv ? '<button class="go q" data-act="prev">Back</button>' : '')
-    + `<button class="go" data-act="next">${i < 0 && sameLook(NAV.mod, AS(), DEFS[NAV.mod]) ? (AM().measured ? 'Start from today' : 'Use the starting point') : 'Next: ' + esc(nx.n)} →</button>`;
-}
-function renderHead() {
-  $('hstep').innerHTML = stepHTML();
-  const h = headParts();
-  $('crumb').textContent = h.crumb;
-  $('htitle').textContent = h.t;
-  $('hwhy').innerHTML = h.why;
-}
-
-/** "How far should this reach?", once per changed studio, in that studio's own terms: a button reaches one place, its
+/** "Where should this change apply?", once per changed studio, in that studio's own terms: a button reaches one place, its
     family or the system; a palette its tokens or one area. A foundation starts on its sensible default. */
 function reachHTML(mods) {
   if (!mods.length) return '';
   return mods.map((m) => {
     const now = reachNow(m), opts = reachOf(m), id = 'l_scope_' + m.id, pick = opts.find((x) => x[0] === now);
-    return `<div class="ctl reach"><div class="lrow"><span class="lbl" id="${id}">${mods.length > 1 ? `${esc(m.name)}: how far should it reach?` : 'How far should this reach?'}</span></div><div class="chips" role="group" aria-labelledby="${id}">${opts.map(([k, n]) => `<button class="chip" data-scope="${esc(m.id)}|${esc(k)}" aria-pressed="${now === k}">${esc(n)}</button>`).join('')}</div>`
-      + `<p class="desc">${pick ? esc(pick[2]) : 'Choose one, so the agent knows whether to touch one place or the shared styles.'}</p></div>`;
+    return `<div class="ctl reach"><div class="lrow"><span class="lbl" id="${id}">${mods.length > 1 ? `${esc(m.name)}: where should this change apply?` : 'Where should this change apply?'}</span></div><div class="chips" role="group" aria-labelledby="${id}">${opts.map(([k, n]) => `<button class="chip" data-scope="${esc(m.id)}|${esc(k)}" aria-pressed="${now === k}">${esc(n)}</button>`).join('')}</div>`
+      + `<p class="desc">${pick ? esc(pick[2]) : 'Choose where to apply this before sending.'}</p></div>`;
   }).join('');
 }
 /** Changed studios that still need a reach chosen. */
@@ -246,30 +211,25 @@ function reviewHTML() {
     + reachHTML(all.filter((x) => x.ch.length).map((x) => x.m)) + '</div>';
   return summary + blocks
     + `<p class="checked">${esc(checkedLine())}</p>`
-    + `<details class="fine" data-fine="review"${UI.fine.review ? ' open' : ''}><summary><b>The exact proposal the agent receives</b></summary><pre class="spec">${esc(specText())}</pre></details>`
+    + `<details class="fine" data-fine="review"${UI.fine.review ? ' open' : ''}><summary><b>View the full proposal</b></summary><button class="chip sm" data-act="copy">Copy proposal</button><pre class="spec">${esc(specText())}</pre></details>`
     + `<div class="prow"><button class="chip sm" data-act="export">Save to a file</button><button class="chip sm" data-act="import">Open a saved file</button>${any ? '<button class="chip sm" data-act="resetall">Put everything back</button>' : ''}<input type="file" id="importfile" accept="application/json,.json" hidden></div>`;
 }
 
-/* A few studios sit side by side as tabs. Past SW_MAX the bar holds one switcher with the open studio's name, and the
-   whole list opens under it, foundations and components apart, so every studio is in sight at any width. */
-const SW_MAX = 6, FOUNDATIONS = ['palette', 'type', 'surface', 'spacing', 'motion', 'icons'];
+/* One studio picker at every width. */
+const FOUNDATIONS = ['palette', 'type', 'surface', 'spacing', 'motion', 'icons'];
 let SW_OPEN = false;
 function tabsHTML() {
   const rest = AVAILABLE.filter(([id]) => !STUDIO.has(id));
-  const add = rest.length ? `<select id="addmod" aria-label="Add a studio"><option value="">+ Add</option>${rest.map(([id, n]) => `<option value="${esc(id)}">${esc(n)}</option>`).join('')}</select>` : '';
+  const add = rest.length ? `<select id="addmod" aria-label="Add a studio"><option value="">+ Add a studio</option>${rest.map(([id, n]) => `<option value="${esc(id)}">${esc(n)}</option>`).join('')}</select>` : '';
   const dot = (m) => changedKeys(m.id).length ? '<i class="ch" title="Changed"></i>' : '';
-  if (STUDIO.mods.length <= SW_MAX) {
-    const tab = (m) => `<button role="tab" data-mod="${m.id}" aria-selected="${!NAV.review && NAV.mod === m.id}">${esc(m.name)}${dot(m)}</button>`;
-    return STUDIO.mods.map(tab).join('') + add;
-  }
   const m = AM(), i = STUDIO.mods.indexOf(m), n = STUDIO.mods.length;
   const item = (x) => `<button data-mod="${x.id}" aria-current="${!NAV.review && NAV.mod === x.id ? 'page' : 'false'}">${esc(x.name)}${dot(x)}</button>`;
   const part = (t, list) => list.length ? `<div class="swg"><h2>${t}</h2><div class="swl">${list.map(item).join('')}</div></div>` : '';
   const found = STUDIO.mods.filter((x) => FOUNDATIONS.includes(x.id)), comp = STUDIO.mods.filter((x) => !FOUNDATIONS.includes(x.id));
   const changed = STUDIO.mods.filter((x) => changedKeys(x.id).length).length;
-  return `<button class="swt" data-act="studios" aria-haspopup="true" aria-expanded="${SW_OPEN}" aria-controls="swp"><span class="swk">${NAV.review ? 'Review' : esc(m.name)}</span><span class="swn">${NAV.review ? n + ' studios' : `${i + 1} of ${n}`}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`
+  return `<button class="swt" data-act="studios" aria-expanded="${SW_OPEN}" aria-controls="swp"><span class="swk">${esc(m.name)}</span><span class="swn">${n > 1 ? `${i + 1} of ${n}` : ''}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`
     + (changed ? `<span class="swc">${changed} changed</span>` : '')
-    + `<div class="swp" id="swp"${SW_OPEN ? '' : ' hidden'}>${part('Foundations', found)}${part(found.length ? 'Components' : 'Studios', comp)}${add ? `<div class="swa">${add}</div>` : ''}</div>`;
+    + `<div class="swp" id="swp"${SW_OPEN ? '' : ' hidden'}><strong>${esc(P.name)}</strong>${part('Foundations', found)}${part(found.length ? 'Components' : 'Studios', comp)}${add ? `<div class="swa">${add}</div>` : ''}</div>`;
 }
 function studiosOpen(v = !SW_OPEN) {
   if (SW_OPEN === v) return;
@@ -285,9 +245,8 @@ function steps(m = AM()) {
   const main = gs.filter((g) => !g.extra), extra = gs.filter((g) => g.extra).sort((a, b) => a.extra - b.extra);
   return [...main, ...extra].map((g) => ({ id: g.id, n: g.short || g.t, g, extra: !!g.extra }));
 }
-const lastMain = (list) => list.filter((x) => !x.extra).length - 1;
 /** Where Next goes from here: Start, each main step, the next studio's Start, then Review. Extras are optional: Next
-    never walks through them; the person opens one from the Extras row, and Next from there moves on. */
+    never walks through them; the person selects one under Extras, and Next from there moves on. */
 function nextStep() {
   const m = AM(), list = steps(m), i = list.findIndex((x) => x.id === NAV.cat[m.id]);
   const nx = list[i + 1];
@@ -305,42 +264,34 @@ function prevStep() {
   if (k > 0) { const pm = STUDIO.mods[k - 1], pl = steps(pm).filter((x) => !x.extra); return { mod: pm.id, cat: pl.length ? pl[pl.length - 1].id : 'looks' }; }
   return null;
 }
+/** The same picker opens any adjustment directly or walks through just the main ones. */
 function navHTML() {
-  const m = AM(), cur = NAV.review ? '' : NAV.cat[m.id], changed = new Set(changedKeys(m.id)), list = steps(m);
-  const pill = (st, i) => {
+  const m = AM(), cur = NAV.cat[m.id], changed = new Set(changedKeys(m.id)), list = steps(m);
+  const main = list.filter((x) => !x.extra), extra = list.filter((x) => x.extra);
+  const option = (st, i) => {
     const fresh = st.g.ctl.some((c) => UI.fresh.some((f) => f.startsWith(m.id + '.' + c.k + ':')));
     const done = st.g.ctl.some((c) => changed.has(c.k));
-    const lead = st.extra ? '' : `<b class="num${done ? ' done' : ''}" aria-hidden="true">${i + 1}</b>`;
-    return `<button class="${st.extra ? 'xp' : ''}${done && st.extra ? ' changed' : ''}" data-cat="${st.id}" aria-current="${cur === st.id ? 'step' : 'false'}"${done ? ' title="Changed"' : ''}>${lead}<span>${esc(st.n)}</span>${fresh ? '<i class="tag">New</i>' : ''}</button>`;
+    return `<option value="${esc(st.id)}"${cur === st.id ? ' selected' : ''}>${st.extra ? '' : i + 1 + '. '}${esc(st.n)}${fresh ? ' · New' : done ? ' ✓' : ''}</option>`;
   };
-  const main = list.filter((x) => !x.extra), extra = list.filter((x) => x.extra);
-  return `<div class="srow"><button class="start" data-cat="looks" aria-current="${cur === 'looks' ? 'step' : 'false'}"><span>Start</span></button>${main.map(pill).join('')}</div>`
-    + (extra.length ? `<div class="srow x"><span class="xsep">Extras <i>(optional)</i></span>${extra.map(pill).join('')}</div>` : '');
+  const group = (name, items) => items.length ? `<optgroup label="${name}">${items.map(option).join('')}</optgroup>` : '';
+  const nx = nextStep(), back = prevStep();
+  const label = nx.cat === 'review' ? 'Review' : cur === 'looks' && main.length ? 'Adjust' : 'Next';
+  return `<select id="category" aria-label="Looks and adjustments"><option value="looks">Looks</option>${group('Adjust', main)}${group('Extras', extra)}<option value="@ask">Ask for more…</option></select>`
+    + (back ? '<button class="ib" data-act="prev" aria-label="Previous step" title="Previous step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>' : '')
+    + `<button class="tb" data-act="next" title="${esc(nx.n)}">${label} →</button>`;
+}
+function foldChoices(folded) {
+  $('work').classList.toggle('folded', folded);
+  $('fold').textContent = folded ? 'Show choices' : 'Hide choices';
+  $('fold').setAttribute('aria-expanded', String(!folded));
 }
 function footHTML() {
-  if (!NAV.review) return ''; // Next lives at the top of every step
-  return `<button class="go q" data-act="back">Back</button><span class="count"></span><button class="go q" data-act="copy">Copy</button><button class="go" data-act="send">${STATUS.live ? 'Send to chat' : 'Copy for chat'}</button>`;
+  if (!NAV.review) return '';
+  return `<button class="go q" data-act="back">Back</button><span class="count"></span><button class="go" data-act="send">${STATUS.live ? 'Send to chat' : 'Copy for chat'}</button>`;
 }
 
-/** Tabs that do not fit scroll sideways: the open one is kept in view, and a soft edge shows there is more. */
-function tabsEdges() {
-  const t = $('tabs'), max = t.scrollWidth - t.clientWidth, sw = t.classList.contains('tsw'); // the switcher never scrolls
-  t.classList.toggle('fl', !sw && t.scrollLeft > 2);
-  t.classList.toggle('fr', !sw && max - t.scrollLeft > 2);
-}
 function renderTop() {
-  const t = $('tabs');
-  t.innerHTML = tabsHTML();
-  const sw = STUDIO.mods.length > SW_MAX;
-  t.classList.toggle('tsw', sw);
-  t.setAttribute('role', sw ? 'navigation' : 'tablist');
-  const on = t.querySelector('[aria-selected=true]');
-  if (on && !sw && t.scrollWidth > t.clientWidth) {
-    const l = on.offsetLeft, r = l + on.offsetWidth;
-    if (l < t.scrollLeft + 24) t.scrollLeft = Math.max(0, l - 32);
-    else if (r > t.scrollLeft + t.clientWidth - 24) t.scrollLeft = r - t.clientWidth + 32;
-  }
-  tabsEdges();
+  $('tabs').innerHTML = tabsHTML();
   $('undo').disabled = !HIST.undo.length;
   $('redo').disabled = !HIST.redo.length;
   $('review').setAttribute('aria-pressed', String(NAV.review));
@@ -359,32 +310,31 @@ function renderPanel() {
       : ae.id ? '#' + CSS.escape(ae.id)
       : ae.dataset.more ? `[data-more="${ae.dataset.more}"]` : null;
   }
-  const navCat = ae && $('nav').contains(ae) ? ae.dataset.cat : null;
+  const stepFocus = $('steps').contains(ae) ? (ae.id ? '#category' : `[data-act="${ae.dataset.act}"]`) : null;
   const cat = NAV.cat[m.id], g = m.groups.find((x) => x.id === cat);
   let html;
-  try { html = NAV.review ? reviewHTML() : g ? askHTML() + groupHTML(g) : looksHTML() + askHTML(); } catch (e) { report('panel: ' + e.message); html = '<p class="why">This page could not be drawn. The agent has been told.</p>'; }
+  try {
+    if (NAV.review) html = '<h2>Review changes</h2><p class="why">Nothing changes until you approve the proposal in chat.</p>' + reviewHTML();
+    else html = (g ? `<h2>${esc(g.t)}</h2>${g.why ? `<p class="why">${g.why}</p>` : ''}` + groupHTML(g) : looksHTML()) + askHTML();
+  } catch (e) { report('panel: ' + e.message); html = '<p class="why">This page could not be drawn. The agent has been told.</p>'; }
+  $('work').classList.toggle('reviewing', NAV.review);
+  $('steps').innerHTML = NAV.review ? '' : navHTML();
   host.innerHTML = html;
   fitArt(host);
-  $('ptune').innerHTML = tuneHTML();
-  $('nav').innerHTML = navHTML();
-  $('work').classList.toggle('reviewing', NAV.review);
-  renderHead();
-
   $('pfoot').innerHTML = footHTML();
   renderTop();
   renderStageBar();
   const focus = (el) => el && el.focus({ preventScroll: true });
   if (refocus) focus(host.querySelector(refocus));
-  else if (navCat) focus($('nav').querySelector(`[data-cat="${navCat}"]`));
+  else if (stepFocus) focus($('steps').querySelector(stepFocus) || $('category') || $('review'));
 }
 /** Everything, after a state changed underneath: undo, a pinned version taken, a file opened. */
 function redrawAll() { renderStage(); renderPanel(); }
 
 /* ---- moving around ---- */
-const topOffset = () => (innerWidth < 900 ? $('pcol').offsetHeight + 8 : parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr')) + 12);
 function scrollToPanel() {
-  const r = $('scol').getBoundingClientRect(), mgn = topOffset();
-  if (r.top < mgn - 1 || r.top > innerHeight * 0.6) scrollTo({ top: scrollY + r.top - mgn, behavior: RM_OS ? 'auto' : 'smooth' });
+  foldChoices(false);
+  $('panel').scrollTop = 0;
 }
 /** Choices the agent added stop being marked New once you have looked at their step and moved on. */
 function seenFresh(mid, cat) {
@@ -396,6 +346,7 @@ function go(mod, cat) {
   const wasMod = NAV.mod, wasReview = NAV.review, wasCat = NAV.cat[NAV.mod];
   if (cat !== wasCat || (mod && mod !== wasMod)) seenFresh(wasMod, wasCat);
   if (mod && STUDIO.has(mod)) NAV.mod = mod;
+  if (cat !== 'review' && wasReview && mod) V.mode = 'alone'; // Change opens the editor even from Compare
   NAV.review = cat === 'review';
   if (cat && cat !== 'review') NAV.cat[NAV.mod] = cat;
   UI.ask.target = null;
@@ -410,7 +361,11 @@ function goControl(id) {
   if (isFine(c)) UI.fine[c.mid + '.' + c.sid] = true;
   go(c.mid, c.sid);
   const el = $('panel').querySelector(`[data-ctl="${id}"], [data-c="${id}"]`);
-  if (el) el.scrollIntoView({ block: 'center', behavior: RM_OS ? 'auto' : 'smooth' });
+  if (el) {
+    const input = el.matches('input, button') ? el : el.querySelector('[aria-pressed=true], input, button');
+    input?.focus({ preventScroll: true });
+    (input || el).scrollIntoView({ block: 'center', behavior: RM_OS ? 'auto' : 'smooth' });
+  }
 }
 
 /* ---- the proposal the agent receives ---- */
