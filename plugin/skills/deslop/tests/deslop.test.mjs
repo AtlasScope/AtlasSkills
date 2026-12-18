@@ -79,11 +79,11 @@ test("compare the same area offline", {
   await page.screenshot({ path: a });
   await page.locator("p").evaluate(el => el.remove());
   await page.screenshot({ path: b });
-  const title = 'One <script> tag & "details"';
+  const title = 'One <ScRiPt> tag & "details"';
   const html = compare(a, b, title, "Repeated heading", "One heading");
-  assert.doesNotMatch(html, /<script>/);
   assert.ok(html.includes('data-atlasscope="Deslop"'));
   await page.setContent(html);
+  assert.equal(await page.locator("script").count(), 0);
   assert.equal(await page.locator("h1").innerText(), title);
   assert.deepEqual(await page.locator("img").evaluateAll(images => images.map(i => i.naturalWidth)), [390, 390]);
   for (const width of [320, 1440]) {
