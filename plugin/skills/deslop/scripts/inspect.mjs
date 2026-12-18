@@ -42,20 +42,20 @@ function inspect(selector) {
       }
     }
     if (el.matches('a[href],button,summary,[role="button"],[role="link"],[role="tab"]')) {
-      const active = el.matches(":hover, :focus, :active");
       controls.push({
         ...location(el), hover: el.matches(":hover"), focus: el.matches(":focus-visible"),
         decoration: style.textDecorationLine, thinBorders: sides,
         outline: style.outlineStyle, shadow: style.boxShadow !== "none",
         generated: ["::before", "::after"].filter(part =>
           !["none", "normal"].includes(getComputedStyle(el, part).content)),
-        active,
+        active: el.matches(":active"),
       });
     }
   }
 
   // Keep a focused control in the sample even at the end of a long list.
-  controls.sort((a, b) => Number(b.active) - Number(a.active));
+  const interacting = c => Number(c.active || c.hover || c.focus);
+  controls.sort((a, b) => interacting(b) - interacting(a));
   const repeated = [...copy.values()].filter(group => group.length > 1);
   return {
     viewport: [innerWidth, innerHeight], region: [Math.round(rect.width), Math.round(rect.height)],

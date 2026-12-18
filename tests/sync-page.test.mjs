@@ -62,3 +62,18 @@ test("a skill that builds a page without the AtlasScope header is caught", async
   fs.writeFileSync(path.join(root, skill, "tests/fixture.html"), "<!doctype html><p>a test page</p>");
   assert.deepEqual(unbranded(root), [], "test fixtures are not pages a skill makes");
 });
+
+test("a missing frame probe cannot hide the rest of the inspection tools from the sync check", t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "sync-inspect-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const skill = "plugin/skills/deslop";
+  for (const name of ["measure", "frame", "phone", "fingerprint"]) {
+    const rel = `scripts/${name}.mjs`;
+    fs.cpSync(path.join(repo, KEEN, rel), path.join(root, KEEN, rel));
+    if (name !== "frame") fs.cpSync(path.join(repo, KEEN, rel), path.join(root, skill, rel));
+  }
+  fs.writeFileSync(path.join(root, skill, "scripts/inspect.mjs"), "");
+  assert.deepEqual(drift(root), [
+    `${skill}/scripts/frame.mjs is missing. Run: node scripts/sync-page.mjs ${skill} inspect`,
+  ]);
+});

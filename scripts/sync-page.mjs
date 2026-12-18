@@ -5,7 +5,6 @@
 //   node scripts/sync-page.mjs <skill-dir>            copy Keen's page files into that skill (scripts/ and references/)
 //   node scripts/sync-page.mjs <skill-dir> decision   copy the decision page instead: its rule, template and check
 //   node scripts/sync-page.mjs <skill-dir> brand      copy the AtlasScope header every page a skill makes carries
-//
 //   node scripts/sync-page.mjs <skill-dir> inspect    copy the read-only browser instruments
 //
 // scripts/check-catalog.mjs fails when any copy differs from Keen's.
@@ -22,7 +21,7 @@ export const DECISION_FILES = ["references/decision-page.md", "scripts/decision-
 export const BRAND_FILES = ["assets/atlasscope-header.html"];
 const INSPECT_FILES = ["scripts/measure.mjs", "scripts/frame.mjs", "scripts/phone.mjs", "scripts/fingerprint.mjs"];
 const GROUPS = [
-  { files: INSPECT_FILES, marker: "scripts/frame.mjs", arg: " inspect" },
+  { files: INSPECT_FILES, marker: "scripts/inspect.mjs", arg: " inspect" },
   { files: FILES, marker: "scripts/evidence.mjs", arg: "" },
   { files: DECISION_FILES, marker: "references/decision-page.md", arg: " decision" },
   { files: BRAND_FILES, marker: "assets/atlasscope-header.html", arg: " brand" },

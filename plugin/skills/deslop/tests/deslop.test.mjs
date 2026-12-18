@@ -22,11 +22,9 @@ test("refuse an unsupported file or a misleading comparison", () => {
   assert.throws(() => compare(fileURLToPath(import.meta.url), "unused", "Summary", "Old", "New"), /PNG/);
 });
 
-test("inspect the rendered state and compare the same area offline", {
+test("inspect the rendered state, keeping hover, press and keyboard focus distinct", {
   skip: chromium ? false : "Point MOTION_PLAYWRIGHT_DIR at a Playwright installation",
 }, async t => {
-  const dir = mkdtempSync(join(tmpdir(), "deslop-"));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
   const browser = await chromium.launch({ headless: true });
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
@@ -48,17 +46,38 @@ test("inspect the rendered state and compare the same area offline", {
   assert.equal(start.controls[0].decoration, "none");
   assert.deepEqual(start.controls[0].generated, ["::after"]);
   await page.hover("button");
-  assert.equal((await page.evaluate(probe)).controls[0].decoration, "underline");
+  const hover = (await page.evaluate(probe)).controls[0];
+  assert.equal(hover.decoration, "underline");
+  assert.equal(hover.hover, true);
+  assert.equal(hover.active, false);
   await page.mouse.move(0, 0);
   await page.keyboard.press("Tab");
-  assert.equal((await page.evaluate(probe)).controls[0].focus, true);
+  const focus = (await page.evaluate(probe)).controls[0];
+  assert.equal(focus.focus, true);
+  assert.equal(focus.active, false);
+  await page.hover("button");
+  await page.mouse.down();
+  assert.equal((await page.evaluate(probe)).controls[0].active, true);
+  await page.mouse.up();
   await assert.rejects(page.evaluate(pageScript("p")), /Expected one region/);
   await assert.rejects(page.evaluate(pageScript("#gone")), /found 0/);
 
-  const a = join(dir, "a.png"), b = join(dir, "b.png");
-  await page.screenshot({ path: a });
   await page.locator("main p").first().evaluate(el => el.remove());
   assert.deepEqual((await page.evaluate(probe)).repeated, []);
+});
+
+test("compare the same area offline", {
+  skip: chromium ? false : "Point MOTION_PLAYWRIGHT_DIR at a Playwright installation",
+}, async t => {
+  const dir = mkdtempSync(join(tmpdir(), "deslop-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const browser = await chromium.launch({ headless: true });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const a = join(dir, "a.png"), b = join(dir, "b.png");
+  await page.setContent("<h2>Order</h2><p>Order</p>");
+  await page.screenshot({ path: a });
+  await page.locator("p").evaluate(el => el.remove());
   await page.screenshot({ path: b });
   const title = 'One <script> tag & "details"';
   const html = compare(a, b, title, "Repeated heading", "One heading");
