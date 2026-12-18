@@ -25,7 +25,7 @@ function checkPage(html, file) {
   if (/<(?:base|iframe|object|embed)\b|<meta\b[^>]*http-equiv|<script\b[^>]*\bsrc\s*=|<[\w-]+\s(?:[^<>]*?\s)?(?:srcset|action|formaction)\s*=|@import\b/i.test(html)
       || /<[\w-]+\s(?:[^<>]*?\s)?(?:src|(?:xlink:)?href)\s*=\s*(?!["'](?:#|data:))\S|url\(\s*(?!["']?(?:#|data:))\S/i.test(html))
     throw new Error(`Keep ${file} self-contained. Inline its assets and actions.`);
-  for (const [, code] of html.matchAll(/<script\s*>([\s\S]*?)<\/script\s*>/gi))
+  for (const [, code] of html.matchAll(/<script\s*>([\s\S]*?)<\/script(?=[\s/>])[^>]*>/gi))
     try { new Script(code, { filename: file }); } catch (err) { throw new Error(`${file}: ${err.message}`); }
 }
 

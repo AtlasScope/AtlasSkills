@@ -67,7 +67,10 @@ test("a revision gets its own working copy and invalid bindings fail clearly", {
   const sessions = () => fs.readdirSync(dir).filter(n => n.startsWith("studio-group-"));
   const first = sessions()[0], source = path.join(first, "project.js");
   const preserved = fs.readFileSync(file(source), "utf8");
-  put("group.html", fixture("Find &amp; book seats"));
+  // Markup inside JavaScript must never become an editable field, including
+  // when a browser accepts an unconventional closing tag.
+  put("group.html", fixture("Find &amp; book seats").replace("</script>",
+    `const template = '<p data-studio="headline">Example</p>';</script\t\n data-end>`));
   build();
   assert.equal(sessions().length, 2);
   assert.equal(fs.readFileSync(file(source), "utf8"), preserved);

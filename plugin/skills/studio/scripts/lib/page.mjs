@@ -8,8 +8,11 @@ import { FILES, write } from "./session.mjs";
 export function pageFields(html) {
   const fields = [];
   const mask = s => " ".repeat(s.length);
-  const source = html.replace(/<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, mask);
-  const content = source.replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, mask);
+  // Count offsets in the original. Raw text is never a field, even when an end tag
+  // has whitespace or stray attributes that a browser tolerates.
+  const source = html.replace(/<!--[\s\S]*?-->|<script(?=[\s/>])[^>]*>[\s\S]*?<\/script(?=[\s/>])[^>]*>/gi, mask);
+  const styles = /<style(?=[\s/>])[^>]*>[\s\S]*?<\/style(?=[\s/>])[^>]*>/gi;
+  const content = source.replace(styles, mask);
   const add = (key, kind, value, start, raw) => {
     if (key in Object.prototype) throw new Error(`Reserved Studio field: ${key}`);
     if (fields.some(f => f.key === key)) throw new Error(`Duplicate Studio field: ${key}`);
@@ -17,7 +20,7 @@ export function pageFields(html) {
     fields.push({ key, label, kind, value, start, end: start + raw.length });
   };
   // Accept one literal default per property. No CSS expression or user-supplied selector.
-  for (const block of source.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)) {
+  for (const block of source.matchAll(styles)) {
     for (const decl of block[0].replace(/\/\*[\s\S]*?\*\//g, mask).matchAll(/--studio-([\w-]+)\s*:\s*([^;}]*)(?=[;}])/g)) {
       const [, key, raw] = decl, value = raw.trim();
       if (!/:root\s*\{[^{}]*$/i.test(block[0].slice(0, decl.index)))
