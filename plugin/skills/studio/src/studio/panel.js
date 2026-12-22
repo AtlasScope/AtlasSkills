@@ -33,7 +33,7 @@ function fitArt(root) {
     const i = a.querySelector('.art-in'), w = i && i.offsetWidth, h = i && i.offsetHeight;
     if (!w || !h) return;
     const ground = a.classList.contains('ground');
-    const k = Math.max(0.2, Math.min(1, (a.clientWidth - (ground ? 0 : 24)) / w, (a.clientHeight - (ground ? 0 : 16)) / h));
+    const k = Math.max(STUDIO.has('page') ? 0.05 : 0.2, Math.min(1, (a.clientWidth - (ground ? 0 : 24)) / w, (a.clientHeight - (ground ? 0 : 16)) / h));
     if (ground && k < 0.995) {
       // a drawing that brings its own ground may be laid out from the left edge; scale it from its corner and centre it
       i.style.transformOrigin = '0 0';
@@ -82,6 +82,12 @@ function choicesHTML(c, s) {
 }
 function swatchDesc(c, s) {
   const w = c.sw.find((x) => x[0] === s[c.k]) || c.sw[0];
+  if (c.shades) {
+    const hex = s[c.k], key = 'shades-' + c.k;
+    return `<details class="fine" data-fine="${key}"${UI.fine[c.mid + '.' + key] ? ' open' : ''}><summary><b>More shades</b><span>${esc(hex)}</span></summary>`
+      + `<div class="pl-pick">${paletteShades(c.shades, hex, c.mid + '|' + c.k)}
+        <label>Exact colour<input type="text" data-hex="${c.mid}|${c.k}" value="${esc(hex)}" maxlength="7" spellcheck="false"></label></div></details>`;
+  }
   return `<b>${esc(w[0])}.</b> ${esc(w[4] || '')}`;
 }
 function ctlHTML(c, s) {
@@ -96,9 +102,10 @@ function ctlHTML(c, s) {
   if (c.t === 'text') return `<div class="ctl"><div class="lrow"><label class="lbl" for="t_${c.id}">${esc(c.label)}</label></div><input id="t_${c.id}" type="text" data-c="${c.id}" value="${esc(s[c.k])}" maxlength="${c.max || 40}"></div>`;
   if (c.t === 'swatches') {
     const m = STUDIO.by[c.mid];
-    const one = (w) => `<button data-c="${c.id}" data-sw="${esc(w[0])}" aria-pressed="${s[c.k] === w[0]}" aria-label="${esc(w[0])}" title="${esc(w[0])}" style="background:${m.swatchColour ? m.swatchColour(s, w) : `oklch(${w[3]} ${w[2]} ${w[1]})`}">${dot(freshKey(c, w[0]))}</button>`;
+    const one = (w) => `<button data-c="${c.id}" data-sw="${esc(w[0])}" aria-pressed="${s[c.k] === w[0]}" aria-label="${esc(c.shades ? w[4] : w[0])}" title="${esc(c.shades ? w[4] : w[0])}" style="background:${m.swatchColour ? m.swatchColour(s, w) : `oklch(${w[3]} ${w[2]} ${w[1]})`}">${dot(freshKey(c, w[0]))}</button>`;
     return `<div class="ctl" data-ctl="${c.id}"><div class="lrow"><span class="lbl" id="l_${c.id}">${esc(c.label)}</span></div>`
-      + `<div class="sw" role="group" aria-labelledby="l_${c.id}">${c.sw.map(one).join('')}</div><p class="desc" id="d_${c.id}">${swatchDesc(c, s)}</p></div>`;
+      + `<div class="sw" role="group" aria-labelledby="l_${c.id}">${c.sw.map(one).join('')}</div>`
+      + (c.shades ? swatchDesc(c, s) : `<p class="desc" id="d_${c.id}">${swatchDesc(c, s)}</p>`) + '</div>';
   }
   return '';
 }
@@ -129,7 +136,7 @@ function askHTML() {
 /* ---- Looks, a category, Review ---- */
 function looksHTML() {
   const m = AM(), now = AS();
-  const base = { id: '@base', n: baseName(m), d: m.measured ? 'Measured from your project.' : 'An example to build on.' };
+  const base = { id: '@base', n: baseName(m), d: m.baseDetail || (m.measured ? 'Measured from your project.' : 'An example to build on.') };
   const start = fresh(m.id);
   // When a preset is already the starting point, show its name once on that card.
   const match = m.looks.find((l) => !isNew(m.id + '.look:' + l.id) && sameLook(m.id, start, lookState(m, l)));
@@ -186,6 +193,7 @@ function changes(m) {
 }
 function checkedLine() {
   const d = UI.seen.dev.filter((k) => DEV[k]).map((k) => DEV[k].n.toLowerCase());
+  if (STUDIO.has('page')) return 'Page widths viewed in Studio – ' + list(d) + '.';
   const b = UI.seen.bg.map((v) => (BGS.find((x) => x[0] === v) || [v, v])[1].toLowerCase());
   return `Looked at on ${list(d) || 'one device'}, against ${list(b) || 'one background'}${UI.seen.mode.includes('context') ? ', in the example page' : ''}; less motion ${UI.seen.rm ? 'tried' : 'not tried'}.`;
 }
@@ -209,18 +217,24 @@ function reviewHTML() {
   }).join('');
   const any = total > 0;
   // what changed at a glance, and the one decision that matters, before the detail
-  const summary = `<div class="rvtop"><p class="rvsum">${any ? `${total} change${total > 1 ? 's' : ''}: ${all.filter((x) => x.ch.length).map((x) => `<a href="#rv-${x.m.id}">${esc(x.m.name)} ${x.ch.length}</a>`).join(' · ')}` : 'Nothing has changed yet. Pick something in a studio, then come back.'}</p>`
+  const summary = `<div class="rvtop"><p class="rvsum">${any ? `${total} change${total > 1 ? 's' : ''}: ${all.filter((x) => x.ch.length).map((x) => `<a href="#rv-${x.m.id}">${esc(x.m.name)} ${x.ch.length}</a>`).join(' · ')}` : STUDIO.has('page') ? 'Keep the original Envision page.' : 'Nothing has changed yet. Pick something in a studio, then come back.'}</p>`
     + reachHTML(all.filter((x) => x.ch.length).map((x) => x.m)) + '</div>';
   return summary + blocks
     + `<p class="checked">${esc(checkedLine())}</p>`
     + `<details class="fine" data-fine="review"${UI.fine.review ? ' open' : ''}><summary><b>View the full proposal</b></summary><button class="chip sm" data-act="copy">Copy proposal</button><pre class="spec">${esc(specText())}</pre></details>`
-    + `<div class="prow"><button class="chip sm" data-act="export">Save to a file</button><button class="chip sm" data-act="import">Open a saved file</button>${any ? '<button class="chip sm" data-act="resetall">Put everything back</button>' : ''}<input type="file" id="importfile" accept="application/json,.json" hidden></div>`;
+    + `<div class="prow">${STUDIO.has('page') ? '<button class="chip sm" data-act="download">Save page as HTML</button>' : ''}<button class="chip sm" data-act="export">${STUDIO.has('page') ? 'Save settings' : 'Save to a file'}</button><button class="chip sm" data-act="import">Open a saved file</button>${any ? '<button class="chip sm" data-act="resetall">Put everything back</button>' : ''}<input type="file" id="importfile" accept="application/json,.json" hidden></div>`;
 }
 
 /* One studio picker at every width. */
 const FOUNDATIONS = ['palette', 'type', 'surface', 'spacing', 'motion', 'icons'];
 let SW_OPEN = false;
 function tabsHTML() {
+  if (AM().id === 'page') {
+    const title = esc(AM().name);
+    return location.protocol === 'file:' && location.pathname.includes('/studio-' + P.page.id + '-' + P.page.revision + '/')
+      ? `<a class="page-title" href="../index.html#${P.page.id}" aria-label="Back to Envision, ${title}">← ${title}</a>`
+      : `<span class="page-title">${title}</span>`;
+  }
   const rest = AVAILABLE.filter(([id]) => !STUDIO.has(id));
   const add = rest.length ? `<select id="addmod" aria-label="Add a studio"><option value="">+ Add a studio</option>${rest.map(([id, n]) => `<option value="${esc(id)}">${esc(n)}</option>`).join('')}</select>` : '';
   const dot = (m) => changedKeys(m.id).length ? '<i class="ch" title="Changed"></i>' : '';
@@ -309,7 +323,8 @@ function renderPanel() {
   let refocus = null;
   if (ae && host.contains(ae)) {
     refocus = ae.dataset.o != null ? `[data-c="${ae.dataset.c}"][data-o="${ae.dataset.o}"]`
-      : ae.dataset.sw ? `[data-sw="${CSS.escape(ae.dataset.sw)}"]`
+      : ae.dataset.sw ? `[data-c="${ae.dataset.c}"][data-sw="${CSS.escape(ae.dataset.sw)}"]`
+      : ae.dataset.mset ? `[data-mset="${CSS.escape(ae.dataset.mset)}"][data-val="${CSS.escape(ae.dataset.val)}"]`
       : ae.dataset.look ? `[data-look="${CSS.escape(ae.dataset.look)}"]`
       : ae.dataset.scope ? `[data-scope="${ae.dataset.scope}"]`
       : ae.id ? '#' + CSS.escape(ae.id)
@@ -324,6 +339,7 @@ function renderPanel() {
   } catch (e) { report('panel: ' + e.message); html = '<p class="why">This page could not be drawn. The agent has been told.</p>'; }
   $('work').classList.toggle('reviewing', NAV.review);
   $('steps').innerHTML = NAV.review ? '' : navHTML();
+  if (!NAV.review && m.download) html += '<button class="chip sm" data-act="download">Save page as HTML</button>';
   host.innerHTML = html;
   fitArt(host);
   $('pfoot').innerHTML = footHTML();
@@ -384,6 +400,7 @@ function specLines(m, skipped = []) {
       if (c.inSpec === false || !shown(c, s) || done.has(c.k)) continue;
       done.add(c.k);
       const same = sameValue(JSON.stringify(s[c.k]), JSON.stringify(DEFS[m.id][c.k]));
+      if (c.shades) { parts.push(`${c.label}: ${s[c.k]}${same ? ' [unchanged]' : ''}`); continue; }
       if (c.t === 'swatches') { const k = m.colourOf ? m.colourOf(s) : null; parts.push(`${s[c.k]}${k ? `, oklch(${(+k.L).toFixed(2)} ${(+k.C).toFixed(2)} ${Math.round(k.H)})` : ''}${same ? ' [unchanged]' : ''}`); continue; }
       if (c.t === 'text') { parts.push(`${c.spec || c.label}: “${s[c.k]}”`); continue; }
       if (c.t === 'range') { parts.push(`${c.label}: ${fmt(s[c.k], c)}`); continue; }

@@ -3873,6 +3873,12 @@
    "line": "Trims repeated copy and visual clutter while preserving the details that help people decide and act.",
    "when": "An existing screen feels overdone and you want to keep its character."
   },
+  "envision": {
+   "title": "Explore designs for a whole screen",
+   "shelf": "design/new",
+   "line": "Builds distinct working designs with your content, recommends one and lets you refine the whole page in Studio.",
+   "when": "You want to try different ways a new or redesigned screen could work."
+  },
   "studio": {
    "title": "Choose a look",
    "shelf": "design/new",

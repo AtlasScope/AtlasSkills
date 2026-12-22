@@ -114,3 +114,27 @@ test("the preview, adjustments and proposal stay reachable in a narrow Studio", 
   assert.ok(await el(".look").first().isVisible());
   assert.deepEqual(errors, []);
 });
+
+test("Palette keeps its clickable looks, colour families and shades when used on its own", {
+  skip: chromium ? false : "Point MOTION_PLAYWRIGHT_DIR at a Playwright installation",
+}, async t => {
+  const browser = await chromium.launch({ headless: true });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 464, height: 648 }, hasTouch: true });
+  page.setDefaultTimeout(5000);
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  const html = compile({ modules: ["palette"] });
+  await page.route("http://studio.test/**", route => route.fulfill({ contentType: "text/html", body: html }));
+  await page.goto("http://studio.test/");
+  await page.locator('[data-look="sky"]').tap();
+  assert.equal(await page.locator('[data-look="sky"]').getAttribute("aria-pressed"), "true");
+  await page.selectOption("#category", "roles");
+  await page.locator(".pl-rbtn").first().tap();
+  await page.locator(".pl-fam").nth(1).tap();
+  const shade = page.locator(".pl-shade").nth(2);
+  const colour = await shade.getAttribute("data-val");
+  await shade.tap();
+  assert.equal(await page.locator(".pl-rrow.open code").innerText(), colour);
+  assert.deepEqual(errors, []);
+});

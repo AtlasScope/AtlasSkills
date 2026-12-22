@@ -18,6 +18,7 @@ Add 2 to 4 choices that fit, look clearly different from everything in `existing
 the current picks. In `more.js`:
 
 - `key: [[value, 'Plain name', 'One short plain sentence.', {optional}], ...]`. Button keys are bare (`material`) or `button.material`; the others are `<studio>.<key>`, such as `palette.<key>` or `motion.<key>`. That studio's reference says what can be added and which CSS each needs (the button's is `references/button.md`).
+- For a supplied Envision page, `'page.look': [['linen', 'Linen', 'Quieter accents and softer corners.', {set:{accent:'#40594c',radius:18}}]]` adds a visual option drawn with the complete page. Choose unique IDs and only keys declared in `PROJECT.page.fields`. Use hex colours and pixel counts as numbers for dimensions. Leave the words alone unless the user requested new copy. If `more.js` is absent, start it with `const MORE={};` and put the entry inside the braces. Preserve existing choices. Refresh that session after checking it and tell an offline user to reload the page.
 - Colours: `swatch: [['Name', hue, chroma, lightness, 'Sentence.']]`. A whole look: `look: [['id', 'Name', 'Sentence.', {set:{...}}]]` (`palette.look` for the palette). Backgrounds: `bg: [['NAME','Name','Sentence.']]`.
 - Optional: `set:{key:value}` brings other values with it; `onlyWith:{material:['glass']}` hides it where it would not show; `setup:true` for project values that are not new.
 - Every name is plain and every sentence short. No design jargon in anything the user reads.
