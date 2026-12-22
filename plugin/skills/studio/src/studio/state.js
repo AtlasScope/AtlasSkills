@@ -118,7 +118,7 @@ function snapshot() {
   for (const id in KEPT.mods) if (!STUDIO.has(id)) mods[id] = KEPT.mods[id]; // a studio not open on this page keeps its picks
   return {
     v: 3, mods, view: V, nav: NAV, pins: [...PINS, ...KEPT.pins], scope: Object.assign({}, KEPT.scope || {}, SCOPE), hist: { undo: HIST.undo.slice(-30), redo: HIST.redo.slice(-30) },
-    ui: { ask, pending, fresh: f, known, expanded, fine, seen, devAt }, scroll: scrollY, at: Date.now(),
+    ui: { ask, pending, fresh: f, known, expanded, fine, seen, devAt }, scroll: $('panel').scrollTop, at: Date.now(),
   };
 }
 

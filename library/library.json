@@ -3867,6 +3867,12 @@
    "line": "Critiques, plans and changes screens through 14 design jobs, and ends each with proof you can look at.",
    "when": "A screen looks off, plain or busy, or you are designing a new one."
   },
+  "deslop": {
+   "title": "Lighten a busy screen",
+   "shelf": "design/fix",
+   "line": "Trims repeated copy and visual clutter while preserving the details that help people decide and act.",
+   "when": "An existing screen feels overdone and you want to keep its character."
+  },
   "studio": {
    "title": "Choose a look",
    "shelf": "design/new",

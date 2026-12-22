@@ -46,7 +46,7 @@ Every drawing carries the keys as classes, `dt-<key>-<value>` (for example `dt-t
 
 ## What other studios and the page get
 
-Nothing is shared with other studios. The example page ("In a page") gets the number treatment on its list row details (`.sc-rm`) through `--sc-dt-num`, `--sc-dt-align`, `--sc-dt-font` and `--sc-dt-wt`. Badges in the example page belong to the Feedback studio and are left alone.
+Nothing is shared with other studios. The example page ("Page") gets the number treatment on its list row details (`.sc-rm`) through `--sc-dt-num`, `--sc-dt-align`, `--sc-dt-font` and `--sc-dt-wt`. Badges in the example page belong to the Feedback studio and are left alone.
 
 The proposal lists the table style and header, row height, number format, digits, alignment, rise and fall style, stat tile style, chart kind, colours, axes, corners, line weight and how series are named.
 
