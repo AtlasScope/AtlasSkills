@@ -5,10 +5,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { generatedOutputs, generateOutput } from "./build.mjs";
+import { generatedOutputs, generateOutput, readLibrary } from "./build.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const lib = JSON.parse(fs.readFileSync(path.join(here, "library.json"), "utf8"));
+const lib = readLibrary();
 const E = lib.entries;
 const BY = new Map(E.map((e) => [e.id, e]));
 const problems = [];
@@ -159,7 +159,7 @@ const checkoutBytes = (file) => Buffer.from(fs.readFileSync(file, "utf8").replac
 try {
   for (const output of generatedOutputs) {
     let freshDir;
-    try { freshDir = generateOutput(output, tmp); }
+    try { freshDir = generateOutput(output, tmp, lib); }
     catch (err) { fail(err.message); continue; }
     for (const file of output.files) {
       const fresh = path.join(freshDir, file);

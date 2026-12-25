@@ -16,12 +16,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { execFileSync } from "node:child_process";
+import { createRequire } from "node:module";
 import os from "node:os";
 import { makeCopy } from "./copy.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.dirname(here);
+const require = createRequire(import.meta.url);
+export const readLibrary = () => JSON.parse(fs.readFileSync(path.join(here, "library.json"), "utf8"));
 
 // One list defines both the shipped outputs and their read-only verification.
 export const generatedOutputs = [
@@ -30,12 +32,15 @@ export const generatedOutputs = [
   { script: "scripts/build_database_references.mjs", dir: "plugin/skills/database/references", files: ["prompts.md"] },
 ];
 
-export function generateOutput(output, destinationRoot) {
+export function generateOutput(output, destinationRoot, lib = readLibrary()) {
   const dir = path.join(destinationRoot, output.dir);
   try {
-    execFileSync(process.execPath, [path.join(root, output.script), "--out", dir], { stdio: "pipe" });
+    // Load each reference generator here so a broken module is reported against its own script
+    // and the verifier can still check the other outputs.
+    if (output.script === "library/build.mjs") buildLibrary(["--out", dir], lib);
+    else require(path.join(root, output.script)).buildReferences(lib, dir);
   } catch (err) {
-    throw new Error(`${output.script} failed: ${String(err.stderr || err.message).trim().split("\n").slice(-1)[0]}`);
+    throw new Error(`${output.script} failed: ${err.message}`);
   }
   return dir;
 }
@@ -44,7 +49,8 @@ export function generateOutput(output, destinationRoot) {
 function rebuildAll() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "library-build-"));
   try {
-    for (const output of generatedOutputs) generateOutput(output, tmp);
+    const lib = readLibrary();
+    for (const output of generatedOutputs) generateOutput(output, tmp, lib);
     for (const output of generatedOutputs) for (const file of output.files) {
       if (!fs.existsSync(path.join(tmp, output.dir, file))) throw new Error(`${output.script} did not generate ${file}`);
     }
@@ -63,12 +69,11 @@ function rebuildAll() {
   }
 }
 
-function buildLibrary(args) {
+function buildLibrary(args, lib = readLibrary()) {
   const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };
   const outDir = path.resolve(opt("--out") || path.join(here, "dist"));
   const overlayPath = opt("--overlay");
 
-  const lib = JSON.parse(fs.readFileSync(path.join(here, "library.json"), "utf8"));
   if (overlayPath) {
     const ov = JSON.parse(fs.readFileSync(overlayPath, "utf8"));
     const byId = new Map(lib.entries.map((e) => [e.id, e]));
@@ -178,7 +183,7 @@ function buildLibrary(args) {
   fs.mkdirSync(outDir, { recursive: true });
   fs.writeFileSync(path.join(outDir, "prompt-library.html"), html);
   fs.writeFileSync(path.join(outDir, "prompt-library.md"), md.join("\n"));
-  console.log(`Built ${lib.entries.length} entries into ${outDir}${overlayPath ? " (with private overlay)" : ""}`);
+  return `Built ${lib.entries.length} entries into ${outDir}${overlayPath ? " (with private overlay)" : ""}`;
 }
 
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
@@ -187,6 +192,6 @@ if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === imp
     if (args.length !== 1) throw new Error("--all rebuilds public outputs only; do not combine it with --overlay, --out or --inventory");
     rebuildAll();
   } else {
-    buildLibrary(args);
+    console.log(buildLibrary(args));
   }
 }
