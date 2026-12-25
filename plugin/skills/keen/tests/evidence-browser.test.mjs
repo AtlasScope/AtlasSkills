@@ -8,16 +8,14 @@ import path from "node:path";
 import { addPage, serve, wait } from "../scripts/worksheet.mjs";
 import { evidencePacket } from "../scripts/evidence.mjs";
 import { bundle, evidencePage } from "./evidence-fixture.mjs";
-import { browserSkip, launch } from "./browser.mjs";
+import { browserSkip, newPage } from "./browser.mjs";
 
 test("in a browser, a person can inspect the evidence, download a packet and start a step that rests on it", { skip: browserSkip }, async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "keen-evb-"));
   addPage(dir, evidencePage());
   const s = await serve(dir);
   t.after(() => s.close());
-  const browser = await launch();
-  t.after(() => browser.close());
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+  const page = await newPage(t, { viewport: { width: 390, height: 844 }, acceptDownloads: true });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(s.url);

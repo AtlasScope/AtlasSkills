@@ -34,6 +34,8 @@ node tests/routing/check.mjs
 
 Run these only for relevant changes; [CI](.github/workflows/ci.yml) selects checks by path. For changed runnable skill code, run the affected skill's tests; browser-dependent tests require a browser as described in the workflow or kit README.
 
+When memory is tight, run Keen's tests with `node --test --test-concurrency=2 "plugin/skills/keen/tests/*.test.mjs"`. This runs at most two test files at a time and can take longer. For browser coverage, point `MOTION_PLAYWRIGHT_DIR` at an existing Playwright installation and set `KEEN_REQUIRE_BROWSER=1` so missing browser support fails the run.
+
 Do not repeat a full production build or browser suite for a wording-only change when CI already covers the real risk. Reserve expensive comparison runs for decisions they can change. Submit one coherent pull request, explaining what changed, what was actually verified and what remains uncertain.
 
 ## What the website reads from here

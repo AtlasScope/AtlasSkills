@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { contrast, luminance, needed, over, pageScript } from "../scripts/measure.mjs";
-import { browserSkip, launch } from "./browser.mjs";
+import { browserSkip, newPage } from "./browser.mjs";
 
 test("black on white is 21 to 1 and a colour against itself is 1 to 1", () => {
   assert.equal(Math.round(contrast([0, 0, 0], [255, 255, 255])), 21);
@@ -42,10 +42,7 @@ test("the page script is one expression that parses and carries its own maths", 
 // A phone browser widens its window to fit a page that is too wide, so the window's own width cannot be
 // the yardstick: measured that way, a page that scrolls sideways on every phone reports none.
 test("in a touch browser at phone size, a page wider than the screen is reported as scrolling sideways", { skip: browserSkip }, async (t) => {
-  const browser = await launch();
-  t.after(() => browser.close());
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  const page = await context.newPage();
+  const page = await newPage(t, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   await page.setContent(`<!doctype html><html lang="en"><meta name="viewport" content="width=device-width, initial-scale=1"><body style="margin:0"><h1>Wide</h1><div style="width:600px;height:20px;background:#024"></div>`);
   const got = await page.evaluate(pageScript());
   assert.equal(got.touch, true);
@@ -56,9 +53,7 @@ test("in a touch browser at phone size, a page wider than the screen is reported
 // A skip link waits off screen until it is focused. It is not a tap target on a desktop page, but it is
 // still a control with a name.
 test("a skip link that is hidden until focus is not listed as too small, and still counts as a control", { skip: browserSkip }, async (t) => {
-  const browser = await launch();
-  t.after(() => browser.close());
-  const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
+  const page = await newPage(t, { viewport: { width: 1280, height: 800 } });
   await page.setContent(`<!doctype html><html lang="en"><body style="margin:0">
     <a href="#main" style="position:absolute;left:-9999px;top:0;font-size:12px">Skip to content</a>
     <a href="#nav" style="position:absolute;top:-60px;left:0;font-size:12px">Skip to menu</a>
@@ -73,9 +68,7 @@ test("a skip link that is hidden until focus is not listed as too small, and sti
 });
 
 test("a gradient clipped to text needs visual inspection while a background gradient still gets checked", { skip: browserSkip }, async t => {
-  const browser = await launch();
-  t.after(() => browser.close());
-  const page = await browser.newPage();
+  const page = await newPage(t);
   await page.setContent(`<!doctype html><style>body{background:black}h1,p{background:linear-gradient(white,#eee);color:white}
     h1{background-clip:text;-webkit-text-fill-color:transparent}</style>
     <h1>Painted title</h1><p>Low contrast</p>`);

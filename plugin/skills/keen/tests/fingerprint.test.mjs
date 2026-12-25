@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { oklch, judge, pageScript, defaultAccentHue } from "../scripts/fingerprint.mjs";
-import { browserSkip, launch } from "./browser.mjs";
+import { browserSkip, newPage } from "./browser.mjs";
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a} is not within ${tol} of ${b}`);
 
@@ -63,17 +63,14 @@ const GENERIC_PAGE = `<!doctype html><html lang="en"><body style="margin:0;font-
 <a href="#" style="background:#6366f1;color:#fff;padding:12px 20px;border-radius:12px">Get started</a> <a href="#" style="background:#8b5cf6;color:#fff;padding:12px 20px;border-radius:12px">Learn more</a></header>
 <section style="display:flex;gap:16px;padding:20px">${["Fast", "Secure", "Simple"].map((t) => `<div style="flex:1;border-radius:12px;box-shadow:0 4px 12px #0002;background:#f5f5ff;padding:24px;height:120px"><h3>${t}</h3><p>Lorem ipsum dolor sit amet.</p></div>`).join("")}</section></body></html>`;
 
-test("in a browser, a stock landing page is fingerprinted as stock", { skip: browserSkip }, async () => {
-  const browser = await launch();
-  try {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-    await page.setContent(GENERIC_PAGE);
-    const f = await page.evaluate(pageScript());
-    const ids = f.defaults.map((d) => d.id);
-    for (const id of ["stock-type", "violet-accent", "gradient", "card-grid", "centred-hero"]) assert.ok(ids.includes(id), `${id} in ${ids.join(", ")}`);
-    assert.equal(f.type.families[0].family, "inter");
-    assert.match(f.note, /says nothing about whether the design is good/);
-  } finally { await browser.close(); }
+test("in a browser, a stock landing page is fingerprinted as stock", { skip: browserSkip }, async (t) => {
+  const page = await newPage(t, { viewport: { width: 1280, height: 800 } });
+  await page.setContent(GENERIC_PAGE);
+  const f = await page.evaluate(pageScript());
+  const ids = f.defaults.map((d) => d.id);
+  for (const id of ["stock-type", "violet-accent", "gradient", "card-grid", "centred-hero"]) assert.ok(ids.includes(id), `${id} in ${ids.join(", ")}`);
+  assert.equal(f.type.families[0].family, "inter");
+  assert.match(f.note, /says nothing about whether the design is good/);
 });
 
 // A comparison table: hatched near misses and columns ruled with hard inset shadows. Neither is decoration.
@@ -81,18 +78,15 @@ const RULED_PAGE = `<!doctype html><html lang="en"><body style="margin:0;font-fa
 <h1 style="font-size:60px;margin:0">Two pass</h1><div style="display:flex">${["A", "B", "C"].map((t, i) => `<div style="width:300px;height:200px;box-shadow:inset 3px 0 #111,inset -3px 0 #111;${i === 2 ? "background:repeating-linear-gradient(135deg,#fff 0 7px,#e9ebee 7px 9px)" : ""}">${t}</div>`).join("")}</div>
 <div style="width:300px;height:100px;background:repeating-linear-gradient(45deg,#111 0 2px,#fff 2px 6px)"></div></body></html>`;
 
-test("in a browser, hatching and hard inset rules are not read as gradients or soft shadows", { skip: browserSkip }, async () => {
-  const browser = await launch();
-  try {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-    await page.setContent(RULED_PAGE);
-    const f = await page.evaluate(pageScript());
-    assert.equal(f.colour.gradients, 0);
-    assert.equal(f.form.shadowShare, 0);
-    await page.setContent(GENERIC_PAGE);
-    const g = await page.evaluate(pageScript());
-    assert.ok(g.form.shadowShare > 0.25, "a blurred card shadow still counts");
-  } finally { await browser.close(); }
+test("in a browser, hatching and hard inset rules are not read as gradients or soft shadows", { skip: browserSkip }, async (t) => {
+  const page = await newPage(t, { viewport: { width: 1280, height: 800 } });
+  await page.setContent(RULED_PAGE);
+  const f = await page.evaluate(pageScript());
+  assert.equal(f.colour.gradients, 0);
+  assert.equal(f.form.shadowShare, 0);
+  await page.setContent(GENERIC_PAGE);
+  const g = await page.evaluate(pageScript());
+  assert.ok(g.form.shadowShare > 0.25, "a blurred card shadow still counts");
 });
 
 // A page whose colour and lettering live in a drawing: the fingerprint must see them.
@@ -103,19 +97,16 @@ const DRAWN_PAGE = `<!doctype html><html lang="en"><body style="margin:0;font-fa
 <path d="M0 400 C400 100 800 100 1280 400" fill="none" stroke="#0b6e4f" stroke-width="6"/>
 <text x="40" y="60" font-family="Courier New" font-size="28" fill="#faf8f1">HIGH WATER 08:02</text></svg></body></html>`;
 
-test("in a browser, SVG fills, strokes and text are read, and an unwrapped line is as long as its text", { skip: browserSkip }, async () => {
-  const browser = await launch();
-  try {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-    await page.setContent(DRAWN_PAGE);
-    const f = await page.evaluate(pageScript());
-    assert.equal(f.graphics.svgs, 1);
-    assert.ok(f.graphics.shapes >= 2, `shapes ${f.graphics.shapes}`);
-    assert.ok(f.graphics.firstScreenShare > 0.4, `drawn share ${f.graphics.firstScreenShare}`);
-    assert.ok(f.type.families.some((x) => x.family === "courier new"), f.type.families.map((x) => x.family).join(", "));
-    const magenta = f.colour.chromatic[0];
-    assert.ok(magenta && magenta.h > 330 && magenta.c > 0.15, `main colour ${JSON.stringify(magenta)}`);
-    assert.ok(f.colour.chromatic.some((c) => c.h > 150 && c.h < 175), "the green stroke is seen");
-    assert.ok(f.type.measure.median <= 190, `measure ${f.type.measure.median} should be the line's own length`);
-  } finally { await browser.close(); }
+test("in a browser, SVG fills, strokes and text are read, and an unwrapped line is as long as its text", { skip: browserSkip }, async (t) => {
+  const page = await newPage(t, { viewport: { width: 1280, height: 800 } });
+  await page.setContent(DRAWN_PAGE);
+  const f = await page.evaluate(pageScript());
+  assert.equal(f.graphics.svgs, 1);
+  assert.ok(f.graphics.shapes >= 2, `shapes ${f.graphics.shapes}`);
+  assert.ok(f.graphics.firstScreenShare > 0.4, `drawn share ${f.graphics.firstScreenShare}`);
+  assert.ok(f.type.families.some((x) => x.family === "courier new"), f.type.families.map((x) => x.family).join(", "));
+  const magenta = f.colour.chromatic[0];
+  assert.ok(magenta && magenta.h > 330 && magenta.c > 0.15, `main colour ${JSON.stringify(magenta)}`);
+  assert.ok(f.colour.chromatic.some((c) => c.h > 150 && c.h < 175), "the green stroke is seen");
+  assert.ok(f.type.measure.median <= 190, `measure ${f.type.measure.median} should be the line's own length`);
 });

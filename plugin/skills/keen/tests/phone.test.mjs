@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { usesPlainVh, fieldPurpose, pageScript } from "../scripts/phone.mjs";
-import { browserSkip, launch } from "./browser.mjs";
+import { browserSkip, newPage } from "./browser.mjs";
 
 test("plain vh at screen height is found; dvh, svh, small vh and calc fallbacks are not confused", () => {
   assert.equal(usesPlainVh("100vh"), true);
@@ -67,10 +67,7 @@ const GOOD = `<!doctype html><html style="-webkit-text-size-adjust:100%;text-siz
 </body></html>`;
 
 async function read(t, html) {
-  const browser = await launch();
-  t.after(() => browser.close());
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  const page = await context.newPage();
+  const page = await newPage(t, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   await page.setContent(html);
   return page.evaluate(pageScript());
 }
