@@ -72,10 +72,15 @@ test("library verifier is read-only on stale outputs, missing files and generato
 
     fs.copyFileSync(path.join(repo, refs[2]), path.join(dir, refs[2]));
     fs.writeFileSync(path.join(dir, "scripts/build_references.mjs"), "throw new Error('boom');\n");
+    // A broken middle generator must neither publish earlier work nor hide later errors.
+    fs.appendFileSync(path.join(dir, "library/dist/prompt-library.md"), "STALE\n");
+    fs.appendFileSync(path.join(dir, refs[2]), "STALE\n");
     const before = snapshot(dir);
     const error = run(dir, "library/check.mjs");
     assert.notEqual(error.status, 0);
     assert.match(error.stderr, /build_references\.mjs failed/);
+    assert.match(error.stderr, /prompt-library\.md is out of date/);
+    assert.match(error.stderr, /prompts\.md is out of date/);
     assert.deepEqual(snapshot(dir), before);
     const failedBuild = run(dir, "library/build.mjs", "--all");
     assert.notEqual(failedBuild.status, 0);
