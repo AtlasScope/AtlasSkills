@@ -10,7 +10,7 @@ import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { addPage, serve, wait } from "../scripts/worksheet.mjs";
 import { steerPage } from "./steer-fixture.mjs";
-import { browserSkip, launch } from "./browser.mjs";
+import { browserSkip, newPage } from "./browser.mjs";
 
 const CLI = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "scripts", "worksheet.mjs");
 const tmp = (name) => fs.mkdtempSync(path.join(os.tmpdir(), `keen-${name}-`));
@@ -19,9 +19,7 @@ async function open(t, options, { hostile = false, viewport = { width: 1440, hei
   addPage(dir, steerPage(tmp("live"), { hostile }));
   const s = await serve(dir);
   t.after(() => s.close());
-  const browser = await launch();
-  t.after(() => browser.close());
-  const page = await browser.newPage({ viewport, ...options });
+  const page = await newPage(t, { viewport, ...options });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(s.url);

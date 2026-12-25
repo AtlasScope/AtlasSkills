@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { CASES, pageScript } from "../scripts/stress.mjs";
-import { browserSkip, launch } from "./browser.mjs";
+import { browserSkip, newPage } from "./browser.mjs";
 
 const PAGE = `<!doctype html><meta charset="utf-8"><style>
   body { margin: 0; font: 16px/1.4 sans-serif; width: 390px }
@@ -27,9 +27,7 @@ const PAGE = `<!doctype html><meta charset="utf-8"><style>
 <script>document.title = "t"</script>`;
 
 async function open(t) {
-  const browser = await launch();
-  t.after(() => browser.close());
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const page = await newPage(t, { viewport: { width: 390, height: 844 } });
   await page.setContent(PAGE);
   return page;
 }
@@ -101,10 +99,7 @@ const REAL = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="v
 <div id="shell"><p id="first">Home</p><p id="row">Ada Lovelace</p></div>
 <p id="mail" style="font-size:20px">ada@example.com</p>`;
 async function openPhone(t) {
-  const browser = await launch();
-  t.after(() => browser.close());
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  const page = await context.newPage();
+  const page = await newPage(t, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   await page.setContent(REAL);
   return page;
 }

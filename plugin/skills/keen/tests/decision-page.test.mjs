@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { hasNumber, saysHowToReply, pageScript } from "../scripts/decision-page.mjs";
-import { browserSkip, launch } from "./browser.mjs";
+import { browserSkip, newPage } from "./browser.mjs";
 
 const keen = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const skills = path.dirname(keen);
@@ -40,32 +40,26 @@ const run = async (page, html, width) => {
   return page.evaluate(pageScript());
 };
 
-test("the template passes at 390 and 1280 wide; the bad page fails for each habit", { skip: browserSkip }, async () => {
-  const browser = await launch();
-  try {
-    const page = await browser.newPage();
-    for (const width of [390, 1280]) {
-      const r = await run(page, TEMPLATE, width);
-      assert.deepEqual(r.problems, [], `template at ${width}: ${r.problems.join(" | ")}`);
-      assert.deepEqual(r.options, ["Today", "Option B"]);
-      assert.equal(await page.locator("[data-switch=option] [aria-pressed=true]").textContent(), "Option B", "switches put back");
-    }
-    assert.match((await run(page, RAW, 390)).problems.join(" "), /still says \{\{TOOL\}\}/, "an unfilled header is caught");
-    const bad = (await run(page, BAD, 390)).problems.join("\n");
-    for (const want of [/No AtlasScope header/, /size part/, /decision part comes before|why part comes before/, /no number/, /how to reply/, /open when the page loads/,
-      /background picture/, /No switch between versions/, /2 drawn screens/, /under 44/, /scrolls inside the page/]) assert.match(bad, want);
-  } finally { await browser.close(); }
+test("the template passes at 390 and 1280 wide; the bad page fails for each habit", { skip: browserSkip }, async (t) => {
+  const page = await newPage(t);
+  for (const width of [390, 1280]) {
+    const r = await run(page, TEMPLATE, width);
+    assert.deepEqual(r.problems, [], `template at ${width}: ${r.problems.join(" | ")}`);
+    assert.deepEqual(r.options, ["Today", "Option B"]);
+    assert.equal(await page.locator("[data-switch=option] [aria-pressed=true]").textContent(), "Option B", "switches put back");
+  }
+  assert.match((await run(page, RAW, 390)).problems.join(" "), /still says \{\{TOOL\}\}/, "an unfilled header is caught");
+  const bad = (await run(page, BAD, 390)).problems.join("\n");
+  for (const want of [/No AtlasScope header/, /size part/, /decision part comes before|why part comes before/, /no number/, /how to reply/, /open when the page loads/,
+    /background picture/, /No switch between versions/, /2 drawn screens/, /under 44/, /scrolls inside the page/]) assert.match(bad, want);
 });
 
-test("with a tall drawn phone, a laptop fills the question's column instead of leaving it empty", { skip: browserSkip }, async () => {
+test("with a tall drawn phone, a laptop fills the question's column instead of leaving it empty", { skip: browserSkip }, async (t) => {
   const tall = (css) => TEMPLATE.replace("</style></head>", `[data-screen]{min-height:1600px}${css}</style></head>`);
-  const browser = await launch();
-  try {
-    const page = await browser.newPage();
-    assert.deepEqual((await run(page, tall(""), 1280)).problems, []);
-    const under = await run(page, tall('.top{grid-template-areas:"q pic" "size size" "detail detail"}'), 1280);
-    assert.match(under.problems.join(" "), /empty column/);
-  } finally { await browser.close(); }
+  const page = await newPage(t);
+  assert.deepEqual((await run(page, tall(""), 1280)).problems, []);
+  const under = await run(page, tall('.top{grid-template-areas:"q pic" "size size" "detail detail"}'), 1280);
+  assert.match(under.problems.join(" "), /empty column/);
 });
 
 test("the skills that end a run on the decision page carry the same reference and point to it", () => {
