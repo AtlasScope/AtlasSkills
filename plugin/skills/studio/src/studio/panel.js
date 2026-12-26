@@ -197,7 +197,7 @@ function reviewHTML() {
   const total = all.reduce((n, x) => n + x.ch.length, 0);
   const blocks = all.map(({ m, ch }) => {
     const warn = m.warn ? m.warn(ST[m.id]) : [];
-    const row = (x) => `<li><b>${esc(x.label)}</b><span><s>${showVal(x.from)}</s>${x.known === 'not measured' ? ' <i>(not measured)</i>' : ''} → ${showVal(x.to)}</span><button class="addc" data-goctl="${x.c.id}">Change</button></li>`;
+    const row = (x) => `<li><b>${esc(x.label)}</b><span><s>${showVal(x.from)}</s>${x.known === 'not measured' ? ' <i>(not measured)</i>' : ''} → ${showVal(x.to)}</span>${x.c ? `<button class="addc" data-goctl="${x.c.id}">Change</button>` : ''}</li>`;
     const open = UI.expanded['review.' + m.id] || ch.length <= SHOW + 2;
     return `<section class="rvm" id="rv-${m.id}"><h3>${esc(cap(m.title()))}<span class="rvn">${ch.length ? `${ch.length} change${ch.length > 1 ? 's' : ''}` : 'unchanged'}</span></h3>`
       + (ch.length

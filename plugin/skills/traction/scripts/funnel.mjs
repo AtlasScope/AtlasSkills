@@ -2,6 +2,7 @@
 // Funnel reader. Stage counts in, per-step and overall rates out, with Wilson intervals.
 // Names the largest absolute loss and the largest relative loss separately, and refuses
 // to rank steps whose intervals overlap. Reads one file, writes nothing.
+import { existsSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { wilson, intervalsOverlap } from './lib/stats.mjs';
 import { UsageError, csvObjects, readText, pickColumn, parseArgs, wholeNumber, pct, num, table, runCli } from './lib/io.mjs';
@@ -173,4 +174,4 @@ export async function main(argv) {
   return { text: formatFunnel(analysis), json: analysis };
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) runCli(main, USAGE);
+if (existsSync(process.argv[1] ?? '') && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) runCli(main, USAGE);

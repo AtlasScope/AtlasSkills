@@ -35,6 +35,7 @@ const MAX_BYTES = 2_000_000;
 // ---------------------------------------------------------------------------------------------- tokens
 
 const REGEX_AFTER = new Set(["return", "typeof", "instanceof", "in", "of", "new", "delete", "void", "throw", "case", "do", "else", "yield", "await"]);
+const BEFORE_STRING = new Set([...REGEX_AFTER, "from", "import", "export", "default", "as"]);
 const isIdStart = (c) => /[A-Za-z_$\u0080-￿]/.test(c);
 const isId = (c) => /[\w$\u0080-￿]/.test(c);
 
@@ -50,25 +51,26 @@ export function tokenize(src, firstLine = 1) {
     if (!p) return true;
     if (p.t === "id") return REGEX_AFTER.has(p.v);
     if (p.t === "str" || p.t === "tpl" || p.t === "num" || p.t === "re") return false;
+    if (p.v === "<" || (p.v === "}" && src[i + 1] === ">")) return false; // </p> and <Row {...x} />
     return !(p.v === ")" || p.v === "]");
   };
   function readString(q) {
-    let j = i + 1, v = "";
+    let j = i + 1, v = "", extra = 0;
     while (j < n) {
       const d = src[j];
       if (d === "\\") {
         const e = src[j + 1];
-        if (e === "\n") { line++; j += 2; continue; }
+        if (e === "\n") { extra++; j += 2; continue; }
         v += { n: "\n", t: "\t", r: "\r", "0": "\0" }[e] ?? e;
         j += 2;
         continue;
       }
-      if (d === q) { out.push({ t: "str", v, line }); i = j + 1; return; }
-      if (d === "\n") break; // an unterminated quote (JSX text such as Don't): drop it, keep the line count
+      if (d === q) { line += extra; out.push({ t: "str", v, line }); i = j + 1; return; }
+      if (d === "\n") break;
       v += d;
       j++;
     }
-    i = j;
+    i++; // no closing quote on the line, so it is text (JSX such as <p>the users' names</p>): read on after it
   }
   function readTemplate() {
     const slot = out.length, at = line;
@@ -118,6 +120,8 @@ export function tokenize(src, firstLine = 1) {
         i = stop;
         continue;
       }
+      // code never has a quote straight after a name, so this one is JSX text (Don't, the users' plots); return'x' is code
+      if ((c === "'" || c === '"') && isId(src[i - 1] ?? " ") && prevSig()?.t === "id" && !BEFORE_STRING.has(prevSig().v)) { i++; continue; }
       if (c === '"' || c === "'") { readString(c); continue; }
       if (c === "`") { readTemplate(); continue; }
       if (c === "/" && regexAllowed() && readRegex()) continue;
@@ -334,7 +338,7 @@ const RUNNERS = new Set(["node", "nodejs", "tsx", "ts-node", "python", "python3"
 const MODULES = { fs: /^(node:)?fs(\/promises)?$/, cp: /^(node:)?child_process$/, http: /^(node:)?https?$/, path: /^(node:)?path$/ };
 
 function matching(toks, k) {
-  const open = toks[k].v, close = { "(": ")", "[": "]", "{": "}" }[open];
+  const open = toks[k].v, close = { "(": ")", "[": "]", "{": "}", "<": ">" }[open];
   let d = 0;
   for (let j = k; j < toks.length; j++) {
     if (toks[j].t !== "p") continue;
@@ -523,12 +527,17 @@ export function exportNamesOf(toks, defs, name) {
   return out;
 }
 
+const STATEMENT = /^(export|const|let|var|function|class|import|if|for|while|return|async|await)$/;
+
 /** The token range of a definition's body: braces after a function head, or the initializer of a const. */
 export function bodyRange(toks, at) {
   for (let j = at + 1; j < toks.length && j < at + 200; j++) {
     const v = toks[j].t === "p" ? toks[j].v : null;
     if (v === "(" || v === "[" || v === "<") { j = matching(toks, j); continue; }
+    // an object type: `x: { a: string }`, or one member of a union
+    if (v === "{" && toks[j - 1].t === "p" && [":", "|", "&"].includes(toks[j - 1].v)) { j = matching(toks, j); continue; }
     if (v === "{") return [j, matching(toks, j)];
+    if (toks[j].t === "id" && toks[j].line > toks[j - 1].line && STATEMENT.test(toks[j].v)) return null; // declared without a value
     if (v === "=") {
       let d = 0;
       for (let m = j + 1; m < toks.length; m++) {
@@ -536,7 +545,7 @@ export function bodyRange(toks, at) {
         if (w === "(" || w === "[" || w === "{") d++;
         else if (w === ")" || w === "]" || w === "}") { if (d === 0) return [j, m]; d--; }
         else if ((w === ";" || w === ",") && d === 0) return [j, m];
-        else if (d === 0 && toks[m].line > toks[m - 1].line && toks[m].t === "id" && /^(export|const|let|var|function|class|import|if|for|while|return|async|await)$/.test(toks[m].v) && !/^(=>|\(|,|\+|\?|:|\|\||&&|\?\?|=)$/.test(toks[m - 1].v)) return [j, m - 1];
+        else if (d === 0 && toks[m].line > toks[m - 1].line && toks[m].t === "id" && STATEMENT.test(toks[m].v) && !/^(=>|\(|,|\+|\?|:|\|\||&&|\?\?|=)$/.test(toks[m - 1].v)) return [j, m - 1];
       }
       return [j, toks.length - 1];
     }
@@ -605,19 +614,24 @@ export function analyzeCode(repo, file, toks) {
       for (const p of parts.slice(1)) acc = norm(P.join(acc, p.path ?? p.raw));
       return escapes(acc) ? null : { path: acc, at: parts.find((p) => p.at !== undefined)?.at };
     }
-    // new URL("../x", import.meta.url)
+    // fileURLToPath(x), url.fileURLToPath(x): the same path as x
+    k = lo;
+    if (toks[k + 1]?.v === "." && toks[k + 2]?.v === "fileURLToPath") k += 2;
+    if (toks[k].v === "fileURLToPath" && toks[k + 1]?.v === "(" && matching(toks, k + 1) === hi - 1) return evalPath(k + 2, hi - 1);
+    // new URL("../x", import.meta.url), new URL(import.meta.url)
     if (t.v === "new" && toks[lo + 1]?.v === "URL" && toks[lo + 2]?.v === "(") {
       const a = args(toks, lo + 2);
       if (a.length >= 2 && toks[a[0][0]].t === "str" && toks.slice(a[1][0], a[1][1]).some((x) => x.v === "meta")) {
         const p = norm(P.join(dir, toks[a[0][0]].v));
         return escapes(p) ? null : { path: p, at: a[0][0] };
       }
+      return a.length === 1 && toks.slice(a[0][0], a[0][1]).map((x) => x.v).join("") === "import.meta.url" ? { path: file } : null;
     }
-    // import.meta.dirname, fileURLToPath(import.meta.url) or dirname(...) of it
+    // import.meta.dirname, import.meta.url or dirname(...) of it
     const text = toks.slice(lo, hi).map((x) => x.v).join("");
     if (text === "import.meta.dirname") return { path: dir };
     if (text === "import.meta.filename") return { path: file };
-    if (/import\.meta\.url|__filename/.test(text)) return { path: /dirname/.test(text) || /new URL\(["']\.\/?["']/.test(text) ? dir : file };
+    if (/import\.meta\.url|__filename/.test(text)) return { path: /dirname/.test(text) ? dir : file };
     return null;
   };
   const resolveValue = (val, { write = false } = {}) => {
@@ -635,7 +649,7 @@ export function analyzeCode(repo, file, toks) {
 
   // Bindings: const NAME = <path expression>
   for (let k = 0; k < toks.length; k++) {
-    if (!["const", "let", "var"].includes(toks[k].v) || toks[k].t !== "id" || toks[k + 1]?.t !== "id" || toks[k + 2]?.v !== "=") continue;
+    if (!["const", "let", "var"].includes(toks[k].v) || toks[k].t !== "id" || toks[k + 1]?.t !== "id" || !["=", ":"].includes(toks[k + 2]?.v)) continue;
     const r = bodyRange(toks, k + 1);
     if (!r) continue;
     const end = r[1] === toks.length - 1 && toks[r[1]].v !== ";" ? r[1] + 1 : r[1];
@@ -1065,8 +1079,10 @@ export function query(g, rawTargets, { symbol = null, depth = 3 } = {}) {
         if (toks[k].t !== "id" || toks[k].v !== hit.local || (toks[k].line >= e.line && toks[k].line <= (e.endLine ?? e.line))) continue;
         if (member ? (toks[k + 1]?.v === "." || toks[k + 1]?.v === "?.") && exported.has(toks[k + 2]?.v) : toks[k - 1]?.v !== ".") lines.push(toks[k].line);
       }
-      if (!lines.length && e.basis !== "re-export") continue;
-      uses.push({ ...e, uses: [...new Set(lines)].slice(0, 8) });
+      if (!lines.length && member && e.basis !== "re-export") continue;
+      // imported by name with no use found: this reading may have missed it, so say so instead of leaving the file out
+      const unseen = !lines.length && e.basis !== "re-export";
+      uses.push({ ...e, ...(unseen ? { basis: `${e.basis}; no use found, so read the file` } : {}), uses: [...new Set(lines)].slice(0, 8) });
       if (forwarded) viaReexport.push({ mid: e.to, names: new Set(forwarded) });
     }
     for (const { mid, names } of viaReexport) for (const e of g.edges.filter((x) => x.kind === "import" && x.from === mid && (x.names || []).some((nm) => names.has(nm.imported)))) uses.push({ ...e, basis: `${e.basis} via ${mid}` });
@@ -1255,6 +1271,6 @@ function main(argv) {
   return 0;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (fs.existsSync(process.argv[1] ?? "") && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try { process.exitCode = main(process.argv.slice(2)); } catch (e) { console.error(e.message); process.exitCode = 1; }
 }

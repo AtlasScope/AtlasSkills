@@ -3,7 +3,7 @@
 //   why (one sentence, with its source), fix, pattern (what is matched), guard (what is not), detect(doc).
 // references/rules.md documents the same ids; a test keeps the two in step.
 
-import { CODE, MASK, URL, lineAt } from './markdown.mjs';
+import { CODE, MASK, URL, lineAt, straighten } from './markdown.mjs';
 import { tokens } from './readability.mjs';
 import {
   IRREGULAR_PARTICIPLES, KNOWN_ACRONYMS, NOMINALS, NOT_PARTICIPLES, PLAIN_WORDS, SPELLING,
@@ -348,7 +348,7 @@ function acronyms(doc) {
 function jargon(doc) {
   const out = [];
   for (const [term, suggest] of doc.terms.flag) {
-    const re = new RegExp(`(?<![A-Za-z])${esc(term).replace(/\s+/g, '\\s+')}(?![A-Za-z])`, 'gi');
+    const re = new RegExp(`(?<![A-Za-z])${esc(straighten(term)).replace(/\s+/g, '\\s+')}(?![A-Za-z])`, 'gi');
     out.push(...scan(doc, re, { types: new Set(['paragraph', 'list', 'cell', 'heading']), extra: () => (suggest ? { suggest } : {}) }));
   }
   return out.sort((a, b) => a.line - b.line);

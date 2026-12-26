@@ -3,6 +3,7 @@
 //   plan:  how many people each group needs before the test starts.
 //   check: what a finished test can and cannot support, after a sample-ratio check.
 // Reads at most one file, writes nothing.
+import { existsSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { wilson, newcombeDiff, twoProportionTest, sampleRatioTest, sampleSizePerGroup } from './lib/stats.mjs';
 import { UsageError, csvObjects, readText, pickColumn, parseArgs, wholeNumber, pct, num, table, runCli } from './lib/io.mjs';
@@ -202,4 +203,4 @@ export async function main(argv) {
   throw new UsageError('Say plan or check.');
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) runCli(main, USAGE);
+if (existsSync(process.argv[1] ?? '') && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) runCli(main, USAGE);

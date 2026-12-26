@@ -114,3 +114,68 @@ test("the preview, adjustments and proposal stay reachable in a narrow Studio", 
   assert.ok(await el(".look").first().isVisible());
   assert.deepEqual(errors, []);
 });
+
+const ALL = ["button", "palette", "type", "surface", "spacing", "motion", "icons", "inputs", "selection", "cards", "navigation", "overlays", "feedback", "data", "layout", "imagery"];
+const skip = chromium ? false : "Point MOTION_PLAYWRIGHT_DIR at a Playwright installation";
+async function openStudio(t, modules) {
+  const browser = await chromium.launch({ headless: true });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 1280, height: 860 } });
+  page.setDefaultTimeout(5000);
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  const html = compile({ modules });
+  await page.route("http://studio.test/**", route => route.fulfill({ contentType: "text/html", body: html }));
+  await page.goto("http://studio.test/");
+  await page.locator(".look").first().waitFor();
+  return { page, errors };
+}
+
+test("component studios draw their icons when the Icons studio is not in the session", { skip }, async t => {
+  const { page, errors } = await openStudio(t, ["layout", "navigation"]);
+  const drawn = await page.evaluate(() => {
+    const el = document.createElement("div");
+    el.innerHTML = STUDIO.mods.map(m => m.still(ST[m.id], { look: true })).join("");
+    return { home: kit().icon("home", 18), svgs: el.querySelectorAll("svg.ic-svg").length };
+  });
+  assert.match(drawn.home, /^<svg class="ic-svg"/);
+  assert.ok(drawn.svgs > 5, `${drawn.svgs} icons drawn`);
+  assert.deepEqual(errors, []);
+});
+
+test("Review lists a matched second theme and opens the choice that made it", { skip }, async t => {
+  const { page, errors } = await openStudio(t, ["palette"]);
+  await page.evaluate(() => {
+    const c = ctlsFor("palette", "theme")[0];
+    const s = Object.assign({}, ST.palette, { theme: "both" });
+    STUDIO.by.palette.pick(s, c, optOf(c, "both"));
+    setState("palette", s);
+  });
+  await page.locator("#review").click();
+  const row = page.locator(".rv li").filter({ hasText: "Themes" });
+  assert.match(await row.textContent(), /matched/);
+  await row.locator("[data-goctl]").click();
+  assert.ok(await page.locator("#category").isVisible());
+  assert.deepEqual(errors, []);
+});
+
+test("every choice and every finished look survives a reload, in every studio", { skip }, async t => {
+  const { page } = await openStudio(t, ALL);
+  const lost = await page.evaluate(() => {
+    const out = [], check = (m, key, s) => {
+      const back = cleanState(m.id, clone(s));
+      for (const k in s) if (!m.transient.includes(k) && String(back[k]) !== String(s[k])) out.push(`${m.id} ${key}: ${k} ${s[k]} came back as ${back[k]}`);
+    };
+    const settled = (m, patch) => { const s = Object.assign(fresh(m.id), patch); if (m.fix) m.fix(s); return s; };
+    for (const m of STUDIO.mods) {
+      for (const c of Object.values(CT).filter(x => x.mid === m.id && x.t === "chips")) for (const op of c.opts) check(m, c.k, settled(m, Object.assign({ [c.k]: op.v }, op.set)));
+      for (const l of m.looks) check(m, `look ${l.id}`, settled(m, l.patch));
+    }
+    // the other way round: the project measures a number and the person picks the word
+    DEFS.selection.size = 18;
+    const word = cleanState("selection", Object.assign({}, DEFS.selection, { size: "kit" })).size;
+    const junk = cleanState("selection", Object.assign({}, DEFS.selection, { size: "enormous" })).size;
+    return { out, word, junk };
+  });
+  assert.deepEqual(lost, { out: [], word: "kit", junk: 18 });
+});

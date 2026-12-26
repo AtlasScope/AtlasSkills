@@ -267,7 +267,7 @@ function shorten(file, root) {
 export function readLog(text, { root = null } = {}) {
   const lines = text.replace(ANSI, "").replace(/\r/g, "").split("\n");
   const errors = [], warnings = [], tests = [], setup = [], seen = new Set();
-  let status = null, xcSuite = null, xcTotal = null, xcFailed = 0, stTotal = null, stFailed = 0;
+  let status = null, xcSuite = null, xcTotal = null, xcFailed = 0, stTotal = null, stFailed = 0, stRunFailed = false, builtAt = 0, lastResultAt = 0;
   for (let k = 0; k < lines.length; k++) {
     const l = lines[k].trim();
     const m = LOC.exec(l);
@@ -286,6 +286,11 @@ export function readLog(text, { root = null } = {}) {
     const st = /(?:✘|􀢄)\s*Test (.+?) recorded an issue at ([^:]+):(\d+):(\d+): (.*)$/.exec(l);
     if (st) { for (const [re, why] of SETUP) if (re.test(st[5]) && !setup.some((s) => s.why === why)) setup.push({ why, line: l.slice(0, 240), at: k + 1 });
       const key = `st\0${st[1]}\0${st[3]}`; if (!seen.has(key)) { seen.add(key); tests.push({ test: st[1], file: st[2], line: +st[3], message: st[5].slice(0, 300), at: k + 1 }); } continue; }
+    const linker = /^(?:ld|clang): warning: (.*)$/.exec(l);
+    if (linker) {
+      if (!seen.has(`plain\0${l}`)) { seen.add(`plain\0${l}`); warnings.push({ file: null, line: null, col: null, message: l.slice(0, 300), at: k + 1 }); }
+      continue;
+    }
     const plain = /^(?:error|fatal error|ld|clang): (.*)$/.exec(l) || /^xcodebuild: error: (.*)$/.exec(l);
     if (plain && !/^error: Build failed|^error: emit-module command failed|^error: fatalError$/.test(l)) {
       const key = `plain\0${l}`;
@@ -298,21 +303,27 @@ export function readLog(text, { root = null } = {}) {
     // count is kept apart: an XCTest "Executed 0 tests" beside a Swift Testing run of 8 means 8 ran.
     if ((x = /Test Suite '(.+?)' (passed|failed) at/.exec(l))) xcSuite = x[1];
     if ((x = /Executed (\d+) tests?, with (\d+) failures?/.exec(l)) && (xcSuite === "All tests" || xcTotal === null)) { xcTotal = +x[1]; xcFailed = +x[2]; }
-    if ((x = /Test run with (\d+) tests? (?:in \d+ suites? )?(passed|failed)/.exec(l))) stTotal = (stTotal || 0) + +x[1];
+    if (/^Executed \d+ tests?, with|Test run with \d+ tests? .*(?:passed|failed)/.test(l)) lastResultAt = k + 1;
+    if ((x = /Test run with (\d+) tests? (?:in \d+ suites? )?(passed|failed)/.exec(l))) { stTotal = (stTotal || 0) + +x[1]; stRunFailed ||= x[2] === "failed"; }
     if (/^(?:✘|􀢄) Test (?!run with )\S.* failed after/.test(l)) stFailed++;
     if (/\*\* (TEST )?BUILD FAILED \*\*|^error: Build failed|Testing cancelled because the build failed/.test(l)) status = "build failed";
     else if (/\*\* TEST FAILED \*\*/.test(l) && status !== "build failed") status = "tests failed";
     else if (/\*\* TEST SUCCEEDED \*\*/.test(l) && !status) status = "passed";
-    else if (/\*\* (BUILD|ANALYZE|CLEAN) SUCCEEDED \*\*|^Build complete!/.test(l) && !status) status = "built";
+    else if (/\*\* (BUILD|ANALYZE|CLEAN) SUCCEEDED \*\*/.test(l) && !status) status = "built";
+    else if (/^Build complete!/.test(l)) builtAt = k + 1;
   }
+  const executed = xcTotal === null && stTotal === null ? null : (xcTotal || 0) + (stTotal || 0);
+  // `swift test` builds first and prints "Build complete!" before any test runs, so what follows it decides.
+  // An error printed before a result line is the program's own output; one after it is a crash.
   if (!status) {
-    if (errors.length) status = "build failed";
-    else if (tests.length) status = "tests failed";
+    if (errors.length && !builtAt) status = "build failed";
+    else if (tests.length || xcFailed || stFailed || stRunFailed || errors.some((e) => e.at > Math.max(builtAt, lastResultAt))) status = "tests failed";
+    else if (executed) status = "passed";
+    else if (builtAt) status = "built";
     else if (setup.length) status = "could not start";
     else status = "unknown: no result line found (was the log cut short, or piped through a formatter?)";
   }
   if (status === "build failed" && !errors.length && setup.length) status = "could not start";
-  const executed = xcTotal === null && stTotal === null ? null : (xcTotal || 0) + (stTotal || 0);
   const failedCount = executed === null ? null : xcFailed + stFailed;
   const ranNothing = executed === 0 || (executed === null && /No matching test cases were run/.test(text));
   return { kind: "log", status, errors, warnings, tests, setup, executed, failedCount, ranNothing };
@@ -439,6 +450,6 @@ function main(argv) {
   return 2;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (fs.existsSync(process.argv[1] ?? "") && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try { process.exitCode = main(process.argv.slice(2)); } catch (e) { console.error(e.message); process.exitCode = 2; }
 }

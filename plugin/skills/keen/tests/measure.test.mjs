@@ -84,3 +84,26 @@ test("a gradient clipped to text needs visual inspection while a background grad
   assert.equal(text.lowContrast.count, 1);
   assert.equal(text.lowContrast.first[0].text, "Low contrast");
 });
+
+test("text faded by its own opacity or a parent's is measured as it looks", { skip: browserSkip }, async (t) => {
+  const browser = await launch();
+  t.after(() => browser.close());
+  const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
+  const ratios = async (body) => {
+    await page.setContent(`<!doctype html><html lang="en"><body style="margin:0;background:#fff;color:#000;font:16px sans-serif">${body}`);
+    const got = await page.evaluate(pageScript());
+    assert.equal(got.text.overPictureNotMeasured.count, 0);
+    return Object.fromEntries(got.text.lowContrast.first.map((f) => [f.text, f.ratio]));
+  };
+  const grey = Math.round(contrast([178.5, 178.5, 178.5], [255, 255, 255]) * 100) / 100; // black at 30% on white
+  assert.deepEqual(await ratios('<p style="opacity:.3">Own</p><div style="opacity:.5"><p style="opacity:.6">Nested</p></div><p style="opacity:.9">Fine</p>'), { Own: grey, Nested: grey });
+  // A faded card fades its fill with its words: black on white at half strength over black is black on mid grey.
+  assert.deepEqual(await ratios('<div style="background:#000"><div style="opacity:.5;background:#fff"><p>Card</p></div></div>'), {});
+  assert.deepEqual(await ratios('<div style="background:#000"><div style="opacity:.3;background:#fff"><p>Dim</p></div></div>'), { Dim: Math.round(contrast([0, 0, 0], [76.5, 76.5, 76.5]) * 100) / 100 });
+  // Not yet faded in, and an inactive control.
+  assert.deepEqual(await ratios('<div style="opacity:0"><p>Waiting</p></div><button disabled style="opacity:.3;color:#000;background:#fff">Off</button>'), {});
+  // A layer behind the words that is not showing does not count.
+  assert.deepEqual(await ratios('<div style="position:relative"><div style="position:absolute;inset:0;background:#000;opacity:0"></div><p style="position:relative">Over</p></div>'), {});
+  // Nor does a tooltip or placeholder made by the stylesheet that has not come in yet.
+  assert.deepEqual(await ratios('<style>a::after{content:"Copy link";opacity:0}input::placeholder{opacity:0}</style><a href="/x">Share</a><input placeholder="Email" aria-label="Email">'), {});
+});

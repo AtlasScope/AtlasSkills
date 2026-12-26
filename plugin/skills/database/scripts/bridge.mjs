@@ -18,7 +18,6 @@
 // refused, so pass large or fractional amounts as strings. A bridge is order-specific: when steps interact,
 // another order gives other contributions with the same total.
 import fs from "node:fs";
-import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const fail = (m) => { throw new Error(m); };
@@ -82,7 +81,7 @@ export function bridge(input) {
   return out;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (fs.existsSync(process.argv[1] ?? "") && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const file = process.argv[2];
     const result = bridge(JSON.parse(file && file !== "-" ? fs.readFileSync(file, "utf8") : fs.readFileSync(0, "utf8")));

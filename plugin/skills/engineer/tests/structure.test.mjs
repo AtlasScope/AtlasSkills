@@ -236,3 +236,58 @@ test("a Next.js route under src/app is an entry point when next.config sits besi
   assert.equal(entryOf(g.repo, "other/src/app/page.tsx"), null, "no next.config for that folder");
   assert.equal(entryOf(g.repo, "web/src/lib/app/page.tsx"), null, "an app folder that is not the router root");
 });
+
+test("a symbol with type parameters or an object type still has a body, so what it uses is found", (t) => {
+  const dir = fixture({
+    "a.ts": [
+      'const LIMIT = "at most twelve plots may be planted in any one season";',
+      "export type Box<T> = { value: T; note: string };",
+      "export function pick<T extends Record<string, () => void>>(items: T[]): { first: T; text: string } {",
+      "  return { first: items[0], text: LIMIT };",
+      "}",
+    ].join("\n"),
+    "b.md": "Note: at most twelve plots may be planted in any one season.\n",
+    "b.ts": 'export const other = "at most twelve plots may be planted in any one season";\n',
+  });
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const q = query(buildGraph(dir), ["a.ts"], { symbol: "pick" });
+  assert.ok(q.inferred.some((e) => e.kind === "shared-text" && e.to === "b.ts"));
+});
+
+test("fileURLToPath(new URL(x, import.meta.url)) is x, and a typed path constant is followed", (t) => {
+  const dir = fixture({
+    "s/w.mts": [
+      'import fs from "node:fs";',
+      'import path from "node:path";',
+      'import url, { fileURLToPath } from "node:url";',
+      'const HERE: string = path.dirname(fileURLToPath(import.meta.url));',
+      'fs.readFileSync(fileURLToPath(new URL("../in.txt", import.meta.url)), "utf8");',
+      'fs.readFileSync(url.fileURLToPath(new URL("../two.txt", import.meta.url)), "utf8");',
+      'fs.writeFileSync(path.join(HERE, "out.txt"), "x");',
+    ].join("\n"),
+    "in.txt": "x", "two.txt": "x", "s/out.txt": "",
+  });
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const g = buildGraph(dir);
+  const has = (kind, from, to) => g.edges.some((e) => e.kind === kind && e.from === from && e.to === to);
+  assert.ok(has("reads", "in.txt", "s/w.mts"));
+  assert.ok(has("reads", "two.txt", "s/w.mts"));
+  assert.ok(has("generates", "s/w.mts", "s/out.txt"));
+  assert.ok(!g.edges.some((e) => e.from === "s/w.mts" && e.to === "s/w.mts"));
+});
+
+test("closing tags and apostrophes in JSX do not hide what comes after them on the line", (t) => {
+  const toks = tokenize("const a = <p>the users' names {label('x')}</p>; const b = /q'z/; return'x';");
+  assert.ok(toks.some((x) => x.v === "label") && toks.some((x) => x.v === "b"));
+  assert.deepEqual(toks.filter((x) => x.t === "re").length, 1);
+  assert.deepEqual(toks.filter((x) => x.t === "str").map((x) => x.v), ["x", "x"]);
+  const dir = fixture({
+    "label.ts": "export const label = (x: string) => x;\n",
+    "page.tsx": "import { label } from './label';\nexport const Page = () => <div><b>Don't</b><i>{label('x')}</i></div>;\n",
+    "idle.ts": "import { label } from './label';\n",
+  });
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const q = query(buildGraph(dir), ["label.ts"], { symbol: "label" });
+  assert.deepEqual(q.consumers.find((e) => e.to === "page.tsx").uses, [2]);
+  assert.match(q.consumers.find((e) => e.to === "idle.ts").basis, /no use found/);
+});

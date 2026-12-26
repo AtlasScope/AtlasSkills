@@ -71,7 +71,7 @@ function setTheme(t) { document.documentElement.dataset.theme = t; try { localSt
 
 const STUDIO = {
   mods: [], by: {},
-  add(m) { if (!m || !m.id || this.by[m.id] || !BUILT.includes(m.id)) return; this.mods.push(m); this.by[m.id] = m; }, // the page carries every module; only the ones this session names take part
+  add(m) { if (!m || !m.id || this.by[m.id] || !BUILT.includes(m.id)) return; this.mods.push(m); this.by[m.id] = m; },
   has(id) { return !!this.by[id]; },
 };
 

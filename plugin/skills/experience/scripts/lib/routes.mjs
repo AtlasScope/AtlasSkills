@@ -110,6 +110,7 @@ export function flatRoutes(root) {
     const text = read(file);
     if (/createFileRoute\(/.test(text)) continue; // TanStack handled separately
     const parts = name.split(/\.(?![^[]*\])/);
+    if (/^_(?!index$)/.test(parts[parts.length - 1])) continue; // a layout with no address of its own
     const segs = [];
     const layouts = [];
     for (const p of parts) {
@@ -192,10 +193,62 @@ function joinPath(parent, child) {
   return ((parent || '').replace(/\/+$/, '') + '/' + child).replace(/\/+/g, '/').replace(/\/$/, '') || '/';
 }
 
+// ---------- React Router 7 route config (app/routes.ts) ----------
+const ROUTE_CONFIG = /['"]@react-router\/dev\/routes['"]/;
+/** The calls index(), route(), layout() and prefix(), each with its string arguments and the call it is nested in. */
+function routeCalls(text) {
+  const calls = []; const stack = [];
+  const re = /\/\/[^\n]*|\/\*[\s\S]*?\*\/|(['"`])((?:\\.|(?!\1)[\s\S])*)\1|([\w$]+)\s*\(|[()[\]{}]/g;
+  for (const m of text.matchAll(re)) {
+    const top = stack[stack.length - 1];
+    if (m[2] !== undefined) { if (top?.name) top.strings.push(m[2]); continue; }
+    if (m[3] !== undefined || m[0] === '(' || m[0] === '[' || m[0] === '{') {
+      const call = { name: /^(index|route|layout|prefix)$/.test(m[3] || '') ? m[3] : null, strings: [], at: m.index, inside: top || null };
+      if (call.name) calls.push(call);
+      stack.push(call);
+    } else if (/^[)\]}]$/.test(m[0])) stack.pop();
+  }
+  return calls;
+}
+
+function routeConfigRoutes(root, f, text) {
+  const calls = routeCalls(text);
+  const chain = (call) => { const up = []; for (let c = call.inside; c; c = c.inside) if (c.name) up.unshift(c); return up; };
+  const parents = new Set(calls.flatMap(chain));
+  const moduleOf = (c) => { const file = c.strings[c.name === 'index' || c.name === 'layout' ? 0 : 1]; return file ? path.join(path.dirname(f), file) : null; };
+  const pathOf = (c) => (c.name === 'route' || c.name === 'prefix' ? c.strings[0] : null);
+  const shell = ['root.tsx', 'root.jsx'].map((n) => path.join(path.dirname(f), n)).find((x) => fs.existsSync(x));
+  const fullOf = (c) => [...chain(c), c].reduce((acc, x) => joinPath(acc, pathOf(x)), '');
+  // a parent answers its own address too, with nothing in its outlet, unless a child inside it has the same address
+  const kindOf = (c, source) => {
+    if (calls.some((x) => (x.name === 'index' || x.name === 'route') && chain(x).includes(c) && fullOf(x) === fullOf(c))) return 'layout-route';
+    if (source && !/export\s+default|export\s*\{[^}]*\bdefault\b(?!\s+as\b)/.test(source)) return parents.has(c) ? 'layout-route' : 'api';
+    return 'page';
+  };
+  const out = [];
+  for (const c of calls) {
+    const file = moduleOf(c);
+    if (c.name === 'layout' || c.name === 'prefix' || !file) continue;
+    const up = chain(c);
+    const full = fullOf(c);
+    const source = read(file);
+    out.push({
+      path: full, file: rel(root, f), line: lineOf(text, c.at), kind: kindOf(c, source),
+      source: 'react-router-7-config', componentFile: rel(root, file), params: (full.match(/:[\w]+|\*/g) || []).map((s) => s.replace(':', '') || 'splat'),
+      layouts: [shell, ...up.map((x) => (x.name === 'prefix' ? null : moduleOf(x)))].filter(Boolean).map((x) => rel(root, x)), templates: [], boundaries: {}, groups: [], slot: null, intercept: null,
+    });
+  }
+  return out;
+}
+
+/** True when the app lists its routes in app/routes.ts and does not also ask for the ones in app/routes/. */
+const hasOwnRouteConfig = (files) => files.some((f) => /(^|\/)routes\.[jt]s$/.test(f.split(path.sep).join('/')) && ROUTE_CONFIG.test(read(f)) && !/\bflatRoutes\b/.test(read(f)) && routeCalls(read(f)).some((c) => c.name === 'index' || c.name === 'route'));
+
 export function reactRouterRoutes(root, files) {
   const out = [];
   for (const f of files) {
     const text = read(f);
+    if (ROUTE_CONFIG.test(text)) { out.push(...routeConfigRoutes(root, f, text)); continue; }
     const isConfig = /createBrowserRouter|createHashRouter|createMemoryRouter|useRoutes\(|RouteObject|createRoutesFromElements/.test(text);
     const hasJsx = /<Route[\s>]/.test(text);
     if (!isConfig && !hasJsx) continue;
@@ -259,13 +312,6 @@ export function reactRouterRoutes(root, files) {
         re.lastIndex = i + 1;
       }
     }
-    // React Router 7 config (app/routes.ts)
-    if (/@react-router\/dev\/routes/.test(text)) {
-      for (const mm of text.matchAll(/\broute\(\s*['"]([^'"]*)['"]\s*,\s*['"]([^'"]+)['"]/g)) {
-        out.push({ path: joinPath('', mm[1]), file: rel(root, f), line: lineOf(text, mm.index), kind: 'page', source: 'react-router-7-config', element: mm[2],
-          params: (mm[1].match(/:[\w]+|\*/g) || []).map((s) => s.replace(':', '')), layouts: [], templates: [], boundaries: {}, groups: [], slot: null, intercept: null });
-      }
-    }
   }
   const seen = new Map();
   for (const r of out) { const k = r.path + '|' + r.kind + '|' + r.file; if (!seen.has(k)) seen.set(k, r); }
@@ -322,7 +368,7 @@ export function discoverRoutes(root, files, frameworks = []) {
   const groups = [
     isNext || unknown ? nextAppRoutes(root) : [],
     isNext || unknown ? nextPagesRoutes(root) : [],
-    isRemix || unknown ? flatRoutes(root) : [],
+    (isRemix || unknown) && !hasOwnRouteConfig(files) ? flatRoutes(root) : [],
     tanstackRoutes(root, files),
     !isNext || /react-router/.test(fw) ? reactRouterRoutes(root, files) : [],
   ];
@@ -345,11 +391,11 @@ export function normalizeTarget(t) {
   return { path: p, query, queryKeys: query ? query.split('&').map((kv) => kv.split('=')[0]).filter(Boolean) : [] };
 }
 
-export function matchRoute(targetPath, routes) {
+export function matchRoute(targetPath, routes, kind = 'page') {
   const tsegs = targetPath.split('/').filter(Boolean);
   let best = null; let bestScore = -1;
   for (const r of routes) {
-    if (r.kind !== 'page') continue;
+    if (r.kind !== kind) continue;
     const psegs = r.path.split('/').filter(Boolean);
     let score = 0; let ok = true;
     for (let i = 0; i < Math.max(psegs.length, tsegs.length); i++) {

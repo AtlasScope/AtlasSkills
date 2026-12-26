@@ -11,7 +11,7 @@ const TERMS = parseTerms('flag: idempotent -> safe to repeat\nallow: robust\n# a
 // For every rule: text that must be reported, and text that looks similar and must not be.
 const CASES = {
   'denied-contrast': {
-    yes: ['The dashboard is not a report, but a workspace.', 'This isn’t about speed. It’s about trust.'.replace(/’/g, "'"), 'We want less ceremony, more shipping.'],
+    yes: ['The dashboard is not a report, but a workspace.', 'This isn’t about speed. It’s about trust.', "This isn't about speed. It's about trust.", 'We want less ceremony, more shipping.'],
     no: ['The export is not ready, but will be by Friday.', 'It is not only fast but also cheap.', 'It costs less than 5, more than 2.', 'They wrote "it is not a tool, but a partner" on the box.'],
   },
   'staged-opener': { yes: ["Here's the thing. The cache is cold.", "Let's dive in."], no: ["In today's release we fixed the importer.", 'Here is the file you asked for.'] },
@@ -139,6 +139,21 @@ test('terms file: allow suppresses a word, flag adds one', () => {
 test('quoted examples of a pattern are not findings', () => {
   const { findings } = analyse('Avoid phrases such as "It is worth noting that" and "in order to" and “game-changing”.');
   assert.deepEqual(findings.filter((f) => f.severity !== 'info'), []);
+});
+
+test('a typographic apostrophe matches the same patterns as a straight one, and the quoted text is left alone', () => {
+  const lines = ["Here's the thing. The cache is cold.", "It's worth noting that the cache is cold.", "We don't have nothing to say.", "There's a problem with the cache."];
+  for (const line of lines) {
+    const ids = (text) => analyse(text).findings.map((f) => `${f.rule}:${f.line}`);
+    assert.ok(ids(line).length, line);
+    assert.deepEqual(ids(line.replace(/'/g, '’')), ids(line), line);
+  }
+  assert.equal(analyse('They call it ‘really worth it’ here.').counts.intensifier, undefined);
+  assert.equal(analyse('It’s worth noting that the cache is cold.').findings[0].text, 'It’s worth noting that');
+  assert.equal(analyse('We don’t panic.', { terms: parseTerms('flag: don’t panic -> stay calm') }).counts.jargon, 1);
+  for (const allow of ["it's worth noting that", 'it’s worth noting that']) for (const it of ["It's", 'It’s']) {
+    assert.equal(analyse(`${it} worth noting that the cache is cold.`, { terms: parseTerms(`allow: ${allow}`) }).counts.signposting, undefined);
+  }
 });
 
 test('a bold question used as a paragraph label is reported; a plain bold phrase is not', async () => {

@@ -14,6 +14,7 @@ if (log) {
   const path = require("node:path");
   const { syncBuiltinESMExports } = require("node:module");
   const { fileURLToPath } = require("node:url");
+  const { promisify } = require("node:util");
   const append = fs.appendFileSync.bind(fs);
   const self = __filename;
   const MAX = 5000;
@@ -83,21 +84,27 @@ if (log) {
     return { ...o, env: { ...o.env, ENGINEER_CASE_LOG: log, NODE_OPTIONS: cur.includes(self) ? cur : `${cur} ${want}`.trim() } };
   };
   const isOpts = (o) => o && typeof o === "object" && !Array.isArray(o);
-  for (const name of ["spawn", "spawnSync", "execFile", "execFileSync", "fork", "exec", "execSync"]) {
-    const orig = cp[name];
-    if (typeof orig !== "function") continue;
-    cp[name] = function (file, ...rest) {
+  // wrap a call that starts a program; child finds the process it started in what the call returned
+  const starting = (orig, name, child) =>
+    function (file, ...rest) {
       const at = Array.isArray(rest[0]) ? 1 : 0;
       const args = at ? rest[0] : [];
       const program = String(file).slice(0, 200), shown = args.slice(0, 6).map(String);
       emit("spawn", { program, args: shown, cwd: where(isOpts(rest[at]) && rest[at].cwd ? rest[at].cwd : process.cwd()), call: name }, `spawn\0${program}\0${shown.join("\0")}`);
       const detached = isOpts(rest[at]) && rest[at].detached;
       if (isOpts(rest[at])) rest[at] = traced(rest[at]);
-      const child = orig.call(this, file, ...rest);
+      const result = orig.call(this, file, ...rest);
       // not capped: case.mjs needs every one to stop what the step left running
-      if (detached && Number.isInteger(child?.pid)) write("detached", { child: child.pid });
-      return child;
+      if (detached && Number.isInteger(child(result)?.pid)) write("detached", { child: child(result).pid });
+      return result;
     };
+  for (const name of ["spawn", "spawnSync", "execFile", "execFileSync", "fork", "exec", "execSync"]) {
+    const orig = cp[name];
+    if (typeof orig !== "function") continue;
+    cp[name] = starting(orig, name, (result) => result);
+    // util.promisify uses this form, which resolves to { stdout, stderr }
+    const promised = orig[promisify.custom];
+    if (promised) Object.defineProperty(cp[name], promisify.custom, { value: starting(promised, name, (result) => result.child) });
   }
   syncBuiltinESMExports();
   emit("start", { argv: process.argv.slice(1, 4).map((a) => where(a) || a), cwd: process.cwd() });

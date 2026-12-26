@@ -2,6 +2,7 @@
 // Retention reader. An events file or a cohort table in, a cohort retention table and a
 // pooled curve out, with a statement of whether the curve flattens and at what level.
 // Reads one file, writes nothing.
+import { existsSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { wilson } from './lib/stats.mjs';
 import { UsageError, csvObjects, readText, pickColumn, findColumn, parseArgs, wholeNumber, pct, num, table, runCli } from './lib/io.mjs';
@@ -291,4 +292,4 @@ export async function main(argv) {
   return { text: formatRetention(analysis, loaded.dataEnd, used), json: { ...analysis, dataEnd: loaded.dataEnd, columns: used ?? null } };
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) runCli(main, USAGE);
+if (existsSync(process.argv[1] ?? '') && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) runCli(main, USAGE);

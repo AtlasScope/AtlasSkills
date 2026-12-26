@@ -46,7 +46,7 @@ export function pickModules(wanted) {
 }
 
 const SHELL_CSS = ["studio/studio.css", "studio/scene.css", "studio/kit.css"];
-const SHELL_HEAD = ["studio/core.js", "studio/kit.js"];
+const SHELL_HEAD = ["studio/core.js", "studio/glyphs.js", "studio/kit.js"];
 const SHELL_TAIL = ["studio/controls.js", "studio/state.js", "studio/scene.js", "studio/frame.js", "studio/panel.js", "studio/connection.js", "studio/events.js", "studio/boot.js"];
 
 /** The colour maths (an ES module with no imports), wrapped so its names do not meet the page's. */

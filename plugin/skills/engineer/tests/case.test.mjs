@@ -194,3 +194,11 @@ test("thousands of scratch writes neither hide a project-file write nor let an i
   assert.deepEqual([distinct.writes.complete, distinct.expect.writes], [false, false]);
   assert.match(toText(report(dir, { title: "trace" }, out)), /write trace overflowed/);
 });
+
+test("a traced step still gets { stdout, stderr } from a promisified exec or execFile, and both are listed", async (t) => {
+  const probe = 'import { exec, execFile } from "node:child_process";\nimport { promisify } from "node:util";\nconst a = await promisify(execFile)(process.execPath, ["-p", "40 + 2"]);\nconst b = await promisify(exec)("echo hello");\nconsole.log(`${a.stdout.trim()} ${b.stdout.trim()} [${a.stderr}]`);\n';
+  const dir = commit(repo(t, { "probe.mjs": probe }));
+  const result = (await runCase(dir, { title: "promisify", baseline: "HEAD", steps: [{ id: "probe", run: [node, "probe.mjs"], expect: { exit: 0, output: "42 hello []" } }] })).steps[0].results.baseline;
+  assert.equal(result.pass, true, result.stderr);
+  assert.deepEqual(result.children, [`${path.basename(node)} -p 40 + 2`, "echo hello"]);
+});

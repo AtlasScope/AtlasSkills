@@ -117,10 +117,11 @@ const SECRET_Q = /token|secret|passw|api[-_]?key|access[-_]?key|auth|session|sig
 export const fingerprint = (v) => { let h = 2166136261; for (let i = 0; i < v.length; i++) { h ^= v.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16).padStart(8, '0').slice(0, 6); };
 export const hidden = (v) => { const s = String(v); return `«${s.length} chars #${fingerprint(s)}»`; };
 // Mask secret-looking query values and token fragments in every URL found in a string.
+const decoded = (s) => { try { return decodeURIComponent(s); } catch { return s; } }; // a stray % is not an encoding
 export function scrubUrls(str) {
   if (typeof str !== 'string') return str;
   return str
-    .replace(/([?&])([^=&#\s"'<>]+)=([^&#\s"'<>]*)/g, (m, sep, k, val) => (SECRET_Q.test(decodeURIComponent(k)) && val ? `${sep}${k}=REDACTED` : m))
+    .replace(/([?&])([^=&#\s"'<>]+)=([^&#\s"'<>]*)/g, (m, sep, k, val) => (SECRET_Q.test(decoded(k)) && val ? `${sep}${k}=REDACTED` : m))
     .replace(/#[^\s"'<>]*(access_token|id_token)=[^\s"'<>]*/g, '#REDACTED');
 }
 // A step's readable description. Typed values and cookie values never appear in it unless reveal is set.
@@ -149,6 +150,17 @@ export function scrubText(text, values) {
   let s = scrubUrls(text);
   for (const v of values) { const esc = JSON.stringify(v).slice(1, -1); s = s.split(v).join(hidden(v)); if (esc !== v) s = s.split(esc).join(hidden(v)); }
   return s;
+}
+/** What a file gets: text, or JSON with each string inside it scrubbed, so a mask can never break the JSON around it. */
+export function scrubbed(data, values) {
+  if (typeof data === 'string') return scrubText(data, values);
+  const one = (v) => scrubText(v, values);
+  return JSON.stringify(data, (_, v) => {
+    if (typeof v === 'string') return one(v);
+    if (typeof v === 'number') return values.includes(String(v)) ? hidden(v) : v;
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return v;
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [/^\w+$/.test(k) ? k : one(k), x])); // a plain field name is ours, not the site's
+  }, 2);
 }
 
 // ---------------- crawl ----------------
@@ -447,7 +459,7 @@ export async function runJourneys(spec, { base, viewport, screenshots, reveal } 
         if (t === 'expect') { steps.push({ i: i++, type: 'expect', desc, expect: step.expect, snapshot: steps.length ? steps[steps.length - 1].snapshot : await snap(page) }); continue; }
         const s = other || await snap(page);
         if (!other) extra.screenshot = await shot(page, i);
-        steps.push({ i: i++, type: t, desc, snapshot: s, other: ['coldOpen', 'openInNewTab'].includes(t) || undefined, ...extra });
+        steps.push({ i: i++, type: t, desc, snapshot: s, other: ['coldOpen', 'openInNewTab'].includes(t) || undefined, continued: (other && step.continue) || undefined, ...extra });
         if (extra.error && !step.optional) { failed = extra.error; continue; }
         if (step.expect) steps.push({ i: i++, type: 'expect', desc: `expect after ${desc}`, expect: step.expect, snapshot: s });
       }
