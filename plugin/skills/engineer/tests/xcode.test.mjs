@@ -314,3 +314,20 @@ test("survey on Swift: duplicated bodies, a forwarding type, and what each modul
     assert.match(text, /Swift modules cannot import each other in a loop/);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test("swift test prints Build complete! first, so the tests that follow decide the status", () => {
+  const built = "Building for debugging...\nBuild complete! (3.21s)\n";
+  const failed = "✘ Test sum() recorded an issue at SumTests.swift:9:3: Expectation failed: 1 == 2\n✘ Test sum() failed after 0.001 seconds with 1 issue.\n✘ Test run with 1 test in 1 suite failed after 0.002 seconds with 1 issue.\n";
+  const passed = "✔ Test run with 4 tests in 1 suite passed after 0.002 seconds.\n";
+  assert.equal(readLog(built).status, "built");
+  assert.equal(readLog(built + failed).status, "tests failed");
+  assert.equal(readLog(built + passed).status, "passed");
+  assert.equal(readLog(built + "Fatal error: index out of range\nerror: Exited with unexpected signal code 5\n").status, "tests failed");
+});
+
+test("a linker or clang warning is a warning, not the first error", () => {
+  const r = readLog("ld: warning: ignoring duplicate libraries: '-lc++'\nclang: warning: argument unused during compilation\nld: symbol(s) not found for architecture arm64\n** BUILD FAILED **\n");
+  assert.equal(r.warnings.length, 2);
+  assert.deepEqual(r.errors.map((e) => e.message), ["ld: symbol(s) not found for architecture arm64"]);
+  assert.deepEqual(readLog("ld: warning: x\n** BUILD SUCCEEDED **\n").errors, []);
+});

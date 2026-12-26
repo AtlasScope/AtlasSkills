@@ -300,6 +300,6 @@ async function main(argv) {
   return r.runs.failed ? 1 : 0;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main(process.argv.slice(2)).then((code) => { process.exitCode = code; }, (e) => { console.error(String(e.stderr || e.message).trim().split("\n").slice(-3).join("\n")); process.exitCode = 2; });
 }
