@@ -7,7 +7,7 @@
 // It reads markup, not a rendered page. It cannot see layout, colour, what a script
 // inserts later, or whether a claim is true. Findings marked "check" need a person.
 import { fileURLToPath } from 'node:url';
-import { readFileSync, statSync } from 'node:fs';
+import { readFileSync, realpathSync, statSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { UsageError, readText, parseArgs, runCli } from './lib/io.mjs';
 
@@ -414,4 +414,4 @@ export async function main(argv) {
   return { text: formatPage(result, source), json: { source, ...result } };
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) runCli(main, USAGE);
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) runCli(main, USAGE);
