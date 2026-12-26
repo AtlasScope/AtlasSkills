@@ -39,6 +39,9 @@ export const AREAS = {
 
 const words = (path) => path.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
 
+// A made-up key is ordinary in a test, a fixture or an example, and a finding anywhere else.
+export const isSampleFile = (path) => classify(path).isTest || /(^|\/)(fixtures?|examples?|samples?|testdata|mocks?)\//i.test(path);
+
 // Sorts one path into every area it belongs to. Path names only: the content is not read here.
 export function classify(path) {
   const p = path.toLowerCase();
@@ -149,7 +152,9 @@ async function main(argv) {
       if (!f.areas.includes('dependencies') || !f.isGenerated) {
         for (const hit of findSecrets(line)) {
           const key = `${hit.rule}:${fingerprint(hit.value)}`;
-          if (!secrets.has(key)) secrets.set(key, { ...hit, where, inTest: f.isTest || /(^|\/)(fixtures?|examples?|samples?|testdata|mocks?)\//i.test(path) });
+          const inTest = isSampleFile(path);
+          // The same value in a test and in the source is a source problem, whichever file the diff lists first.
+          if (!secrets.has(key) || (secrets.get(key).inTest && !inTest)) secrets.set(key, { ...hit, where, inTest });
         }
       }
       if (/^(<{7}|>{7})( |$)/.test(line)) conflicts.push(where);

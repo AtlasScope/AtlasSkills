@@ -13,7 +13,7 @@ const RULES = [
   { id: 'google-api-key', name: 'Google API key', keep: 4, re: /\bAIza[0-9A-Za-z_-]{35}\b/g },
   { id: 'npm-token', name: 'npm token', keep: 4, re: /\bnpm_[A-Za-z0-9]{36}\b/g },
   { id: 'anthropic-key', name: 'Anthropic API key', keep: 7, re: /\bsk-ant-[A-Za-z0-9_-]{20,}/g },
-  { id: 'openai-key', name: 'OpenAI API key', keep: 3, re: /\bsk-(?:proj-)?[A-Za-z0-9]{32,}\b/g },
+  { id: 'openai-key', name: 'OpenAI API key', keep: 3, re: /\bsk-(?:(?:proj|svcacct|admin)-(?=[A-Za-z_-]*\d)[A-Za-z0-9_-]{32,}|[A-Za-z0-9]{32,}\b)/g },
 ];
 
 // scheme://user:password@host

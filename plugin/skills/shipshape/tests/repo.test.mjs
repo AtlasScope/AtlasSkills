@@ -138,6 +138,17 @@ test('secret-shaped values only in test files are reported one level lower and l
   assert.equal(get(runJson('repo.mjs', ['--repo', r.dir]), 'secrets-in-history').level, 'high');
 });
 
+test('a key that is in a test and in the source is reported in the source', () => {
+  const r = makeRepo(`${tempDir()}/r`);
+  r.write('LICENSE', 'MIT\n');
+  r.write('src/client.js', `export const key = "${FAKE.githubToken}";\n`);
+  r.write('tests/client.test.js', `const key = "${FAKE.githubToken}";\n`);
+  r.commit('add client', 2);
+  const s = get(runJson('repo.mjs', ['--repo', r.dir]), 'secrets-in-history');
+  assert.equal(s.level, 'high');
+  assert.match(s.items[0], / in src\/client\.js, /);
+});
+
 test('bad input exits 2', () => {
   const { parent } = fixtures();
   const empty = makeRepo(`${tempDir()}/empty`);

@@ -11,6 +11,7 @@ export const FAKE = {
   githubToken: `gh${'p'}_${'a1B2c3D4e5F6g7H8i9J0'.repeat(2).slice(0, 36)}`,
   awsKeyId: `AK${'IA'}${'Q7XM2PLD9RTV4KWE'}`,
   stripeKey: `sk_${'live'}_${'Fx7'.repeat(8)}`,
+  openaiKey: `sk-${'proj'}-${'aB3_dE6-gH9'.repeat(6)}`,
   dbPassword: ['hunter2', 'Zq8vT4mK1x'].join('-'),
   namedSecret: ['k9Xw2', 'Lq7Rt5', 'Vb8Nm3Zp6'].join(''),
 };

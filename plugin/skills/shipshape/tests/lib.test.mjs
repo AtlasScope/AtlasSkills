@@ -88,6 +88,16 @@ test('secrets: known key shapes are found and masked', () => {
   assert.equal(findSecrets(`const apiKey = "${FAKE.namedSecret}";`)[0].certain, false);
 });
 
+test('secrets: OpenAI project, service account and admin keys are found and masked whole', () => {
+  for (const key of [FAKE.openaiKey, FAKE.openaiKey.replace('proj', 'svcacct'), FAKE.openaiKey.replace('proj', 'admin'), `sk-${'aB3d'.repeat(12)}`]) {
+    const line = `client(${key})`;
+    assert.deepEqual(findSecrets(line).map((h) => [h.rule, h.value]), [['openai-key', key]]);
+    assert.equal(redact(line), `client(sk-[redacted, ${key.length} characters])`);
+  }
+  const slug = 'class="sk-admin-panel-header-with-a-long-descriptive-name"';
+  assert.deepEqual(findSecrets(slug), []);
+});
+
 test('secrets: placeholders, hashes and ordinary text are left alone', () => {
   for (const line of ['password = "changeme-please-123"', 'API_KEY="your_api_key_here_123456"', 'token: "${{ secrets.DEPLOY_TOKEN }}"', 'const secret = process.env.SESSION_SECRET;', '"integrity": "sha512-AbCdEf0123456789AbCdEf0123456789AbCdEf0123456789=="', 'password: "correct horse battery"', 'see https://user@example.com/path and http://localhost:3000', 'task-9f8e7d6c5b4a39281706f5e4d3c2b1a0ffeeddcc', 'AGENT_PG_URL="postgres://postgres:$password@127.0.0.1:5432/postgres"', 'redis://default:${REDIS_PASSWORD}@cache:6379', 'https://user:%TOKEN%@example.com/x.git', 'mysql://root:<password>@db/app', '// scheme://user:password@host', 'the ghp_ prefix marks a GitHub token']) {
     assert.deepEqual(findSecrets(line), [], line);

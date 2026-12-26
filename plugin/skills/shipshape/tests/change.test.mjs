@@ -89,6 +89,20 @@ test('strings that only look like trouble are left alone, and test-file secrets 
   assert.deepEqual(get(report, 'new-settings').items.map((i) => i.split(' ')[0]), ['APP_PORT']);
 });
 
+test('a key that is in a test and in the source is reported in the source', () => {
+  const r = makeRepo(`${tempDir()}/r`);
+  r.write('README.md', 'x\n');
+  r.commit('first', 3);
+  r.run(['checkout', '-q', '-b', 'work']);
+  r.write('__tests__/client.test.js', `const key = "${FAKE.githubToken}";\n`);
+  r.write('src/client.js', `export const key = "${FAKE.githubToken}";\n`);
+  r.write('tests/other.test.js', `const key = "${FAKE.githubToken}";\n`);
+  r.commit('add client', 1);
+  const report = runJson('change.mjs', ['--repo', r.dir, '--base', 'main']);
+  assert.match(get(report, 'secret-added').items[0], /^src\/client\.js:1 /);
+  assert.ok(!ids(report).includes('secret-in-tests'));
+});
+
 test('clean control: nothing at the two higher levels', () => {
   const { clean } = fixtures();
   const r = runJson('change.mjs', ['--repo', clean.dir]);

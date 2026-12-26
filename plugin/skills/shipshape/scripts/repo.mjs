@@ -8,7 +8,7 @@ import { dirname, join, resolve } from 'node:path';
 import { UsageError, parseArgs, runCli, finding, plural, bytes, daysAgo, age } from './lib/cli.mjs';
 import { git, gitLine, gitLines, gitOk, resolveRepo, defaultBranchInfo, DiffWalker } from './lib/git.mjs';
 import { findSecrets, fingerprint } from './lib/secrets.mjs';
-import { classify } from './change.mjs';
+import { isSampleFile } from './change.mjs';
 
 const USAGE = `Usage: node repo.mjs [--repo DIR] [--stale-days 30] [--large-mb 5] [--max-commits 2000]
                      [--no-history] [--online] [--json]
@@ -69,8 +69,10 @@ async function scanHistory(repo, maxCommits, headFiles) {
       for (const hit of findSecrets(line)) {
         const key = `${hit.rule}:${fingerprint(hit.value)}`;
         const prev = found.get(key);
-        // Log runs newest first, so the last sighting is the oldest commit that added it.
-        found.set(key, { ...hit, path, commit: commit.id, date: commit.date, times: (prev?.times || 0) + 1 });
+        // Log runs newest first, so the last sighting is the oldest commit that added it. A sighting in a test
+        // never replaces one in the source.
+        if (prev && isSampleFile(path) && !isSampleFile(prev.path)) prev.times++;
+        else found.set(key, { ...hit, path, commit: commit.id, date: commit.date, times: (prev?.times || 0) + 1 });
       }
     },
   });
@@ -285,7 +287,7 @@ async function main(argv) {
     const { results, commits } = await scanHistory(repo, maxCommits, new Set(headTree.map((e) => e.path)));
     const total = Number(gitLine(repo, ['rev-list', '--count', '--all']) || 0);
     if (results.length) {
-      for (const r of results) r.inTest = classify(r.path).isTest || /(^|\/)(fixtures?|examples?|samples?|testdata|mocks?)\//i.test(r.path);
+      for (const r of results) r.inTest = isSampleFile(r.path);
       const outside = results.filter((r) => !r.inTest);
       const certain = outside.filter((r) => r.certain);
       const where = outside.length === 0 ? ' All are in test or fixture files, where made-up examples are common; confirm each is fake.' : '';
