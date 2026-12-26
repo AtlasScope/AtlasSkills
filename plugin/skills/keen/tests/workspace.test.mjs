@@ -179,6 +179,33 @@ test("alternatives are kept outside the project, uncommitted edits survive, and 
   assert.equal(execFileSync("git", ["stash", "list"], { cwd: root, encoding: "utf8" }), "", "nothing was stashed");
 });
 
+test("a file added after an alternative was kept is not part of it, and is never deleted by it", () => {
+  const root = project(), dir = tmp("book");
+  for (const name of ["later.css", "last.css"]) fs.writeFileSync(path.join(root, name), `/* ${name} */\n`);
+  base(dir, ["list.html"], { cwd: root });
+  fs.writeFileSync(path.join(root, "list.html"), "<p>a</p>\n");
+  keep(dir, "a");
+  base(dir, ["later.css"], { cwd: root });
+  put(dir, "a");
+  assert.equal(file(root, "later.css"), "/* later.css */\n");
+  fs.writeFileSync(path.join(root, "list.html"), "<p>a, revised</p>\n");
+  keep(dir, "a");
+  base(dir, ["last.css"], { cwd: root });
+  assert.deepEqual(apply(dir, "a").written, ["list.html"]);
+  assert.equal(file(root, "last.css"), "/* last.css */\n");
+});
+
+test("putting the alternative that is already in the project keeps its unsaved revision", () => {
+  const root = project(), dir = tmp("book");
+  base(dir, ["list.html"], { cwd: root });
+  fs.writeFileSync(path.join(root, "list.html"), "<p>a</p>\n");
+  keep(dir, "a");
+  put(dir, "a");
+  fs.writeFileSync(path.join(root, "list.html"), "<p>a, revised</p>\n");
+  put(dir, "a");
+  assert.equal(file(root), "<p>a, revised</p>\n");
+});
+
 test("a source edited after the previews is detected: merged when it can be, refused whole when it cannot", () => {
   const root = project(), dir = tmp("book");
   base(dir, ["list.html"], { cwd: root });

@@ -46,6 +46,9 @@ const need = (dir) => { const m = readManifest(dir); if (!m) throw new Error("No
 const save = (dir, m) => { fs.mkdirSync(store(dir), { recursive: true }); fs.writeFileSync(manifestFile(dir), JSON.stringify(m, null, 1)); };
 const altName = (alt) => { const id = String(alt ?? "").toLowerCase(); if (!ALT.test(id)) throw new Error("Name the alternative with a short word or letter, such as a, b or quiet."); return id; };
 
+/** A file as an alternative has it. One tracked after the alternative was kept is not part of it, so it stays as the base has it. */
+const inAlt = (dir, m, id, rel) => (rel in m.alts[id].files ? read(blob(dir, `alt-${id}`, rel)) : read(blob(dir, "base", rel)));
+
 function write(file, buf) {
   if (buf === null) { fs.rmSync(file, { force: true }); return; }
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -114,9 +117,10 @@ export function put(dir, alt) {
   const m = need(dir), id = altName(alt);
   if (!m.alts[id]) throw new Error(`There is no alternative ${id}. Kept so far: ${Object.keys(m.alts).join(", ") || "none"}.`);
   if (m.busy && m.busy !== id) throw new Error(`Alternative ${m.busy} is in the project now. Run: keep <name> ${m.busy}`);
+  if (m.busy) return { alt: id }; // it is in the project already, perhaps partly revised
   const moved = status(dir).changed;
   if (moved.length) { const error = new Error(`The files changed since the previews were made: ${moved.join(", ")}.`); error.changed = moved; throw error; }
-  for (const rel of Object.keys(m.files)) write(path.join(m.root, rel), read(blob(dir, `alt-${id}`, rel)));
+  for (const rel of Object.keys(m.files)) write(path.join(m.root, rel), inAlt(dir, m, id, rel));
   m.busy = id;
   m.applied = null;
   save(dir, m);
@@ -147,7 +151,7 @@ export function apply(dir, alt, { setAside = false } = {}) {
   for (const rel of Object.keys(m.files)) {
     const file = path.join(m.root, rel);
     const now = read(file), old = read(blob(dir, "base", rel));
-    const want = original ? old : read(blob(dir, `alt-${id}`, rel));
+    const want = original ? old : inAlt(dir, m, id, rel);
     const [nowSha, oldSha, wantSha] = [sha(now), sha(old), sha(want)];
     if (nowSha === wantSha || oldSha === wantSha) continue; // already there, or this alternative leaves the file alone
     if (nowSha === oldSha) { plan.push([file, want]); continue; }

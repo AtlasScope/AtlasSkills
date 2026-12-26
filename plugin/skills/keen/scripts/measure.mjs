@@ -117,11 +117,17 @@ export function measurePage(helpers) {
     });
     return through;
   };
-  // Every colour that could sit behind an element, or null when a picture does.
-  // It looks at what is really stacked under the middle of the text, so a photo
-  // placed behind as a separate layer is seen. Off-screen text falls back to
-  // the element's own parents.
-  const behind = (el) => {
+  const opacityOf = (node) => Number(getComputedStyle(node).opacity);
+  const parents = (node) => {
+    const line = [];
+    for (let n = node; n && n.nodeType === 1; n = n.parentElement) line.push(n);
+    return line;
+  };
+  // Every pair of colours an element's text and its background could end up
+  // as, or null when a picture is behind it. It looks at what is really stacked
+  // under the middle of the text, so a photo placed behind as a separate layer
+  // is seen. Off-screen text falls back to the element's own parents.
+  const pairs = (el, colour) => {
     const r = (el.getClientRects()[0] || el.getBoundingClientRect());
     const x = r.left + r.width / 2;
     const y = r.top + r.height / 2;
@@ -131,26 +137,32 @@ export function measurePage(helpers) {
       const at = stack.findIndex((n) => n === el || el.contains(n));
       if (at !== -1) chain = stack.slice(stack.indexOf(el) !== -1 ? stack.indexOf(el) : at).filter((n) => !el.contains(n) || n === el);
     }
-    if (!chain) {
-      chain = [];
-      for (let n = el; n && n.nodeType === 1; n = n.parentElement) chain.push(n);
-    }
-    let bases = null;
+    if (!chain) chain = parents(el);
+    // The faded parts the text is inside, outermost first. Each fades its text and its fill together. Two are
+    // not held against the text: a part faded out completely has not come in yet, and an inactive control is
+    // exempt (1.4.3).
+    const faded = el.closest(":disabled, [aria-disabled='true']") ? [] : parents(el).filter((n) => opacityOf(n) < 1 && opacityOf(n) > 0).reverse();
+    const depth = (node) => faded.filter((n) => n.contains(node)).length;
     const layers = [];
     for (const node of chain) {
       const layer = layerOf(node);
       if (layer === "clear") continue;
+      const fade = parents(node).reduce((sum, n) => (n.contains(el) ? sum : sum * opacityOf(n)), 1);
+      if (fade === 0) continue;
       if (layer === "picture") return null;
-      layers.push(layer);
-      if (layer.every((c) => c[3] === 1)) break;
+      layers.unshift({ depth: depth(node), colours: layer.map((c) => [c[0], c[1], c[2], c[3] * fade]) });
+      if (!depth(node) && layers[0].colours.every((c) => c[3] === 1)) break;
     }
-    bases = [[255, 255, 255]];
-    for (const layer of layers.reverse()) bases = bases.flatMap((base) => layer.map((c) => over(c, base)));
-    return bases.length > 512 ? null : bases;
+    const paint = (level, ground) => {
+      let bases = [ground];
+      for (const layer of layers) if (layer.depth === level) bases = bases.flatMap((base) => layer.colours.map((c) => over(c, base)));
+      if (level === faded.length) return bases.map((base) => ({ text: over(colour, base), base }));
+      const show = opacityOf(faded[level]);
+      return bases.flatMap((base) => paint(level + 1, base).map((p) => ({ text: over([...p.text, show], base), base: over([...p.base, show], base) })));
+    };
+    if (layers.reduce((n, layer) => n * layer.colours.length, 1) > 512) return null;
+    return paint(0, [255, 255, 255]);
   };
-  // The lowest contrast of a colour against every colour that could be behind it.
-  const worst = (colourText, bases) => Math.min(...bases.map((base) => contrast(over(rgba(colourText), base), base)));
-
   const all = [...document.body.querySelectorAll("*")].filter(shown);
 
   const lowContrast = [];
@@ -163,14 +175,16 @@ export function measurePage(helpers) {
   const styles = new Map();
   const check = (el, text, style, kind) => {
     const px = parseFloat(style.fontSize);
-    const bases = behind(el);
-    if (!bases) {
+    const colour = rgba(style.color).slice();
+    if (kind !== "text") colour[3] *= Number(style.opacity); // made by the stylesheet, so its own opacity is not on the element
+    const found = pairs(el, colour);
+    if (!found) {
       textUnmeasured += 1;
       if (overPictures.length < LIMIT) overPictures.push({ text, at: where(el) });
       return;
     }
     textChecked += 1;
-    const ratio = worst(style.color, bases);
+    const ratio = Math.min(...found.map((p) => contrast(p.text, p.base)));
     const need = needed(px, Number(style.fontWeight) || 400);
     if (ratio < need) lowContrast.push({ text, kind, ratio: Math.round(ratio * 100) / 100, needs: need, size: px, at: where(el) });
   };
