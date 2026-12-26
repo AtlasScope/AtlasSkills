@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
 import { spawn, spawnSync } from 'node:child_process';
-import { crawlFindings, loadPlaywright } from '../../../plugin/skills/experience/scripts/lib/browser.mjs';
+import { crawlFindings, loadPlaywright, scrubbed } from '../../../plugin/skills/experience/scripts/lib/browser.mjs';
 import { analyzeLog } from '../../../plugin/skills/experience/scripts/lib/transitions.mjs';
 import { redirectsAndGuards } from '../../../plugin/skills/experience/scripts/lib/routes.mjs';
 import { checkRefs } from '../../../plugin/skills/experience/scripts/lib/refs.mjs';
@@ -423,6 +423,16 @@ test('historyDelta counts the entries the step before it added', () => {
   assert.deepEqual(run({ historyDelta: 0 }), [[1, false]]);
   const first = analyzeLog({ runs: [{ journey: 'j', viewport: 'desktop', steps: [{ i: 0, type: 'goto', desc: 'goto /a', snapshot: snap('/a') }, { i: 1, type: 'expect', desc: 'expect', expect: { historyDelta: 0 }, snapshot: snap('/a') }] }] });
   assert.equal(first.expectations[0].pass, null);
+  // after "continue": true the journey is in the new tab, whose history starts at one entry
+  const at = (path, historyLength, push = 0) => snap(path, { historyLength, history: { push, replace: 0, pop: 0 } });
+  const tab = analyzeLog({ runs: [{ journey: 'j', viewport: 'desktop', steps: [
+    { i: 0, type: 'goto', desc: 'goto /a', snapshot: at('/a', 2) },
+    { i: 1, type: 'click', desc: 'click', snapshot: at('/a?f=1', 3, 1) },
+    { i: 2, type: 'openInNewTab', desc: 'open', other: true, continued: true, snapshot: at('/b', 1) },
+    { i: 3, type: 'click', desc: 'click', snapshot: at('/b?f=1', 2, 1) },
+    { i: 4, type: 'expect', desc: 'expect', expect: { historyDelta: 1 }, snapshot: at('/b?f=1', 2, 1) },
+  ] }] });
+  assert.deepEqual(tab.expectations.map((e) => [e.observed, e.pass]), [[1, true]]);
 });
 
 const playwright = await loadPlaywright().catch(() => null);
@@ -443,4 +453,40 @@ test('a crawl masks secret URL parameters and cookie values in the files it writ
     for (const secret of ['fake-invite-value', 'fake-key-value', 'fake-cookie-value']) assert.ok(!text.includes(secret), `${secret} in ${f}`);
     assert.match(text, /token=REDACTED&tab=1/);
   }
+});
+
+test('masking a saved file never breaks its JSON', () => {
+  const data = { isBody: true, status: 200, total: 123456, error: 'navigating to "http://x.test/bad?token=abc", waiting', note: 'consent is true', '/a?token=abc': 1 };
+  const back = JSON.parse(scrubbed(data, ['true', '123456']));
+  assert.equal(back.isBody, true);
+  assert.equal(back.status, 200);
+  assert.match(back.error, /token=REDACTED", waiting$/);
+  assert.ok(!/true|123456|abc/.test(JSON.stringify({ ...back, isBody: null })));
+});
+
+test('React Router 7: a parent with no index child, a re-exported page, and routes from another folder reader', async () => {
+  const { buildModel } = await import(MODEL);
+  const own = buildModel(app({
+    'package.json': PKG_RR7,
+    'app/routes.ts': 'import { index, route } from "@react-router/dev/routes";\nexport default [index("./home.tsx"), route("team", "./team.tsx", [route("people", "./people.tsx")]), route("re", "./re.tsx")];',
+    'app/home.tsx': link('Home', '/team', '/re', '/team/people'), 'app/team.tsx': link('Team', '/'), 'app/people.tsx': link('People', '/'), 'app/re.tsx': 'export { default } from "./team";',
+  }));
+  assert.deepEqual(own.routes.map((r) => `${r.kind} ${r.path}`).sort(), ['page /', 'page /re', 'page /team', 'page /team/people']);
+  assert.ok(own.edges.every((e) => e.status === 'ok'));
+  const adapted = buildModel(app({
+    'package.json': PKG_RR7,
+    'app/routes.ts': 'import type { RouteConfig } from "@react-router/dev/routes";\nimport { remixRoutesOptionAdapter } from "@react-router/remix-routes-option-adapter";\nimport { flatRoutes } from "remix-flat-routes";\nexport default remixRoutesOptionAdapter((d) => flatRoutes("routes", d)) satisfies RouteConfig;',
+    'app/routes/_index.tsx': stub('Home'), 'app/routes/about.tsx': stub('About'),
+  }));
+  assert.deepEqual(adapted.routes.map((r) => r.path), ['/', '/about']);
+});
+
+test('a catch-all that only answers "not found" does not make a broken link work', async () => {
+  const { buildModel } = await import(MODEL);
+  const m = buildModel(app({
+    'package.json': JSON.stringify({ dependencies: { '@remix-run/react': '^2.0.0' } }),
+    'app/routes/_index.tsx': link('Home', '/nope'),
+    'app/routes/$.tsx': 'export const loader = () => { throw new Response("Not found", { status: 404 }); };',
+  }));
+  assert.equal(m.edges.find((e) => e.target === '/nope').status, 'dead');
 });

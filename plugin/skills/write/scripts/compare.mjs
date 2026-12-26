@@ -17,7 +17,7 @@
 
 import { splitSentences as _split } from './lib/readability.mjs';
 import { STOPWORDS as _STOP } from './lib/tables.mjs';
-import { readFileSync, realpathSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { countWords as _count } from './lib/readability.mjs';
@@ -35,7 +35,7 @@ const SENTENCE_START = /(?:^[\s\-+]*(?:\d+[.)])?\s*|[.!?:]\s+|[("\u201C]\s*)$/;
 
 const OPENERS = /^(?:The|A|An|This|That|These|Those|It|We|You|He|She|They|If|In|On|At|For|And|But|Or|So|To|No|Yes|When|While|After|Before|Our|My|Your|Their|His|Her|Its|As|By|With|From|There|Here|What|Why|How|Who|Where|Then|Now|Also|Each|Every|Some|All|Most|Many|One|Two|New|See|Read|Run|Use|Add|Open|Since|Until|Once|Both|Only|Not)$/;
 // A fenced code block, at the margin, indented inside a list item, or opened on the item's own line.
-const FENCED = /^[ \t]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)?(`{3,}|~{3,})[^\n]*\n([\s\S]*?)^[ \t]*\1[`~]*[ \t]*$/gm;
+const FENCED = /^[ \t]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)?(`{3,}(?=[^`\n]*\n)|~{3,})[^\n]*\n([\s\S]*?)^[ \t]*\1[`~]*[ \t]*$/gm;
 const norm = (s) => s.replace(/\s+/g, ' ').trim();
 const add = (map, key, shown) => { if (key && !map.has(key)) map.set(key, shown ?? key); };
 
@@ -546,7 +546,7 @@ export function run(argv, { cwd = process.cwd() } = {}) {
   return { code, stdout: `${json ? JSON.stringify(result, null, 2) : renderCompare(result, paths)}\n`, stderr: '' };
 }
 
-if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (existsSync(process.argv[1] ?? '') && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const res = run(process.argv.slice(2));
   if (res.stderr) process.stderr.write(res.stderr);
   if (res.stdout) process.stdout.write(res.stdout);

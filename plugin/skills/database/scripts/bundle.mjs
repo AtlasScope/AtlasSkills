@@ -73,7 +73,7 @@ export function seal(draft, base = ".", { now = new Date() } = {}) {
   return validateBundle(bundle);
 }
 
-if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (fs.existsSync(process.argv[1] ?? "") && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const args = process.argv.slice(2), i = args.indexOf("--out");
     const out = i >= 0 ? args.splice(i, 2)[1] : undefined;

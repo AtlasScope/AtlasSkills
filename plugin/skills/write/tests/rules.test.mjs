@@ -151,6 +151,9 @@ test('a typographic apostrophe matches the same patterns as a straight one, and 
   assert.equal(analyse('They call it ‘really worth it’ here.').counts.intensifier, undefined);
   assert.equal(analyse('It’s worth noting that the cache is cold.').findings[0].text, 'It’s worth noting that');
   assert.equal(analyse('We don’t panic.', { terms: parseTerms('flag: don’t panic -> stay calm') }).counts.jargon, 1);
+  for (const allow of ["it's worth noting that", 'it’s worth noting that']) for (const it of ["It's", 'It’s']) {
+    assert.equal(analyse(`${it} worth noting that the cache is cold.`, { terms: parseTerms(`allow: ${allow}`) }).counts.signposting, undefined);
+  }
 });
 
 test('a bold question used as a paragraph label is reported; a plain bold phrase is not', async () => {

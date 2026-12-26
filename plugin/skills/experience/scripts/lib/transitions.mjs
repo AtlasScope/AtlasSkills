@@ -36,7 +36,16 @@ export function analyzeLog(log, { accept = log.accept || [] } = {}) {
         else expectations.push({ journey: run.journey, viewport: run.viewport, step: step.i, what: `action: ${step.desc}`, expected: 'the action runs', observed: step.error, pass: false, kind: 'action' });
       }
       if (!s || s.error) continue;
-      if (step.other) { otherTab(step, s, A, labelled); earlier = null; continue; }
+      if (step.other) {
+        otherTab(step, s, A, labelled);
+        earlier = null;
+        if (step.continued) { // the journey carries on in that tab, which has a history of its own
+          entries.splice(0, Infinity, s.url); views.splice(0, Infinity, s); pos = 0;
+          lastAt.clear(); lastAt.set(s.url, s);
+          prev = s;
+        }
+        continue;
+      }
       const before = prev;
       // ---- history model ----
       let op = 'none'; let leftView;

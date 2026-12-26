@@ -8,7 +8,7 @@
 //
 // Node standard library only. Works offline. English only.
 
-import { readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseMarkdown, cleanInline, maskQuoted, lineAt, straighten } from './lib/markdown.mjs';
@@ -36,7 +36,7 @@ export function parseTerms(text = '') {
     const line = raw.replace(/\s+#.*$/, '').trim();
     if (!line || line.startsWith('#')) continue;
     const a = /^allow:\s*(.+)$/i.exec(line);
-    if (a) { allow.add(a[1].trim().toLowerCase()); continue; }
+    if (a) { allow.add(straighten(a[1].trim().toLowerCase())); continue; }
     const body = line.replace(/^flag:\s*/i, '');
     const [term, suggest] = body.split(/\s*(?:->|=>)\s*/);
     if (term) flag.set(term.trim(), (suggest || '').trim());
@@ -133,7 +133,7 @@ export function analyse(source, { terms, only, skip } = {}) {
     if (!wanted(rule.id)) continue;
     for (const f of rule.detect(doc)) {
       if (f.key && doc.terms.allow.has(f.key)) continue;
-      if (doc.terms.allow.has(String(f.text).toLowerCase())) continue;
+      if (doc.terms.allow.has(straighten(String(f.text)).toLowerCase())) continue;
       findings.push({ rule: rule.id, severity: rule.severity, ...f });
     }
   }
@@ -418,7 +418,7 @@ export function run(argv, { stdin = '', cwd = process.cwd() } = {}) {
   return { code, stdout: `${out.join('\n').trimEnd()}\n`, stderr: '' };
 }
 
-if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (existsSync(process.argv[1] ?? '') && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const argv = process.argv.slice(2);
   let stdin = '';
   let parsed = null;

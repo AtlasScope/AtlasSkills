@@ -298,6 +298,6 @@ async function main(argv) {
   return r.ambiguous ? 1 : 0;
 }
 
-if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (fs.existsSync(process.argv[1] ?? "") && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main(process.argv.slice(2)).then((code) => { process.exitCode = code; }, (e) => { console.error(e instanceof Assumption ? e.message : String(e.stderr || e.message).trim().split("\n").slice(-3).join("\n")); process.exitCode = 2; });
 }

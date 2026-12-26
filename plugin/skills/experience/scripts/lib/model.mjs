@@ -171,7 +171,8 @@ export function buildModel(root, { maxFiles } = {}) {
 
   // Links that open something other than a page: a route handler (a download, a feed) or a file in public/.
   const servesOther = (p) => {
-    if (matchRoute(p, routes, 'api')) return true;
+    const handler = matchRoute(p, routes, 'api');
+    if (handler && !handler.path.startsWith('/*')) return true; // one that catches every address proves nothing about this one
     try { return fs.statSync(path.join(root, 'public', decodeURIComponent(p))).isFile(); } catch { return false; }
   };
 

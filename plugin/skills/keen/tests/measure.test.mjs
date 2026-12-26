@@ -104,4 +104,6 @@ test("text faded by its own opacity or a parent's is measured as it looks", { sk
   assert.deepEqual(await ratios('<div style="opacity:0"><p>Waiting</p></div><button disabled style="opacity:.3;color:#000;background:#fff">Off</button>'), {});
   // A layer behind the words that is not showing does not count.
   assert.deepEqual(await ratios('<div style="position:relative"><div style="position:absolute;inset:0;background:#000;opacity:0"></div><p style="position:relative">Over</p></div>'), {});
+  // Nor does a tooltip or placeholder made by the stylesheet that has not come in yet.
+  assert.deepEqual(await ratios('<style>a::after{content:"Copy link";opacity:0}input::placeholder{opacity:0}</style><a href="/x">Share</a><input placeholder="Email" aria-label="Email">'), {});
 });

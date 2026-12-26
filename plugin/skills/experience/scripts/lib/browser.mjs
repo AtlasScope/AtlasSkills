@@ -151,6 +151,17 @@ export function scrubText(text, values) {
   for (const v of values) { const esc = JSON.stringify(v).slice(1, -1); s = s.split(v).join(hidden(v)); if (esc !== v) s = s.split(esc).join(hidden(v)); }
   return s;
 }
+/** What a file gets: text, or JSON with each string inside it scrubbed, so a mask can never break the JSON around it. */
+export function scrubbed(data, values) {
+  if (typeof data === 'string') return scrubText(data, values);
+  const one = (v) => scrubText(v, values);
+  return JSON.stringify(data, (_, v) => {
+    if (typeof v === 'string') return one(v);
+    if (typeof v === 'number') return values.includes(String(v)) ? hidden(v) : v;
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return v;
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [/^\w+$/.test(k) ? k : one(k), x])); // a plain field name is ours, not the site's
+  }, 2);
+}
 
 // ---------------- crawl ----------------
 const UNSAFE = /logout|log-out|signout|sign-out|delete|destroy|remove|unsubscribe|reset|revoke|\/api\//i;
@@ -448,7 +459,7 @@ export async function runJourneys(spec, { base, viewport, screenshots, reveal } 
         if (t === 'expect') { steps.push({ i: i++, type: 'expect', desc, expect: step.expect, snapshot: steps.length ? steps[steps.length - 1].snapshot : await snap(page) }); continue; }
         const s = other || await snap(page);
         if (!other) extra.screenshot = await shot(page, i);
-        steps.push({ i: i++, type: t, desc, snapshot: s, other: ['coldOpen', 'openInNewTab'].includes(t) || undefined, ...extra });
+        steps.push({ i: i++, type: t, desc, snapshot: s, other: ['coldOpen', 'openInNewTab'].includes(t) || undefined, continued: (other && step.continue) || undefined, ...extra });
         if (extra.error && !step.optional) { failed = extra.error; continue; }
         if (step.expect) steps.push({ i: i++, type: 'expect', desc: `expect after ${desc}`, expect: step.expect, snapshot: s });
       }

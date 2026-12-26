@@ -174,6 +174,7 @@ export function measurePage(helpers) {
   const textColours = new Set();
   const styles = new Map();
   const check = (el, text, style, kind) => {
+    if (kind !== "text" && Number(style.opacity) === 0) return; // a tooltip or placeholder that has not come in yet
     const px = parseFloat(style.fontSize);
     const colour = rgba(style.color).slice();
     if (kind !== "text") colour[3] *= Number(style.opacity); // made by the stylesheet, so its own opacity is not on the element

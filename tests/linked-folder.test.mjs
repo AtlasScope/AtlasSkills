@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const SKILLS = fs.realpathSync(fileURLToPath(new URL("../plugin/skills/", import.meta.url)));
 const scripts = fs.readdirSync(SKILLS).flatMap((skill) => {
@@ -25,6 +25,11 @@ test("every script answers through a linked folder as it does at its real path",
     return { code: r.status, said: (r.stdout + r.stderr).replaceAll(link, "").replaceAll(SKILLS, "") };
   };
   assert.ok(scripts.length > 40, `found only ${scripts.length} scripts`);
+  // importing one from a program read from stdin (argv[1] is "-") runs nothing and does not throw
+  for (const f of ["database/scripts/bridge.mjs", "engineer/scripts/structure.mjs", "write/scripts/compare.mjs"]) {
+    const r = spawnSync(process.execPath, ["--input-type=module", "-"], { cwd, encoding: "utf8", input: `await import(${JSON.stringify(pathToFileURL(path.join(SKILLS, f)).href)});` });
+    assert.deepEqual([r.status, r.stdout, r.stderr], [0, "", ""], f);
+  }
   for (const f of scripts) {
     const real = run(SKILLS, f);
     assert.ok(real.said.trim(), `${f} says nothing at its real path`);

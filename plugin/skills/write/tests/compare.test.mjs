@@ -386,3 +386,9 @@ test('facts: code fenced inside a list item is checked, wherever the fence opens
     assert.deepEqual([...extractFacts(doc('npm ci')).name.keys()], ['Harbour'], open);
   }
 });
+
+test('inline code in three backticks at the start of a list item does not open a block', () => {
+  const doc = (prose) => `- \`\`\`npm i\`\`\` installs the tools\n\n${prose}\n\n\`\`\`sh\nnpm test\n\`\`\`\n`;
+  const { lost } = compareFacts(doc('Backups run every night. The store keeps 7 of them.'), doc('Backups run every night. The store keeps 9 of them.'));
+  assert.deepEqual(lost.map((x) => [x.kind, x.value ?? x.text]).map(([k]) => k), ['number']);
+});

@@ -155,11 +155,11 @@ async function main() {
       break;
     }
     case 'crawl': {
-      const { crawl, crawlMarkdown, scrubText } = await import('./lib/browser.mjs');
+      const { crawl, crawlMarkdown, scrubbed } = await import('./lib/browser.mjs');
       const dir = outDir('.experience-architecture/crawl');
       const cookies = [].concat(opts.cookie || []).filter((c) => typeof c === 'string').map((c) => { const [name, ...v] = c.split('='); return { name, value: v.join('=') }; });
       const res = await crawl(opts._[0], { max: Number(opts.max || 60), viewport: opts.viewport, storageState: opts['storage-state'], cookies, include: opts.include, exclude: opts.exclude });
-      const save = (name, data) => write(dir, name, scrubText(typeof data === 'string' ? data : JSON.stringify(data, null, 2), secretCookies(cookies)));
+      const save = (name, data) => write(dir, name, scrubbed(data, secretCookies(cookies)));
       save('crawl.json', res); save('crawl.md', crawlMarkdown(res));
       console.log(`Crawled ${res.pages.length} pages; ${res.findings.length} findings. Wrote ${dir}/crawl.{json,md}`);
       break;
@@ -176,8 +176,8 @@ async function main() {
         return v;
       };
       const res = await shakedown(opts._[0], { max: num('max', 25), controlsPerPage: num('controls', 20), formsPerPage: num('forms', 5), maxActions: num('max-actions', 300), minutes: num('minutes', 15), viewport: opts.viewport, storageState: opts['storage-state'], cookies, writes: opts.writes || 'none', confirmHost: opts['confirm-host'], screenshots: opts.screenshots ? path.join(dir, 'shots') : null });
-      const { scrubText } = await import('./lib/browser.mjs');
-      const save = (name, data) => write(dir, name, scrubText(typeof data === 'string' ? data : JSON.stringify(data, null, 2), secretCookies(cookies)));
+      const { scrubbed } = await import('./lib/browser.mjs');
+      const save = (name, data) => write(dir, name, scrubbed(data, secretCookies(cookies)));
       save('shakedown.json', res); save('shakedown.md', shakedownMarkdown(res)); save('issues.json', shakedownIssues(res));
       const broken = res.findings.filter((f) => f.level === 'broken').length;
       console.log(`${res.pages.length} page(s), ${res.actions} action(s): ${res.findings.length} problem(s), ${broken} broken.${res.stoppedFor ? ` Stopped at ${res.stoppedFor}.` : ''}\nWrote ${dir}/{shakedown.md,shakedown.json,issues.json}`);
@@ -189,13 +189,13 @@ async function main() {
       const { analyzeLog, transitionsMarkdown, transitionMermaid } = await import('./lib/transitions.mjs');
       const spec = readJson(opts._[0]);
       const dir = outDir('.experience-architecture/journeys');
-      const { redactLog, sensitiveValues, scrubText } = await import('./lib/browser.mjs');
+      const { redactLog, sensitiveValues, scrubbed } = await import('./lib/browser.mjs');
       const reveal = !!opts.reveal || !!spec.reveal;
       const log = await runJourneys(spec, { base: opts.base, viewport: opts.viewport, screenshots: opts.screenshots ? dir : null, reveal });
       const analysis = analyzeLog(log);
       // Final sweep: no typed value, cookie value or secret URL parameter from this run reaches disk.
       const secrets = reveal ? [] : sensitiveValues(spec);
-      const save = (name, data) => write(dir, name, reveal ? data : scrubText(typeof data === 'string' ? data : JSON.stringify(data, null, 2), secrets));
+      const save = (name, data) => write(dir, name, reveal ? data : scrubbed(data, secrets));
       save('journey-log.json', opts['keep-text'] ? log : redactLog(log));
       save('transitions.json', analysis);
       save('transitions.md', transitionsMarkdown(analysis));

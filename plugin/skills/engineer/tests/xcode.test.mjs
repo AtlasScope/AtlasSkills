@@ -331,3 +331,11 @@ test("a linker or clang warning is a warning, not the first error", () => {
   assert.deepEqual(r.errors.map((e) => e.message), ["ld: symbol(s) not found for architecture arm64"]);
   assert.deepEqual(readLog("ld: warning: x\n** BUILD SUCCEEDED **\n").errors, []);
 });
+
+test("an error line the program printed itself does not fail a run that passed; one after the results does", () => {
+  const start = "Build complete! (3s)\nerror: could not reach host, using cache\n";
+  assert.equal(readLog(start + "✔ Test run with 4 tests in 1 suite passed after 0.002 seconds.\n").status, "passed");
+  const xctest = start + "Test Suite 'All tests' passed at 2026-01-01 10:00:00.001.\n\t Executed 4 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds\n";
+  assert.equal(readLog(xctest).status, "passed");
+  assert.equal(readLog(xctest + "error: Exited with unexpected signal code 11\n").status, "tests failed");
+});

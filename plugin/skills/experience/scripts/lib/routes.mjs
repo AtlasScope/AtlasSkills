@@ -218,15 +218,22 @@ function routeConfigRoutes(root, f, text) {
   const moduleOf = (c) => { const file = c.strings[c.name === 'index' || c.name === 'layout' ? 0 : 1]; return file ? path.join(path.dirname(f), file) : null; };
   const pathOf = (c) => (c.name === 'route' || c.name === 'prefix' ? c.strings[0] : null);
   const shell = ['root.tsx', 'root.jsx'].map((n) => path.join(path.dirname(f), n)).find((x) => fs.existsSync(x));
+  const fullOf = (c) => [...chain(c), c].reduce((acc, x) => joinPath(acc, pathOf(x)), '');
+  // a parent answers its own address too, with nothing in its outlet, unless a child inside it has the same address
+  const kindOf = (c, source) => {
+    if (calls.some((x) => (x.name === 'index' || x.name === 'route') && chain(x).includes(c) && fullOf(x) === fullOf(c))) return 'layout-route';
+    if (source && !/export\s+default|export\s*\{[^}]*\bdefault\b(?!\s+as\b)/.test(source)) return parents.has(c) ? 'layout-route' : 'api';
+    return 'page';
+  };
   const out = [];
   for (const c of calls) {
     const file = moduleOf(c);
     if (c.name === 'layout' || c.name === 'prefix' || !file) continue;
     const up = chain(c);
-    const full = [...up, c].reduce((acc, x) => joinPath(acc, pathOf(x)), '');
+    const full = fullOf(c);
     const source = read(file);
     out.push({
-      path: full, file: rel(root, f), line: lineOf(text, c.at), kind: parents.has(c) ? 'layout-route' : source && !/export\s+default|\bas\s+default\b/.test(source) ? 'api' : 'page',
+      path: full, file: rel(root, f), line: lineOf(text, c.at), kind: kindOf(c, source),
       source: 'react-router-7-config', componentFile: rel(root, file), params: (full.match(/:[\w]+|\*/g) || []).map((s) => s.replace(':', '') || 'splat'),
       layouts: [shell, ...up.map((x) => (x.name === 'prefix' ? null : moduleOf(x)))].filter(Boolean).map((x) => rel(root, x)), templates: [], boundaries: {}, groups: [], slot: null, intercept: null,
     });
@@ -235,7 +242,7 @@ function routeConfigRoutes(root, f, text) {
 }
 
 /** True when the app lists its routes in app/routes.ts and does not also ask for the ones in app/routes/. */
-const hasOwnRouteConfig = (files) => files.some((f) => /(^|\/)routes\.[jt]s$/.test(f.split(path.sep).join('/')) && ROUTE_CONFIG.test(read(f)) && !/@react-router\/fs-routes/.test(read(f)));
+const hasOwnRouteConfig = (files) => files.some((f) => /(^|\/)routes\.[jt]s$/.test(f.split(path.sep).join('/')) && ROUTE_CONFIG.test(read(f)) && !/\bflatRoutes\b/.test(read(f)) && routeCalls(read(f)).some((c) => c.name === 'index' || c.name === 'route'));
 
 export function reactRouterRoutes(root, files) {
   const out = [];
