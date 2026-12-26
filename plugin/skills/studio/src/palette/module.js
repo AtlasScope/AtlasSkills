@@ -455,7 +455,7 @@
     return C.failures(rs, vals).map((f) => ({
       k: 'r_' + f.role, soft: was.has(f.role + '/' + f.bg),
       t: `${RBY[f.role].name} on ${(RBY[f.bg] || { name: f.bg }).name}: ${C.showRatio(f.got)} to 1, needs ${f.min}.${was.has(f.role + '/' + f.bg) ? ' Today’s palette has this too.' : ''}`,
-    })).concat(twinFails(s).map(([k, bg, min]) => ({ k: 'pair', t: `Matched ${otherSide(s)} theme: ${SLOT_NAME[k] || k} on ${SLOT_NAME[bg] || bg} is ${C.showRatio(C.ratio(twin(s)[1][k], twin(s)[1][bg]))} to 1, needs ${min}.` })));
+    })).concat(twinFails(s).map(([k, bg, min]) => ({ k: 'theme', t: `Matched ${otherSide(s)} theme: ${SLOT_NAME[k] || k} on ${SLOT_NAME[bg] || bg} is ${C.showRatio(C.ratio(twin(s)[1][k], twin(s)[1][bg]))} to 1, needs ${min}.` })));
   };
   /** What changed, role by role, for Review: the exact values, and how today's was known. */
   const changes = (s, d) => {
@@ -464,7 +464,7 @@
       c: ctlsFor('palette', 'r_' + r.id)[0], label: (BOTH ? sideName(r.side) + ': ' : '') + r.name, from: b[r.id], to: v[r.id],
       known: r.value ? (r.source === 'estimated' ? 'estimated from source' : '') : 'not measured',
     }));
-    if (!BOTH && s.pair !== d.pair) out.unshift({ c: ctlsFor('palette', 'pair')[0], label: 'Themes', from: d.pair === 'both' ? 'Light and dark' : 'One theme', to: s.pair === 'both' ? `${sideName(s.side)} with a matched ${otherSide(s)} twin` : 'One theme', known: '' });
+    if (!BOTH && s.pair !== d.pair) out.unshift({ c: ctlsFor('palette', 'theme')[0], label: 'Themes', from: d.pair === 'both' ? 'Light and dark' : 'One theme', to: s.pair === 'both' ? `${sideName(s.side)} with a matched ${otherSide(s)} twin` : 'One theme', known: '' });
     return out;
   };
   const notes = (s) => {

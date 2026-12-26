@@ -56,7 +56,7 @@ function kit() {
   c.onAccent = kitHex(c.accent) ? (kitLum(c.accent) > 0.45 ? '#111418' : '#ffffff') : '#ffffff';
   const body = (f && f.body) || P.font || KIT_FONT;
   const font = { body, display: (f && f.display) || body, mono: (f && f.mono) || KIT_MONO };
-  const gl = ic && typeof ic.draw === 'function' ? ic.draw : STUDIO.glyph || (() => '');
+  const gl = ic && typeof ic.draw === 'function' ? ic.draw : (name, px, o) => GLYPHS.glyph(name, px, GLYPHS.plain, o);
   const K = {
     c, light, font,
     r: su ? kitNum(su.rCard, 12) : 12, rs: su ? kitNum(su.r, 8) : 8, border: su ? kitNum(su.border, 1) : 1,

@@ -1,7 +1,6 @@
 /* ===== Icons module. Every drawing brings its own page colour (set inline), so it reads on any stage ===== */
 .ic{font-family:var(--ic-font,system-ui,sans-serif);font-size:15px;line-height:1.4;text-align:left;box-sizing:border-box;-webkit-font-smoothing:antialiased;color:var(--ic-text,inherit)}
 .ic *{box-sizing:border-box;margin:0}
-.ic-svg{display:block;flex:none;overflow:visible}
 .ic-ico{display:inline-grid;place-items:center;flex:none;width:var(--ic-box);height:var(--ic-box);color:var(--ic-c,currentColor);line-height:0}
 .ic-ico .ic-svg{transform:translateY(var(--ic-nudge,0px))}
 .ic-b-circle,.ic-b-square,.ic-b-tint{--ic-knock:color-mix(in srgb,currentColor 12%,var(--ic-page))}

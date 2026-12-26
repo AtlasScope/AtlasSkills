@@ -132,17 +132,22 @@ function cleanState(mid, saved, note) {
     (KEPT.keys[mid] = KEPT.keys[mid] || {})[k] = v;
     LOST.push({ mid, k, v });
   };
+  const inLook = (k, v) => m.looks.some((l) => l.patch && l.patch[k] === v); // a finished look can use a value no tile offers
   for (const k in saved) if (!(k in out) && note) (KEPT.keys[mid] = KEPT.keys[mid] || {})[k] = saved[k]; // a category not here today
   for (const k in out) {
     if (!(k in saved) || m.transient.includes(k)) continue;
-    const v = saved[k];
-    if (typeof v !== typeof out[k]) { keep(k, v); continue; }
+    let v = saved[k];
     const cs = ctlsFor(mid, k);
+    if (typeof v !== typeof out[k]) { // a key can offer both words and numbers, such as 'kit' and 21
+      const op = cs.filter((c) => c.t === 'chips').map((c) => optOf(c, v)).find(Boolean);
+      if (op) v = op.v;
+      else if (!inLook(k, v) && (typeof v !== 'number' || !cs.some((c) => c.t === 'range' && v >= c.min && v <= c.max))) { keep(k, v); continue; }
+    }
     const sw = cs.find((c) => c.t === 'swatches');
     if (sw) { if (sw.sw.some((w) => w[0] === v)) out[k] = v; else keep(k, v); continue; }
     const chips = cs.filter((c) => c.t === 'chips');
     const free = cs.some((c) => c.t !== 'chips');
-    if (chips.length && !free && !chips.some((c) => optOf(c, v))) { keep(k, v); continue; } // a choice that no longer exists
+    if (chips.length && !free && !chips.some((c) => optOf(c, v)) && !inLook(k, v)) { keep(k, v); continue; } // a choice that no longer exists
     const r = cs.find((c) => c.t === 'range');
     out[k] = r && typeof v === 'number' ? Math.min(r.max, Math.max(r.min, v)) : v;
     if (note && KEPT.keys[mid]) delete KEPT.keys[mid][k];
