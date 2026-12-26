@@ -5,8 +5,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
-import { crawlFindings } from '../../../plugin/skills/experience/scripts/lib/browser.mjs';
+import http from 'node:http';
+import { spawn, spawnSync } from 'node:child_process';
+import { crawlFindings, loadPlaywright } from '../../../plugin/skills/experience/scripts/lib/browser.mjs';
 import { analyzeLog } from '../../../plugin/skills/experience/scripts/lib/transitions.mjs';
 import { redirectsAndGuards } from '../../../plugin/skills/experience/scripts/lib/routes.mjs';
 import { checkRefs } from '../../../plugin/skills/experience/scripts/lib/refs.mjs';
@@ -341,4 +342,105 @@ test('a route handler in a folder called examples is mapped when it is inside th
   const seen = m.routes.map((r) => `${r.kind} ${r.path}`);
   for (const want of ['api /examples/hello', 'api /api/examples/:id', 'api /api/examples/list', 'page /examples']) assert.ok(seen.includes(want), `${want} in ${seen}`);
   assert.ok(!m.routes.some((r) => r.file.startsWith('examples/')), 'a sample app beside the real one is not part of it');
+});
+
+// ---- React Router 7 and Remix routes ----
+const PKG_RR7 = JSON.stringify({ dependencies: { 'react-router': '^7.9.0', '@react-router/dev': '^7.9.0' } });
+const link = (name, ...to) => `import { Link } from "react-router";\nexport default function ${name}() { return <nav>${to.map((t) => `<Link to="${t}">${t}</Link>`).join('')}</nav>; }`;
+
+test('a React Router 7 route config is read: index, layout, prefix and nested routes', async () => {
+  const { buildModel } = await import(MODEL);
+  const dir = app({
+    'package.json': PKG_RR7,
+    'app/routes.ts': `import { type RouteConfig, index, layout, prefix, route } from "@react-router/dev/routes";
+// route("old", "./old.tsx") is gone
+export default [
+  index("./home.tsx"),
+  layout("./shell.tsx", [route("settings", "./settings.tsx", { id: "prefs" })]),
+  ...prefix("concerts", [index("./concerts/list.tsx"), route(":city", "./concerts/city.tsx")]),
+  route("team", "./team.tsx", [index("./team-home.tsx"), route("people", "./people.tsx")]),
+  route("feed.xml", "./feed.ts"),
+] satisfies RouteConfig;`,
+    'app/root.tsx': link('Root', '/', '/concerts'),
+    'app/home.tsx': link('Home', '/settings', '/feed.xml'),
+    'app/shell.tsx': link('Shell', '/team'),
+    'app/feed.ts': 'export function loader() { return new Response("<rss/>"); }',
+    ...Object.fromEntries(['settings', 'concerts/list', 'concerts/city', 'team', 'team-home', 'people'].map((f) => [`app/${f}.tsx`, link('Page', '/')])),
+    'app/routes/leftover.tsx': link('Leftover', '/'),
+  });
+  const m = buildModel(dir);
+  const pages = Object.fromEntries(m.routes.filter((r) => r.kind === 'page').map((r) => [r.path, r]));
+  assert.deepEqual(Object.keys(pages).sort(), ['/', '/concerts', '/concerts/:city', '/settings', '/team', '/team/people']);
+  assert.equal(pages['/concerts/:city'].file, 'app/concerts/city.tsx');
+  assert.deepEqual(pages['/settings'].layouts, ['app/root.tsx', 'app/shell.tsx']);
+  assert.deepEqual(m.edges.filter((e) => e.status === 'dead'), []);
+  assert.equal(m.edges.find((e) => e.target === '/team').targetRoute, '/team');
+  assert.equal(m.edges.find((e) => e.target === '/feed.xml').status, 'served');
+});
+
+test('a React Router 7 config that asks for the files in app/routes gets both', async () => {
+  const { buildModel } = await import(MODEL);
+  const dir = app({
+    'package.json': PKG_RR7,
+    'app/routes.ts': 'import { route } from "@react-router/dev/routes";\nimport { flatRoutes } from "@react-router/fs-routes";\nexport default [route("extra", "./extra.tsx"), ...(await flatRoutes())];',
+    'app/extra.tsx': stub('Extra'),
+    'app/routes/about.tsx': stub('About'),
+  });
+  assert.deepEqual(buildModel(dir).routes.map((r) => r.path), ['/about', '/extra']);
+});
+
+test('a Remix layout with no address is not listed as a page and does not hide the index', async () => {
+  const { buildModel } = await import(MODEL);
+  const dir = app({
+    'package.json': JSON.stringify({ dependencies: { '@remix-run/react': '^2.0.0' } }),
+    'app/routes/_app.tsx': stub('App'),
+    'app/routes/_index.tsx': stub('Home'),
+    'app/routes/_app.orders.tsx': stub('Orders'),
+  });
+  assert.deepEqual(buildModel(dir).routes.map((r) => `${r.path} ${r.file}`), ['/ app/routes/_index.tsx', '/orders app/routes/_app.orders.tsx']);
+});
+
+test('a link to a route handler or a file in public/ is not a dead link', async () => {
+  const { buildModel } = await import(MODEL);
+  const dir = app({
+    'package.json': PKG_NEXT,
+    'app/page.tsx': 'export default function Home() { return <p><a href="/api/export">Export</a><a href="/files/price%20list.pdf">Prices</a><a href="/files">Files</a><a href="/gone.pdf">Gone</a></p>; }',
+    'app/api/export/route.ts': 'export function GET() { return new Response("a,b"); }',
+    'public/files/price list.pdf': '%PDF',
+  });
+  const m = buildModel(dir);
+  assert.deepEqual(m.edges.map((e) => [e.target, e.status]), [['/api/export', 'served'], ['/files/price%20list.pdf', 'served'], ['/files', 'dead'], ['/gone.pdf', 'dead']]);
+});
+
+// ---- what a journey and a crawl write ----
+test('historyDelta counts the entries the step before it added', () => {
+  const run = (expect) => analyzeLog({ runs: [{ journey: 'j', viewport: 'desktop', steps: [
+    { i: 0, type: 'goto', desc: 'goto /a', snapshot: snap('/a') },
+    { i: 1, type: 'click', desc: 'click Filter', snapshot: snap('/a?f=1', { historyLength: 3, history: { push: 1, replace: 0, pop: 0 } }) },
+    { i: 2, type: 'expect', desc: 'expect', expect, snapshot: snap('/a?f=1', { historyLength: 3, history: { push: 1, replace: 0, pop: 0 } }) },
+  ] }] }).expectations.map((e) => [e.observed, e.pass]);
+  assert.deepEqual(run({ historyDelta: 1 }), [[1, true]]);
+  assert.deepEqual(run({ historyDelta: 0 }), [[1, false]]);
+  const first = analyzeLog({ runs: [{ journey: 'j', viewport: 'desktop', steps: [{ i: 0, type: 'goto', desc: 'goto /a', snapshot: snap('/a') }, { i: 1, type: 'expect', desc: 'expect', expect: { historyDelta: 0 }, snapshot: snap('/a') }] }] });
+  assert.equal(first.expectations[0].pass, null);
+});
+
+const playwright = await loadPlaywright().catch(() => null);
+test('a crawl masks secret URL parameters and cookie values in the files it writes', { skip: playwright ? false : 'Playwright is not installed' }, async () => {
+  const server = http.createServer((req, res) => {
+    res.setHeader('content-type', 'text/html');
+    res.end(`<title>Home</title><h1>Home</h1><p>Hello ${/who=([^;]*)/.exec(req.headers.cookie || '')?.[1]}</p><nav><a href="/invite?token=fake-invite-value&amp;tab=1">Invite</a><a href="/plain?%zz=1">Odd</a><a href="/who/fake-cookie-value">Me</a></nav>`);
+  });
+  await new Promise((ready) => server.listen(0, '127.0.0.1', ready));
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'ea-crawl-'));
+  try {
+    const child = spawn(process.execPath, [EA, 'crawl', `http://127.0.0.1:${server.address().port}/?api_key=fake-key-value`, '--cookie', 'who=fake-cookie-value', '--max', '4', '--out', out]);
+    const code = await new Promise((done) => child.on('close', done));
+    assert.equal(code, 0);
+  } finally { server.close(); }
+  for (const f of ['crawl.json', 'crawl.md']) {
+    const text = fs.readFileSync(path.join(out, f), 'utf8');
+    for (const secret of ['fake-invite-value', 'fake-key-value', 'fake-cookie-value']) assert.ok(!text.includes(secret), `${secret} in ${f}`);
+    assert.match(text, /token=REDACTED&tab=1/);
+  }
 });

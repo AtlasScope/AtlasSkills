@@ -117,10 +117,11 @@ const SECRET_Q = /token|secret|passw|api[-_]?key|access[-_]?key|auth|session|sig
 export const fingerprint = (v) => { let h = 2166136261; for (let i = 0; i < v.length; i++) { h ^= v.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16).padStart(8, '0').slice(0, 6); };
 export const hidden = (v) => { const s = String(v); return `«${s.length} chars #${fingerprint(s)}»`; };
 // Mask secret-looking query values and token fragments in every URL found in a string.
+const decoded = (s) => { try { return decodeURIComponent(s); } catch { return s; } }; // a stray % is not an encoding
 export function scrubUrls(str) {
   if (typeof str !== 'string') return str;
   return str
-    .replace(/([?&])([^=&#\s"'<>]+)=([^&#\s"'<>]*)/g, (m, sep, k, val) => (SECRET_Q.test(decodeURIComponent(k)) && val ? `${sep}${k}=REDACTED` : m))
+    .replace(/([?&])([^=&#\s"'<>]+)=([^&#\s"'<>]*)/g, (m, sep, k, val) => (SECRET_Q.test(decoded(k)) && val ? `${sep}${k}=REDACTED` : m))
     .replace(/#[^\s"'<>]*(access_token|id_token)=[^\s"'<>]*/g, '#REDACTED');
 }
 // A step's readable description. Typed values and cookie values never appear in it unless reveal is set.

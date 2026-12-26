@@ -22,13 +22,13 @@ const brief = (s) => s && { url: s.url, h1: s.h1, dialogs: s.dialogs, tabs: s.ta
 export function analyzeLog(log, { accept = log.accept || [] } = {}) {
   const anomalies = []; const expectations = []; const transitions = []; const failedRuns = [];
   for (const run of log.runs || []) {
-    const entries = []; const views = []; let pos = -1; let prev = null; const lastAt = new Map(); const labelled = new Map(); let skipped = 0;
+    const entries = []; const views = []; let pos = -1; let prev = null; let earlier = null; const lastAt = new Map(); const labelled = new Map(); let skipped = 0;
     const A = (step, type, severity, expected, observed, before, after, extra = {}) => anomalies.push({ journey: run.journey, viewport: run.viewport, step: step.i, action: step.desc, type, severity, start: brief(before), expected, observed, after: brief(after), ...extra });
     for (const step of run.steps) {
       const s = step.snapshot;
       if (s && (s.path === 'blank' || /^about:/.test(s.url || ''))) continue;
       if (step.skipped) { skipped++; continue; }
-      if (step.type === 'expect') { evalExpect(run, step, s, prev, labelled, expectations); continue; }
+      if (step.type === 'expect') { evalExpect(run, step, s, earlier, labelled, expectations); continue; }
       if (step.blockedWrites?.length) A(step, 'write-blocked', 'info', 'the step completes without changing data', `blocked ${step.blockedWrites.join(', ')} (add to "allowWrites" if this journey must write)`, prev, s);
       if (step.error) {
         // A failed action means the journey did not test what it meant to test. It counts as a failure.
@@ -36,7 +36,7 @@ export function analyzeLog(log, { accept = log.accept || [] } = {}) {
         else expectations.push({ journey: run.journey, viewport: run.viewport, step: step.i, what: `action: ${step.desc}`, expected: 'the action runs', observed: step.error, pass: false, kind: 'action' });
       }
       if (!s || s.error) continue;
-      if (step.other) { otherTab(step, s, A, labelled); continue; }
+      if (step.other) { otherTab(step, s, A, labelled); earlier = null; continue; }
       const before = prev;
       // ---- history model ----
       let op = 'none'; let leftView;
@@ -115,6 +115,7 @@ export function analyzeLog(log, { accept = log.accept || [] } = {}) {
       transitions.push({ journey: run.journey, viewport: run.viewport, from: before ? stateId(before) : 'entry', to: stateId(s), action: step.desc, type: step.type, op });
       if (step.label) labelled.set(step.label, s);
       lastAt.set(s.url, s);
+      earlier = before;
       prev = s;
     }
     if (run.failed) failedRuns.push({ journey: run.journey, viewport: run.viewport, error: run.failed, skipped });
@@ -201,7 +202,8 @@ function cmp(spec, actual) {
   return String(spec) === String(actual);
 }
 
-function evalExpect(run, step, s, prev, labelled, out) {
+/** Checks a step's stated expectations. before: this tab as it was before the action the expectation follows, if any. */
+function evalExpect(run, step, s, before, labelled, out) {
   const e = step.expect || {};
   const check = (what, expected, observed, pass) => out.push({ journey: run.journey, viewport: run.viewport, step: step.i, what, expected, observed, pass });
   if ('url' in e) check('url', e.url, s.url, cmp(e.url, s.url));
@@ -225,7 +227,10 @@ function evalExpect(run, step, s, prev, labelled, out) {
     const pass = regs.length > 0 && regs.every((r) => r.links.some((l) => l.current && l.text.includes(want.text)));
     check('activeNav', want, cur, pass);
   }
-  if ('historyDelta' in e && prev) check('historyDelta', e.historyDelta, s.historyLength - prev.historyLength, s.historyLength - prev.historyLength === e.historyDelta);
+  if ('historyDelta' in e) {
+    const delta = before ? s.historyLength - before.historyLength : null;
+    check('historyDelta', e.historyDelta, delta ?? 'no earlier step in this tab', delta === null ? null : delta === e.historyDelta);
+  }
   if ('sameAs' in e) { const ref = labelled.get(e.sameAs); const d = ref ? diffView(ref, s) : [{ what: 'missing label' }]; check(`sameAs ${e.sameAs}`, 'no difference', d.length ? d : 'same', !d.length && (!ref || ref.url === s.url)); }
 }
 

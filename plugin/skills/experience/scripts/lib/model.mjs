@@ -1,4 +1,5 @@
 // Builds the static experience model: routes, render trees, chrome, navigation graph, and signals.
+import fs from 'node:fs';
 import path from 'node:path';
 import { walk, detectProject, importsOf, importBindings, rel, lineOf, read as readSafe } from './files.mjs';
 import { discoverRoutes, redirectsAndGuards, normalizeTarget, matchRoute, matchRedirect } from './routes.mjs';
@@ -47,7 +48,7 @@ export function buildModel(root, { maxFiles } = {}) {
 
   // ---- React Router: element -> component file, nested <Routes> mounts, route-level redirects ----
   const elementFile = (r, name) => { if (!name) return null; const b = bindings.get(absOf(r.file))?.get(name.split('.')[0]); return b ? b.file : (r.source.endsWith('jsx') && [...scans.keys()].includes(absOf(r.file)) && new RegExp(`function\\s+${name}\\b|const\\s+${name}\\s*=`).test(readSafe(absOf(r.file))) ? absOf(r.file) : null); };
-  for (const r of routes.filter((x) => x.source.startsWith('react-router'))) {
+  for (const r of routes.filter((x) => x.source.startsWith('react-router') && !x.componentFile)) {
     const f = elementFile(r, r.element);
     if (f) r.componentFile = rel(root, f);
     r.layouts = (r.layoutElements || []).map((n) => elementFile(r, n)).filter(Boolean).map((f2) => rel(root, f2));
@@ -168,6 +169,12 @@ export function buildModel(root, { maxFiles } = {}) {
     if (paths.length === 1) { ref.target = paths[0]; ref.via = `${rel(root, f)}:${lineOf(readSafe(f), found[0].index)} (${ref.expr})`; ref.expr = null; }
   }
 
+  // Links that open something other than a page: a route handler (a download, a feed) or a file in public/.
+  const servesOther = (p) => {
+    if (matchRoute(p, routes, 'api')) return true;
+    try { return fs.statSync(path.join(root, 'public', decodeURIComponent(p))).isFile(); } catch { return false; }
+  };
+
   // ---- edges ----
   const edges = [];
   for (const [f, s] of scans) {
@@ -187,6 +194,7 @@ export function buildModel(root, { maxFiles } = {}) {
         const m = matchRoute(norm.path, routes);
         if (red && !red.catchAll && (!m || m.path.includes('*'))) { status = 'redirected'; via = red.to; const m2 = matchRoute(normalizeTarget(red.to)?.path || '', routes); targetRoute = m2?.path || null; }
         else if (m && !(m.path.endsWith('*') && red?.catchAll)) { status = 'ok'; targetRoute = m.path; }
+        else if (servesOther(norm.path)) status = 'served';
         else if (red?.catchAll) { status = 'dead'; via = `caught by ${red.from} → ${red.to}`; }
         else status = 'dead';
       }
