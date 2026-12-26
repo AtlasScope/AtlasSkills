@@ -17,7 +17,7 @@
 
 import { splitSentences as _split } from './lib/readability.mjs';
 import { STOPWORDS as _STOP } from './lib/tables.mjs';
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { countWords as _count } from './lib/readability.mjs';
@@ -34,6 +34,8 @@ const QUOTED = /"([^"\n]{2,300})"|\u201C([^\u201D\n]{2,300})\u201D/g;
 const SENTENCE_START = /(?:^[\s\-+]*(?:\d+[.)])?\s*|[.!?:]\s+|[("\u201C]\s*)$/;
 
 const OPENERS = /^(?:The|A|An|This|That|These|Those|It|We|You|He|She|They|If|In|On|At|For|And|But|Or|So|To|No|Yes|When|While|After|Before|Our|My|Your|Their|His|Her|Its|As|By|With|From|There|Here|What|Why|How|Who|Where|Then|Now|Also|Each|Every|Some|All|Most|Many|One|Two|New|See|Read|Run|Use|Add|Open|Since|Until|Once|Both|Only|Not)$/;
+// A fenced code block, at the margin, indented inside a list item, or opened on the item's own line.
+const FENCED = /^[ \t]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)?(`{3,}|~{3,})[^\n]*\n([\s\S]*?)^[ \t]*\1[`~]*[ \t]*$/gm;
 const norm = (s) => s.replace(/\s+/g, ' ').trim();
 const add = (map, key, shown) => { if (key && !map.has(key)) map.set(key, shown ?? key); };
 
@@ -45,7 +47,7 @@ export function extractFacts(source) {
   const facts = { code: new Map(), url: new Map(), quote: new Map(), date: new Map(), money: new Map(), percent: new Map(), number: new Map(), name: new Map() };
   let text = source.replace(/\r\n?/g, '\n');
 
-  text = text.replace(/^(?:`{3,}|~{3,})[^\n]*\n([\s\S]*?)^(?:`{3,}|~{3,})\s*$/gm, (m, body) => { add(facts.code, norm(body), norm(body).slice(0, 80)); return '\n'; });
+  text = text.replace(FENCED, (m, fence, body) => { add(facts.code, norm(body)); return '\n'; });
   text = text.replace(/(`+)(?!`)(.+?)\1(?!`)/g, (m, t, body) => { add(facts.code, norm(body)); return ' \uE000 '; });
   text = text.replace(URL_RE, (m, target) => {
     const url = (target || m).replace(/[.,;:!?]+$/, '');
@@ -128,6 +130,16 @@ const similarity = (a, b) => {
   return 1 - prev[t.length] / Math.max(s.length, t.length, 1);
 };
 
+const SHOWN = 80;
+/** The part of two code blocks to show: from just before the first character where they differ. */
+const codeExcerpts = (a, b = '') => {
+  let from = 0;
+  if (b) while (from < a.length && a[from] === b[from]) from++;
+  from = Math.max(0, Math.min(from, a.length, b.length || a.length) - 20);
+  if (Math.max(a.length, b.length) <= SHOWN) from = 0;
+  return [a, b].map((s) => `${from ? '\u2026' : ''}${s.slice(from, from + SHOWN)}`);
+};
+
 const KINDS = [['number', 'Numbers'], ['date', 'Dates'], ['money', 'Money'], ['percent', 'Percentages'], ['url', 'URLs'], ['code', 'Code'], ['name', 'Proper nouns'], ['quote', 'Quoted strings']];
 
 /** Compare the facts of two texts. Returns { lost, altered, added, kept } with one entry per fact. */
@@ -141,6 +153,7 @@ export function compareFacts(beforeText, afterText) {
   for (const [kind] of KINDS) {
     const fresh = [...after[kind].entries()].filter(([k]) => !before[kind].has(k));
     const used = new Set();
+    const excerpts = kind === 'code' ? codeExcerpts : (...texts) => texts;
     for (const [key, shown] of before[kind]) {
       let present = after[kind].has(key);
       // A name or quotation still counts if its words survive, even with the quote marks or emphasis gone.
@@ -155,11 +168,15 @@ export function compareFacts(beforeText, afterText) {
         const floor = ['number', 'percent', 'money', 'date'].includes(kind) ? 0.3 : 0.7;
         if (score >= floor && (!best || score > best.score)) best = { k, s, score };
       }
-      if (best) { used.add(best.k); altered.push({ kind, before: shown, after: best.s }); } else lost.push({ kind, text: shown });
+      if (best) {
+        used.add(best.k);
+        const [was, now] = excerpts(shown, best.s);
+        altered.push({ kind, before: was, after: now });
+      } else lost.push({ kind, text: excerpts(shown)[0] });
     }
     for (const [k, s] of fresh) {
       if (used.has(k)) continue;
-      added.push({ kind, text: s });
+      added.push({ kind, text: excerpts(s)[0] });
     }
   }
   return { lost, altered, added, kept };
@@ -173,7 +190,7 @@ const contentStems = (t) => (t.match(/[A-Za-z][A-Za-z'-]{3,}/g) || []).filter((w
  * checked by compareFacts; this catches a claim made in ordinary words that an edit removed whole.
  */
 export function droppedSentences(beforeText, afterText) {
-  const plain = (t) => String(t).replace(/^(?:`{3,}|~{3,})[^\n]*\n[\s\S]*?^(?:`{3,}|~{3,})\s*$/gm, ' ').replace(/^#{1,6}\s.*$/gm, ' ').replace(/[*_`>#]/g, ' ').replace(/^\s*[-+]\s+/gm, '');
+  const plain = (t) => String(t).replace(FENCED, ' ').replace(/^#{1,6}\s.*$/gm, ' ').replace(/[*_`>#]/g, ' ').replace(/^\s*[-+]\s+/gm, '');
   const have = new Set(contentStems(plain(afterText)));
   const out = [];
   for (const raw of _split(plain(beforeText))) {
@@ -217,7 +234,7 @@ function sections(doc) {
 
 const BOLD_LABEL = /^\s*(?:[-*+]\s+|\d+[.)]\s+)?(\*\*|__)([^*_\n]{1,80})\1/gm;
 /** Bold labels at the start of a line or list item, markers and trailing punctuation stripped. */
-const labels = (text) => [...text.replace(/^(?:`{3,}|~{3,})[^\n]*\n[\s\S]*?^(?:`{3,}|~{3,})\s*$/gm, '').matchAll(BOLD_LABEL)]
+const labels = (text) => [...text.replace(FENCED, '').matchAll(BOLD_LABEL)]
   .map((m) => m[2].replace(/[\s.:\u2014\u2013-]+$/, '').trim()).filter(Boolean);
 /** The words of a label that must survive: all of them if it is one word, else its longest word of four or more letters. */
 const labelKey = (label) => {
@@ -529,7 +546,7 @@ export function run(argv, { cwd = process.cwd() } = {}) {
   return { code, stdout: `${json ? JSON.stringify(result, null, 2) : renderCompare(result, paths)}\n`, stderr: '' };
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const res = run(process.argv.slice(2));
   if (res.stderr) process.stderr.write(res.stderr);
   if (res.stdout) process.stdout.write(res.stdout);

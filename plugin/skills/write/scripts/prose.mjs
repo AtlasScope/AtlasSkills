@@ -8,10 +8,10 @@
 //
 // Node standard library only. Works offline. English only.
 
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseMarkdown, cleanInline, maskQuoted, lineAt } from './lib/markdown.mjs';
+import { parseMarkdown, cleanInline, maskQuoted, lineAt, straighten } from './lib/markdown.mjs';
 import {
   countWords, fleschKincaidGrade, fleschReadingEase, percentile, splitSentences, syllables, tokens,
 } from './lib/readability.mjs';
@@ -143,7 +143,15 @@ export function analyse(source, { terms, only, skip } = {}) {
 }
 export const analyze = analyse;
 
-const keyOf = (f, withFile) => `${withFile ? `${f.file}\u0000` : ''}${f.rule}\u0000${String(f.text).toLowerCase().replace(/\s+/g, ' ')}`;
+// These rules put counts in the text they report, so an unrelated edit rewords an old finding. They are
+// recognised by what they are about: numbers dropped, and names in one order however often each is used.
+const COUNTED = new Set(['monotone-rhythm', 'repeated-openers', 'uniform-paragraphs', 'inconsistent-terms', 'inconsistent-capitalisation', 'numeral-style']);
+const identity = (f) => {
+  if (f.rule === 'bold-label-list' && f.count) return 'list'; // which labels are in it may change
+  const text = straighten(String(f.text));
+  return COUNTED.has(f.rule) ? text.replace(/\d+(?:\.\d+)?/g, '#').split(' / ').sort().join(' / ') : text;
+};
+const keyOf = (f, withFile) => `${withFile ? `${f.file}\u0000` : ''}${f.rule}\u0000${identity(f).toLowerCase().replace(/\s+/g, ' ')}`;
 
 /**
  * Findings in `current` that are not in `baseline`. Both are lists of findings (with `file` when
@@ -410,7 +418,7 @@ export function run(argv, { stdin = '', cwd = process.cwd() } = {}) {
   return { code, stdout: `${out.join('\n').trimEnd()}\n`, stderr: '' };
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const argv = process.argv.slice(2);
   let stdin = '';
   let parsed = null;

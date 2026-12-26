@@ -104,6 +104,25 @@ test('baseline: only findings that are new are reported, and moved text is not n
   assert.equal(run(['--baseline', 'clean.md', 'draft.md'], { cwd }).code, 2);
 });
 
+test('newFindings: an old finding whose counts changed is not new; a second one is', () => {
+  const openers = (n) => Array.from({ length: n }, (_, i) => `We moved the ${['red', 'blue', 'green', 'grey', 'pink'][i]} team${' today'.repeat(i)}.`).join(' ');
+  const cases = [
+    ['repeated-openers', openers(4), openers(3)],
+    ['inconsistent-terms', 'Open the folder. Name the folder. Copy the directory. List the directory. Move the directory.', 'Open the folder. Name the folder. Lock the folder. Copy the directory. List the directory.'],
+    ['numeral-style', 'We sent two or three files. We kept 4 or 5 or 6 boxes.', 'We sent two or three or four files. We kept 4 or 5 boxes.'],
+    ['bold-label-list', '- **Speed:** quick.\n- **Safety:** kept.\n- **Cost:** free.\n- **Size:** small.', '- **Safety:** kept.\n- **Cost:** free.\n- **Size:** small.'],
+  ];
+  for (const [rule, before, after] of cases) {
+    const [a, b] = [before, after].map((t) => analyse(t, { only: [rule] }).findings);
+    assert.ok(a.length && b.length, rule);
+    assert.notEqual(a[0].text, b[0].text, rule);
+    assert.deepEqual(newFindings(b, a), [], rule);
+  }
+  const once = analyse(openers(3), { only: ['repeated-openers'] }).findings;
+  const twice = analyse(`${openers(3)}\n\n${openers(4)}`, { only: ['repeated-openers'] }).findings;
+  assert.equal(newFindings(twice, once).length, 1);
+});
+
 test('newFindings counts repeats: a second "very" is new when the baseline had one', () => {
   const a = analyse('It is very good.').findings;
   const b = analyse('It is very good. It is very bad.').findings;

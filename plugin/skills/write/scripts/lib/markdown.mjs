@@ -84,6 +84,9 @@ export function maskQuoted(text) {
   return s;
 }
 
+// Typographic apostrophes read as straight ones, so one pattern covers "isn't" however it was typed.
+export const straighten = (text) => text.replace(/(?<=\p{L})\u2019(?=\p{L})/gu, "'");
+
 function makeUnit(type, parts, extra = {}) {
   const lines = [];
   let text = '';
@@ -94,7 +97,7 @@ function makeUnit(type, parts, extra = {}) {
     text += part.text;
   }
   if (!text) return null;
-  return { type, line: lines[0][1], text, masked: maskQuoted(text), lines, ...extra };
+  return { type, line: lines[0][1], text, masked: straighten(maskQuoted(text)), lines, ...extra };
 }
 
 /** Line number of a character offset inside a unit. */

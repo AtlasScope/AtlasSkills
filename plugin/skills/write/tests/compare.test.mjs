@@ -366,3 +366,23 @@ test('tighten checks: a list item grown into a paragraph is listed with its sent
   assert.equal(g.ok, true);
   assert.match(renderGates(g), /1 -> 3 sentences/);
 });
+
+test('facts: a change past the first 80 characters of a code block is caught and shown', () => {
+  const block = (last) => `Run this.\n\n\`\`\`sh\n${'export SETTING=value\n'.repeat(6)}deploy --target ${last}\n\`\`\`\n`;
+  const { altered, lost } = compareFacts(block('staging'), block('production'));
+  assert.equal(lost.length, 0);
+  assert.equal(altered.length, 1);
+  assert.match(altered[0].before, /staging/);
+  assert.match(altered[0].after, /production/);
+  assert.equal(compareFacts(block('staging'), block('staging')).altered.length, 0);
+});
+
+test('facts: code fenced inside a list item is checked, wherever the fence opens', () => {
+  for (const open of ['1. Install it:\n\n   ```sh', '- ```sh', '- Install it:\n\n\t~~~sh']) {
+    const close = open.includes('~') ? '\t~~~' : '   ```';
+    const doc = (cmd) => `${open}\n   ${cmd}\n${close}\n\nThen read the Harbour notes.\n`;
+    const { altered, lost } = compareFacts(doc('npm install --save harbour'), doc('npm install --save-dev harbour'));
+    assert.deepEqual([...altered, ...lost].map((x) => x.kind), ['code'], open);
+    assert.deepEqual([...extractFacts(doc('npm ci')).name.keys()], ['Harbour'], open);
+  }
+});
