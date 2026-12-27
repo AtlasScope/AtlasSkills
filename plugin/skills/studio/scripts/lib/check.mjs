@@ -21,7 +21,7 @@ export function syntaxProblems(html) {
 }
 
 const DIM_ID = /^[a-z][A-Za-z0-9]{1,23}$/, DIM_VAL = /^[a-z0-9][a-z0-9-]{0,23}$/;
-/** Problems with the new categories in MORE.dims (see SKILL.md, "A new kind of choice"). The page applies the same rules. */
+/** Problems with the new categories in MORE.dims (see references/more.md, "A new kind of choice"). The page applies the same rules. */
 export function dimProblems(M, moreCss) {
   const dims = M && M.dims, out = [];
   if (dims == null) return out;

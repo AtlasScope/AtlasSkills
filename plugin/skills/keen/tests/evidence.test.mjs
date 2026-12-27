@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { SCOPES, evidencePacket, matchSubjects, parseBundle, validateBundle } from "../scripts/evidence.mjs";
+import { SCOPES, evidencePacket, validateBundle } from "../scripts/evidence.mjs";
 import { bundle } from "./evidence-fixture.mjs";
 
 const without = (b, key) => { const out = { ...b }; delete out[key]; return out; };
@@ -45,7 +45,7 @@ test("a packet holds the chosen claims and only what they rest on, and stays a v
   assert.deepEqual(one.decisions, [], "a proposal travels only with all of its claims");
   assert.deepEqual(one.producer, b.producer);
   assert.match(one.title, /review only/);
-  assert.deepEqual(parseBundle(JSON.stringify(one)), one);
+  assert.deepEqual(validateBundle(JSON.parse(JSON.stringify(one))), one);
 
   const both = evidencePacket(b, ["pre-discount", "stored-net"]);
   assert.deepEqual(both.decisions.map((d) => d.id), ["use-stored"]);
@@ -54,11 +54,4 @@ test("a packet holds the chosen claims and only what they rest on, and stays a v
   assert.equal(both.claims[0].limits, b.claims[0].limits);
   assert.throws(() => evidencePacket(b, []), /Select at least one claim/);
   assert.throws(() => evidencePacket(b, ["nope"]), /Unknown claim/);
-});
-
-test("subjects match only at the same revision", () => {
-  assert.equal(matchSubjects(bundle(), bundle()).length, 3);
-  const other = bundle();
-  other.project.revision = "f".repeat(40);
-  assert.equal(matchSubjects(bundle(), other).length, 0);
 });

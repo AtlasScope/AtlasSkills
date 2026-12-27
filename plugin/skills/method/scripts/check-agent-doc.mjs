@@ -61,7 +61,6 @@ function looksLikePath(token) {
   if (/:\/\//.test(token) || /^(mailto:|#)/.test(token)) return null;
   if (/[<>*{}$|=()[\],"']/.test(token) || /^[-@]/.test(token)) return null;
   const cleaned = token.replace(/[#?].*$/, '').replace(/:\d+(-\d+)?$/, '').replace(/[.,;]+$/, '');
-  if (!cleaned) return null;
   if (/^\/[^/]+$/.test(cleaned)) return null; // a slash command such as /deploy, not a path
   if (cleaned.startsWith('/') || cleaned.startsWith('~')) return { kind: 'absolute', value: cleaned };
   const hasSlash = cleaned.includes('/');
@@ -234,7 +233,6 @@ export function checkAgentDoc(file, opts = {}) {
       if (a.lineNo === b.lineNo) continue;
       const common = share(a.tokens, b.tokens);
       const union = a.tokens.size + b.tokens.size - common;
-      if (!union) continue;
       const negA = NEGATIVE.test(a.sentence);
       const negB = NEGATIVE.test(b.sentence);
       const directive = (r, neg) => neg || POSITIVE.test(r.sentence);

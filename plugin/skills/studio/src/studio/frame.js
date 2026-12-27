@@ -98,7 +98,6 @@ function renderStage() {
   if (boardMode()) fitArt(board);
   $('tryhint').textContent = stageHint();
   $('tryhint').hidden = !stageHint();
-  $('ptitle').textContent = 'Your ' + m.title();
   stageState();
   layoutDevice();
 }
@@ -187,8 +186,6 @@ function renderStageBar() {
   $('bgdots').innerHTML = dots.map(([v, n, c]) => `<button data-bgq="${near === v ? 'page' : v}" aria-pressed="${on(v)}" title="${esc(n)}" aria-label="Background: ${esc(n)}" style="background:${esc(c)}"></button>`).join('');
   $('bgdots').hidden = $('bgsel').hidden;
   $('rmtog').setAttribute('aria-pressed', String(V.rm));
-  $('hold').textContent = 'Hold to see ' + baseName(m).toLowerCase();
-  $('hold').disabled = !changedKeys(m.id).length;
   const full = PINS.filter((p) => p.mod === m.id).length >= PIN_MAX;
   const isBase = sameLook(m.id, AS(), DEFS[m.id]);
   $('pin').disabled = full || isBase || PINS.some((p) => p.mod === m.id && sameLook(m.id, p.s, AS()));
@@ -271,7 +268,6 @@ function holdOn() {
   held = { mod: NAV.mod, s: AS() };
   setState(held.mod, fresh(held.mod));
   renderStage();
-  $('hold').classList.add('on');
 }
 function holdOff() {
   if (!HOLDING) return;
@@ -279,5 +275,4 @@ function holdOff() {
   held = null;
   HOLDING = false;
   renderStage();
-  $('hold').classList.remove('on');
 }

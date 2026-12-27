@@ -45,7 +45,6 @@ function withCtx(ctx, fn) {
   KIT_MEMO = null; // the kit is read from the foundations, which have just changed
   try { return fn(); } finally { for (const id in was) ST[id] = was[id]; KIT_MEMO = null; }
 }
-const sameCtx = (a, b) => Object.keys(a || {}).every((id) => !STUDIO.has(id) || !b[id] || sameLook(id, a[id], b[id]));
 /** The ways a studio's part of the proposal can reach. A component reaches one place, its family or the system; a
     foundation (colour, type, surface ...) says which of its own scopes fit. */
 const COMPONENT_REACH = [['one', 'Only this one', 'Change this one place and leave everything like it alone.'], ['family', 'Every one like it', 'Change the shared style, so every matching one follows.'], ['system', 'The design system', 'Change the foundations (colours, type, shared styles) that the rest is built from.']];
@@ -161,7 +160,6 @@ const cleanCtx = (ctx) => Object.fromEntries(Object.entries(ctx && typeof ctx ==
 /** Takes a saved snapshot back. Only data is read from it: nothing in it is ever run. */
 function restore(d) {
   if (!d || typeof d !== 'object') return false;
-  if (d.v === 2 && d.S) d = { v: 3, mods: { button: d.S }, view: { device: d.S.device, bg: d.S.bg, rm: d.S.rm }, ui: d.ui, scroll: d.scroll, at: d.at }; // the button studio's older format
   if (d.v !== 3 || !d.mods) return false;
   for (const m of STUDIO.mods) if (d.mods[m.id]) setState(m.id, cleanState(m.id, d.mods[m.id], true));
   for (const id in d.mods) if (!STUDIO.has(id) && d.mods[id] && typeof d.mods[id] === 'object') KEPT.mods[id] = d.mods[id];
@@ -183,8 +181,7 @@ function restore(d) {
   }
   for (const k in SCOPE) delete SCOPE[k];
   KEPT.scope = {};
-  if (typeof d.scope === 'string' && d.scope) { for (const m of STUDIO.mods) if (!m.reach) SCOPE[m.id] = d.scope; } // one reach for the whole page, from before each studio had its own
-  else if (d.scope && typeof d.scope === 'object') {
+  if (d.scope && typeof d.scope === 'object') {
     for (const [id, v] of Object.entries(d.scope)) {
       const m = STUDIO.by[id];
       if (m && reachOf(m).some((r) => r[0] === v)) SCOPE[id] = v; else if (!m) KEPT.scope[id] = v;

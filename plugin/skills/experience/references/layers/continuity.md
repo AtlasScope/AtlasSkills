@@ -24,5 +24,3 @@ Read `<skill>/references/state-ownership.md` (how to decide where state belongs 
 ## Output
 
 `<out>/continuity.md` holds the state ledger, the expected-versus-observed history table per journey, findings with repro records, the transition map (`transitions.mmd`), and the proposed state rules. Diagnose's report carries the defects reproduced, the root rule that is missing, and the smallest change that fixes the most.
-
-Read-only playbook: it never edits the app.

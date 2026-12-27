@@ -8,14 +8,12 @@
 .ly-live{container-type:inline-size;width:100%;min-height:100%;padding:14px clamp(10px,2.5%,24px) 22px;overflow:visible}
 .ly-pair{display:flex;align-items:flex-start;justify-content:center;gap:3em;font-size:calc(100cqw / var(--ly-total,72));line-height:1.45}
 .ly-tile .ly-pair,.ly-look .ly-pair,.ly-cmp .ly-pair{width:100cqw;justify-content:flex-start;gap:3em}
-.ly-tile .ly-pair.ly-show-both,.ly-look .ly-pair,.ly-cmp .ly-pair{justify-content:flex-start}
 .ly-live .ly-pair{padding-top:.2em}
 .ly-fig{flex:none;display:block}
 .ly-fig figcaption{margin-top:.7em;font-size:.8em;text-align:center;color:var(--k-text3)}
 .ly-dev{position:relative;background:var(--k-page);color:var(--k-text);overflow:hidden;box-shadow:0 0 0 1px var(--k-line)}
 .ly-desk{width:80em;border-radius:.7em}
 .ly-phone{width:24em;height:44em;border-radius:2.1em;box-shadow:0 0 0 .32em color-mix(in srgb,var(--k-text) 82%,var(--k-page)),0 0 0 .38em var(--k-line)}
-.ly-show-both .ly-desk{height:44em}
 .ly-clip.ly-desk{height:44em}
 .ly-show-computer .ly-clip.ly-desk{height:auto;min-height:30em}
 .ly-live .ly-pair .ly-desk,.ly-live .ly-pair .ly-phone{height:80em}
@@ -54,7 +52,6 @@
 .ly-h-float .ly-hi{padding:.5em 1em .5em 1.3em}
 .ly-peek .ly-h-scrolls{margin-top:-4.4em}
 .ly-peek .ly-h-scrolls.ly-mast{margin-top:-8em}
-.ly-h-scrolls{position:relative}
 .ly-burger{display:grid;gap:.2em;width:1.2em}
 .ly-burger i{display:block;height:.14em;border-radius:1em;background:var(--k-text)}
 .ly-mast .ly-hi{flex-direction:column;gap:.6em;padding:1.2em var(--ly-edge,2em) .7em}
@@ -216,7 +213,6 @@
 .ly-desk .ly-spl{height:44em}
 .ly-spw{display:flex;flex-direction:column;justify-content:space-between;padding:1.6em 3em 1.6em var(--ly-edge,2.5em)}
 .ly-spm{display:grid;gap:1em}
-.ly-spf{display:block}
 .ly-spp{position:relative;inset:auto;border-radius:0}
 .ly-tb{display:flex;align-items:center;gap:1.4em;padding:.7em 1.4em;background:var(--k-surface);box-shadow:inset 0 -1px 0 var(--k-line)}
 .ly-srch{width:20em;height:2.1em;font-size:.8em}

@@ -325,7 +325,6 @@ export function measurePage(helpers) {
       overPictureNotMeasured: { count: textUnmeasured, first: overPictures },
       lowContrast: cut(lowContrast.sort((a, b) => a.ratio - b.ratio)),
     },
-    // How much is on the screen, for jobs that report a before and an after.
     // Things that draw the eye. Movement that never stops is counted; a still picture cannot show it.
     noise: {
       filledButtons: controls.filter((el) => rgba(getComputedStyle(el).backgroundColor)[3] > 0.5).length,
@@ -344,9 +343,9 @@ export function measurePage(helpers) {
       textSizes: [...sizes.entries()].sort((a, b) => b[0] - a[0]).map(([px, uses]) => ({ px, uses })),
       smallestText: sizes.size ? Math.min(...sizes.keys()) : null,
       fontFamilies: [...families],
-      // Counted by colour alone: the same colour at different strengths is one.
       // Each combination of size, weight and line height in use, most used first: the text ladder as built.
       textStyles: [...styles.entries()].sort((a, b) => b[1].uses - a[1].uses).slice(0, 20).map(([style, v]) => ({ style, uses: v.uses, example: v.example })),
+      // Counted by colour alone: the same colour at different strengths is one.
       textColours: textColours.size,
       textColourValues: [...textColours].slice(0, 20).map((c) => "rgb(" + c + ")"),
       backgroundColours: backColours.size,

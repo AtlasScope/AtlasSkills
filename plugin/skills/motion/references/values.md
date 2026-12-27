@@ -94,17 +94,4 @@ Scale from the point the thing is attached to. A menu opened from a button at th
 
 ## Writing them down
 
-Tokens go where the project already keeps design tokens. Shapes for each stack are in [motion-md.md](motion-md.md). In CSS:
-
-```css
-:root {
-  --motion-instant: 80ms;
-  --motion-fast: 120ms;
-  --motion-base: 200ms;
-  --motion-slow: 320ms;
-  --motion-scene: 450ms;
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --ease-in: cubic-bezier(0.4, 0, 1, 1);
-}
-```
+Tokens go where the project already keeps design tokens. Shapes for each stack are in [motion-md.md](motion-md.md).

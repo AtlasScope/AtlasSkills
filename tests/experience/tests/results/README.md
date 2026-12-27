@@ -41,7 +41,7 @@ Same prompt (`lumen-comparison/prompt.txt`), Sonnet in both arms, same tools, Pl
 | Distinct architectural alternatives (1-5) | 2 | 4 | 5 |
 | Turns / cost / minutes | 8 / $0.42 / 2.5 | 11 / $0.49 / 3.4 | 12 / $0.57 / 3.0 |
 
-v1 to v2 change: the skills now run `ea brief` at load time, so the static map is always in context. In v1 the model had `ea` available and ignored it. The same baseline report was scored by two different judges (16.5 both times).
+v1 to v2 change: the skills now run `ea brief` at load time, so the static map is always in context. In v1 the model had `ea` available and ignored it. The same baseline report was scored by two different judges (16.5 both times): "report Q" in round 2 is `lumen-comparison/round1/report-X-baseline.md`.
 
 What this shows: on a small app (about 800 lines), a strong model reading every file finds nearly all defects either way. The plugin's measurable gains are in how the work is done and reported: reproductions with start, action, expected and observed; one state-ownership table explaining the continuity bugs; genuinely different structures with a consolidation matrix and migration plan; fewer false claims. Detection gains are small (+1 defect in v2, −1 in v1) and within run-to-run noise at n=1.
 

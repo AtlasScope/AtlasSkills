@@ -22,7 +22,7 @@ What the user says, mapped to the investigations that usually explain it, best f
 
 ## Skills
 
-Every skill the router may pick, what it does, and the investigations it can run or follow up. Every one ships with AtlasSkills.
+The engineering, product and working-method commands the router may pick, what each does, and the investigations it can run or follow up. Every one ships with AtlasSkills.
 
 ### Engineering
 

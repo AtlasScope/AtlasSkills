@@ -60,8 +60,6 @@ if (log) {
     for (const n of ["rm", "unlink", "rmdir"]) { wrap(obj, n + s, "delete", first); if (sync) wrap(fs, n, "delete", first); }
     for (const n of ["copyFile", "cp", "symlink", "link"]) { wrap(obj, n + s, "write", second); if (sync) wrap(fs, n, "write", second); }
     for (const n of ["rename"]) { wrap(obj, n + s, "rename", both); if (sync) wrap(fs, n, "rename", both); }
-    wrap(obj, "mkdir" + s, "mkdir", first);
-    if (sync) wrap(fs, "mkdir", "mkdir", first);
   }
   const openWrap = (obj, name) => {
     const orig = obj[name];
@@ -108,5 +106,4 @@ if (log) {
   }
   syncBuiltinESMExports();
   emit("start", { argv: process.argv.slice(1, 4).map((a) => where(a) || a), cwd: process.cwd() });
-  process.on("exit", (code) => emit("exit", { code }));
 }

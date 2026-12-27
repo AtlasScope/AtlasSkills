@@ -36,7 +36,3 @@ Read `<skill>/references/evidence.md`, `<skill>/references/formats.md` (mapping 
 ## Output
 
 `<out>/migration/` holds `mapping.json`, `migration.md` (coverage, problems, code updates, redirect config), `plan.md` (sequence, blast radius, verification criteria) and `regression-journeys.json`.
-
-## Implementation only on request
-
-If the user explicitly asks you to implement, confirm the scope and the first step, work on a new branch, and make one step per commit, running the regression journeys after each. Never delete old routes and add redirects in the same step without the journeys passing in between.

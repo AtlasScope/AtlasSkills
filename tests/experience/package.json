@@ -2,7 +2,7 @@
   "name": "experience-architecture-dev",
   "private": true,
   "type": "module",
-  "description": "Development harness for the experience-architecture Claude Code plugin (tests and fixtures; not shipped).",
+  "description": "Development harness for the Experience skill (tests and fixtures; not shipped).",
   "scripts": {
     "test": "node --test tests/*.test.mjs"
   },

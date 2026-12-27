@@ -18,8 +18,6 @@ ease, ease-in-out   → out, except tab indicator and reorder → in-out
 ease-in (4 places)  → out; none of them leave the screen
 ```
 
-4. Ask only what the files cannot answer: the register for each kind of surface, and whether the product has brand moments.
-
 Writing MOTION.md does not change any animation. Migrating existing code to the tokens is a separate, reviewable change.
 
 ## Template
@@ -68,8 +66,8 @@ Enter offset 8px. Popover scale from 0.97. Press scale 0.97. Stagger 30ms, at mo
 
 One spec line per pattern. Components follow these; a new pattern is added here first.
 
-- popover connect: opacity 0 → 1 + scale 0.97 → 1 · fast · out · origin at trigger · reduced: opacity only
-- dialog orient: opacity 0 → 1 + scale 0.96 → 1 · base · out · reduced: opacity only, fast
+- popover connect: opacity 0 → 1 + scale 0.97 → 1 · base · out · origin at trigger · reduced: opacity only
+- dialog orient: opacity 0 → 1 + scale 0.96 → 1 · slow · out · reduced: opacity only, fast
 - drawer orient: x -100% → 0 · slow · out · reduced: opacity only, fast
 - toast point: opacity 0 → 1 + y 8px → 0 · base · out · reduced: opacity only
 - <…>

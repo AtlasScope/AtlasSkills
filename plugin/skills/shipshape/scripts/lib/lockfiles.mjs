@@ -1,5 +1,5 @@
 // Readers for lockfiles. Each returns { format, packages: [{ name, version, ecosystem, source,
-// registry, integrity, installScript, direct, dev }], directSpecs, notes }.
+// registry, integrity, installScript, direct }], directSpecs, notes }.
 // `registry` is true only when the package came from the ecosystem's public registry.
 import { parseYaml } from './yaml.mjs';
 
@@ -26,7 +26,7 @@ export function readPackageLock(text) {
       if (at === -1) continue; // a workspace folder, not an installed package
       const name = e.name || key.slice(at + 'node_modules/'.length);
       const src = npmSource(e.resolved);
-      packages.push({ name, version: e.version, ecosystem: 'npm', ...src, bundled: Boolean(e.inBundle), integrity: e.integrity || null, installScript: Boolean(e.hasInstallScript), direct: key === `node_modules/${name}` && name in directSpecs, dev: Boolean(e.dev) });
+      packages.push({ name, version: e.version, ecosystem: 'npm', ...src, bundled: Boolean(e.inBundle), integrity: e.integrity || null, installScript: Boolean(e.hasInstallScript), direct: key === `node_modules/${name}` && name in directSpecs });
     }
   } else if (lock.dependencies) {
     notes.push('lockfileVersion 1: it does not record which packages run install scripts or what package.json asked for.');
@@ -34,7 +34,7 @@ export function readPackageLock(text) {
       for (const [name, e] of Object.entries(deps || {})) {
         const fromVersion = /^(git|https?|file|github):/.test(e.version || '') ? e.version : null;
         const src = npmSource(e.resolved || fromVersion);
-        packages.push({ name, version: e.version, ecosystem: 'npm', ...src, bundled: Boolean(e.bundled), integrity: e.integrity || null, installScript: null, direct: top ? null : false, dev: Boolean(e.dev) });
+        packages.push({ name, version: e.version, ecosystem: 'npm', ...src, bundled: Boolean(e.bundled), integrity: e.integrity || null, installScript: null, direct: top ? null : false });
         walk(e.dependencies, false);
       }
     };
@@ -58,7 +58,7 @@ export function readYarnLock(text) {
       const first = keys[0];
       const at = first.indexOf('@', 1);
       if (at === -1) continue;
-      cur = { name: first.slice(0, at), ecosystem: 'npm', source: null, registry: null, integrity: null, installScript: null, direct: null, dev: null, keys };
+      cur = { name: first.slice(0, at), ecosystem: 'npm', source: null, registry: null, integrity: null, installScript: null, direct: null };
       for (const k of keys) specs.add(k.replace(/@npm:/, '@'));
       continue;
     }
@@ -75,7 +75,6 @@ export function readYarnLock(text) {
     }
   }
   flush();
-  for (const p of packages) delete p.keys;
   return { format: berry ? 'yarn.lock (Berry)' : 'yarn.lock v1', packages, directSpecs: null, specs, notes: ['yarn.lock does not record which packages run install scripts.'] };
 }
 
@@ -101,7 +100,7 @@ export function readPnpmLock(text) {
     seen.add(`${name}@${version}`);
     const res = (e && e.resolution) || {};
     const outside = res.tarball && !NPM_HOSTS.test(res.tarball) ? res.tarball : res.repo || (/^(https?|git|file|link):/.test(version) ? version : null);
-    packages.push({ name, version: (e && e.version) || version, ecosystem: 'npm', source: outside || 'npm registry', registry: !outside, integrity: res.integrity || null, installScript: e && 'requiresBuild' in e ? Boolean(e.requiresBuild) : null, direct: directNames.has(name), dev: e && 'dev' in e ? Boolean(e.dev) : null });
+    packages.push({ name, version: (e && e.version) || version, ecosystem: 'npm', source: outside || 'npm registry', registry: !outside, integrity: res.integrity || null, installScript: e && 'requiresBuild' in e ? Boolean(e.requiresBuild) : null, direct: directNames.has(name) });
   }
   return { format: `pnpm-lock v${lock.lockfileVersion}`, packages, directSpecs, notes: [] };
 }
@@ -132,7 +131,7 @@ export function readTomlLock(text, kind) {
       registry = !typed;
       source = typed ? `${typed} ${url || ''}`.trim() : 'PyPI';
     }
-    packages.push({ name: ecosystem === 'PyPI' ? name.toLowerCase().replace(/[-_.]+/g, '-') : name, version, ecosystem, source, registry, integrity: /checksum|hash\s*=|sha256/.test(block) ? 'present' : null, installScript: null, direct: null, dev: null });
+    packages.push({ name: ecosystem === 'PyPI' ? name.toLowerCase().replace(/[-_.]+/g, '-') : name, version, ecosystem, source, registry, integrity: /checksum|hash\s*=|sha256/.test(block) ? 'present' : null, installScript: null, direct: null });
   }
   return { format: kind, packages, directSpecs: null, notes: [`${kind}: direct and indirect dependencies are not told apart here.`] };
 }
@@ -149,7 +148,7 @@ export function readRequirements(text) {
     if (/^(?:-r|--requirement|-c|--constraint)\b/.test(line)) includes = true;
     if (/^(-r|--requirement|-c|--constraint|-e|--editable|-i|--index-url|--extra-index-url|-f|--find-links|--hash)\b/.test(line) || /^(git\+|https?:|file:|\.{0,2}\/)/.test(line) || / @ /.test(line)) { loose.push(line.split(/\s/).slice(0, 2).join(' ')); continue; }
     const m = /^([A-Za-z0-9][A-Za-z0-9._-]*)(\[[^\]]*\])?\s*(===?)\s*([A-Za-z0-9.!+*_-]+)/.exec(line);
-    if (m && !m[4].includes('*')) packages.push({ name: m[1].toLowerCase().replace(/[-_.]+/g, '-'), version: m[4], ecosystem: 'PyPI', source: 'PyPI', registry: true, integrity: /--hash=/.test(line) ? 'present' : null, installScript: null, direct: true, dev: null });
+    if (m && !m[4].includes('*')) packages.push({ name: m[1].toLowerCase().replace(/[-_.]+/g, '-'), version: m[4], ecosystem: 'PyPI', source: 'PyPI', registry: true, integrity: /--hash=/.test(line) ? 'present' : null, installScript: null, direct: true });
     else loose.push(line.split(/[;\s]/)[0]);
   }
   const notes = [];

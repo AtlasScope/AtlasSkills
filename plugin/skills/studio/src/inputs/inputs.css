@@ -128,9 +128,6 @@
 .in-label-floating .in-kind-area .in-flt{top:0;translate:0 0}
 .in-label-floating .in-kind-area:is(.in-focused,:focus-within,.in-has) .in-flt{top:calc(var(--in-h)*-.3 - 3px)}
 .in-label-floating .in-kind-area:is(.in-focused,:focus-within,.in-has) .in-in{padding-top:0}
-.in-label-floating .in-kind-select .in-flt{top:calc(var(--in-h)*.14 + 1px);translate:0 0;font-size:.78em;font-weight:600}
-.in-label-floating .in-kind-select .in-in{padding-top:1.15em}
-.in-label-floating .in-kind-select .in-v{padding-top:1.15em}
 .in-label-floating .in-fld.in-bad .in-flt{color:var(--k-bad)}
 
 /* narrow screens */
@@ -158,4 +155,3 @@
 .tiles:has(.in){align-items:start}
 .board.states .cmp-art:has(.in){min-height:180px}
 @media (max-width:899px){.tiles.wide:has(.in),.looks:has(.in){grid-template-columns:minmax(0,1fr)}.tiles .art:has(.in){min-height:0}}
-.stage.rm .in-box,.stage.rm .in-box::after,.stage.rm .in-flt{transition:none!important}

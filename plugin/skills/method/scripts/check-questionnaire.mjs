@@ -38,13 +38,12 @@ export function parseQuestionnaire(text) {
     if (inFence) return;
     const q = line.match(/^#{2,4}\s+(?:Q(?:uestion)?\s*)?(\d+)[.):]?\s+(.*)$/i);
     if (q) {
-      current = { number: Number(q[1]), text: q[2].trim(), line: i + 1, options: [], fields: {}, extra: [] };
+      current = { number: Number(q[1]), text: q[2].trim(), line: i + 1, options: [], fields: {} };
       questions.push(current);
       return;
     }
     if (/^#{1,6}\s/.test(line)) {
-      if (!header.title && /^#\s/.test(line)) header.title = line.replace(/^#\s+/, '').trim();
-      else current = null;
+      current = null;
       return;
     }
     const field = line.match(/^\s*(?:\*\*)?([A-Za-z][A-Za-z ']{1,24}?)(?:\*\*)?:\s*(.+)$/);
@@ -52,12 +51,11 @@ export function parseQuestionnaire(text) {
     if (current) {
       if (option) current.options.push(option[1].trim());
       else if (field) current.fields[field[1].trim().toLowerCase()] = field[2].trim();
-      else if (line.trim()) current.extra.push(line.trim());
     } else if (field) {
       header[field[1].trim().toLowerCase()] = field[2].trim();
     }
   });
-  return { header, questions, text };
+  return { header, questions };
 }
 
 function ranges(options) {

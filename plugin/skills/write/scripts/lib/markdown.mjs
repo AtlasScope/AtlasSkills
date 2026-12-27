@@ -21,7 +21,6 @@ const MDX_LINE = /^(?:import\s.+\sfrom\s+['"][^'"]+['"]|import\s+['"][^'"]+['"]|
 const RAW_HTML_OPEN = /^\s*<(script|style|pre|svg)\b/i;
 const BOLD_LABEL = /^\s*(?:(?:[-*+]|\d{1,9}[.)])\s+)?(?:\*\*|__)([^*_\n]{1,48}?)(?::(?:\*\*|__)|(?:\*\*|__):|(?:\*\*|__)\s+[-\u2013\u2014]\s)/;
 
-/** Remove inline Markdown from one line, leaving readable text and placeholders. */
 // Removes HTML comments and tags so prose can be measured. It is not a sanitiser and its result is never
 // rendered. It scans rather than substitutes, and repeats until nothing changes, so removing one tag cannot
 // leave another assembled from its neighbours. A comment opener with no closer is dropped on its own.
@@ -50,6 +49,7 @@ function stripMarkup(text) {
   return s;
 }
 
+/** Remove inline Markdown from one line, leaving readable text and placeholders. */
 export function cleanInline(line) {
   let s = line;
   s = s.replace(/(`+)(?!`)(.+?)\1(?!`)/g, CODE);
@@ -128,7 +128,7 @@ export function parseMarkdown(source) {
   const rows = src.split('\n');
   const units = [];
   const quotes = [];
-  const skipped = { frontMatter: 0, codeBlocks: 0, codeLines: 0, htmlBlocks: 0, tables: 0 };
+  const skipped = { frontMatter: 0, codeBlocks: 0, tables: 0 };
   const push = (unit) => { if (unit) units.push(unit); };
 
   let i = 0;
@@ -172,14 +172,12 @@ export function parseMarkdown(source) {
       let j = i + 1;
       while (j < rows.length && !close.test(rows[j])) j++;
       skipped.codeBlocks++;
-      skipped.codeLines += Math.max(0, j - i - 1);
       i = j;
       continue;
     }
     if (/^\s*<!--/.test(raw) && !/--!?>/.test(raw)) {
       flush();
       while (i < rows.length && !/--!?>/.test(rows[i])) i++;
-      skipped.htmlBlocks++;
       continue;
     }
     const html = RAW_HTML_OPEN.exec(raw);
@@ -187,14 +185,12 @@ export function parseMarkdown(source) {
       flush();
       const close = new RegExp(`</${html[1]}\\s*>`, 'i');
       while (i < rows.length && !close.test(rows[i])) i++;
-      skipped.htmlBlocks++;
       continue;
     }
     if (!raw.trim()) { flush(); continue; }
     if (LINK_DEF.test(raw) || MDX_LINE.test(raw)) { flush(); continue; }
 
     if (/^(?: {4,}|\t)/.test(raw) && !para.length && !item && !inList) {
-      skipped.codeLines++;
       continue;
     }
 

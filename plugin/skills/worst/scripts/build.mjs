@@ -45,10 +45,9 @@
 // are copied as they are and the build says so.
 import fs from "node:fs";
 import path from "node:path";
-import { createRequire } from "node:module";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { pathToFileURL } from "node:url";
+import { findChromium } from "./playwright.mjs";
 
-const HERE = path.dirname(fileURLToPath(import.meta.url));
 const TONES = new Set(["go", "keep", "remove"]);
 const LATER = ["later", "Later", "later"];
 
@@ -140,29 +139,15 @@ export function pngSize(file) {
   return { width: b.readUInt32BE(16), height: b.readUInt32BE(20) };
 }
 
-async function playwright() {
-  // Look beside this file first, then in the folder the command was run from (the project root).
-  const fromCwd = createRequire(path.join(process.cwd(), "x.js"));
-  for (const name of ["@playwright/test", "playwright", "playwright-core"]) {
-    try { const m = await import(name); if (m.chromium) return m.chromium; } catch { /* try the next place */ }
-    try { const m = await import(pathToFileURL(fromCwd.resolve(name)).href); const c = m.chromium || m.default?.chromium; if (c) return c; } catch { /* try the next name */ }
-  }
-  return null;
-}
+const asset = (name) => fs.readFileSync(new URL(`../assets/${name}`, import.meta.url), "utf8");
 
 /** The AtlasScope header every AtlasSkills page carries, with this skill's name in it. */
-// The page's two parts come from the skill's own assets folder. A copy beside this script, or in the run
-// folder, is used only when the script has been copied away from its skill.
-const asset = (name, run) => [path.join(HERE, "..", "assets", name), path.join(HERE, name), path.join(run, name)].find((p) => fs.existsSync(p));
-
-export function header(dir) {
-  const file = asset("atlasscope-header.html", dir);
-  if (!file) throw new Error("atlasscope-header.html is missing from the skill's assets folder.");
-  return fs.readFileSync(file, "utf8").replace(/^\s*<!--[\s\S]*?-->\s*/, "").replaceAll("{{TOOL}}", "Worst");
+function header() {
+  return asset("atlasscope-header.html").replace(/^\s*<!--[\s\S]*?-->\s*/, "").replaceAll("{{TOOL}}", "Worst");
 }
 
 /** Build the board in <run>/site. Returns { items, shrunk, bytes }. */
-export async function build(run = HERE, { shrink = true } = {}) {
+export async function build(run, { shrink = true } = {}) {
   const read = (name) => JSON.parse(fs.readFileSync(path.join(run, name), "utf8"));
   const P = read("picks.json");
   const findings = {};
@@ -172,14 +157,12 @@ export async function build(run = HERE, { shrink = true } = {}) {
   }
   const { data, pictures } = assemble(P, findings);
   for (const p of pictures) if (!fs.existsSync(path.join(run, "shots", p.src))) throw new Error(`shots/${p.src} is missing (needed by item ${p.dest.slice(6)})`);
-  const templateFile = asset("template.html", run);
-  if (!templateFile) throw new Error("template.html is missing from the skill's assets folder.");
 
   const out = path.join(run, "site", "shots");
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
 
-  const chromium = shrink ? await playwright() : null;
+  const chromium = shrink ? await findChromium() : null;
   // Playwright without a downloaded browser cannot launch: keep the pictures as they are instead of failing.
   const browser = chromium ? await chromium.launch().catch(() => null) : null;
   try {
@@ -204,8 +187,8 @@ export async function build(run = HERE, { shrink = true } = {}) {
     }
   } finally { if (browser) await browser.close(); }
 
-  const html = fs.readFileSync(templateFile, "utf8")
-    .replace("<!-- atlasscope-header.html -->", () => header(run))
+  const html = asset("template.html")
+    .replace("<!-- atlasscope-header.html -->", header)
     .replace("/*DATA*/", () => JSON.stringify(data).replace(/</g, "\\u003c"));
   fs.writeFileSync(path.join(run, "site", "index.html"), html);
   const bytes = fs.readdirSync(out).reduce((n, f) => n + fs.statSync(path.join(out, f)).size, 0);
@@ -215,7 +198,8 @@ export async function build(run = HERE, { shrink = true } = {}) {
 if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href) {
   try {
     const where = process.argv.slice(2).find((a) => !a.startsWith("--"));
-    const r = await build(where ? path.resolve(where) : HERE, { shrink: !process.argv.includes("--no-shrink") });
+    if (!where) throw new Error("Give the run folder: node build.mjs <run folder> [--no-shrink]");
+    const r = await build(path.resolve(where), { shrink: !process.argv.includes("--no-shrink") });
     const tally = (key) => JSON.stringify(r.items.reduce((o, i) => ({ ...o, [i[key]]: (o[i[key]] || 0) + 1 }), {}));
     console.log(`${r.items.length} items${r.asked ? ` of ${r.asked} asked for` : ""}. Kinds ${tally("kind")}. Decisions ${tally("mode")}. Picture bytes ${r.bytes}.`);
     if (!r.shrunk) console.log("Pictures were copied at full size: Playwright or its browser was not found, or --no-shrink was given. Say so on the board.");

@@ -44,10 +44,6 @@ Every key is optional. Without `words` the studio uses `PROJECT.context` rows an
 
 `sel` picks the palette roles accent, text, ok, fill or warn. `off` picks the roles line, control, text3 and text2. States shown: off, on, mixed, focused, disabled.
 
-## What other studios and the page get
-
-Nothing: the studio does not share values and has no part in the shared example page.
-
 The proposal lists each decision as a rule a builder can apply: sizes and radii, the unselected edge colour, the chosen colour with its on-top colour, touch height, duration and easing, the aria roles to use, the focus ring (2px, 2px away) and the reduced-motion rule.
 
 ## Warnings

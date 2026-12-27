@@ -45,7 +45,7 @@ const CASES = {
   'there-is-opener': { yes: ['There are checks that run every night.'], no: ['There are three steps. There is no undo.'] },
   'double-negative': { yes: ['It is not uncommon for builds to fail.'], no: ['Do not unpack the archive until the download ends. It is not only slow.'] },
   'undefined-acronym': { yes: ['Send the form to the DSAR team.'], no: ['Send it to the data protection officer (DPO). The DPO replies in a week. Use the API. See DESIGN.md.'] },
-  jargon: { yes: ['The call is idempotent.'], no: ['The call is safe to repeat.'], terms: TERMS },
+  jargon: { yes: ['The call is idempotent.'], no: ['The call is safe to repeat.', 'Its idempotency is untested.'], terms: TERMS },
   'stacked-hedge': { yes: ['This may potentially reduce load.'], no: ['It could not possibly work.'] },
   intensifier: { yes: ['This is a very good result.', 'Honestly, it works.'], no: ['Read the file from the very first line.'] },
   'sales-language': { yes: ['A seamless, powerful platform.'], no: ['The estimate is robust to outliers. Unlock the door.'] },
@@ -84,7 +84,7 @@ for (const [id, { yes, no, terms }] of Object.entries(CASES)) {
   });
   test(`rule ${id}: leaves the look-alike alone`, () => {
     for (const text of no) {
-      const { findings } = analyse(text, { only: [id], terms: id === 'jargon' ? undefined : terms });
+      const { findings } = analyse(text, { only: [id], terms });
       assert.deepEqual(findings.map((f) => f.text), [], `unexpected finding in: ${text}`);
     }
   });
@@ -156,8 +156,7 @@ test('a typographic apostrophe matches the same patterns as a straight one, and 
   }
 });
 
-test('a bold question used as a paragraph label is reported; a plain bold phrase is not', async () => {
-  const { analyse } = await import('../scripts/prose.mjs');
+test('a bold question used as a paragraph label is reported; a plain bold phrase is not', () => {
   const hit = analyse('**Why now?** Costs rose 31% last year.\n\nPlain text follows here.');
   assert.ok(hit.findings.some((f) => f.rule === 'bold-label-list' && /Why now/.test(f.text)));
   const miss = analyse('**Costs rose.** They went up 31% last year.');

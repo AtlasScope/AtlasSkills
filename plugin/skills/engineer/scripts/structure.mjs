@@ -158,8 +158,8 @@ export function tokenize(src, firstLine = 1) {
 
 // ------------------------------------------------------------------------------------------ git + files
 
-function git(root, args) {
-  return execFileSync("git", ["-c", "core.quotepath=false", ...args], { cwd: root, encoding: "utf8", maxBuffer: 256 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, GIT_OPTIONAL_LOCKS: "0" } });
+export function git(root, args) {
+  return execFileSync("git", ["-c", "core.quotepath=false", ...args], { cwd: root, encoding: "utf8", maxBuffer: 1024 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, GIT_OPTIONAL_LOCKS: "0" } });
 }
 
 export function repoName(root) {
@@ -578,7 +578,6 @@ export function analyzeCode(repo, file, toks) {
   }
   if (!ns.fs.size && !direct.fs.size) ns.fs.add("fs");
 
-  const ROOTISH = Symbol("unknown");
   const env = new Map([["__dirname", dir], ["__filename", file]]);
   const bindings = new Map(), consumed = new Set();
   let tracking = false;
@@ -598,7 +597,7 @@ export function analyzeCode(repo, file, toks) {
     const t = toks[lo];
     if (hi - lo === 1) {
       if (t.t === "str") return { raw: t.v, at: lo };
-      if (t.t === "id" && env.has(t.v)) { if (tracking) consumed.add(t.v); const v = env.get(t.v); return v === ROOTISH ? null : { path: v }; }
+      if (t.t === "id" && env.has(t.v)) { if (tracking) consumed.add(t.v); return { path: env.get(t.v) }; }
       return null;
     }
     if (t.v === "await") return evalPath(lo + 1, hi);
@@ -804,7 +803,7 @@ export function analyzeCode(repo, file, toks) {
   // two calls on one line with the same effect and target read as one
   const seenFx = new Set();
   const uniqueEffects = effects.filter((x) => { const k = `${x.kind}\0${x.line}\0${x.target ?? ""}`; if (seenFx.has(k)) return false; seenFx.add(k); return true; });
-  return { edges, effects: uniqueEffects, imports, defs, wrappers: [...wrappers] };
+  return { edges, effects: uniqueEffects, defs };
 }
 
 // ------------------------------------------------------------------------------------- text analysis
@@ -824,8 +823,7 @@ function analyzeText(repo, file, src) {
   for (const m of src.matchAll(PATH_TOKEN)) {
     const tok = m[0].replace(/[.,;:)]+$/, "");
     const r = repo.literal(tok, file, { needSlash: true });
-    if (!r || r.path === file || (r.basis === "unique file name" && !doc)) continue;
-    if (r.basis === "unique file name" && doc && !repo.tracked.has(norm(P.join(P.dirname(file), tok))) && !repo.tracked.has(tok)) continue;
+    if (!r || r.path === file || r.basis === "unique file name") continue;
     const line = lineAt(starts, m.index);
     const before = src.slice(starts[line - 1], m.index);
     let kind = "mentions", basis = doc ? "named in a document" : "named in a text file";
@@ -1032,8 +1030,7 @@ function swiftSymbol(g, targets, file, symbol, depth) {
     .map((e) => ({ ...e, basis: e.basis.replace(/^names [^;]*/, `names ${symbol}`), uses: [e.names.find((n) => n.imported === symbol).line] }));
   const first = uses.map((u) => ({ path: u.to, depth: 1, through: [], kind: "uses", at: loc(u) })), firstSet = new Set(first.map((x) => x.path));
   const rest = walk(g, [...firstSet], "down", Math.max(0, depth - 1)).filter((r) => !firstSet.has(r.path) && r.path !== file).map((r) => ({ ...r, depth: r.depth + 1, through: [r.start, ...r.through] }));
-  const effects = [];
-  return { targets, symbol, defined: decls.map((d) => `${file}:${d.line}`), consumers: uses, dependencies: g.edges.filter((e) => e.to === file && e.from !== file), effects, inferred: [], derivedCopies: {}, symbolUses: uses, entries: [], reach: { down: [...first, ...rest], up: walk(g, targets, "up", depth) } };
+  return { targets, symbol, defined: decls.map((d) => `${file}:${d.line}`), consumers: uses, dependencies: g.edges.filter((e) => e.to === file && e.from !== file), effects: [], inferred: [], derivedCopies: {}, symbolUses: uses, entries: [], reach: { down: [...first, ...rest], up: walk(g, targets, "up", depth) } };
 }
 
 export function query(g, rawTargets, { symbol = null, depth = 3 } = {}) {
@@ -1135,7 +1132,6 @@ function summaryOf(e) {
   if (e.kind === "mentions") return `${e.to} names ${e.from} (${e.basis})`;
   if (e.kind === "same-name") return `${e.to} ${e.basis}, a name ${e.from} defines (inferred: not an import)`;
   if (e.kind === "shared-text") return `${e.to}${e.generated ? " (generated)" : ""} ${e.basis} at ${e.from}:${e.fromLine} (inferred)`;
-  return `${e.from} ${KIND_WORDS[e.kind] || e.kind} ${e.to}`;
 }
 
 export function report(g, q, { limit = 25 } = {}) {

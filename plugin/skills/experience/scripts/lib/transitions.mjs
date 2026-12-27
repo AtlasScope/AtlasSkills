@@ -3,12 +3,11 @@
 // { runs: [ { journey, viewport, steps: [ { i, type, desc, snapshot, expect?, requested?, redirects? } ] } ] }
 // Works on logs produced by `ea journey` or assembled by hand from `ea probe` snapshots.
 
-const ID_SEG = /^(\d+|[0-9a-f]{8,}|[0-9a-f-]{36}|[A-Z0-9]{6,}|[a-z]+[-_]\d+)$/;
+export const ID_SEG = /^(\d+|[0-9a-f]{8,}|[0-9a-f-]{36}|[A-Z0-9]{6,}|[a-z]+[-_]\d+)$/;
 // A sign-in address that says where to go back to: ?next=, ?from=, ?redirect_url= (Clerk), ?returnTo=, ?callbackUrl= (Auth.js) and their spellings.
 export const RETURN_PARAM = /[?&](next|from|continue|destination|(redirect|return|callback)(_?(to|url|uri|path))?)=/i;
 export const shape = (p) => (p || '').split('/').map((s) => (ID_SEG.test(s) ? ':id' : s)).join('/') || '/';
 const qkeys = (search) => [...new URLSearchParams(search || '').keys()].sort();
-const viewKey = (s) => s && JSON.stringify({ h1: s.h1, dialogs: s.dialogs, tabs: s.tabs, pressed: s.pressed, fields: (s.fields || []).filter((f) => f.value && f.value !== 'false') });
 const diffView = (a, b) => {
   const out = [];
   for (const k of ['h1', 'dialogs', 'tabs', 'pressed']) if (JSON.stringify(a?.[k]) !== JSON.stringify(b?.[k])) out.push({ what: k, before: a?.[k], after: b?.[k] });

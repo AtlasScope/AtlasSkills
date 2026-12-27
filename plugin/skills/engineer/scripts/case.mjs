@@ -107,8 +107,7 @@ export function validate(spec) {
   for (const s of spec.steps) {
     if (!s || typeof s.id !== "string" || !/^[A-Za-z0-9][\w.-]{0,40}$/.test(s.id) || ids.has(s.id)) fail(`each step needs a unique short id (letters, digits, . _ -): ${JSON.stringify(s?.id)}`);
     ids.add(s.id);
-    const okRun = typeof s.run === "string" ? s.run.trim() : Array.isArray(s.run) && s.run.length && s.run.every((x) => typeof x === "string");
-    if (!okRun) fail(`step ${s.id}: "run" must be an argument list or a command string`);
+    if (!okRun(s.run)) fail(`step ${s.id}: "run" must be an argument list or a command string`);
     for (const c of s.change || []) {
       const keys = ["write", "append", "delete"].filter((k) => k in c);
       if (keys.length !== 1) fail(`step ${s.id}: each change is one of write, append or delete`);
@@ -349,13 +348,15 @@ export function scrubPaths(text, dirs) {
   return t;
 }
 
+/** A command is a non-empty string or argument list. */
+export const okRun = (run) => (typeof run === "string" ? run.trim() : Array.isArray(run) && run.length && run.every((x) => typeof x === "string"));
+
 /** Keep the start and the end of long output: errors come first, summaries last. */
 export const clip = (t) => (t.length > OUTPUT_MAX ? `${t.slice(0, 1000)}\n... (${t.length - OUTPUT_MAX} characters left out) ...\n${t.slice(-(OUTPUT_MAX - 1000))}` : t);
 
-/** Put the folders named in "link" and "copy" (ignored ones such as node_modules) into a copy. */
 // Apple builds take minutes, not seconds: a cold xcodebuild of a small app is about a minute and a large one far
 // longer, and every throwaway copy starts cold. Without a --timeout, those commands get a longer default.
-const SLOW = /\bxcodebuild\b|\bswift\s+(test|build)\b/;
+export const SLOW = /\bxcodebuild\b|\bswift\s+(test|build)\b/;
 /** The timeout in seconds a command gets when none is given: 1200 for xcodebuild, 600 for swift build or test, else 120. */
 export function defaultTimeout(run) {
   const text = Array.isArray(run) ? run.join(" ") : String(run ?? "");
@@ -391,6 +392,7 @@ export function checkXcodeCopy(root, run, spec) {
   if (missing.length) throw new Error(`${missing.join(", ")} ${missing.length > 1 ? "are" : "is"} not tracked by Git (generated or ignored), so the throwaway copies would not have ${missing.length > 1 ? "them" : "it"} and xcodebuild would fail there. Pass ${missing.map((m) => `--copy ${m}`).join(" ")} (copy rather than link, since xcodebuild writes into the project), plus any other ignored file the build needs (\`git status --ignored\` lists them; a generated Info.plist or entitlements file is common).`);
 }
 
+/** Put the folders named in "link" and "copy" (ignored ones such as node_modules) into a copy. */
 export function placeFolders(root, dir, spec) {
   for (const how of ["link", "copy"]) for (const l of spec[how] || []) {
     const rel = typeof l === "string" ? l : l.path;
@@ -467,14 +469,13 @@ async function runStep(dir, spec, step, variant, logFile, home) {
   const trackedWrites = project.filter((f) => before.has(f));
   const sameBytes = trackedWrites.filter((f) => after.has(f) && before.get(f) === after.get(f) && !after.get(f).startsWith(UNREADABLE));
   const scrub = (s) => scrubPaths(s, [realDir, dir]);
-  const trim = clip;
   const result = {
     exit: res.status,
     signal: res.signal || null,
     error: res.error,
     ms,
-    stdout: trim(scrub(res.stdout)),
-    stderr: trim(scrub(res.stderr)),
+    stdout: clip(scrub(res.stdout)),
+    stderr: clip(scrub(res.stderr)),
     modified, added, deleted,
     ...(unreadable.length ? { unreadable } : {}),
     // ignored: inside the copy but not a project file (build output, node_modules); outside: temp folders and the like.
@@ -520,9 +521,9 @@ export async function runCase(root, spec, { keep = false } = {}) {
   return out;
 }
 
-const short = (s) => (s ? s.slice(0, 7) : "?");
+export const short = (s) => (s ? s.slice(0, 7) : "?");
 const describe = (v) => (v.workingTree ? `working tree (HEAD ${short(v.revision)}${v.uncommittedFiles ? ` + ${v.uncommittedFiles} uncommitted file(s)` : ", nothing uncommitted"})` : `${v.ref} (${short(v.revision)})`);
-const runText = (r) => (Array.isArray(r) ? r.join(" ") : r);
+export const runText = (r) => (Array.isArray(r) ? r.join(" ") : r);
 
 function summarize(step, name, r) {
   const parts = [`exit ${r.exit ?? r.signal ?? "none"}`];

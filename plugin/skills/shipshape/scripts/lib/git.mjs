@@ -27,7 +27,6 @@ const READ_ONLY = {
   'symbolic-ref': (args) => args.filter((a) => !a.startsWith('-')).length === 1 && !args.includes('-d') && !args.includes('--delete'),
   worktree: only('list'),
   stash: only('list'),
-  config: only('--get'),
   remote: only('get-url'),
 };
 
@@ -125,15 +124,13 @@ export function defaultBranchInfo(repo) {
   if (current && exists(current)) return { ref: current, note: `${why} and there is no main or master, so the current branch ${current} was used as the default branch` };
   return { ref: null, note: null };
 }
-export const defaultBranch = (repo) => defaultBranchInfo(repo).ref;
 
 export const sha = (repo, ref) => gitLine(repo, ['rev-parse', '-q', '--verify', `${ref}^{commit}`]);
 
 // Walks unified diff text (from `git diff` or `git log -p`). Counts hunk lines, so content
 // that happens to start with "+++" or "---" is not mistaken for a file header.
 export class DiffWalker {
-  constructor({ onFile, onAdded, onRemoved }) {
-    this.onFile = onFile || (() => {});
+  constructor({ onAdded, onRemoved }) {
     this.onAdded = onAdded || (() => {});
     this.onRemoved = onRemoved || (() => {});
     this.left = 0; this.right = 0; this.path = null; this.lineNo = 0;
@@ -151,7 +148,6 @@ export class DiffWalker {
     if (line.startsWith('+++ ')) {
       const p = line.slice(4);
       this.path = p === '/dev/null' ? null : p.replace(/^b\//, '').replace(/\t$/, '');
-      if (this.path) this.onFile(this.path);
       return;
     }
     const m = /^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/.exec(line);

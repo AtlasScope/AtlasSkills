@@ -65,7 +65,7 @@ function choicesHTML(c, s) {
   const all = UI.expanded[c.id] || can.length <= MAX_SHOWN + 2;
   const vis = all ? can : can.filter((op, i) => i < MAX_SHOWN || isOn(op) || isNew(freshKey(c, op.v)));
   const hidden = can.length - vis.length;
-  const tags = (op) => (op.today ? `<span class="now">${m.measured ? 'Today' : 'Start'}</span>` : '') + '<span class="sel">Selected</span>' + dot(freshKey(c, op.v));
+  const tags = (op) => (op.today ? `<span class="now">${m.measured ? 'Today' : 'Start'}</span>` : '') + dot(freshKey(c, op.v));
   const one = (op) => {
     const at = `data-c="${c.id}" data-o="${c.opts.indexOf(op)}" aria-pressed="${isOn(op)}"`;
     if (!tile) return `<button class="chip${avail(op, s) ? '' : ' off'}" ${at}>${esc(op.n)}${tags(op)}</button>`;
@@ -95,7 +95,6 @@ function ctlHTML(c, s) {
   }
   if (c.t === 'text') return `<div class="ctl"><div class="lrow"><label class="lbl" for="t_${c.id}">${esc(c.label)}</label></div><input id="t_${c.id}" type="text" data-c="${c.id}" value="${esc(s[c.k])}" maxlength="${c.max || 40}"></div>`;
   if (c.t === 'swatches') {
-    const m = STUDIO.by[c.mid];
     const one = (w) => `<button data-c="${c.id}" data-sw="${esc(w[0])}" aria-pressed="${s[c.k] === w[0]}" aria-label="${esc(w[0])}" title="${esc(w[0])}" style="background:${m.swatchColour ? m.swatchColour(s, w) : `oklch(${w[3]} ${w[2]} ${w[1]})`}">${dot(freshKey(c, w[0]))}</button>`;
     return `<div class="ctl" data-ctl="${c.id}"><div class="lrow"><span class="lbl" id="l_${c.id}">${esc(c.label)}</span></div>`
       + `<div class="sw" role="group" aria-labelledby="l_${c.id}">${c.sw.map(one).join('')}</div><p class="desc" id="d_${c.id}">${swatchDesc(c, s)}</p></div>`;
@@ -153,13 +152,11 @@ function groupHTML(g) {
     : main.map((c) => ctlHTML(c, s)).join('')
       + (fine.length && fine.length <= 3 ? `<div class="tune"><p class="tuneh">Adjust</p>${fine.map((c) => ctlHTML(c, s)).join('')}</div>` : '')
       + (fine.length > 3 ? `<details class="fine" data-fine="${g.id}"${(UI.fine[NAV.mod + '.' + g.id] ?? main.some((c) => c.t === 'swatches')) ? ' open' : ''}><summary><b>Fine-tune</b><span>${esc(list([...new Set(fine.map((c) => c.label))]))}</span></summary>${fine.map((c) => ctlHTML(c, s)).join('')}</details>` : '')
-
   return `${note ? `<div class="note">${note}</div>` : ''}${body}`;
 }
 /** "Where should this change apply?", once per changed studio, in that studio's own terms: a button reaches one place, its
     family or the system; a palette its tokens or one area. A foundation starts on its sensible default. */
 function reachHTML(mods) {
-  if (!mods.length) return '';
   return mods.map((m) => {
     const now = reachNow(m), opts = reachOf(m), id = 'l_scope_' + m.id, pick = opts.find((x) => x[0] === now);
     return `<div class="ctl reach"><div class="lrow"><span class="lbl" id="${id}">${mods.length > 1 ? `${esc(m.name)}: where should this change apply?` : 'Where should this change apply?'}</span></div><div class="chips" role="group" aria-labelledby="${id}">${opts.map(([k, n]) => `<button class="chip" data-scope="${esc(m.id)}|${esc(k)}" aria-pressed="${now === k}">${esc(n)}</button>`).join('')}</div>`
@@ -179,8 +176,7 @@ function changes(m) {
     const c = ctlsFor(m.id, k).find((x) => shown(x, s)) || ctlsFor(m.id, k)[0];
     if (!c || c.inSpec === false) return null;
     const say = (st) => { const r = ctlsFor(m.id, k).find((x) => x.t === 'range'); const n = nameIn(m.id, k, st); return n === String(st[k]) && r ? fmt(st[k], r) : n === '' ? 'none' : n; };
-    const isNewCat = m.groups.some((g) => g.dim && g.ctl.some((x) => x.k === k));
-    const known = isNewCat ? 'new' : m.measured && k in m.today ? (P.sources && (P.sources[m.id + '.' + k] || (m.id === 'button' && P.sources[k]))) || 'measured' : m.measured ? 'not measured' : '';
+    const known = inNewCat(k) ? 'new' : m.measured && k in m.today ? (P.sources && (P.sources[m.id + '.' + k] || (m.id === 'button' && P.sources[k]))) || 'measured' : m.measured ? 'not measured' : '';
     return { c, label: c.label, from: say(d), to: say(s), known };
   }).filter(Boolean));
 }
@@ -312,8 +308,7 @@ function renderPanel() {
       : ae.dataset.sw ? `[data-sw="${CSS.escape(ae.dataset.sw)}"]`
       : ae.dataset.look ? `[data-look="${CSS.escape(ae.dataset.look)}"]`
       : ae.dataset.scope ? `[data-scope="${ae.dataset.scope}"]`
-      : ae.id ? '#' + CSS.escape(ae.id)
-      : ae.dataset.more ? `[data-more="${ae.dataset.more}"]` : null;
+      : ae.id ? '#' + CSS.escape(ae.id) : null;
   }
   const stepFocus = $('steps').contains(ae) ? (ae.id ? '#category' : `[data-act="${ae.dataset.act}"]`) : null;
   const cat = NAV.cat[m.id], g = m.groups.find((x) => x.id === cat);

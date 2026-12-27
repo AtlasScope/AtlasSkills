@@ -39,7 +39,7 @@ Open: <what is unknown or not established>
 
 ## Before and after
 
-Comparable captures need the same job, role, data, width and application state on both sides. Record the revision of each. Until a capture command exists, take them with `ea journey <spec> --screenshots` or the session's browser tools, running the same spec before and after. Give each run its own folder, `--out <output-dir>/before` and `--out <output-dir>/after`: the runner names captures and logs by journey, width and step, so a second run into the same folder overwrites the first. Keep the full-size images; a sheet of thumbnails is an index to them.
+Comparable captures need the same job, role, data, width and application state on both sides. Record the revision of each. Take them with `ea journey <spec> --screenshots` or the session's browser tools, running the same spec before and after. Give each run its own folder, `--out <output-dir>/before` and `--out <output-dir>/after`: the runner names captures and logs by journey, width and step, so a second run into the same folder overwrites the first. Keep the full-size images; a sheet of thumbnails is an index to them.
 
 ## Where things may be written
 

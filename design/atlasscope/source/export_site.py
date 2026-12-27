@@ -6,7 +6,7 @@ with a checkout of it beside this one or named explicitly:
   python3 design/atlasscope/source/export_site.py ../AtlasScopeSite
   ATLASSCOPE_SITE=../AtlasScopeSite python3 design/atlasscope/source/export_site.py
 
-With neither, it looks next to this repository for a checkout named AtlasScopeSite, then atlasscope-site.
+With neither, it looks next to this repository for a checkout named AtlasScopeSite.
 Then open a pull request in AtlasScopeSite.
 """
 import os, shutil, sys
@@ -16,16 +16,12 @@ ROOT = os.path.dirname(HERE)
 REPO = os.path.dirname(os.path.dirname(ROOT))
 
 
-SIBLINGS = ("AtlasScopeSite", "atlasscope-site")
-
-
 def site_dir():
     arg = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("ATLASSCOPE_SITE")
     if arg:
         path = os.path.abspath(arg)
     else:
-        near = [os.path.join(os.path.dirname(REPO), name) for name in SIBLINGS]
-        path = next((p for p in near if os.path.isdir(p)), near[0])
+        path = os.path.join(os.path.dirname(REPO), "AtlasScopeSite")
     # The site checkout has app/ and components/ at its root. Refuse anything else, including any
     # folder inside this repository.
     if not all(os.path.isdir(os.path.join(path, d)) for d in ("app", "components")) or path.startswith(REPO + os.sep):

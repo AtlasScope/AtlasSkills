@@ -11,7 +11,6 @@
 .cd-sum{margin-top:22px;font-size:12px;color:var(--k-text3)}
 .cd-stack{display:grid;gap:18px}
 .cd-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--cd-gap,12px)}
-.cd-stack .cd-ls-cards,.cd-stack .cd-ls{margin:0}
 
 /* the card: surface values come from the kit, so it follows the Surface studio */
 .cd-card{position:relative;display:flex;flex-direction:column;min-width:0;background:var(--k-surface);color:var(--k-text);border-radius:var(--k-r);box-shadow:var(--k-shadow);overflow:hidden;transition:transform var(--cd-dur,220ms) var(--k-ease),box-shadow var(--cd-dur,220ms) var(--k-ease),background-color var(--cd-dur,220ms) var(--k-ease)}
@@ -31,8 +30,6 @@
 .cd-bdo{background:rgba(255,255,255,.9);color:#14181a;align-self:flex-start}
 .cd-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:2px}
 .cd-mt{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--k-text3)}
-.cd-mt .k-ic{width:13px;height:13px}
-.cd-mm .k-ic{width:12px;height:12px}
 .cd-tags{display:inline-flex;gap:5px}
 
 /* pictures: gradients and shapes in the palette */
@@ -62,7 +59,6 @@
 .cd-a-side{flex-direction:row;align-items:stretch}
 .cd-a-side .cd-pic{width:calc(var(--cd-img,96px)*1.15);height:auto;min-height:calc(var(--cd-img,96px)*var(--m,1))}
 .cd-a-side .cd-body{flex:1;min-width:0;overflow-wrap:break-word;hyphens:auto}
-.cd-sidepic{width:calc(var(--cd-img,96px)*1.15);min-height:96px}
 .cd-n{font-family:var(--k-display);font-weight:700;font-size:38px;line-height:1;letter-spacing:-.03em;color:var(--k-text)}
 .cd-spark{display:flex;align-items:flex-end;gap:4px;height:28px;margin-top:4px}
 .cd-spark i{display:block;flex:1;max-width:10px;border-radius:2px;background:var(--p1)}
@@ -95,11 +91,9 @@
 .cd-hv{opacity:0;transform:translateY(4px);transition:opacity var(--cd-dur,220ms) var(--k-ease),transform var(--cd-dur,220ms) var(--k-ease)}
 .cd-card:hover .cd-hv,.cd-card.cd-hov .cd-hv,.cd-card:focus-within .cd-hv{opacity:1;transform:none}
 .cd-menu{position:absolute;z-index:3;top:8px;right:8px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:color-mix(in srgb,var(--k-surface) 90%,transparent);color:var(--k-text)}
-.cd-menu .k-ic{width:18px;height:18px}
 .cd-a-row .cd-menu{position:static;background:transparent;flex:none}
 .cd-mi{position:static;background:transparent;flex:none;margin-left:auto}
 .cd-arw{display:none;position:relative;z-index:3;align-self:flex-end;margin:calc(var(--cd-pad,16px)*-.35) var(--cd-pad,16px) var(--cd-pad,16px) auto;width:28px;height:28px;border-radius:50%;place-items:center;background:var(--k-accent);color:var(--k-on-accent);transition:opacity var(--cd-dur,220ms) var(--k-ease),transform var(--cd-dur,220ms) var(--k-ease)}
-.cd-arw .k-ic{width:16px;height:16px}
 .cd-act-whole .cd-arw,.cd-act-both .cd-arw,.cd-resp-arrow .cd-arw{display:grid}
 .cd-resp-arrow .cd-arw{opacity:0;transform:translateX(-8px)}
 .cd-resp-arrow .cd-card:hover .cd-arw,.cd-resp-arrow .cd-card.cd-hov .cd-arw{opacity:1;transform:none}
@@ -134,12 +128,6 @@
  .cd-lay-masonry{column-count:1}
  .cd-tile .cd-col>.cd-card:nth-child(n+3){display:none}
 }
-@container cd (max-width:330px){
- .cd-lay-stack .cd-a-side{flex-direction:row}
-}
-@container cd (max-width:300px){
- .cd-two{grid-template-columns:minmax(0,1fr)}
-}
 .cd-wire{display:grid;gap:7px}
 .cd-wire.cd-lay-masonry{display:block;column-count:3;column-gap:7px}
 .cd-wire.cd-lay-masonry .cd-w{margin-bottom:7px}
@@ -169,9 +157,7 @@
 .cd-edge-borderless .cd-a-row,.cd-edge-borderless .cd-a-text .cd-body{padding-block:calc(var(--cd-pad,16px)*.6)}
 .cd-edge-borderless .cd-a-text{border-top:var(--k-bw) solid var(--k-line);border-radius:0}
 .cd-edge-borderless .cd-a-row{padding-inline:0;border-top:var(--k-bw) solid var(--k-line);border-radius:0}
-.cd-edge-borderless .cd-a-side .cd-pic{border-radius:var(--k-r)}
 .cd-edge-borderless .cd-a-side{gap:calc(var(--cd-pad,16px)*.8)}
-.cd-edge-borderless .cd-ovt{padding:var(--cd-pad,16px)}
 .cd-edge-filled .cd-card{background:color-mix(in srgb,var(--k-text) 7%,var(--k-page));box-shadow:none}
 .cd-edge-filled .cd-card::after{display:none}
 
@@ -195,7 +181,6 @@
 .cd-sel-invert .cd-on .cd-n{color:inherit}
 .cd-sel-invert .cd-on .cd-b{background:var(--k-on-fill);color:var(--k-fill)}
 .cd-ck{display:none;position:absolute;z-index:4;top:8px;left:8px;width:22px;height:22px;border-radius:50%;place-items:center;background:var(--k-accent);color:var(--k-on-accent);box-shadow:0 0 0 2px var(--k-surface)}
-.cd-ck .k-ic{width:13px;height:13px}
 .cd-sel-check .cd-ck{display:grid}
 .cd-a-row .cd-ck{position:static;flex:none;order:-1}
 .cd-edge-borderless.cd-sel-ring .cd-on{outline:2px solid var(--k-accent);outline-offset:6px}
@@ -203,7 +188,6 @@
 /* lists */
 .cd-ls{margin:0;padding:0;min-width:0}
 .cd-ls li{display:flex;align-items:center;gap:12px;padding:var(--cd-row,10px) 0;min-width:0;transition:background-color var(--cd-dur,220ms) var(--k-ease)}
-.cd-ls .cd-rt{flex:1}
 .cd-resp-lift .cd-ls li:hover,.cd-resp-outline .cd-ls li:hover,.cd-resp-tint .cd-ls li:hover,.cd-resp-zoom .cd-ls li:hover,.cd-resp-arrow .cd-ls li:hover,.cd-ls li.cd-hov{background:color-mix(in srgb,var(--k-text) 5%,transparent)}
 .cd-ls-divided li{border-bottom:var(--k-bw) solid var(--k-line)}
 .cd-ls-divided li:last-child{border-bottom:0}
@@ -220,7 +204,6 @@
 .cd-ls-table .cd-c1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;font-size:13px;-webkit-line-clamp:unset}
 .cd-ls-table .cd-c2{color:var(--k-text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cd-ls-table .cd-c4{color:var(--k-text3);font-size:12px;text-align:right}
-.cd-ls-table .cd-th-row .cd-c4{text-align:right}
 @container cd (max-width:430px){.cd-ls-table li{grid-template-columns:minmax(0,1.4fr) auto 4.2em auto}.cd-ls-table .cd-c2{display:none}}
 .cd-time{flex:none;min-width:4.4em;font-size:12px;color:var(--k-text3)}
 .cd-ls-avatars .cd-time{order:3;text-align:right}
@@ -232,23 +215,16 @@
 .cd-ls-timeline li:first-child::before{top:14px}
 .cd-ls-timeline li:last-child::before{bottom:calc(100% - 14px)}
 .cd-chev{display:inline-flex;flex:none;color:var(--k-text3)}
-.cd-chev .k-ic{width:16px;height:16px}
 
 /* loading: the same shapes with the words taken out */
 .cd-sk{display:block;background:color-mix(in srgb,var(--k-text) 9%,transparent);animation:cd-shim 1.4s ease-in-out infinite}
 .cd-bar{height:11px;border-radius:99px}
-.cd-blk{border-radius:var(--k-rs)}
-.cd-sk.cd-pic{height:calc(var(--cd-img,96px)*var(--m,1))}
-.cd-sk.cd-av{width:var(--sz);height:var(--sz)}
 .cd-a-side .cd-sk.cd-pic{height:auto;min-height:calc(var(--cd-img,96px))}
-.cd-sk.cd-th{width:var(--sz);height:var(--sz)}
 @keyframes cd-shim{0%,100%{opacity:1}50%{opacity:.5}}
 
 /* shell: tiles, looks and compare grow to the drawing (the same arrangement the Spacing studio uses) */
 .art:has(.cd:not(.cd-thumb)),.cmp-art:has(.cd){height:auto;min-height:150px;place-items:stretch;place-content:stretch}
 .art:has(.cd:not(.cd-thumb))>.art-in,.cmp-art:has(.cd)>.art-in{width:100%;transform:none!important}
-.tiles .art:has(.cd:not(.cd-thumb)),.looks .art:has(.cd:not(.cd-thumb)){height:auto}
-.looks .art:has(.cd:not(.cd-thumb)){min-height:240px}
 .tiles:has(.cd){align-items:start}
 .art:has(.cd:not(.cd-thumb))>.art-in{height:100%}
 
@@ -267,4 +243,3 @@
 .cd-thumb{width:680px}
 .cd-thumb-s{width:360px}
 .looks .art:has(.cd-thumb){height:150px}
-.look.feature .art.big:has(.cd-thumb){height:190px}

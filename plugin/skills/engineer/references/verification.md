@@ -6,8 +6,4 @@ Make sure a check can fail before trusting it: break the behavior on purpose in 
 
 Check from outside your own code: use the running app the way a user would, call the real endpoint, read the stored data, or compare against an independent source. Test the generated payload and the served page as well as the generator. When a tool, browser, model feature or installed skill might be missing, check what happens without it.
 
-Know what a check runs before running it. Repository scripts named check, test, lint or preview can write files, call services or rebuild outputs. Read the script, or run it in a throwaway copy with `scripts/case.mjs` and look at what it wrote. A read-only request rules out anything that rewrites tracked files.
-
-Report the commands with their real output, which conclusions came from reading and which from running, and what was not covered. A short list of what remains unverified is worth more than a confident summary.
-
 Source: Petrović and Ivanković, "State of Mutation Testing at Google" (ICSE SEIP, 2018), on using deliberate faults to learn whether tests notice them.

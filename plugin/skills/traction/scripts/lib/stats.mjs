@@ -60,56 +60,9 @@ export function normInv(p) {
   return x - u / (1 + (x * u) / 2);
 }
 
-function logGamma(x) {
-  const g = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
-  let y = x;
-  let tmp = x + 5.5;
-  tmp -= (x + 0.5) * Math.log(tmp);
-  let ser = 1.000000000190015;
-  for (const coef of g) ser += coef / ++y;
-  return -tmp + Math.log((2.5066282746310005 * ser) / x);
-}
-
-// Regularised upper incomplete gamma Q(a, x).
-function gammaQ(a, x) {
-  if (x <= 0) return 1;
-  if (x < a + 1) {
-    let ap = a;
-    let sum = 1 / a;
-    let del = sum;
-    for (let n = 0; n < 1000; n++) {
-      ap += 1;
-      del *= x / ap;
-      sum += del;
-      if (Math.abs(del) < Math.abs(sum) * 1e-15) break;
-    }
-    return 1 - sum * Math.exp(-x + a * Math.log(x) - logGamma(a));
-  }
-  const tiny = 1e-300;
-  let b = x + 1 - a;
-  let c = 1 / tiny;
-  let d = 1 / b;
-  let h = d;
-  for (let i = 1; i < 1000; i++) {
-    const an = -i * (i - a);
-    b += 2;
-    d = an * d + b;
-    if (Math.abs(d) < tiny) d = tiny;
-    c = b + an / c;
-    if (Math.abs(c) < tiny) c = tiny;
-    d = 1 / d;
-    const del = d * c;
-    h *= del;
-    if (Math.abs(del - 1) < 1e-15) break;
-  }
-  return Math.exp(-x + a * Math.log(x) - logGamma(a)) * h;
-}
-
-// P(chi-square with df degrees of freedom > x).
-export function chiSquareSf(x, df) {
-  if (!(x >= 0) || !(df >= 1)) return NaN;
-  if (df === 1) return 2 * normSf(Math.sqrt(x));
-  return gammaQ(df / 2, x / 2);
+// P(chi-square with one degree of freedom > x). Two groups give one degree.
+export function chiSquareSf(x) {
+  return x >= 0 ? 2 * normSf(Math.sqrt(x)) : NaN;
 }
 
 export function zForConfidence(confidence) {
@@ -158,13 +111,13 @@ export function twoProportionTest(x1, n1, x2, n2) {
   return { p1, p2, z, pValue: se === 0 ? 1 : 2 * normSf(Math.abs(z)) };
 }
 
-// Chi-square goodness of fit of observed group sizes against the intended split.
+// Chi-square goodness of fit of two observed group sizes against the intended split.
 export function sampleRatioTest(observed, weights) {
   const total = observed.reduce((s, v) => s + v, 0);
   const wsum = weights.reduce((s, v) => s + v, 0);
   const expected = weights.map((w) => (total * w) / wsum);
   const chi2 = observed.reduce((s, o, i) => s + (o - expected[i]) ** 2 / expected[i], 0);
-  return { chi2, df: observed.length - 1, pValue: chiSquareSf(chi2, observed.length - 1), expected };
+  return { chi2, df: 1, pValue: chiSquareSf(chi2), expected };
 }
 
 // Visitors needed in each group to detect a change from p1 to p2 with a two-sided

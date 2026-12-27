@@ -56,7 +56,8 @@ AtlasSkills used to be five plugins: `design-kit`, `motion-kit`, `engineering-ki
 | --- | --- |
 | `/diagnose`, `/rethink`, `/verify`, `/walkthrough` | `/experience diagnose`, `/experience rethink`, `/experience verify`, `/experience walkthrough` |
 | `/fix-writing` | `/write` |
-| `/design-setup`, `/engineering-setup`, automatic start | Removed. Every command runs only when you type it, so there is nothing to set up |
+| `/ceo` | `/recommend explain` |
+| `/design-setup`, `/engineering-setup`, automatic start, the router log | Removed. Every command runs only when you type it, so there is nothing to set up |
 
 ### What replaced what
 
@@ -98,14 +99,5 @@ Until version 2.0.0, AtlasSkills also shipped skills by other authors (credited 
 | `/wizard` | `/method walk` |
 | `/to-questionnaire` | `/method ask` |
 | `/wait-what` | `/method again` |
-
-Four more skills were helpers the commands above called. Nobody typed them, and their work now sits inside these jobs.
-
-| Helper before 2.0.0 | Where its work is now |
-|---|---|
-| `grilling` | `/method pressure` |
-| `codebase-design` | `/engineer restructure` |
-| `domain-modeling` | `/engineer record` for one decision or term, `/method pressure record` during a plan interview |
-| `writing-for-agents` | `/method docs` |
 
 All skills are MIT licensed. Studio ships the Geist fonts under the SIL Open Font License (`skills/studio/src/studio/fonts/OFL.txt`).

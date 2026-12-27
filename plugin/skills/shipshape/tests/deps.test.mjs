@@ -4,11 +4,10 @@ import { writeFileSync, readFileSync, mkdirSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { run, runJson, ids, get, fixtures, snapshot, script } from './helpers.mjs';
+import { run, runJson, ids, get, has, fixtures, snapshot, script } from './helpers.mjs';
 import { readPackageLock, readYarnLock, readPnpmLock, readTomlLock, readRequirements } from '../scripts/lib/lockfiles.mjs';
 import { tempDir } from './fixture.mjs';
 
-const has = (finding, re) => finding.items.some((i) => re.test(i));
 const stub = fileURLToPath(new URL('./stub-fetch.mjs', import.meta.url));
 
 function online(dir, extra = [], env = {}) {

@@ -4,7 +4,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { RETURN_PARAM } from './transitions.mjs';
+import { ID_SEG, RETURN_PARAM } from './transitions.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PROBE = fs.readFileSync(path.join(HERE, 'probe.js'), 'utf8');
@@ -164,9 +164,8 @@ export function scrubbed(data, values) {
 }
 
 // ---------------- crawl ----------------
-const UNSAFE = /logout|log-out|signout|sign-out|delete|destroy|remove|unsubscribe|reset|revoke|\/api\//i;
-const ID_SEG = /^(\d+|[0-9a-f]{8,}|[0-9a-f-]{36}|[A-Z0-9]{6,}|[a-z]+[-_]\d+)$/;
-const shapeOf = (p) => p.split('?')[0].split('/').map((x) => (ID_SEG.test(x) ? ':id' : x)).join('/');
+export const UNSAFE_LINK = /logout|log-out|signout|sign-out|delete|destroy|remove|unsubscribe|reset|revoke|\/api\//i;
+export const shapeOf = (p) => p.split('?')[0].split('/').map((x) => (ID_SEG.test(x) ? ':id' : x)).join('/');
 export async function crawl(start, { max = 60, viewport, storageState, cookies, include, exclude, perShape = 3 } = {}) {
   const pw = await loadPlaywright();
   const origin = new URL(start).origin;
@@ -206,7 +205,7 @@ export async function crawl(start, { max = 60, viewport, storageState, cookies, 
       let x; try { x = new URL(href, origin + u); } catch { return; }
       if (x.origin !== origin) return;
       const k = x.pathname + x.search;
-      if (UNSAFE.test(k) || FILE_EXT.test(x.pathname) || (incRe && !incRe.test(k)) || (excRe && excRe.test(k)) || seen.has(k)) return;
+      if (UNSAFE_LINK.test(k) || FILE_EXT.test(x.pathname) || (incRe && !incRe.test(k)) || (excRe && excRe.test(k)) || seen.has(k)) return;
       const sh = shapeOf(k) + (x.search ? '?' + [...x.searchParams.keys()].sort().join('&') : '');
       seen.add(k);
       if ((shapes.get(sh) || 0) >= perShape) return;
@@ -223,11 +222,10 @@ export async function crawl(start, { max = 60, viewport, storageState, cookies, 
 }
 
 function shingles(t) { const w = t.toLowerCase().split(/\W+/).filter(Boolean); const s = new Set(); for (let i = 0; i + 3 <= w.length; i++) s.add(w.slice(i, i + 3).join(' ')); return s; }
-function jac(a, b) { let i = 0; for (const x of a) if (b.has(x)) i++; return i / (a.size + b.size - i || 1); }
 
 // Feeds, sitemaps, JSON and images open in the browser too, but they are files, not pages people navigate.
 const isPage = (s) => !s?.contentType || /html/.test(s.contentType);
-const FILE_EXT = /\.(xml|rss|atom|json|txt|csv|pdf|png|jpe?g|gif|webp|svg|ico|zip|webmanifest)$/i;
+export const FILE_EXT = /\.(xml|rss|atom|json|txt|csv|pdf|png|jpe?g|gif|webp|svg|ico|zip|webmanifest)$/i;
 
 // Reads /sitemap.xml (and up to 10 child sitemaps from a sitemap index). Returns the set of paths, or
 // { missing: true } when the site has none.

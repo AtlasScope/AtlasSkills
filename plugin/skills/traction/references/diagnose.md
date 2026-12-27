@@ -64,7 +64,6 @@ Do not estimate a funnel. Give the smallest tracking plan that answers the quest
 ## Traps
 
 - The step with the most people lost is usually the first one, because everyone passes through it. That makes it the largest pool, not always the best place to work; choose by how much room the step has and what a fix costs.
-- A funnel export often mixes time windows or counts events instead of people. If a later stage is bigger than an earlier one, the reader refuses the step. Fix the export; do not work around it.
 
 ## Sources
 

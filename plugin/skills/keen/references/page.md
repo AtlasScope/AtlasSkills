@@ -6,15 +6,6 @@ Every job that has something to show or a next step ends on the Keen page: one l
 
 The page is served by a small program that comes with this skill and stays running while the work goes on. It looks the same in every project and every tool: the AtlasScope page, dark, with the AtlasScope mark in its header and a tag naming the tool (Keen), set entirely by the program. Every area of the kit will use this same page. Do not restyle it or wrap it in anything. It always tells the person the truth about you: whether you are listening, what you are working on, and what they have started that is waiting its turn.
 
-A job that changes nothing visible and has no next step reports in text only.
-
-## The rules
-
-- **Show the result on the live page, inside the tool the person is already using**, in your own browser panel. Open it for them. Do not ask them to open anything.
-- **Never hand over a file.** Do not write an HTML file, a report file or a page file into the project, and do not give the person a path to find. The page's contents are kept outside the project by the program itself. This is about the report: a screen that `create` builds is the work itself and belongs in the project.
-- **Look at the page yourself before you say it is ready**, and confirm Start is there.
-- **Keep listening.** Whenever you are not working, you are waiting on the page. If you stop waiting, the page says "Your agent is not listening", which is true and is your fault.
-
 ## How it works
 
 Pick a short name for the piece of work, such as `kits-page`, and use it every time.

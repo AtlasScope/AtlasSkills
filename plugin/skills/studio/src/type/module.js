@@ -115,7 +115,6 @@
   const r1 = (x) => Math.round(x * 10) / 10;
   const SCALE = [[-1, 'Small print'], [0, 'Text'], [1, 'Large text'], [2, 'Small heading'], [3, 'Heading'], [4, 'Page title']];
   const stepPx = (s, n) => r1(s.size * Math.pow(s.ratio, n));
-  const rem = (px) => +(px / 16).toFixed(3) + 'rem';
 
   /* ---- words: the project's own where the agent found them ---- */
   const STAND = {
@@ -125,12 +124,6 @@
     code: 'npm install your-package',
   };
   const words = () => ({ h: CX.headline || STAND.h, p: CX.body || STAND.p, code: (CX.code || STAND.code).split('\n')[0] });
-  /** The first few words, up to about n letters. */
-  function short(t, n = 16) {
-    const out = [];
-    for (const w of String(t).split(/\s+/)) { if (out.length && (out.join(' ') + ' ' + w).length > n) break; out.push(w); }
-    return out.join(' ');
-  }
   const lt = () => { try { return bgLight() ? ' ty-lt' : ''; } catch { return ''; } };
   /** With the Palette studio open, every specimen sits on the palette being chosen, so type and colour are judged together. */
   const pal = () => { const R = shared('roles'); return R ? { cls: ' ty-pal', css: `background:${R.page};color:${R.text};--ty-acc:${R.accent}` } : { cls: '', css: '' }; };
@@ -274,7 +267,6 @@
   }
 
   /* ---- controls ---- */
-  const TILES = { display: { wide: true }, body: { wide: true }, mono: { wide: true }, size: { wide: true }, ratio: { wide: true }, lh: { wide: true }, hlh: { wide: true }, htrack: { wide: true }, measure: { wide: true }, hweight: { wide: true }, bweight: { wide: true }, hcase: { wide: true }, num: { wide: true } };
   const lostNote = (k) => (s) => { const f = face(s[k], k); return missing(f) ? `<b>${esc(f.name)} did not load.</b> The drawings are showing a stand-in face in its place, so they do not show ${esc(f.name)}. It needs an internet connection the first time.` : ''; };
   const groups = [
     { id: 'hface', t: 'Heading lettering', short: 'Headings', sec: 'Faces', why: 'The lettering for titles and headings. It sets the voice before anyone reads a word.', note: lostNote('display'),
@@ -295,7 +287,7 @@
         o(1.25, 'Strong', 'A clear ladder from text up to the page title.'), o(1.333, 'Bold', 'Big headings with plenty of contrast.'),
         o(1.5, 'Dramatic', 'Very big titles. Made for landing pages and posters.')]),
       rg('ratio', 'Exact step', 1.067, 1.618, 0.001, '', 'Each size is the one below it times this number.')] },
-    { id: 'lines', extra: 3, t: 'Space between lines', short: 'Between lines', sec: 'Spacing', why: 'Room between the lines of a paragraph, and between the lines of a heading. Text needs more room than big headings.',
+    { id: 'spacing', extra: 3, t: 'Spacing', sec: 'Spacing', why: 'Room between lines, between letters in headings, and how long a line of reading runs.',
       ctl: [ch('lh', 'Between lines of text', [
         o(1.35, 'Tight', 'Lines close together. Fits more, reads harder.'), o(1.55, 'Comfortable', 'The usual room for reading text.'),
         o(1.7, 'Airy', 'Extra room. Calm and easy over long reading.'), o(1.85, 'Very airy', 'Lots of air between lines.')]),
@@ -303,15 +295,13 @@
         o(1, 'Tight', 'The lines of a big heading almost touch. Punchy.'), o(1.1, 'Snug', 'Close, as headings usually are.'),
         o(1.2, 'Normal', 'A little room between heading lines.'), o(1.35, 'Open', 'Loose, closer to text.')]),
       rg('lh', 'Exact space between lines of text', 1.2, 2, 0.05, '', 'Times the text size.'),
-      rg('hlh', 'Exact space between lines of headings', 0.85, 1.5, 0.05, '', 'Times the heading size.')] },
-    { id: 'letters', extra: 4, t: 'Space between letters', short: 'Between letters', sec: 'Spacing', why: 'Pull heading letters closer for a tighter, bolder look, or spread them out for calm, and for capitals.',
-      ctl: [ch('htrack', 'Space between letters in headings', [
+      rg('hlh', 'Exact space between lines of headings', 0.85, 1.5, 0.05, '', 'Times the heading size.'),
+      ch('htrack', 'Space between letters in headings', [
         o(-0.04, 'Pulled in', 'Letters close together. Bold and modern at big sizes.'), o(-0.02, 'Slightly in', 'Just a touch tighter, as big headings usually want.'),
         o(0, 'As drawn', 'Exactly as the face was spaced by its designer.'), o(0.03, 'Slightly out', 'A little extra air between letters.'),
         o(0.08, 'Spaced out', 'Wide spacing. Suits capitals and calm, airy headings.')]),
-      rg('htrack', 'Exact space between letters', -0.06, 0.15, 0.005, 'em', 'A share of the heading size; below zero pulls letters together.')] },
-    { id: 'length', extra: 5, t: 'Line length', sec: 'Spacing', why: 'How many letters fit on one line of a paragraph before it wraps. Too long and the eye loses its place; too short and reading feels choppy.',
-      ctl: [ch('measure', 'Line length', [
+      rg('htrack', 'Exact space between letters', -0.06, 0.15, 0.005, 'em', 'A share of the heading size; below zero pulls letters together.'),
+      ch('measure', 'Line length', [
         o(45, 'Short', 'About 45 letters a line. Quick to read, like a newspaper column.'), o(55, 'Narrow', 'About 55 letters. Easy reading in a slim column.'), o(65, 'Medium', 'About 65 letters. Comfortable for most reading.'),
         o(75, 'Long', 'About 75 letters. The longest that still reads easily.'), o(85, 'Very long', 'About 85 letters. Hard to follow from one line to the next.')]),
       rg('measure', 'Exact line length', 30, 110, 1, ' letters', 'The most letters on one line of a paragraph.')] },
@@ -323,26 +313,15 @@
       ch('bweight', 'Text thickness', [
         o(300, 'Light', 'Thin and airy. Needs a big size and strong contrast.'), o(400, 'Regular', 'The normal thickness. Easiest to read.'),
         o(500, 'Medium', 'A little heavier. Helps on dark backgrounds and small screens.')])] },
-    { id: 'caps', extra: 6, t: 'Capitals', sec: 'Details', why: 'Whether headings appear as typed or in capitals.',
+    { id: 'details', extra: 4, t: 'Capitals and numbers', short: 'Capitals & numbers', sec: 'Details', why: 'Whether headings are set in capitals, and how figures sit in tables and text.',
       ctl: [ch('hcase', 'Capitals in headings', [
         o('none', 'As written', 'Headings appear exactly as typed.'), o('uppercase', 'All capitals', 'Every letter a capital. Strong, but slower to read.'),
-        o('capitalize', 'Every word capitalised', 'Each word starts with a capital, like a book title.')])] },
-    { id: 'nums', extra: 7, t: 'Numbers', sec: 'Details', why: 'How figures sit in tables and in running text.',
-      ctl: [ch('num', 'Numbers', [
+        o('capitalize', 'Every word capitalised', 'Each word starts with a capital, like a book title.')]),
+      ch('num', 'Numbers', [
         o('normal', 'As drawn', 'Figures as the face draws them. Some are narrower than others, so columns wander.'),
         o('tabular-nums', 'Lined up in columns', 'Every figure the same width, so prices and totals line up.'),
         o('oldstyle-nums', 'Old style', 'Some figures dip below the line, like small letters. Lovely in a paragraph, untidy in a table. Only where the face has them.')])] },
   ];
-  /* Fewer extras: the three kinds of spacing are one step, capitals and numbers another. */
-  const fold = (ids, into) => {
-    const parts = ids.map((id) => groups.find((g) => g.id === id)).filter(Boolean);
-    if (!parts.length) return;
-    const at = groups.indexOf(parts[0]);
-    groups.splice(at, 0, Object.assign({}, into, { ctl: parts.flatMap((g) => g.ctl) }));
-    parts.forEach((g) => groups.splice(groups.indexOf(g), 1));
-  };
-  fold(['lines', 'letters', 'length'], { id: 'spacing', extra: 3, t: 'Spacing', sec: 'Spacing', why: 'Room between lines, between letters in headings, and how long a line of reading runs.' });
-  fold(['caps', 'nums'], { id: 'details', extra: 4, t: 'Capitals and numbers', short: 'Capitals & numbers', sec: 'Details', why: 'Whether headings are set in capitals, and how figures sit in tables and text.' });
 
   const defaults = { display: 'system', body: 'system', mono: 'sysmono', size: 16, ratio: 1.25, hweight: 600, bweight: 400, lh: 1.55, hlh: 1.1, htrack: -0.02, measure: 65, hcase: 'none', num: 'normal' };
   const L = (id, n, d, f, size, ratio, hweight, bweight, lh, hlh, htrack, measure, hcase = 'none', num = 'normal') =>
@@ -362,7 +341,6 @@
     L('crisp', 'Crisp product', 'A sharp, slightly technical face at a compact size, like modern software.', ['geist', 'geist', 'jetbrains'], 15, 1.2, 600, 400, 1.5, 1.15, -0.03, 68),
   ];
 
-  const clamp = (v, a, b, d) => (typeof v === 'number' && isFinite(v) ? Math.min(b, Math.max(a, v)) : d);
   function fix(s) {
     for (const k of ['display', 'body', 'mono']) if (!BY[s[k]] || !BY[s[k]].use.includes(ROLE[k])) s[k] = FIRST[k];
     s.size = clamp(s.size, 12, 24, 16);
@@ -383,10 +361,7 @@
       else if (s.hcase !== 'uppercase' && s.htrack > 0.04) s.htrack = 0;
     }
   }
-  function summary(s) {
-    const l = looks.find((x) => Object.keys(x.patch).every((k) => sameValue(x.patch[k], s[k])));
-    return l ? l.n : `${face(s.display).name} ${s.size}px`;
-  }
+  const summary = (s) => lookName(looks, s) || `${face(s.display).name} ${s.size}px`;
 
   STUDIO.add({
     id: 'type', ground: true, name: 'Typography',
@@ -397,7 +372,7 @@
     looks: T.measured ? looks : looks.filter((l) => l.id !== 'builtin'), // without a measured Today, Built in is the starting point
     fix, pick: pickType, vars, still, live, scene, share, warn, notes, summary,
     reach: [['system', 'The type styles', 'Change the shared text and heading styles, so every page built from them follows.'], ['area', 'Only the text shown', 'Set this lettering where you looked, and leave the rest of the product as it is.']],
-    tile: (c) => TILES[c.k] || null,
+    tile: () => ({ wide: true }),
     tall: () => true,
   });
 }

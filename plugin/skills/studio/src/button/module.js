@@ -41,10 +41,9 @@ function btnFollows(s) {
 }
 
 {
-  const SEC = { shape: 'Appearance', material: 'Appearance', colour: 'Appearance', content: 'Content', interact: 'Interaction', motion: 'Interaction', split: 'Behaviour', confirm: 'Behaviour', menu: 'Behaviour' };
-  const ORDER = Object.keys(SEC);
+  const ORDER = ['shape', 'material', 'colour', 'content', 'interact', 'motion', 'split', 'confirm', 'menu'];
   STEPS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
-  STEPS.forEach((st) => { st.sec = SEC[st.id] || 'More'; st.short = SHORT[st.id] || st.t; });
+  STEPS.forEach((st) => { st.short = SHORT[st.id] || st.t; });
 
   const ctl = (k, t) => STEPS.flatMap((st) => st.ctl).find((c) => c.k === k && c.t === t);
   if (BUILT.includes('palette')) {
@@ -159,7 +158,6 @@ function btnFollows(s) {
     onNav: () => onStepChange(),
     vars: (s) => withS(s, previewVars),
     live: (el) => { el.innerHTML = '<div id="mount" class="unit"></div>'; resetPreview(); },
-    redraw: () => renderPreview(),
     reset: () => resetPreview(),
     replay: () => replayPreview(),
     tall: () => previewTall(),
@@ -172,7 +170,7 @@ function btnFollows(s) {
     colourOf: btnColour,
     summary: (s) => nameIn('button', 'material', s),
     notes: () => specNotes(),
-    system: () => P.system || P.rules || [],
+    system: () => P.system || [],
     warn,
   });
 }

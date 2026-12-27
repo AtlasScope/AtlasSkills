@@ -76,7 +76,6 @@ if (V3) {
   for (const r of V3.recipes) for (const [ref] of r.steps) if (/^[A-Z]+\d+$/.test(ref) && !BY.has(ref)) fail(`Recipe "${r.t}" names missing step ${ref}`); else if (ref.startsWith("K:") && !keenJobs.has(ref)) fail(`Recipe "${r.t}" names Keen job ${ref}, which Keen does not have`);
   for (const id of Object.keys(V3.when)) if (!BY.has(id) && !pageRecipes.has(id)) fail(`A "Use it when" line names missing ${id}`);
 }
-for (const id of Object.keys(lib.tried || {})) if (!known(id)) fail(`tried names missing ${id}`);
 
 // Shelves: the one way the website sorts the library. Every card it lists (each shown entry that is not a command,
 // each page recipe) and every skill sits on one shelf and sub-shelf ("design/fix"), and its card text has a fixed

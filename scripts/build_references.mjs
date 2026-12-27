@@ -23,8 +23,6 @@ const ELSEWHERE = ["/harsh-review", "/recommend"];
 const PACK = {
   "Engineering": ["Engineering", "AtlasSkills' other engineering commands."],
   "Product": ["Product", "How an app's pages, navigation, URLs and state serve its users, and whether people start, come back and pay. The `/experience` jobs are read-only until the owner picks a change."],
-  "Design": ["Design", "AtlasSkills' design commands that an engineering request can lead to."],
-  "Writing": ["Writing", "Prose that needs checking, tightening or rewriting."],
   "Working methods": ["Working methods", "How the agent explains, and working methods from a plan interview to a retrospective."],
 };
 const cell = (s) => String(s).replace(/\|/g, "/").replace(/\n/g, " ");
@@ -34,10 +32,9 @@ const head = "Generated from `library/library.json` by `scripts/build_references
 let s = "# Start here\n\n" + head;
 s += "\n## Symptoms\n\nWhat the user says, mapped to the investigations that usually explain it, best first.\n\n| Symptom | Investigations |\n|---|---|\n";
 for (const [sym, list] of L.symptoms) s += `| ${cell(sym)} | ${ids(list.filter((id) => INV.has(id)))} |\n`;
-s += "\n## Skills\n\nEvery skill the router may pick, what it does, and the investigations it can run or follow up. Every one ships with AtlasSkills.\n";
+s += "\n## Skills\n\nThe engineering, product and working-method commands the router may pick, what each does, and the investigations it can run or follow up. Every one ships with AtlasSkills.\n";
 for (const [group, [name, desc]] of Object.entries(PACK)) {
   const rows = cmds.filter((e) => e.group === group && !ELSEWHERE.includes(e.cmd) && e.cmd !== "/engineer");
-  if (!rows.length) continue;
   s += `\n### ${name}\n\n${desc}\n\n| Command | What it does | Covers |\n|---|---|---|\n`;
   for (const e of rows) s += `| \`${e.cmd}\` | ${cell(e.why)} | ${ids((e.rel || []).filter((id) => INV.has(id)))} |\n`;
 }

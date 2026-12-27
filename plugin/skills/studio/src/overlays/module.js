@@ -78,7 +78,6 @@
     menu: 'icons', tip: 'dark', arrow: 'yes', rad: KIT ? 'kit' : 'medium', footer: 'right', glass: 70, dim: 45, blurpx: 8,
   });
   const known = (k, v) => LISTS[k].some((a) => a[0] === v) || (MO['overlays.' + k] || []).some((a) => a && String(a[0]) === String(v));
-  const clamp = (v, a, b, d) => (typeof v === 'number' && isFinite(v) ? Math.min(b, Math.max(a, v)) : d);
   function fix(s) {
     for (const k in LISTS) if (typeof s[k] !== 'string' || !known(k, s[k])) s[k] = defaults[k];
     s.glass = Math.round(clamp(s.glass, 20, 95, 70)); s.dim = Math.round(clamp(s.dim, 10, 90, 45)); s.blurpx = Math.round(clamp(s.blurpx, 2, 24, 8));
@@ -283,10 +282,7 @@
     L('popover', 'Light popover', 'A small card beside its button, no backdrop, closes on any outside click.', { which: 'popover', place: 'attached', backdrop: 'none', panel: 'solid', enter: 'fade', time: 'quick', close: 'outside', rad: 'medium' }),
     L('tooltip', 'Dark tooltip', 'A short dark label with an arrow, shown on hover.', { which: 'tooltip', place: 'attached', backdrop: 'none', enter: 'fade', time: 'quick', tip: 'dark', arrow: 'yes' }),
   ];
-  const summary = (s) => {
-    const l = looks.find((x) => Object.keys(x.patch).every((k) => sameValue(x.patch[k], s[k])));
-    return l ? l.n : `${cap(kindName(s))}, ${nameOf(BACKDROPS, s.backdrop).toLowerCase()}, ${nameOf(PANELS, s.panel).toLowerCase()}`;
-  };
+  const summary = (s) => lookName(looks, s) || `${cap(kindName(s))}, ${nameOf(BACKDROPS, s.backdrop).toLowerCase()}, ${nameOf(PANELS, s.panel).toLowerCase()}`;
 
   STUDIO.add({
     id: 'overlays', ground: true, name: 'Overlays',

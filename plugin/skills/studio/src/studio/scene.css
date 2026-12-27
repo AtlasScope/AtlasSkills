@@ -48,7 +48,7 @@
 /* Surface, Spacing, Motion and Icons paint the same page. Each value falls back to the page's own look, so a studio
    that is not open changes nothing:
    surface  --sc-radius --sc-radius-sm --sc-border --sc-border-a --sc-shadow --sc-card-alpha --sc-blur --sc-texture
-   spacing  --sc-space --sc-pad --sc-gap --sc-stack --sc-section --sc-row --sc-align --sc-maxw --sc-control-h
+   spacing  --sc-pad --sc-gap --sc-stack --sc-section --sc-row --sc-align --sc-maxw --sc-control-h
    motion   --sc-dur --sc-ease --sc-dist --sc-stagger --sc-lift
    icons    --sc-icon --sc-icon-stroke --sc-icon-gap, and the glyphs drawn into .sc-ic by the Icons studio */
 .scene .sc-card,.scene .sc-list,.scene .sc-code{border-radius:var(--sc-radius,14px);box-shadow:inset 0 0 0 var(--sc-border,1px) color-mix(in srgb,var(--sc-line) calc(var(--sc-border-a,1)*100%),transparent),var(--sc-shadow,0 0 #0000);

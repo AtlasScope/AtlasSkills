@@ -26,5 +26,3 @@ Read `<skill>/references/evidence.md` first.
 ## Output
 
 `<out>/chrome.md` holds the responsibility matrix, the per-route active-state table, findings, and a short "what the chrome should be" recommendation (Rethink develops it into options). Diagnose's report carries how many systems exist, which overlap, and the worst coordination failure.
-
-Read-only playbook: it never edits the app.

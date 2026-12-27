@@ -124,8 +124,6 @@ export function shadeRows(role, family, range, color) {
   const k = C * tintScale(role);
   return [["Faint", steps(k * 0.5)], ["Tinted", steps(k)], ["Strong", steps(k * 2.2)]];
 }
-// A palette's `tint` re-hues the greys and keeps each one's lightness.
-export const applyTint = (role, hex, [H, C]) => oklch(toOklch(hex)[0], C * tintScale(role), H);
 
 export function failures(roles, values) {
   const out = [];

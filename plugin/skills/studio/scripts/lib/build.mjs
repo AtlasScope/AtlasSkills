@@ -81,7 +81,7 @@ export function compile({ modules: wanted, keep = {} } = {}) {
   const icons = read("studio/icons.svg");
   const iconsAt = icons.indexOf(REGIONS.icons[0]);
   const parts = {
-    moreCss: keep.moreCss ?? '<style id="more-css">\n/* MORE CSS: the agent adds the classes for new choices here (see SKILL.md, "Add more choices"). */\n',
+    moreCss: keep.moreCss ?? '<style id="more-css">\n/* MORE CSS: the agent adds the classes for new choices here (see references/more.md). */\n',
     icons: keep.icons ?? icons.slice(iconsAt),
     project: keep.project ?? "<script>\n" + read("project.js"),
     more: keep.more ?? "<script>\n" + read("more.js"),

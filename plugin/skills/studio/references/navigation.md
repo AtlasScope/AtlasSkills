@@ -56,4 +56,3 @@ Each value becomes a class on the frame, `nv-<key>-<value>` (for example `nv-mar
 'navigation.look': [['docs', 'Docs site', 'Sidebar with headings and a trail.',
   { set: { struct: 'side', side: 'grouped', mark: 'side', label: 'words', crumb: 'slash', edge: 'none' } }]],
 ```
-Run `studio.mjs check` after every edit.

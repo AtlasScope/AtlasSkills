@@ -9,7 +9,7 @@
 // or changing an account are never pressed, and forms with password, payment or file fields are never filled.
 import fs from 'node:fs';
 import path from 'node:path';
-import { loadPlaywright, newContext, scrubUrls } from './browser.mjs';
+import { loadPlaywright, newContext, scrubUrls, shapeOf, UNSAFE_LINK, FILE_EXT } from './browser.mjs';
 
 // Control names that are never pressed, in any mode.
 export const DANGER = /\b(delete|remove|trash|destroy|erase|purge|wipe|pay|payment|purchase|buy|checkout|check out|place order|order now|subscribe|upgrade|downgrade|billing|charge|refund|transfer|withdraw|send|email|e-mail|invite|share|publish|deploy|promote|roll ?back|sign ?out|log ?out|deactivate|disable account|close account|cancel (my )?(account|subscription|plan|order)|revoke|rotate|regenerate|reset|archive|unsubscribe|donate|confirm)(s|es|ed|d|ing)?\b/i;
@@ -24,29 +24,23 @@ export function isDanger(c) {
 }
 // Write addresses that stay blocked even in safe mode.
 export const DANGER_URL = /pay|checkout|billing|stripe|charge|subscri|invoice|refund|delete|destroy|remove|send|mail|invite|notify|sms|webhook|deploy|publish|promote|rollback|transfer|account\/(close|delete)/i;
-// Links never followed (same list as the crawl).
-const UNSAFE_LINK = /logout|log-out|signout|sign-out|delete|destroy|remove|unsubscribe|reset|revoke|\/api\//i;
-const FILE_EXT = /\.(xml|rss|atom|json|txt|csv|pdf|png|jpe?g|gif|webp|svg|ico|zip|webmanifest)$/i;
-const ID_SEG = /^(\d+|[0-9a-f]{8,}|[0-9a-f-]{36}|[A-Z0-9]{6,}|[a-z]+[-_]\d+)$/;
-export const shapeOf = (p) => p.split('?')[0].split('/').map((x) => (ID_SEG.test(x) ? ':id' : x)).join('/');
 const READ = new Set(['GET', 'HEAD', 'OPTIONS']);
 // Paths the hosting platform serves only in production (Vercel analytics, Cloudflare scripts): missing on a local
 // copy by design, so not faults of the app.
 const HOST_PATHS = /^\/(_vercel|cdn-cgi)\//;
-const LOCAL_HOST = /^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|0\.0\.0\.0|[^.]+\.local|[^.]+\.test)$/i;
 
-// What each kind of problem is called and how bad it is. Lower rank sorts first.
+// How bad each kind of problem is. Lower rank sorts first.
 export const KINDS = {
-  'crash': { rank: 1, level: 'broken', title: 'The page threw an error' },
-  'server-error': { rank: 2, level: 'broken', title: 'The server answered with an error' },
-  'dead-page': { rank: 3, level: 'broken', title: 'A page that does not exist' },
-  'broken-asset': { rank: 4, level: 'broken', title: 'A file the page needs is missing' },
-  'failed-request': { rank: 5, level: 'likely', title: 'A request failed' },
-  'form-no-response': { rank: 6, level: 'likely', title: 'Submitting the form did nothing' },
-  'console-error': { rank: 7, level: 'likely', title: 'An error was logged' },
-  'no-response': { rank: 8, level: 'check', title: 'Pressing it did nothing' },
-  'rejected-input': { rank: 9, level: 'check', title: 'The server rejected the test values' },
-  'needs-sign-in': { rank: 10, level: 'check', title: 'The page needs signing in' },
+  'crash': { rank: 1, level: 'broken' },
+  'server-error': { rank: 2, level: 'broken' },
+  'dead-page': { rank: 3, level: 'broken' },
+  'broken-asset': { rank: 4, level: 'broken' },
+  'failed-request': { rank: 5, level: 'likely' },
+  'form-no-response': { rank: 6, level: 'likely' },
+  'console-error': { rank: 7, level: 'likely' },
+  'no-response': { rank: 8, level: 'check' },
+  'rejected-input': { rank: 9, level: 'check' },
+  'needs-sign-in': { rank: 10, level: 'check' },
 };
 
 // Test values by field type. Nothing here is personal data; emails use the reserved example.com domain.
@@ -174,7 +168,7 @@ export async function shakedown(start, opts = {}) {
   await ctx.addInitScript(counters);
 
   // The action under way, so every error and request is attributed to the step that caused it.
-  let act = { steps: [], events: [], requests: 0, writes: [], blocked: [] };
+  let act = { steps: [], events: [], requests: 0, blocked: [] };
   // Writes: blocked by default; in safe mode, same-origin writes go through unless they look dangerous.
   const blocked = []; const sent = [];
   await ctx.route('**/*', (route) => {
@@ -189,7 +183,7 @@ export async function shakedown(start, opts = {}) {
     // A GraphQL or RPC endpoint hides the operation in the body: judge the body too.
     const body = /graphql|rpc|trpc/i.test(u.pathname) ? (r.postData() || '').slice(0, 4000) : '';
     const ok = writes === 'safe' && u.origin === origin && m !== 'DELETE' && !DANGER_URL.test(u.pathname + u.search) && !DANGER_URL.test(body);
-    if (ok) { sent.push(where); act.writes.push(where); return route.continue(); }
+    if (ok) { sent.push(where); return route.continue(); }
     blocked.push(where); act.blocked.push(where);
     return route.abort('blockedbyclient');
   });
@@ -253,7 +247,7 @@ export async function shakedown(start, opts = {}) {
     shapes.set(sh, (shapes.get(sh) || 0) + 1); queue.push(k);
   };
   // A re-open between actions repeats a page load already recorded; its events are not counted again.
-  const begin = (steps, reopen = false) => { act = { steps, events: [], requests: 0, writes: [], blocked: [], reopen }; };
+  const begin = (steps, reopen = false) => { act = { steps, events: [], requests: 0, blocked: [], reopen }; };
   const snapshot = async () => { try { return await page.evaluate(() => window.__eaShake?.m || 0); } catch { return -1; } };
   const shoot = async () => {
     if (!screenshots || !act.events.length) return;
@@ -379,7 +373,7 @@ export async function shakedown(start, opts = {}) {
   if (!stoppedFor && queue.length && pages.length >= max) stoppedFor = `the ${max}-page limit (--max)`;
   } finally { await browser.close().catch(() => {}); }
   const findings = rankFindings(events, shots);
-  return { start: scrubUrls(start), host, viewport: viewport || 'desktop', writes, at: new Date().toISOString(), pages, actions, findings, skipped: dedupe(skipped), notTested: dedupe(notTested), unvisited: queue, stoppedFor, blockedWrites: [...new Set(blocked)], sentWrites: [...new Set(sent)], local: LOCAL_HOST.test(host) };
+  return { start: scrubUrls(start), host, viewport: viewport || 'desktop', writes, at: new Date().toISOString(), pages, actions, findings, skipped: dedupe(skipped), notTested: dedupe(notTested), unvisited: queue, stoppedFor, blockedWrites: [...new Set(blocked)], sentWrites: [...new Set(sent)] };
 }
 
 const dedupe = (list) => { const s = new Set(); return list.filter((x) => { const k = `${x.page}|${x.what}|${x.why}`; if (s.has(k)) return false; s.add(k); return true; }); };
@@ -426,7 +420,6 @@ function titleOf(g) {
     case 'no-response': return `Nothing happens when ${at}`;
     case 'rejected-input': return `The server rejects the test values when ${at}`;
     case 'needs-sign-in': return `${g.page} refuses a visitor who is not signed in (${g.status})${g.linkedFrom ? `, linked from ${g.linkedFrom}` : ''}`;
-    default: return KINDS[g.kind]?.title || g.kind;
   }
 }
 

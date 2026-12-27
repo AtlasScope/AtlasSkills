@@ -89,8 +89,7 @@ function parseFlow(text) {
     while (i < text.length && !(stops.includes(text[i]) && (text[i] !== ':' || i + 1 >= text.length || /[\s]/.test(text[i + 1])))) i++;
     return scalar(text.slice(start, i));
   }
-  const v = value('');
-  return v;
+  return value('');
 }
 
 const balanced = (text) => {

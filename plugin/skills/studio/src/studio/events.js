@@ -140,7 +140,6 @@ function resetAll() {
 const ACTIONS = {
   replay: () => { const m = AM(); if (m.replay) m.replay(); },
   ask: () => sendAsk(''),
-  askwide: () => { UI.ask.target = null; renderPanel(); save(); },
   copy: () => copyText(specText()).then((ok) => msg(ok ? 'Copied the proposal.' : 'Could not copy.', ok ? 'ok' : 'warn')),
   send: () => sendSpec(),
   back: () => go(null, NAV.cat[NAV.mod]),
@@ -183,13 +182,6 @@ document.addEventListener('click', (e) => {
   if ((el = at('[data-o]'))) { const c = CT[el.dataset.c]; return choose(c, c.opts[+el.dataset.o]); }
   if ((el = at('[data-look]'))) return pickLook(el.dataset.look);
   if ((el = at('[data-expand]'))) { UI.expanded[el.dataset.expand] = true; renderPanel(); return save(); }
-  if ((el = at('[data-more]'))) {
-    UI.ask.target = el.dataset.more;
-    renderPanel(); save();
-    const box = $('ask');
-    if (box) { box.focus({ preventScroll: true }); $('askbox').scrollIntoView({ block: 'center', behavior: RM_OS ? 'auto' : 'smooth' }); }
-    return;
-  }
   if ((el = at('[data-bgq]'))) return setBg(el.dataset.bgq);
   if ((el = at('[data-moreask]'))) { const k = el.dataset.moreask; UI.ask.target = k === '@looks' ? null : k; return sendAsk('more', k); }
   if ((el = at('[data-quick]'))) return sendAsk(el.dataset.quick);
@@ -240,13 +232,6 @@ $('pin').onclick = pinNow;
   t.addEventListener('pointercancel', () => { clearTimeout(tm); if (held) holdOff(); held = false; });
   t.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setMode('compare'); } });
 }
-{
-  const h = $('hold');
-  h.addEventListener('pointerdown', (e) => { e.preventDefault(); h.setPointerCapture(e.pointerId); holdOn(); });
-  ['pointerup', 'pointercancel', 'lostpointercapture', 'blur'].forEach((n) => h.addEventListener(n, holdOff));
-  h.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); holdOn(); } });
-  h.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') holdOff(); });
-}
 $('steps').onchange = (e) => {
   if (e.target.value !== '@ask') return go(null, e.target.value);
   e.target.value = NAV.cat[NAV.mod];
@@ -273,7 +258,6 @@ $('rmtog').onclick = () => setRm(!V.rm);
 addEventListener('resize', () => {
   const v = VIEWER();
   if (v === VIEW) return;
-
   const followed = V.device === VIEW; // still showing the device the person is on: follow them
   VIEW = v;
   if (followed) V.device = v;

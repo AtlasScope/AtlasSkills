@@ -16,10 +16,6 @@ _Avoid_: Tool, agent
 The one installable package, `atlasskills`, that holds every skill.
 _Avoid_: Kit (AtlasSkills was five kits until version 3.0.0), package, pack, bundle
 
-**Borrowed skill**:
-A skill copied from another author's repository, kept under its original license and credited to them.
-_Avoid_: Third-party skill (in user-facing copy), imported skill
-
 **Original skill**:
 A skill written for AtlasSkills from the job and from primary sources, with none of another author's wording.
 _Avoid_: Own skill, in-house skill, fork

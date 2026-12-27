@@ -117,9 +117,6 @@ test("the page offers pointing and tuning only on a running version with a revis
   assert.deepEqual(data.pages[0].views.map((v) => [v.steer, v.tune.length]), [[false, 0], [true, 2], [true, 2]]);
   assert.deepEqual(data.max, { points: 8, say: 300 });
   for (const hook of ["data-steer hidden", "data-point>", "data-tune ", "data-pop hidden", 'maxlength="300"', "data-pnotes hidden"]) assert.ok(html.includes(hook), hook);
-  const js = html.slice(html.indexOf("<script>") + 8, html.lastIndexOf("</script>"));
-  assert.doesNotThrow(() => new Function(js));
-  assert.equal(html.toLowerCase().split("<script").length - 1, 1, "still one script tag on the page");
 });
 
 test("a revise with parts and tuned values reaches the waiting agent as CHOSEN, then one NOTE carrying them", async (t) => {

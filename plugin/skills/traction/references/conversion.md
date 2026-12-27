@@ -42,7 +42,7 @@ The table describes a long page. When the page is short on purpose (the project'
 |---|---|
 | Headline | It says what the visitor gets, in their words, and would not fit a competitor's page unchanged. Not a slogan |
 | Line under the headline | It says who it is for and how it works, in one or two sentences |
-| Main button | There is one action, repeated down the page with the same words each time. The label says what happens ("Start free trial"), and what it costs or does not cost is beside it |
+| Main button | There is one action, repeated down the page with the same words each time. The label says what happens ("Start free trial"), and what it costs or does not cost, or that a card is needed for the trial, is beside it |
 | First screen | On a phone, the headline, the line under it and the button are all visible without scrolling |
 | Picture | It shows the real product doing the thing, not an abstract illustration or a stock photo |
 | Proof | It is specific and real: a named customer, a number with its source, a quoted review. It sits near the button |
@@ -63,13 +63,12 @@ Rules for rewriting the page:
 - Use the customer's nouns and verbs, taken from interviews, reviews and support messages. If they say "chasing late payers", the page does not say "receivables management".
 - One idea per sentence. The checker reports a reading grade; aim for grade 9 or below for general audiences. The grade measures sentence and word length only.
 - Replace each superlative with the fact behind it. "Fastest" becomes the measured time. A claim nobody can check is discounted by readers and, in advertising law, a claim the seller cannot substantiate is a liability.
-- Buttons say what happens next ("Start free trial", "See pricing"). If a card is needed for the trial, the button or the line under it says so.
 
 ## Proof
 
 - Testimonials and reviews must be real, from real customers, shown with permission, and not edited to change their meaning. Fake or paid-and-undisclosed reviews are deceptive.
 - Counts ("4,000 teams") must be true today and mean what a reader will take them to mean.
-- Social proof is weaker and more situation-dependent than its reputation. The well-known hotel towel study, where a "most guests reuse" message beat an environmental appeal, did not replicate cleanly; a pooled analysis of the original and later studies found the effect small and uncertain. Use real proof because visitors want to know others rely on the product. Do not expect a set lift.
+- Social proof is weaker and more situation-dependent than its reputation. The well-known hotel towel study, where a "most guests reuse" message beat an environmental appeal, did not replicate cleanly; a pooled analysis of the original and later studies found the effect small and uncertain. Use real proof because visitors want to know others rely on the product. Do not expect a set lift; treat it, loss framing and defaults as hypotheses to test on this product.
 
 ## Urgency, scarcity, discounts
 
@@ -77,7 +76,6 @@ Allowed when true: a price that rises on a stated date and then rises; a cohort 
 
 ## Sign-up and checkout
 
-- Count fields. Remove each one the product does not need at this moment (`activation.md`).
 - Show the full price, including fees and tax where known, before the step where payment details are entered. Costs revealed late are drip pricing.
 - No pre-ticked boxes for marketing, add-ons or upgrades.
 - The decline option is plain ("No thanks").
@@ -106,7 +104,6 @@ Removing a deceptive pattern may lower the measured rate. Report that as the tru
 ## Traps
 
 - The reading-level grade and the page checker see markup and word length. They cannot see layout or truth. A clean report is not a certificate.
-- Loss framing, social proof and defaults move behaviour less reliably than their reputations suggest, and each has replication caveats recorded in the sources below. Treat them as hypotheses to test on this product.
 
 ## Sources
 

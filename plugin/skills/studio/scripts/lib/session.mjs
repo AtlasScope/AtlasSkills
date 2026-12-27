@@ -23,7 +23,7 @@ const readOr = (f, d) => { try { return fs.readFileSync(f, "utf8"); } catch { re
 // Keys in the PROJECT template every session gets; the button's own keys only come with the button studio, and each
 // other studio's key only with that studio.
 const SHARED = new Set(["id", "name", "noun", "brand", "pageBg", "font", "fontCss", "labels", "secondary", "system", "specRules", "sources", "context"]);
-const BUTTON = new Set(["measured", "startName", "column", "subs", "action", "choices", "afterNote", "dropSteps", "today"]);
+const BUTTON = new Set(["measured", "column", "subs", "action", "choices", "afterNote", "dropSteps", "today"]);
 
 /** The PROJECT block for these studios: the template in src/project.js, keeping only the keys they read. */
 export function projectTemplate(ids) {

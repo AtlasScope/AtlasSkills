@@ -35,7 +35,7 @@ import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { git, repoName, makeCopy, placeFolders, environment, runCommand, scrubPaths, clip, stopOnSignal, envNote, defaultTimeout, checkXcodeCopy } from "./case.mjs";
+import { git, repoName, makeCopy, placeFolders, environment, runCommand, scrubPaths, clip, stopOnSignal, envNote, defaultTimeout, checkXcodeCopy, okRun, short, runText } from "./case.mjs";
 
 const USAGE = 'Usage: node repeat.mjs [--runs <n>] [--ref <rev|working-tree>] [--fresh] [--parallel <k>] [--until-fail] [--timeout <s>] [--env KEY=VALUE]... [--link <path>]... [--copy <path>]... [--root <repo>] [--keep] [--with-secrets] [--json] (--run "<command>" | -- <program> [args...])';
 const ERROR_LINE = /\b\w*(Error|Exception)\b|\berror\b|\bnot ok\b|✖|✗|\bfail(ed|ure|ures|s|ing)?\b|\bpanic|\bassert|\bfatal\b|\btraceback\b/i;
@@ -132,8 +132,7 @@ const statusOf = (dir) => new Set(git(dir, ["status", "--porcelain", "-z", "--ig
 
 export function checkOptions(o) {
   const whole = (v, name, max) => { if (!Number.isInteger(v) || v < 1 || v > max) throw new Error(`${name} must be a whole number from 1 to ${max}`); };
-  const okRun = typeof o.run === "string" ? o.run.trim() : Array.isArray(o.run) && o.run.length && o.run.every((x) => typeof x === "string");
-  if (!okRun) throw new Error('Give the command to run: --run "<command>", or -- <program> [args...]');
+  if (!okRun(o.run)) throw new Error('Give the command to run: --run "<command>", or -- <program> [args...]');
   whole(o.runs, "--runs", 10000);
   whole(o.parallel, "--parallel", 64);
   if (!(Number.isFinite(o.timeout) && o.timeout > 0 && o.timeout <= 3600)) throw new Error("--timeout is 1 to 3600 seconds");
@@ -191,8 +190,6 @@ export async function repeat(root, options) {
   return { options: o, copy: copyInfo, results, leftovers, kept, ...(o.keep ? { folder: base } : {}) };
 }
 
-const short = (s) => (s ? s.slice(0, 7) : "?");
-const runText = (r) => (Array.isArray(r) ? r.join(" ") : r);
 const describe = (c, ref) => (c.working ? `working tree (HEAD ${short(c.revision)}${c.changed ? ` + ${c.changed} uncommitted file(s)` : ", nothing uncommitted"})` : `${ref} (${short(c.revision)})`);
 const seconds = (ms) => (ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(ms < 10000 ? 2 : 1)} s`);
 
@@ -292,7 +289,6 @@ export function parseArgs(argv) {
 async function main(argv) {
   const { json, help, root: from, ...o } = parseArgs(argv);
   if (help) { console.log(USAGE); return 0; }
-  checkOptions({ runs: 20, parallel: 1, timeout: defaultTimeout(o.run), ...o });
   const root = fs.realpathSync(git(from ? path.resolve(from) : process.cwd(), ["rev-parse", "--show-toplevel"]).trim());
   stopOnSignal();
   const r = report(root, await repeat(root, o));

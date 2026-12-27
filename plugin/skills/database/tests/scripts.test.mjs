@@ -10,7 +10,6 @@ import { ident, relation, literal, checkQuery, readOnlyScript, queriesOf, BUILDE
 import { connectionEnv, parseOutput } from "../scripts/run.mjs";
 import { bridge } from "../scripts/bridge.mjs";
 import { seal } from "../scripts/bundle.mjs";
-import { validateBundle, SCOPES } from "../scripts/evidence.mjs";
 
 test("identifiers are quoted, never trusted", () => {
   assert.equal(ident('Order "Lines"'), '"Order ""Lines"""');
@@ -154,16 +153,4 @@ test("a run result becomes a valid database-snapshot bundle with its digest and 
     assert.throws(() => seal({ ...draft, sources: [{ ...draft.sources[0], result: "../snapshot.json" }] }, dir), /inside the draft/);
     assert.throws(() => seal({ ...draft, sources: [{ id: "f", label: "x", scope: "synthetic-fixture", artifact: "snapshot.json", sha256: "0".repeat(64), method: "m", limits: "l" }], observations: [], claims: [] }, dir), /does not match/);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
-});
-
-test("the contract takes the additive v1 changes and still rejects unknown keys", () => {
-  assert.ok(SCOPES.includes("runtime-observation") && SCOPES.includes("database-snapshot"));
-  const base = { schema: "atlasscope.evidence/v1", id: "b", title: "B", project: { repository: "r", revision: "working-tree" }, subjects: [{ id: "s", kind: "relation", key: "public.orders.total_cents", label: "Order total" }], sources: [], observations: [], claims: [], decisions: [], cases: [] };
-  validateBundle(base);
-  validateBundle({ ...base, project: { repository: "r", revision: "f".repeat(64) } });
-  validateBundle({ ...base, producer: { capability: "database", at: "2026-11-25T08:00:00Z" } });
-  assert.throws(() => validateBundle({ ...base, producer: { capability: "database", at: "yesterday" } }), /producer/);
-  assert.throws(() => validateBundle({ ...base, producer: { capability: "database", at: "2026-11-25T08:00:00Z", by: "x" } }), /producer/);
-  assert.throws(() => validateBundle({ ...base, project: { repository: "r", revision: "main" } }), /Repository snapshot/);
-  assert.throws(() => validateBundle({ ...base, extra: 1 }), /Invalid bundle shape/);
 });

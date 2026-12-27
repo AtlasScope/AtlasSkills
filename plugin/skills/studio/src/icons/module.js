@@ -5,7 +5,7 @@
 {
   const I = Object.assign({ measured: false, today: {}, library: '' }, P.icons || {});
 
-  const { clamp, r2, LABEL_PX, strokeFor, glyph } = GLYPHS;
+  const { r2, LABEL_PX, strokeFor, glyph } = GLYPHS;
   const NAME = { search: 'Search', home: 'Home', settings: 'Settings', user: 'Account', bell: 'Alerts', plus: 'Add', check: 'Done', close: 'Close', arrow: 'Next', download: 'Download', menu: 'Menu', heart: 'Like', copy: 'Copy', chat: 'Messages', calendar: 'Calendar', trash: 'Delete' };
   const ALL = Object.keys(NAME); // the set this studio shows; the shell's other glyphs are for the component studios
   const SAMPLE = ['search', 'home', 'bell', 'user', 'heart', 'chat', 'calendar', 'trash'];
@@ -150,10 +150,7 @@
     return out;
   }
   const FAM = {};
-  function summary(s) {
-    const l = looks.find((x) => Object.keys(x.patch).every((k) => String(x.patch[k]) === String(s[k])));
-    return l ? l.n : `${(FAM[s.family] || {}).n || 'Icons'}, ${s.size}px`;
-  }
+  const summary = (s) => lookName(looks, s) || `${(FAM[s.family] || {}).n || 'Icons'}, ${s.size}px`;
 
   /* ---- controls ---- */
   const TILES = Object.fromEntries(['family', 'stroke', 'size', 'fill', 'place', 'gap', 'cap', 'join', 'corner', 'rough', 'optical', 'box', 'colour', 'lw'].map((k) => [k, { wide: true }]));

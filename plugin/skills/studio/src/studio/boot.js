@@ -1,6 +1,5 @@
 /* ===== Start: restore the newest saved copy, mark new choices, draw, connect ===== */
 
-$('ttl').textContent = 'Studio';
 $('proj').textContent = P.name;
 
 /* The States view shows hover and press without a pointer. Rather than keep a second copy of every hover and press

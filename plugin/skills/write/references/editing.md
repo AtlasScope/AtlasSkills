@@ -122,7 +122,7 @@ check it against the ledger again, because a rebuilt sentence is where meaning s
 Then the instrument. Save the rewrite and run `compare.mjs original.md rewrite.md --tighten`.
 
 - **Facts or Shape FAIL.** Fix the edit and run it again. Never report either as clear when it is not.
-- **To look at.** Read each line it lists. Fix the ones where a reader would stumble: a long sentence you
+- **To look at.** Read each line it lists, and every finding the edit added: an edit should not introduce patterns. Fix the ones where a reader would stumble: a long sentence you
   tripped on, a note left in prose, a linking phrase the original did without. Leave the ones that are right:
   a long sentence whose condition cannot be parted from its rule, a list item that grew because a note became
   a sentence. If the edit is more than a tenth longer, find what you added beyond finishing notes and cut it.
@@ -131,8 +131,6 @@ Three runs at most. Whatever still fails is named in the reply with the reason.
 
 If the original already reads as a careful person wrote it, the edit is small and the reply says so. Padding
 is not added to show work, and words are not changed to show work.
-
-If scripts cannot be run, count the words yourself, walk the checks by hand and say the numbers are missing.
 
 ## Padding or substance: worked examples
 
@@ -208,17 +206,6 @@ What the edit must not add:
   A text can score 100 and be wrong, dull or empty.
 - Fix what was right. A passive with no actor is correct when the actor is unknown or beside the point. Three
   real things make a real list. An initialism the audience uses daily needs no expansion.
-
-## After the edit
-
-1. `compare.mjs before.md after.md --tighten`. Lost or altered facts must be none, and Facts and Shape must be
-   clear; fix the edit, not the report. If a fact was cut on purpose (a repeated figure, an aside), name it.
-   Sort every sentence it lists as not carried over against the ledger.
-2. Look at "New in the after". Anything listed there came from you. Remove it unless it is a reworded form of
-   something the writer said.
-3. Look at findings the edit added. An edit should not introduce patterns.
-4. Report: what changed in two or three sentences, the before-and-after table, the facts line, the tighten
-   checks, with anything it listed that you left and why, and any questions for the writer in one batch.
 
 ## How much to cut
 

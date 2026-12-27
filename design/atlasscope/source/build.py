@@ -41,7 +41,6 @@ def path(d, fill, extra=""):
 
 
 # ---- Measurements shared by every logo -----------------------------------------------------
-ITEMS, WM_W = G.wordmark()
 ASC = G.glyph("l")[3][3]            # top of the l
 DESC = -G.glyph("p")[3][1]          # depth of the p
 X = G.CAP / 2                       # clear-space unit: half the cap height
@@ -173,7 +172,6 @@ def social():
     # Link preview for the AtlasSkills site: the product name leads, the AtlasScope lockup signs it.
     w, h = 1200, 630
     title_cap, by_cap, gap = 104, 30, 72
-    title, tw = G.text_path("AtlasSkills", 0, 0, title_cap, 600, track=-12)
     _, lw, _ = lockup(0, 0, 1, WHITE)
     s = by_cap / G.CAP
     _, bw = G.text_path("by", 0, 0, by_cap, 500)
@@ -194,7 +192,6 @@ def header(x, y, w, h, bg, fg, sub, lock_cap, mobile=False):
     """A plain site header: lockup at the left, a few links or a menu icon at the right."""
     body = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{bg}"/>'
     s = lock_cap / G.CAP
-    _, lw, lh = lockup(0, 0, s, fg)
     pad = 20 if mobile else 40
     base_top = y + h / 2 - (ASC - G.CAP / 2) * s      # centre the cap height in the bar
     lk, _, _ = lockup(x + pad, base_top, s, fg)
@@ -219,8 +216,6 @@ def header(x, y, w, h, bg, fg, sub, lock_cap, mobile=False):
 
 
 def applications():
-    # optical centre of the lockup between ascender and descender, used to centre it in a header
-    G.ASC_MID = (ASC + DESC) / 2
     W, H = 1600, 1560
     cap = lambda t, x, y: path(G.text_path(t.upper(), x, y, 8, 600, track=160)[0], "#7B7F88")
     body = ""

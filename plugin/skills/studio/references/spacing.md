@@ -37,7 +37,7 @@ The scale is eight steps: base unit times these, rounded and kept strictly risin
 
 ## What other studios and the page get
 
-`share('spacing')` returns `{ unit, scale: [8 px steps], density, pad, gap, section, controlH, padX, maxw, align: 'start' | 'center' }`. The example page reads `--sc-space --sc-pad --sc-gap --sc-stack --sc-section --sc-row --sc-align --sc-maxw --sc-control-h` (px numbers; align is start or center).
+`share('spacing')` returns `{ unit, scale: [8 px steps], density, pad, gap, section, controlH, padX, maxw, align: 'start' | 'center' }`. The example page reads `--sc-pad --sc-gap --sc-stack --sc-section --sc-row --sc-align --sc-maxw --sc-control-h` (px numbers; align is start or center).
 
 The proposal lists the scale as `space-1` to `space-8` tokens (px and rem), then which token each value uses, and any value that is not on the scale. Reach choices: the spacing scale (shared tokens) or only the screens shown.
 

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkPage, readability, countSyllables, readPage } from '../scripts/page-check.mjs';
-import { readFileSync as readFileSyncFs, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { run, tempFile } from './helpers.mjs';
 
 const page = (body, script = '') => `<!doctype html><html><head><title>t</title><style>.x{color:red}</style></head><body>${body}${script ? `<script>${script}</script>` : ''}</body></html>`;
@@ -209,9 +209,8 @@ test('a consent box ticked by a script after load is caught; one ticked by the v
 });
 
 test('a countdown driven by a script file saved beside the page is judged from that file', () => {
-  const dir = tempFile('timer.js', 'var left = 15 * 60; setInterval(function () { left--; document.getElementById("t").textContent = left; }, 1000);');
   const html = tempFile('page.html', page('<div id="t" class="countdown">15:00</div><a class="btn" href="/buy">Buy now</a><script src="timer.js"></script>'));
-  writeFileSync(`${html.dir}/timer.js`, readFileSyncFs(dir.path, 'utf8'));
+  writeFileSync(`${html.dir}/timer.js`, 'var left = 15 * 60; setInterval(function () { left--; document.getElementById("t").textContent = left; }, 1000);');
   const r = run('page-check.mjs', [html.path, '--json']);
   assert.ok(JSON.parse(r.out).findings.some((f) => f.id === 'fake-timer'));
   // With the file missing, the report says which script was not read.

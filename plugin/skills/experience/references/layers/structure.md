@@ -19,7 +19,7 @@ Read `<skill>/references/evidence.md` first. The goal is a structure users can p
 
 4. **Confirm before claiming.** For each duplicate pair, open both (browser) or read both components and their data sources. "Built on the same table" may be a legitimate filtered view. For orphans, grep for dynamic hrefs that could build the path before calling it unreachable.
 
-5. **Consolidation matrix.** Write `<out>/consolidation.md`:
+5. **Consolidation matrix.** Goes in `<out>/ia.md`:
 
    | Current page | Concept | Verdict | Becomes | Why | Risk |
    |---|---|---|---|---|---|
@@ -32,5 +32,3 @@ Read `<skill>/references/evidence.md` first. The goal is a structure users can p
 ## Output
 
 `<out>/ia.md` holds the concept table, the findings (finding record format) and the consolidation matrix, and links `sitemap-current.mmd`. Diagnose's report carries the three structural problems that matter most and the matrix's headline changes.
-
-Read-only playbook. Never merge or delete pages yourself.

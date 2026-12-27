@@ -3,7 +3,6 @@ node_modules/
 .artifacts
 .vercel
 .env*
-design/hero/inputs/
 # Local worktrees
 .worktrees/
 .claude/worktrees/

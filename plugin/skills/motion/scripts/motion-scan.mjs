@@ -167,11 +167,10 @@ function scanText(file, src) {
 
   // Tailwind utility classes. In a stylesheet they only appear inside @apply, so everything else is blanked
   // out there (keeping line numbers): otherwise CSS keywords such as ease-in-out would be counted twice.
-  const css = src;
   if (STYLE.test(file)) {
-    const keep = new Uint8Array(css.length);
-    for (const m of css.matchAll(/@apply\b[^;}]*/g)) keep.fill(1, m.index, m.index + m[0].length);
-    src = [...css].map((ch, i) => (keep[i] || ch === "\n" ? ch : " ")).join("");
+    const keep = new Uint8Array(bare.length);
+    for (const m of bare.matchAll(/@apply\b[^;}]*/g)) keep.fill(1, m.index, m.index + m[0].length);
+    src = [...bare].map((ch, i) => (keep[i] || ch === "\n" ? ch : " ")).join("");
   }
   for (const m of src.matchAll(/(?<![\w-])(?:[a-z0-9-]+:)*duration-(\d+|\[[^\]]+\]|\(--[\w-]+\))/g)) {
     const raw = m[1].replace(/[[\]]/g, ""); const t = raw.match(/^(\d*\.?\d+)(ms|s)?$/);
@@ -188,8 +187,6 @@ function scanText(file, src) {
   for (const m of src.matchAll(/(?<![\w-])(?:[a-z0-9-]+:)*transition-\[([^\]]+)\]/g)) { totals.transitions++; for (const p of m[1].split(",")) noteProperty(p.replace(/_/g, "").trim(), file, lineAt(m.index), m[0], "transition"); }
   reduced.tailwind += ((STYLE.test(file) ? src : bare).match(/motion-(reduce|safe):/g) || []).length;
   if (STYLE.test(file)) return;
-
-  if (!isScript && !MARKUP.test(file)) return;
 
   // JavaScript motion libraries.
   const LIBS = [["motion", /from\s+["'](motion(\/react)?(-client)?|framer-motion|motion\/react-client)["']/], ["gsap", /from\s+["']gsap(\/[^"']*)?["']|require\(["']gsap/], ["react-spring", /from\s+["']@react-spring\//], ["reanimated", /from\s+["']react-native-reanimated["']/], ["anime.js", /from\s+["']animejs["']/], ["lottie", /from\s+["'](lottie-web|lottie-react|@lottiefiles\/[^"']+)["']/], ["rive", /from\s+["']@rive-app\//], ["auto-animate", /from\s+["']@formkit\/auto-animate/], ["lenis", /from\s+["'](lenis|@studio-freight\/lenis)/], ["tailwindcss-animate", /tailwindcss-animate|tw-animate-css/]];

@@ -1,4 +1,4 @@
-// Clickable navigation prototypes generated from proposal JSON (see references/proposal-format.md).
+// Clickable navigation prototypes generated from proposal JSON (see references/formats.md).
 
 export function flattenProposal(p) {
   const out = [];

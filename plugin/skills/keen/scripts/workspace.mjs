@@ -99,15 +99,14 @@ export function keep(dir, alt) {
   return { alt: id, revision: m.alts[id].kept, changed: Object.keys(files).filter((rel) => files[rel] !== m.files[rel].base) };
 }
 
-/** Which tracked files no longer match what `base` recorded (or the alternative that was applied or put). */
+/** Which tracked files no longer match what `base` recorded. Nothing counts as changed while an alternative is in the project. */
 export function status(dir) {
   const m = readManifest(dir);
   if (!m || m.closed) return { tracked: 0, changed: [], busy: null, applied: m?.applied ?? null };
-  const expect = m.busy || m.applied;
   const changed = [];
   if (!m.busy) for (const rel of Object.keys(m.files)) {
     const now = sha(read(path.join(m.root, rel)));
-    if (now !== m.files[rel].base && !(expect && m.alts[expect] && now === m.alts[expect].files[rel])) changed.push(rel);
+    if (now !== m.files[rel].base) changed.push(rel);
   }
   return { tracked: Object.keys(m.files).length, changed, busy: m.busy, applied: m.applied };
 }
@@ -122,7 +121,6 @@ export function put(dir, alt) {
   if (moved.length) { const error = new Error(`The files changed since the previews were made: ${moved.join(", ")}.`); error.changed = moved; throw error; }
   for (const rel of Object.keys(m.files)) write(path.join(m.root, rel), inAlt(dir, m, id, rel));
   m.busy = id;
-  m.applied = null;
   save(dir, m);
   return { alt: id };
 }

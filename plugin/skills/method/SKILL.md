@@ -44,9 +44,7 @@ Run the checker your job's reference names, from this skill's folder, and fix wh
 
 ## Harness notes
 
-| Need | Claude Code | Codex | Cursor |
-|---|---|---|---|
-| One question with choices | The question tool, recommended answer listed first | A plain message ending in the single question | A plain message ending in the single question |
+In Claude Code use the question tool, recommended answer first. In Codex and Cursor, end a plain message with the single question.
 
 ## Handing back
 

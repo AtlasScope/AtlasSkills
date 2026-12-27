@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { readdirSync, statSync, writeFileSync, mkdirSync, chmodSync } from 'node:fs';
+import { readdirSync, statSync, writeFileSync, chmodSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildPlanted, buildClean, plantedRuns, cleanRuns, tempDir } from './fixture.mjs';
@@ -19,6 +19,7 @@ export function runJson(name, args, opts) {
 
 export const ids = (report, level) => report.findings.filter((f) => !level || f.level === level).map((f) => f.id);
 export const get = (report, id) => report.findings.find((f) => f.id === id);
+export const has = (finding, re) => finding.items.some((i) => re.test(i));
 
 let built = null;
 // One planted repository and one clean control per test process.
@@ -52,7 +53,6 @@ export function snapshot(dir) {
 // A stand-in `gh` on a private PATH, so --online can be tested with no network.
 export function fakeGh(responses) {
   const dir = tempDir('shipshape-gh-');
-  mkdirSync(dir, { recursive: true });
   const file = join(dir, 'gh');
   writeFileSync(join(dir, 'responses.json'), JSON.stringify(responses));
   writeFileSync(file, `#!/usr/bin/env node

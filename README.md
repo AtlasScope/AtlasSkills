@@ -83,24 +83,9 @@ In Codex, commands are now `$atlasskills:keen` and so on, in place of `$agent-ki
 
 ### Coming from the five kits
 
-Before version 3.0.0, AtlasSkills was five plugins: `design-kit`, `motion-kit`, `engineering-kit`, `experience-architecture` and `working-style`. Uninstall them and install `atlasskills`. What changed for you:
+Before version 3.0.0, AtlasSkills was five plugins. Uninstall them and install `atlasskills`. [The plugin README](plugin/README.md#coming-from-the-five-kits) lists what each old command is called now.
 
-| Before | Now |
-|---|---|
-| `/diagnose`, `/rethink`, `/verify`, `/walkthrough` | `/experience diagnose`, `/experience rethink`, `/experience verify`, `/experience walkthrough` |
-| `/fix-writing` | `/write` |
-| `/ceo` | `/recommend explain` |
-| `/design-setup`, `/engineering-setup`, automatic start, the router log | Removed. Every command runs only when you type it |
-
-**What's been tested.** On 3 Dec 2026, version 3.0.0 from a clone, each in a clean configuration:
-
-- Claude Code 2.1.331: marketplace add and plugin install; all 14 skills present in the installed copy, and each of the 14 commands, typed as `/agent-kit:<name>` in a headless session, loaded and answered.
-- Codex (codex-cli 0.172.0): marketplace add and plugin add; `$agent-kit:write`, `$agent-kit:experience` and `$agent-kit:keen` each loaded and showed their menus.
-- Cursor (cursor-agent 2026.12.02) after `npx skills add -a cursor` (skills 1.10.0): all 14 skill folders copied; `/experience` showed its menu and `/write check` reviewed a sentence.
-
-On 4 Dec 2026, version 3.1.0 from a clone, in headless Claude Code sessions: `/agent-kit:keen audit` on a static page read its page and measuring references when it reached them, measured the page and published its live page; `/agent-kit:engineer hunt` found and fixed a planted bug with tests; `/agent-kit:method ask` wrote a questionnaire and passed its checker.
-
-On 4 Dec 2026, version 3.2.0, on copies of real projects and public data: Shipshape's revert check ran on two repositories; Traction's funnel and retention readers read the UCI Online Retail II and Online Shoppers exports; Database's migration reviewer was hand-checked on 104 findings from real migration folders (96 correct, 6 false alarms, 2 badly explained); Engineer built and tested a native Xcode app from the command line and proved a test-first fix; Keen's new-screen work was compared before and after on three briefs. Traction's experiment reader has not been run on a real experiment, and no signed Xcode build was run.
+**What's been tested.** On 3 Dec 2026, version 3.0.0 was installed from a clone in Claude Code, Codex and, through `npx skills add`, Cursor, and its commands loaded in each. Traction's experiment reader has not been run on a real experiment, and no signed Xcode build was run.
 
 Installing straight from GitHub on a machine that has never had AtlasSkills, Gemini CLI and GitHub Copilot are documented but untested.
 

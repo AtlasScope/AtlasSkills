@@ -84,7 +84,6 @@ function cloudSentMsg(copied, kept, words, after) {
   if (kept) return `Saved on this page. In the chat, tell the agent “check the studio”. ${after}`;
   return `Could not copy or save. Tell the agent in the chat: ${esc(words)}`;
 }
-/** Hands one request to the agent by whichever way is open: the local server, the claude.ai store, or the clipboard. */
 /* Sending to the agent. Listening: it goes straight there. Connected but not listening: the person chooses Copy for chat
    (the request is copied for the chat, where the agent starts at once, and also queued) or Keep in queue (saved for when it next
    looks); nothing pretends to be working. Offline: copied. done(kind) learns which: agent, queued or copied. */

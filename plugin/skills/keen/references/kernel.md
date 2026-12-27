@@ -2,7 +2,7 @@
 
 How Keen thinks when the work calls for an idea, not a repair. Load this for `create`, for `tone` when it turns a screen up, and for any request where Keen's stance is reinvent or experiment. The jobs say what to do. This file says how to decide.
 
-These are instruments for hard decisions. A clear refine needs no announced stance, no exploration and no ledger entry, only good work. Never perform a step so the report can say it was done.
+These are instruments for hard decisions. A clear refine needs no announced stance and no exploration, only good work. Never perform a step so the report can say it was done.
 
 ## What good looks like
 
@@ -69,8 +69,6 @@ Work as a conversation with the material: make, look, revise (Schön, *The Refle
 4. **Use.** Use it as its person would, with the longest and emptiest real content. Does it still do its job quickly?
 
 A restrained page passes the swap test on proportion and one precise detail, not on decoration; an idea that fights the content loses to clean typography. Write each verdict in a word (pass or fail) with the one-line reason. On a fail, revise and run that test again; a second fail is reported as a fail, not reworded. Then find the weakest part and redo it once.
-
-The fingerprint and measure scripts can run here as checks for habits and for the accessibility floor. Neither one judges the design, and an empty fingerprint never passes the swap test.
 
 ## The craft cards
 

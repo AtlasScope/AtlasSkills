@@ -10,6 +10,8 @@ import { spawn, spawnSync } from 'node:child_process';
 import { crawlFindings, loadPlaywright, scrubbed } from '../../../plugin/skills/experience/scripts/lib/browser.mjs';
 import { analyzeLog } from '../../../plugin/skills/experience/scripts/lib/transitions.mjs';
 import { redirectsAndGuards } from '../../../plugin/skills/experience/scripts/lib/routes.mjs';
+import { buildModel } from '../../../plugin/skills/experience/scripts/lib/model.mjs';
+import { reach, reachText } from '../../../plugin/skills/experience/scripts/lib/measure.mjs';
 import { checkRefs } from '../../../plugin/skills/experience/scripts/lib/refs.mjs';
 
 const EA = path.resolve('../../plugin/skills/experience/scripts/ea.mjs');
@@ -96,7 +98,6 @@ test('the brief dates its folder by the local day, as the skill tells the agent 
 
 // Real apps keep their addresses in one module: an object of route builders, or a list read through a function.
 test('links written as routes.name() resolve to the page they build', async () => {
-  const { buildModel } = await import('../../../plugin/skills/experience/scripts/lib/model.mjs');
   const dir = app({
     'package.json': '{"dependencies":{"next":"16.0.0"}}',
     'lib/routes.ts': `export const routes = {
@@ -123,7 +124,6 @@ export default function Home({ teams }) { return <main><Link href={routes.about(
 });
 
 test('a list of places read through a function belongs to the component that renders it', async () => {
-  const { buildModel } = await import('../../../plugin/skills/experience/scripts/lib/model.mjs');
   const dir = app({
     'package.json': '{"dependencies":{"next":"16.0.0"}}',
     'lib/nav.ts': `const SECTIONS = [
@@ -153,8 +153,6 @@ test('a command this copy of the toolkit does not have says so, instead of print
 });
 
 // ---- menus built or returned by a function, or put together from other lists ----
-const MEASURE = '../../../plugin/skills/experience/scripts/lib/measure.mjs';
-const MODEL = '../../../plugin/skills/experience/scripts/lib/model.mjs';
 const PKG_NEXT = '{"dependencies":{"next":"16.0.0"}}';
 const stub = (name) => `export default function ${name}() { return <h1>${name}</h1>; }`;
 const shell = (menu) => ({
@@ -164,8 +162,6 @@ const shell = (menu) => ({
   ...menu,
 });
 const measure = async (dir) => {
-  const { buildModel } = await import(MODEL);
-  const { reach, reachText } = await import(MEASURE);
   const r = reach(buildModel(dir));
   return { r, text: reachText(r), depth: Object.fromEntries(r.reached.map((p) => [p.path, p.depth])) };
 };
@@ -242,7 +238,6 @@ export function Sidebar({ rows }) {
 }`,
     'app/reports/page.tsx': stub('Reports'),
   }));
-  const { buildModel } = await import(MODEL);
   const m = buildModel(dir);
   const unread = m.edges.filter((e) => e.status === 'dynamic').map((e) => e.expr);
   assert.ok(unread.some((x) => /buildNav: \.\.\.extra/.test(x)), unread.join(' | '));
@@ -261,13 +256,10 @@ import { NavList } from "./NavList";
 export function Sidebar({ rows }) { return <nav><NavList items={fromData(rows)} /></nav>; }`,
     'components/NavList.tsx': 'export function NavList({ items }) { return <ul>{items.length}</ul>; }',
   }));
-  const { buildModel } = await import(MODEL);
   assert.ok(buildModel(dir).edges.some((e) => e.status === 'dynamic' && /fromData/.test(e.expr || '')));
 });
 
 test('reach prints "at most N" when a page on the way has unread links, and only then', async () => {
-  const { buildModel } = await import(MODEL);
-  const { reach, reachText } = await import(MEASURE);
   const files = (home) => ({
     'package.json': PKG_NEXT,
     'app/page.tsx': `import Link from "next/link";\nexport default function Home({ slug }) { return <main>${home}<Link href="/a">A</Link></main>; }`,
@@ -292,8 +284,6 @@ test('reach prints "at most N" when a page on the way has unread links, and only
 });
 
 test('an app that builds most of its links in code reports every depth as a ceiling', async () => {
-  const { buildModel } = await import(MODEL);
-  const { reach, reachText } = await import(MEASURE);
   const dir = app({
     'package.json': PKG_NEXT,
     'app/page.tsx': 'import Link from "next/link";\nexport default function Home() { return <Link href="/a">A</Link>; }',
@@ -327,7 +317,6 @@ test('ea sitemap writes where --out says, like the other commands', () => {
 
 // ---- route handlers under an examples folder ----
 test('a route handler in a folder called examples is mapped when it is inside the route tree, and one outside it is not', async () => {
-  const { buildModel } = await import(MODEL);
   const dir = app({
     'package.json': PKG_NEXT,
     'app/page.tsx': stub('Home'),
@@ -349,7 +338,6 @@ const PKG_RR7 = JSON.stringify({ dependencies: { 'react-router': '^7.9.0', '@rea
 const link = (name, ...to) => `import { Link } from "react-router";\nexport default function ${name}() { return <nav>${to.map((t) => `<Link to="${t}">${t}</Link>`).join('')}</nav>; }`;
 
 test('a React Router 7 route config is read: index, layout, prefix and nested routes', async () => {
-  const { buildModel } = await import(MODEL);
   const dir = app({
     'package.json': PKG_RR7,
     'app/routes.ts': `import { type RouteConfig, index, layout, prefix, route } from "@react-router/dev/routes";
@@ -379,7 +367,6 @@ export default [
 });
 
 test('a React Router 7 config that asks for the files in app/routes gets both', async () => {
-  const { buildModel } = await import(MODEL);
   const dir = app({
     'package.json': PKG_RR7,
     'app/routes.ts': 'import { route } from "@react-router/dev/routes";\nimport { flatRoutes } from "@react-router/fs-routes";\nexport default [route("extra", "./extra.tsx"), ...(await flatRoutes())];',
@@ -390,7 +377,6 @@ test('a React Router 7 config that asks for the files in app/routes gets both', 
 });
 
 test('a Remix layout with no address is not listed as a page and does not hide the index', async () => {
-  const { buildModel } = await import(MODEL);
   const dir = app({
     'package.json': JSON.stringify({ dependencies: { '@remix-run/react': '^2.0.0' } }),
     'app/routes/_app.tsx': stub('App'),
@@ -401,7 +387,6 @@ test('a Remix layout with no address is not listed as a page and does not hide t
 });
 
 test('a link to a route handler or a file in public/ is not a dead link', async () => {
-  const { buildModel } = await import(MODEL);
   const dir = app({
     'package.json': PKG_NEXT,
     'app/page.tsx': 'export default function Home() { return <p><a href="/api/export">Export</a><a href="/files/price%20list.pdf">Prices</a><a href="/files">Files</a><a href="/gone.pdf">Gone</a></p>; }',
@@ -465,7 +450,6 @@ test('masking a saved file never breaks its JSON', () => {
 });
 
 test('React Router 7: a parent with no index child, a re-exported page, and routes from another folder reader', async () => {
-  const { buildModel } = await import(MODEL);
   const own = buildModel(app({
     'package.json': PKG_RR7,
     'app/routes.ts': 'import { index, route } from "@react-router/dev/routes";\nexport default [index("./home.tsx"), route("team", "./team.tsx", [route("people", "./people.tsx")]), route("re", "./re.tsx")];',
@@ -482,7 +466,6 @@ test('React Router 7: a parent with no index child, a re-exported page, and rout
 });
 
 test('a catch-all that only answers "not found" does not make a broken link work', async () => {
-  const { buildModel } = await import(MODEL);
   const m = buildModel(app({
     'package.json': JSON.stringify({ dependencies: { '@remix-run/react': '^2.0.0' } }),
     'app/routes/_index.tsx': link('Home', '/nope'),

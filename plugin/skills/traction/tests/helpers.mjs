@@ -13,7 +13,7 @@ export function tempFile(name, content) {
   return { dir, path, listing: () => readdirSync(dir) };
 }
 
-export function run(name, args, opts = {}) {
-  const r = spawnSync(process.execPath, [script(name), ...args], { encoding: 'utf8', ...opts });
+export function run(name, args) {
+  const r = spawnSync(process.execPath, [script(name), ...args], { encoding: 'utf8' });
   return { code: r.status, out: r.stdout, err: r.stderr };
 }

@@ -37,7 +37,6 @@
   };
 
   /* ---- sizes: they follow Spacing when it is open ---- */
-  const clamp = (v, a, b, d) => (typeof v === 'number' && isFinite(v) ? Math.min(b, Math.max(a, v)) : d);
   const barOf = (s, K) => (s.bar === 'kit' ? clamp(K.sp.controlH + 16, 48, 80) : s.bar);
   const itemH = (K) => clamp(K.sp.controlH, 32, 56);
   function vars(s) {
@@ -167,20 +166,18 @@
       if (opt.state === 'current') o.cur = Math.min(n - 1, o.cur + 2 >= n ? 1 : o.cur + 2);
       if (opt.state === 'open') { o.open = true; return wrap(s, K, `<div class="nv-one">${app(s, K, Object.assign({ phone: true }, o))}</div>`); }
     }
-    if (opt.tile) {
-      const k = opt.tile;
-      o.bare = ['struct', 'top', 'side', 'edge', 'bar', 'phone'].includes(k);
-      if (k === 'mark') inner = markStrip(s, K, o);
-      else if (k === 'label') inner = labelStrip(s, K, o);
-      else if (k === 'tabs') inner = tabsStrip(s, K, o);
-      else if (k === 'crumb') { inner = crumbStrip(s, K, o); }
-      else if (k === 'bar') inner = barStrip(s, K, o);
-      else if (k === 'phone') { o.open = true; inner = `<div class="nv-one">${app(Object.assign({}, s, { struct: 'top' }), K, Object.assign({ phone: true }, o))}</div>`; }
-      else if (k === 'edge') inner = app(Object.assign({}, s, { struct: s.struct === 'side' || s.struct === 'float' ? 'top' : s.struct, top: s.top === 'clear' ? 'left' : s.top }), K, Object.assign({ scrolled: true }, o));
-      else if (k === 'top') inner = app(Object.assign({}, s, { struct: 'top' }), K, o);
-      else if (k === 'side') inner = app(Object.assign({}, s, { struct: 'side' }), K, o);
-      else inner = s.struct === 'tabs' || s.struct === 'float' ? `<div class="nv-one">${app(s, K, Object.assign({ phone: true }, o))}</div>` : app(s, K, o);
-    } else inner = s.struct === 'tabs' || s.struct === 'float' ? `<div class="nv-one">${app(s, K, Object.assign({ phone: true }, o))}</div>` : app(s, K, o);
+    const k = opt.tile || '';
+    o.bare = ['struct', 'top', 'side', 'edge', 'bar', 'phone'].includes(k);
+    if (k === 'mark') inner = markStrip(s, K, o);
+    else if (k === 'label') inner = labelStrip(s, K, o);
+    else if (k === 'tabs') inner = tabsStrip(s, K, o);
+    else if (k === 'crumb') { inner = crumbStrip(s, K, o); }
+    else if (k === 'bar') inner = barStrip(s, K, o);
+    else if (k === 'phone') { o.open = true; inner = `<div class="nv-one">${app(Object.assign({}, s, { struct: 'top' }), K, Object.assign({ phone: true }, o))}</div>`; }
+    else if (k === 'edge') inner = app(Object.assign({}, s, { struct: s.struct === 'side' || s.struct === 'float' ? 'top' : s.struct, top: s.top === 'clear' ? 'left' : s.top }), K, Object.assign({ scrolled: true }, o));
+    else if (k === 'top') inner = app(Object.assign({}, s, { struct: 'top' }), K, o);
+    else if (k === 'side') inner = app(Object.assign({}, s, { struct: 'side' }), K, o);
+    else inner = s.struct === 'tabs' || s.struct === 'float' ? `<div class="nv-one">${app(s, K, Object.assign({ phone: true }, o))}</div>` : app(s, K, o);
     return wrap(s, K, inner);
   }
   const wrap = (s, K, inner) => `<div class="kit nv nv-tile" style="${kitCss(K)};${varsCss(vars(s))}">${inner}</div>`;

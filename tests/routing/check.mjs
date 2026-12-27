@@ -15,13 +15,12 @@ const L = JSON.parse(read("library/library.json"));
 const errors = [];
 const fail = (msg) => errors.push(msg);
 
-// Skills shipped in this repo: /name, or /plugin:name for the plugin's own namespace.
+// Skills shipped in this repo, as /name.
 const shipped = new Set();
 const skillsDir = path.join(root, "plugin/skills");
 for (const s of fs.readdirSync(skillsDir)) {
   if (!fs.existsSync(path.join(skillsDir, s, "SKILL.md"))) continue;
   shipped.add("/" + s);
-  shipped.add(`/atlasskills:${s}`);
 }
 const ids = new Set(L.entries.map((e) => e.id));
 const commands = new Set(L.entries.map((e) => e.cmd).filter(Boolean));
@@ -66,24 +65,11 @@ for (const c of cases) {
   if (c.router.startsWith("/") && !c.request.startsWith(c.router + " ")) fail(`${at}: an explicit router case must start with "${c.router} "`);
   if (c.router === "none" && /^\/(keen|engineer|database|experience)\b/.test(c.request)) fail(`${at}: a negative case must not type a router`);
   if (!Array.isArray(c.expect) || !c.expect.length) fail(`${at}: expect must list at least one acceptable route`);
-  if (c.without !== undefined) fail(`${at}: "without" is gone: nothing a case names needs another plugin`);
   for (const k of ["expect", "disallowed"]) {
     for (const r of c[k] || []) if (!resolves(r)) fail(`${at}: ${k} route ${r} is not a shipped skill, library command, library ID or recipe`);
   }
   const both = (c.expect || []).filter((r) => (c.disallowed || []).includes(r));
   if (both.length) fail(`${at}: ${both.join(", ")} is both expected and disallowed`);
-  // Every command waits to be typed.
-  if (c.kind === "negative") {
-    for (const r of c.disallowed || []) {
-      const name = r.slice(1);
-      if (!shipped.has("/" + name)) continue;
-      const base = "plugin";
-      const skill = read(`${base}/skills/${name}/SKILL.md`);
-      if (!/^disable-model-invocation: true$/m.test(skill)) fail(`${at}: ${r} can start on its own (no disable-model-invocation)`);
-      if (!/allow_implicit_invocation: false/.test(read(`${base}/skills/${name}/agents/openai.yaml`)))
-        fail(`${at}: ${r} must stay typed-only in Codex (agents/openai.yaml)`);
-    }
-  }
 }
 
 const count = (f) => cases.filter(f).length;

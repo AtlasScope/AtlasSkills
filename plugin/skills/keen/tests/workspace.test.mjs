@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { addPage, cleanNote, commandFor, commands, readBook, render, serve, tooLong, wait } from "../scripts/worksheet.mjs";
+import { addPage, cleanNote, commandFor, readBook, render, serve, tooLong, wait } from "../scripts/worksheet.mjs";
 import { apply, base, keep, put, status } from "../scripts/workspace.mjs";
 
 const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
@@ -33,7 +33,6 @@ test("a workspace's apply and revise picks resolve only to commands the page lis
   assert.equal(commandFor(page, ["a", 0]), "/keen shape list: keep it as it is");
   assert.equal(commandFor(page, ["r", 2]), "/keen shape list: revise version B (Table)");
   for (const bad of [["r", 0], ["a", 3], ["a", -1], ["r", "1"], ["a"]]) assert.equal(commandFor(page, bad), undefined);
-  assert.equal(commands(page).length, 5);
 });
 
 test("the page shows every view, a revision box and an apply button, and escapes what it is given", () => {

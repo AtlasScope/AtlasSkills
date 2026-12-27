@@ -49,7 +49,6 @@ export function findSecrets(line) {
   if (line.length > 4000) line = line.slice(0, 4000);
   const hits = [];
   for (const rule of RULES) {
-    rule.re.lastIndex = 0;
     for (const m of line.matchAll(rule.re)) {
       hits.push({ rule: rule.id, name: rule.name, certain: true, value: m[0], shown: rule.id === 'private-key' ? 'private key header' : mask(m[0], rule.keep) });
     }
@@ -73,7 +72,6 @@ export function redact(text) {
   let out = text;
   for (const rule of RULES) {
     if (rule.id === 'private-key') continue;
-    rule.re.lastIndex = 0;
     out = out.replace(rule.re, (m) => mask(m, rule.keep));
   }
   out = out.replace(URL_CREDENTIALS, (m, head, pass) => (PLACEHOLDER.test(pass) || REFERENCE.test(pass) ? m : `${head}:${mask(pass)}@`));

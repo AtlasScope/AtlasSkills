@@ -100,8 +100,7 @@ async function main(argv) {
             if (/^(workspace|file|link|portal):/.test(spec)) continue;
             if (!lock.specs.has(`${name}@${spec}`)) g.drift.push(`${file}: package.json asks for ${name}@${spec}; the lockfile has no entry for that request`);
           }
-          const names2 = new Set(lock.packages.map((p) => p.name));
-          for (const p of lock.packages) p.direct = p.name in wanted && names2.has(p.name);
+          for (const p of lock.packages) p.direct = p.name in wanted;
         }
       }
     }

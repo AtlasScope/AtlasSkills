@@ -16,7 +16,7 @@ const HAS_NEXT = AG.length > 0 || !!ACT.cta;
 const LABELS = (P.labels && P.labels.length ? P.labels : ['Get started']).map(two);
 const SUBS = (P.subs || []).map(two);
 
-/* Colours: the project's first, then a bank; MORE.swatch adds to the end. */
+/* Colours: the project's first, then a bank. */
 const SW = [[P.brand[0], +P.brand[1], +P.brand[2], +P.brand[3], P.measured ? "Today's colour, measured from the project." : 'A starting colour. Change it freely.']];
 [
   ['Mint', 172, 0.16, 0.84, 'Fresh, light green.'], ['Cyan', 212, 0.15, 0.82, 'Bright sky blue.'],
@@ -28,9 +28,6 @@ const SW = [[P.brand[0], +P.brand[1], +P.brand[2], +P.brand[3], P.measured ? "To
   ['Gold', 95, 0.16, 0.86, 'Warm yellow.'], ['Coral', 30, 0.18, 0.74, 'Pinkish orange.'],
   ['Graphite', 260, 0.02, 0.45, 'Dark grey.'],
 ].forEach((w) => { if (!SW.some((x) => x[0] === w[0])) SW.push(w); });
-(Array.isArray(MO.swatch) ? MO.swatch : []).forEach((w) => {
-  if (Array.isArray(w) && w.length >= 4 && !SW.some((x) => x[0] === String(w[0]))) SW.push([String(w[0]), +w[1], +w[2], +w[3], String(w[4] || ''), 'more']);
-});
 
 const FONTS = {
   project: P.font,
@@ -390,21 +387,6 @@ if (!AG.length) P.dropSteps = [...(P.dropSteps || []), 'split', 'menu'];
 }
 
 const SHORT = { shape: 'Shape', material: 'Material', colour: 'Colour', motion: 'Movement', interact: 'Hover & press', subline: 'Second line', content: 'Words', split: Noun, confirm: 'After press', menu: 'List' };
-
-const PRESETS = [
-  [P.startName || (P.measured ? 'Today' : 'Simple start'), {}],
-  ['Clear glass, slow glow', { material: 'glass', idle: 'breathe', blur: 18, fa: 0.12, tint: 12 }],
-  ['Tall raised block', { shape: 'squircle', h: 68, material: 'slab', press: 'squish' }],
-  ['Glass with drifting colour', { material: 'glass', idle: 'aurora', hover: 'spot' }],
-  ['Thick outline', { material: 'outline', h: 56, rim: 1, hover: 'glow' }],
-  ['Neon sign', { material: 'neon', idle: 'flicker' }],
-  ['Rainbow foil', { material: 'holo', h: 56, hover: 'shine' }],
-  ['Pastel, rounded corners', { material: 'pastel', shape: 'soft', rr: 22, h: 58 }],
-  ...(AG.length ? [
-    ['Button plus last choice', { split: 'agent', confirm: 'toast' }],
-    ['List with search', { split: 'inline', material: 'smoked', menuStyle: 'command', nagents: Math.min(5, AG.length) }],
-  ] : []),
-];
 
 /** Extra spec lines that are about buttons rather than one step. */
 function specNotes() {

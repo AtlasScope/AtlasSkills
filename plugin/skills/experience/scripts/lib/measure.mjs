@@ -55,22 +55,22 @@ export function reach(model, { entries = ['/'], crawl = null } = {}) {
   const depth = new Map(); const parent = new Map();
   const queue = [];
   for (const r of roots) { depth.set(r, 0); queue.push(r); }
-  for (let i = 0; i < queue.length; i++) {
-    const p = queue[i];
-    // prefer the page's own link when several lead to the same place, so the reported route is the specific one
-    const links = [...g.out.get(p)].sort((a, b) => rank(a.via) - rank(b.via));
-    for (const l of links) if (!depth.has(l.to)) { depth.set(l.to, depth.get(p) + 1); parent.set(l.to, { from: p, ...l }); queue.push(l.to); }
-  }
+  let next = 0;
+  const walk = () => {
+    for (; next < queue.length; next++) {
+      const p = queue[next];
+      // prefer the page's own link when several lead to the same place, so the reported route is the specific one
+      const links = [...g.out.get(p)].sort((a, b) => rank(a.via) - rank(b.via));
+      for (const l of links) if (!depth.has(l.to)) { depth.set(l.to, depth.get(p) + 1); parent.set(l.to, { from: p, ...l }); queue.push(l.to); }
+    }
+  };
+  walk();
   // A sign-in guard sends people to its target from anywhere, so the target is one step from the entry point.
-  const guarded = [];
   for (const gd of model.guards || []) {
     const m = matchRoute(normalizeTarget(gd.to)?.path || '', model.routes);
-    if (m && !depth.has(m.path)) { depth.set(m.path, 1); parent.set(m.path, { from: roots[0], via: 'guard', file: gd.file, line: gd.line, label: null }); guarded.push(m.path); queue.push(m.path); }
+    if (m && !depth.has(m.path)) { depth.set(m.path, 1); parent.set(m.path, { from: roots[0], via: 'guard', file: gd.file, line: gd.line, label: null }); queue.push(m.path); }
   }
-  for (let i = queue.indexOf(guarded[0]); guarded.length && i < queue.length; i++) {
-    const p = queue[i];
-    for (const l of g.out.get(p)) if (!depth.has(l.to)) { depth.set(l.to, depth.get(p) + 1); parent.set(l.to, { from: p, ...l }); queue.push(l.to); }
-  }
+  walk();
 
   const routeTo = (p) => { const steps = []; for (let c = p; parent.has(c); c = parent.get(c).from) steps.unshift(parent.get(c)); return steps; };
   // A depth is a ceiling, not a count, when a page on the way there has links the scan could not read (one of them

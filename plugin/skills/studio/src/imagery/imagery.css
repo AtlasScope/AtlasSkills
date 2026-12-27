@@ -139,7 +139,6 @@
 .im-tile .im-sec{font-size:10.5px}
 .im-tile .im-cap{font-size:10.5px;padding:7px 9px}
 .im-t-hero .im-p{display:none}
-.im-t-deco .im-p{display:none}
 .im-t-deco .im-h{font-size:19px}
 .im-t-pic .im-in{padding:10px}
 .im-t-pic .im-row{display:flex;justify-content:center;margin:0;width:auto}
@@ -149,17 +148,14 @@
 .im-t-pic.im-fr-circle .im-pic{height:128px}
 .im-t-pic.im-fr-print .im-pic{height:140px}
 .im-t-frame .im-in{padding:12px}
-.im-t-pic .im-in,.im-t-frame .im-in{place-items:center}
 .im-t-frame .im-row{display:flex;justify-content:center;gap:30px;margin:0;width:auto}
 .im-t-frame .im-fig{width:132px}
-.im-t-frame .im-fig:nth-child(3){display:none}
 .im-t-full{width:420px;height:228px}
 .im-t-full .im-p,.im-t-full .im-eyebrow{display:none}
 .im-t-full .im-in{padding:16px 24px;display:block;place-items:normal}
 .im-t-full .im-h{font-size:22px;margin-top:0}
 .im-t-full .im-row{margin-top:14px;gap:12px}
 .im-t-full .im-hero{max-width:30em}
-.im-t-full.im-rt-tall .im-row{width:60%}
 .im-t-full.im-fr-circle.im-rt-pano .im-row{width:30%}
 @media (max-width:600px){.im-live .im-p{-webkit-line-clamp:4}}
 

@@ -89,21 +89,7 @@ export function validateBundle(b) {
 export function makeIndex(b) {
   validateBundle(b);
   const maps = Object.fromEntries(["subjects", "sources", "observations", "claims", "decisions", "cases"].map((k) => [k, new Map(b[k].map((x) => [x.id, x]))]));
-  const bySubject = new Map(b.subjects.map((s) => [s.id, []]));
-  for (const o of b.observations) for (const s of o.subjects) bySubject.get(s).push(o);
-  return { ...maps, bySubject, bundle: b };
-}
-
-export function inspectSubject(i, sid, { scope = "all", query = "" } = {}) {
-  ref(sid, i.subjects, "subject");
-  assert(scope === "all" || SCOPES.includes(scope), "Unknown scope");
-  const q = String(query).toLowerCase().trim();
-  return i.bySubject.get(sid).filter((o) => (scope === "all" || i.sources.get(o.source).scope === scope) && (!q || `${o.summary} ${o.kind} ${o.locator}`.toLowerCase().includes(q)));
-}
-
-export function searchSubjects(i, q = "") {
-  const text = String(q).trim().toLowerCase();
-  return i.bundle.subjects.filter((s) => !text || `${s.label} ${s.key}`.toLowerCase().includes(text)).sort((a, b) => a.label.localeCompare(b.label, "en"));
+  return maps;
 }
 
 // Only the selected claims and what they rest on: their observations, those observations' sources, every
@@ -122,15 +108,3 @@ export function evidencePacket(b, claimIds) {
   return validateBundle(packet);
 }
 
-// Exact identity only. A path at another revision is not the same subject, and nothing is merged.
-export function matchSubjects(a, b) {
-  validateBundle(a);
-  validateBundle(b);
-  const right = new Map(b.subjects.map((s) => [subjectKey(b.project, s), s.id]));
-  return a.subjects.flatMap((s) => { const other = right.get(subjectKey(a.project, s)); return other ? [{ left: s.id, right: other }] : []; });
-}
-
-export function parseBundle(text) {
-  assert(typeof text === "string" && new TextEncoder().encode(text).length <= MAX_BYTES, "Bundle exceeds size limit");
-  return validateBundle(JSON.parse(text));
-}

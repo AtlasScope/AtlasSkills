@@ -23,18 +23,13 @@ const CODE_EXT = /\.(?:[cm]?[jt]sx?|py|rb|go|rs|java|kt|kts|swift|php|cs|c|cc|cp
 const AUTH = new Set(['auth', 'authn', 'authz', 'authentication', 'authorization', 'authorisation', 'login', 'logout', 'signin', 'signup', 'session', 'sessions', 'oauth', 'oidc', 'sso', 'saml', 'jwt', 'password', 'passwords', 'permission', 'permissions', 'rbac', 'acl', 'role', 'roles', 'middleware', 'csrf', 'cors', 'mfa', 'totp', 'passkey', 'passkeys', 'credential', 'credentials', 'guard', 'guards', 'policy', 'policies']);
 const PAY = new Set(['payment', 'payments', 'billing', 'stripe', 'paddle', 'checkout', 'invoice', 'invoices', 'subscription', 'subscriptions', 'pricing', 'price', 'prices', 'refund', 'refunds', 'paypal', 'braintree', 'plaid', 'ledger', 'payout', 'payouts', 'tax', 'taxes', 'coupon', 'coupons', 'discount', 'discounts', 'charge', 'charges', 'wallet']);
 
-export const AREAS = {
+const AREAS = {
   migrations: 'Database schema and migrations',
   auth: 'Sign-in, sessions and permissions',
   payments: 'Payments and pricing',
   config: 'Configuration, infrastructure and deploy',
   dependencies: 'Dependency manifests and lockfiles',
   interface: 'Public interface (API routes, schemas)',
-  generated: 'Generated or vendored files',
-  tests: 'Tests',
-  docs: 'Documentation',
-  code: 'Other source code',
-  other: 'Other files',
 };
 
 const words = (path) => path.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);

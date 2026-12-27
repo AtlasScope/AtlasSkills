@@ -112,9 +112,8 @@
 
   /* ---- one card ---- */
   function skel(K, an) {
-    const blk = (h) => `<i class="cd-sk cd-blk" style="height:${h}px"></i>`;
     if (an === 'row') return `<i class="cd-sk cd-th" style="--sz:34px"></i><span class="cd-rt">${bars(2)}</span>`;
-    if (an === 'side') return `<i class="cd-sk cd-pic cd-sidepic"></i><div class="cd-body">${bars(4)}</div>`;
+    if (an === 'side') return `<i class="cd-sk cd-pic"></i><div class="cd-body">${bars(4)}</div>`;
     if (an === 'person') return `<div class="cd-body"><i class="cd-sk cd-av" style="--sz:44px"></i>${bars(3)}</div>`;
     if (an === 'number') return `<div class="cd-body"><i class="cd-sk cd-bar" style="width:46%;height:30px"></i>${bars(2)}</div>`;
     if (an === 'text') return `<div class="cd-body">${bars(4)}</div>`;
@@ -195,7 +194,7 @@
       case 'density': return `<div class="cd-pad">${pair({ anatomy: 'text', act: 'none', meta: 'none', lines: 1 }, { on: false }, {})}</div>`;
       case 'meta': return `<div class="cd-pad">${one({ anatomy: 'text', act: 'none', lines: 1, hier: 'title' }, 0)}</div>`;
       case 'lines': { const long = [Object.assign({}, its[0], { text: (its[0].text + ' ' + its[1].text + ' ' + its[2].text) })]; return `<div class="cd-pad">${card(K, Object.assign({}, s, { anatomy: 'text', act: 'none', meta: 'none', hier: 'title' }), long[0], 0)}</div>`; }
-      case 'pic': return `<div class="cd-pad cd-pics">${[0, 1, 2].map((i) => pic(K, s, i)).join('')}${s.anatomy === 'overlay' ? '' : ''}</div>`;
+      case 'pic': return `<div class="cd-pad cd-pics">${[0, 1, 2].map((i) => pic(K, s, i)).join('')}</div>`;
       case 'sel': return `<div class="cd-pad">${pair({ anatomy: 'text', act: 'none', meta: 'none', lines: 1, hier: 'title' }, { on: true }, {})}</div>`;
       default: return `<div class="cd-pad">${one({})}</div>`;
     }
@@ -210,8 +209,7 @@
     }
     if (opt.tile) return root(K, s, 'tile', tileOf(K, s, opt.tile, its), 'cd-thumb cd-thumb-s');
     if (opt.look) return root(K, s, 'tile', `<div class="cd-pad">${collection(K, s, its, { n: 3, on: [1] })}</div>`, 'cd-thumb');
-    const compare = !!opt.compare;
-    return root(K, s, 'tile', `<div class="cd-pad cd-stack">${collection(K, s, its, { n: compare ? 4 : 4, on: [1] })}${rowsOf(K, s, its, { n: 3 })}</div>`);
+    return root(K, s, 'tile', `<div class="cd-pad cd-stack">${collection(K, s, its, { n: 4, on: [1] })}${rowsOf(K, s, its, { n: 3 })}</div>`);
   }
 
   // The preview draws the list only while the person is choosing a list style; elsewhere it shows the cards alone.
@@ -258,13 +256,12 @@
   }
 
   /* ---- checks and the proposal ---- */
-  const hexOk = (c) => /^#[0-9a-f]{6}$/i.test(String(c || ''));
   const mixHex = (a, b, t) => { const x = COLOUR.hexRgb(a), y = COLOUR.hexRgb(b); return COLOUR.rgbHex(x.map((v, i) => v * t + y[i] * (1 - t))); };
   function warn(s) {
     const out = [], K = kit();
     if (s.anatomy === 'overlay') {
-      const page = hexOk(K.c.page) ? K.c.page : null;
-      const bases = pal(K).filter(hexOk), alpha = (s.scrim / 100) * 0.85;
+      const page = kitHex(K.c.page) ? K.c.page : null;
+      const bases = pal(K).filter(kitHex), alpha = (s.scrim / 100) * 0.85;
       if (page && bases.length) {
         const worst = Math.min(...bases.map((b) => COLOUR.ratio('#FFFFFF', mixHex('#000000', mixHex(b, '#000000', 0.62), alpha))));
         if (worst < 3) out.push({ k: 'scrim', t: `White words over the pictures fade into the lighter ones (about ${COLOUR.showRatio(worst)} to 1). Darken the shade under the words, or put the words below the picture.` });
@@ -303,10 +300,7 @@
     if (s.anatomy === 'overlay') out.push(`Pictures: text sits over a ${s.scrim}% black shade at the bottom; keep contrast of 4.5 to 1 or better against the lightest picture.`);
     return out;
   }
-  function summary(s) {
-    const l = looks.find((x) => Object.keys(x.patch).every((k) => sameValue(x.patch[k], s[k])));
-    return l ? l.n : `${(N.anatomy[s.anatomy] || 'Cards').replace(/^./, (c) => c.toUpperCase())}, ${(N.layout[s.layout] || 'in a grid').split(',')[0]}, ${(N.act[s.act] || '').split(',')[0]}`;
-  }
+  const summary = (s) => lookName(looks, s) || `${(N.anatomy[s.anatomy] || 'Cards').replace(/^./, (c) => c.toUpperCase())}, ${(N.layout[s.layout] || 'in a grid').split(',')[0]}, ${(N.act[s.act] || '').split(',')[0]}`;
 
   /* ---- controls ---- */
   const groups = [
@@ -426,7 +420,6 @@
     L('feed', 'Social feed', 'One card per line, a picture at the side, who and when under each, quiet links.', { anatomy: 'side', edge: 'divided', hier: 'meta', layout: 'stack', list: 'avatars', act: 'quiet', resp: 'none', density: 'regular', meta: 'all', lines: 3, pic: 'shapes', sel: 'bar' }),
   ];
 
-  const clamp = (v, a, b, d) => (typeof v === 'number' && isFinite(v) ? Math.min(b, Math.max(a, v)) : d);
   /* A value the page does not know (added later through MORE) is kept: it rides on a class and draws as the nearest known one. */
   function fix(s) {
     ['anatomy', 'edge', 'hier', 'layout', 'list', 'act', 'resp', 'speed', 'density', 'meta', 'pic', 'sel'].forEach((k) => { if (typeof s[k] !== 'string' || !s[k]) s[k] = defaults[k]; });
