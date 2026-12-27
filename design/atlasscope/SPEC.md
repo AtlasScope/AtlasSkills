@@ -132,31 +132,10 @@ Before relying on the identity commercially or filing anything: search the USPTO
 
 Sources: [Creative Bloq on the Artemis logo](https://creativebloq.com/design/logos-icons/nasas-artemis-logo-has-a-deep-message-you-probably-didnt-notice), [Fox 35 on the Artemis symbol](https://www.fox35orlando.com/news/what-does-the-artemis-symbol-mean), [Fast Company on Kia's crossbar-free A](https://www.fastcompany.com/90824476/kia-confusing-logo-kn-design-trend), [stock orbit letter A logo](https://scalebranding.com/product/393491), [ATLASSPACE record](https://trademarks.justia.com/761/48/atlasspace-76148754.html), [ATLASVIEWER record](https://trademarks.justia.com/981/66/atlasviewer-98166279.html), [A ATLAS record](https://gleanmark.com/trademark/uspto-99336903).
 
-## What was wrong in the v0.1 files
+## Why this typeface and ink
 
-Checked in the SVG source of the v0.1 handoff package.
-
-| Finding | Effect |
-|---|---|
-| Symbol drawn with hand-placed curves, described in its own notes as a manual approximation | Feet and band are not true arcs and do not share a centre; the band's lower edge is slightly off-centre |
-| Wordmark A slope 0.39, symbol slope 0.45 | The two A's are different shapes |
-| Wordmark A leg 1.29 × the letter stems, with a 17-unit flat top against the symbol's 65 | The A reads as a separate, heavier object with a near-pointed top |
-| Letters are Inter Display SemiBold | Narrower and more neutral than the original board, whose round o, a and e measure closest to Montserrat |
-| Default Inter spacing, A placed by a fixed offset | No optical spacing; the A–t gap is wider than the rest |
-| In the lockup the symbol's A is 71 units tall beside a 90-unit wordmark A, on no shared line | The symbol looks like a smaller, unrelated A |
-| Files named `light` contain the off-white artwork meant for dark backgrounds | Easy to place the wrong file |
-| App icon is a plain square with no corner radius, no maskable or Apple version, no `.ico` | Not usable as shipped |
-| 16 px favicon is a straight downscale of the full drawing | Gap and band blur into grey |
-| `identity-proof.svg` has ten live text elements | Renders differently without the font installed |
-| Ink `#120F1E` | Violet-tinted, not neutral |
-
-## Decisions for Austin to review
-
-1. **Typeface: Montserrat at weight 600.** Measured against both boards, it matches the letter shapes (round o, two-storey a, flat-topped t). The original board's letters are spaced tighter than Montserrat's default, so tracking is −22. Montserrat is very widely used, which is the trade-off for a free licence and a close match. A paid face with the same skeleton (Gilroy, Gotham) would be less common but is not needed to ship.
-2. **One angle and one weight for both A's.** The symbol and the wordmark A share the 0.45 slope and the same leg thickness in the lockup. In v0.1 the wordmark A used a different slope (0.39) and was 1.29 × heavier than its letters.
-3. **The symbol follows the selected Orbit reference, made exact.** Feet, gap and band are true arcs on one centre. The v0.1 file approximated them with hand-placed curves.
-4. **Lockup alignment.** The two A's are the same height on one baseline, with the band below. This makes the lockup taller below the baseline than a plain line of type.
-5. **Ink is `#0B0C12`.** Taken from the system board. The v0.1 package used `#120F1E`, sampled from the Orbit reference, which has a visible violet tint, and `#FAFAFA` in place of white. A neutral ink fits "monochrome" better; it is one constant in `build.py` if you prefer the violet. The AtlasSkills site uses a warmer `#0B0A08`, to be reconciled when site work starts.
+- **Typeface: Montserrat at weight 600.** Measured against both boards, it matches the letter shapes (round o, two-storey a, flat-topped t). The original board's letters are spaced tighter than Montserrat's default, so tracking is −22. Montserrat is very widely used, which is the trade-off for a free licence and a close match. A paid face with the same skeleton (Gilroy, Gotham) would be less common but is not needed to ship.
+- **Ink: `#0B0C12`.** Taken from the system board. The v0.1 package used `#120F1E`, sampled from the Orbit reference, which has a visible violet tint, and `#FAFAFA` in place of white. A neutral ink fits "monochrome" better; it is one constant in `build.py` if you prefer the violet. The AtlasSkills site uses a warmer `#0B0A08`, to be reconciled when site work starts.
 
 ## Site placement
 

@@ -76,7 +76,7 @@ Rules for versions:
 - **Every version is one you would ship.** No straw options built to make the favourite look good.
 - **Every version passes the basics.** Readable text, controls big enough to press, nothing scrolling sideways. Measure with `node <skill-dir>/scripts/measure.mjs`, running what it prints inside the page.
 - **Nothing a person can do is missing** from any version.
-- **Every version obeys DESIGN.md and the notes in the code.** If the most interesting direction would break one, build it anyway only as the third version, and say on its step which rule it breaks, so the person chooses it knowingly.
+- **Every version obeys DESIGN.md and the notes in the code.** If the most interesting direction would break one, build it anyway only as the third version, and say in its bet which rule it breaks, so the person chooses it knowingly.
 - **Leave no trace.** Nothing from the versions not chosen stays in the code, and nothing is committed or stashed on the way.
 
 ## What comes next

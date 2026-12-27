@@ -32,7 +32,7 @@ node library/check.mjs
 node tests/routing/check.mjs
 ```
 
-Run these only for relevant changes; [CI](.github/workflows/ci.yml) selects checks by path. For changed runnable skill code, run the affected skill's tests; browser-dependent tests require a browser as described in the workflow or kit README.
+Run these only for relevant changes; [CI](.github/workflows/ci.yml) selects checks by path. For changed runnable skill code, run the affected skill's tests; browser-dependent tests require a browser as described in the workflow.
 
 Do not repeat a full production build or browser suite for a wording-only change when CI already covers the real risk. Reserve expensive comparison runs for decisions they can change. Submit one coherent pull request, explaining what changed, what was actually verified and what remains uncertain.
 

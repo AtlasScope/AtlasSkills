@@ -97,7 +97,6 @@ button.dt-hc:hover .dt-sort.dt-on{opacity:.9}
 .dt-t-ok{--dt-t:var(--k-ok)}.dt-t-warn{--dt-t:var(--k-warn)}.dt-t-bad{--dt-t:var(--k-bad)}
 .dt-sdot i{width:8px;height:8px;border-radius:50%;background:var(--dt-t);flex:none}
 .dt-s.dt-t-ok,.dt-s.dt-t-warn,.dt-s.dt-t-bad{color:var(--dt-t)}
-.dt-sdot,.dt-spill{color:var(--k-text)}
 .dt-sdot.dt-t-ok,.dt-sdot.dt-t-warn,.dt-sdot.dt-t-bad{color:var(--k-text2)}
 .dt-spill{padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--dt-t) 16%,transparent)}
 .dt-sout{background:transparent;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dt-t) 55%,transparent)}
@@ -142,9 +141,6 @@ svg .dt-skr{fill:color-mix(in srgb,var(--k-text) 11%,transparent);animation:dt-p
 .dt-tiles-fill .dt-d{color:inherit}
 .dt-tiles-fill .dt-ddot i,.dt-tiles-fill .dt-ddot.dn i{background:currentColor}
 .dt-tiles-fill .dt-dchip,.dt-tiles-fill .dt-dtint{color:inherit;-webkit-text-fill-color:currentColor}
-.dt-tiles-fill .dt-spark path{stroke:currentColor}
-.dt-tiles-fill .dt-sbar i{background:currentColor}
-.dt-tiles-fill .dt-sbar{background:rgba(255,255,255,.28)}
 .dt-tiles-fill .dt-sk{background:rgba(255,255,255,.35)}
 .dt-nt{display:flex;flex-direction:column;gap:2px;padding:12px 14px;background:var(--k-surface);border-radius:var(--k-r);box-shadow:inset 0 0 0 var(--k-bw) var(--k-line)}
 .dt-nr{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--k-line);font-size:13px}

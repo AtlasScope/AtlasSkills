@@ -105,10 +105,9 @@ export function readProject(projFile, text, files = []) {
     let p = parent;
     if (o.sourceTree === "SOURCE_ROOT") p = o.path ? P.join(base, o.path) : base;
     else if (o.sourceTree === "<group>" || o.sourceTree === undefined) p = o.path ? P.join(parent, o.path) : parent;
-    else if (o.sourceTree === "<absolute>") p = null;
-    else p = null; // BUILT_PRODUCTS_DIR, SDKROOT, DEVELOPER_DIR: not in the repository
+    else p = null; // an absolute path, BUILT_PRODUCTS_DIR, SDKROOT, DEVELOPER_DIR: not in the repository
     where.set(id, p === null ? null : P.normalize(p || ".").replace(/^\.$/, ""));
-    for (const c of o.children || []) place(c, p === null ? null : p);
+    for (const c of o.children || []) place(c, p);
   };
   if (project.mainGroup) place(project.mainGroup, base);
   const settingsOf = (t) => {
@@ -258,7 +257,6 @@ const SETUP = [
 const LOC = /^(\/[^:\n]+|[\w.][^:\n]*?\.(?:swift|m|mm|h|c|cpp|metal|storyboard|xib|plist|xcconfig|strings)):(\d+)(?::(\d+))?:\s*(error|warning|note):\s*(.*)$/;
 
 function shorten(file, root) {
-  if (!file) return file;
   const r = root && file.startsWith(`${root}/`) ? file.slice(root.length + 1) : file;
   return r.replace(/^.*\/(SourcePackages\/checkouts|DerivedData)\//, "$1/");
 }

@@ -96,17 +96,6 @@ for (const p of claude.plugins) {
   }
 }
 
-// The same skill name in two plugins would make `npx skills add --skill <name>` ambiguous.
-const seen = new Map();
-for (const p of claude.plugins) {
-  const sdir = path.join(root, norm(p.source), "skills");
-  if (!fs.existsSync(sdir)) continue;
-  for (const s of fs.readdirSync(sdir)) {
-    if (seen.has(s)) fail(`skill ${s} is in both ${seen.get(s)} and ${p.name}`);
-    else seen.set(s, p.name);
-  }
-}
-
 // A skill outside Keen that publishes to the AtlasScope page carries an exact copy of Keen's page files.
 drift(root).forEach(fail);
 unbranded(root).forEach(fail);

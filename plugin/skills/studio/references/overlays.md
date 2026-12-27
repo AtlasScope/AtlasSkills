@@ -35,10 +35,6 @@ When `measured` is false the panel, corners and timing follow Surface and Motion
 
 Picking a kind sets its natural placement (sheet from the bottom, drawer from the side, popover, menu and tooltip attached). Picking a menu style or a tooltip style switches to that kind. A tooltip has no backdrop, footer, close control or size, so picking one of those on a tooltip switches back to the dialog.
 
-## What other studios and the page get
-
-Nothing is shared and the example page has no overlay part.
-
 ## Warnings
 
 A dialog, sheet or drawer with no visible way to close (only Escape or the backdrop); a full-screen panel with only a tap-outside or Esc tag to close; words on a frosted panel that measure under 4.5 to 1 against what shows through; a tooltip as the only place to learn something on touch screens (soft on a computer).

@@ -180,11 +180,10 @@
     if (k === 'layout') return `<div class="in-sheet in-flat">${form(s, K, { states: { a: 'filled', b: 'rest' } })}</div>`;
     return stack(one(b, 'rest'));
   }
-  const small = (k) => k === 'layout';
 
   function still(s, opt = {}) {
     const K = kit();
-    if (opt.tile) return wrapTile(s, K, tileHTML(opt.tile, s, K), small(opt.tile) ? 'in-sm' : '');
+    if (opt.tile) return wrapTile(s, K, tileHTML(opt.tile, s, K), opt.tile === 'layout' ? 'in-sm' : '');
     if (opt.state) {
       const b = fields(K)[1], st = opt.state;
       return wrapTile(s, K, `<div class="in-stack">${field(s, K, b, { state: st, err: b.errText })}</div>`);
@@ -276,18 +275,17 @@
     const x = lumOf(mix), y = lumOf(p);
     return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
   }
-  const rat = (v) => (Math.floor(v * 10) / 10).toFixed(1);
   function warn(s) {
     const K = kit(), c = K.c, e = eff(s, K), out = [], touch = TOUCH || (typeof VIEW !== 'undefined' && VIEW === 'phone');
     if (s.label === 'none') out.push({ k: 'label', t: 'With no label, the hint inside the field is the only thing saying what it is for, and it disappears the moment someone types. Screen readers also have nothing to read. Keep a label.' });
     const lined = ['outlined', 'pill', 'line', 'filled'].includes(s.style);
     const r = lined ? against(c.control, c.page, s.ea / 100) : s.style === 'card' ? against(c.line, c.page) : null;
-    if (r != null && r < 3) out.push({ k: 'style', soft: !lined, t: `The edge of a field is ${rat(r)} to 1 against the page. 3 to 1 is the least that lets people see where a field is${lined ? '; raise the line strength or darken the control colour in Palette.' : ', and a soft shadow does not count.'}` });
+    if (r != null && r < 3) out.push({ k: 'style', soft: !lined, t: `The edge of a field is ${COLOUR.showRatio(r)} to 1 against the page. 3 to 1 is the least that lets people see where a field is${lined ? '; raise the line strength or darken the control colour in Palette.' : ', and a soft shadow does not count.'}` });
     if (['sunken', 'borderless', 'tinted'].includes(s.style)) out.push({ k: 'style', soft: true, t: 'This style has no clear line round the field at rest, so where to click rests on a faint fill alone. Check it against a tired eye or a dim screen.' });
     if (s.help === 'colour') out.push({ k: 'help', t: 'An error shown only by a red edge is lost on anyone who cannot tell red apart. Add a message or a mark.' });
     else {
       const t = against(c.bad, c.page);
-      if (t != null && t < 4.5) out.push({ k: 'help', t: `The error text is ${rat(t)} to 1 against the page. Small text needs 4.5 to 1 to be read.` });
+      if (t != null && t < 4.5) out.push({ k: 'help', t: `The error text is ${COLOUR.showRatio(t)} to 1 against the page. Small text needs 4.5 to 1 to be read.` });
     }
     if (touch && e.h < 44) out.push({ k: 'height', soft: e.h >= 36, t: `Fields ${Math.round(e.h)}px tall are small for fingers on a phone. 44px or more is easy to hit.` });
     return out;
@@ -309,28 +307,28 @@
   /* ---- controls ---- */
   const groups = [
     { id: 'style', t: 'Field style', sec: 'Appearance', why: 'How a field is drawn at rest: a box, a line, a well or a card. It sets how clearly people can see where to type.',
-      ctl: [ch('style', 'Style', Object.keys(STYLES).map((id) => o(id, STYLES[id][0], STYLES[id][1]))),
+      ctl: [ch('style', 'Style', opts(STYLES)),
         rg('bw', 'Line thickness', 0.5, 3, 0.5, 'px', 'How thick the edge or underline is.'), rg('ea', 'Line strength', 20, 100, 5, '%', 'How strong the edge is. Low is a whisper that can be hard to see.')] },
     { id: 'shape', t: 'Corners and height', sec: 'Appearance', why: 'How round a field is and how tall. Taller fields are easier to hit with a finger.',
       ctl: [ch('corners', 'Corners', [o('kit', 'From Surface', 'Follows the corner size of controls in the Surface studio, so fields match buttons and cards.'), ...CORNERS.map((v) => o(v, CN[v], v >= 999 ? 'Fully rounded ends.' : v === 0 ? 'Sharp corners.' : `${v}px corners.`))]),
         ch('height', 'Height', [o('kit', 'From Spacing', 'Follows the control height set in the Spacing studio, so fields line up with buttons.'), ...HEIGHTS.map((v) => o(v, HN[v], `${v}px tall${v >= 44 ? ', big enough for a finger' : v < 36 ? ', tight for a touch screen' : ''}.`))])] },
     { id: 'label', t: 'Labels', sec: 'Content', why: 'Where the name of the field goes. A visible label keeps its meaning after someone types.',
-      ctl: [ch('label', 'Where the label goes', Object.keys(LABELS).map((id) => o(id, LABELS[id][0], LABELS[id][1])))] },
+      ctl: [ch('label', 'Where the label goes', opts(LABELS))] },
     { id: 'focus', t: 'Focus', sec: 'Interaction', why: 'What a field does when someone clicks or tabs into it. People who use the keyboard rely on it to know where they are.',
-      ctl: [ch('focus', 'Focus look', Object.keys(FOCUS).map((id) => o(id, FOCUS[id][0], FOCUS[id][1])))] },
+      ctl: [ch('focus', 'Focus look', opts(FOCUS))] },
     { id: 'help', t: 'Help and errors', short: 'Messages', sec: 'Behaviour', why: 'How a field says what it needs, and what it does when something is wrong.',
-      ctl: [ch('help', 'Error message', Object.keys(HELP).map((id) => o(id, HELP[id][0], HELP[id][1])))] },
+      ctl: [ch('help', 'Error message', opts(HELP))] },
     { id: 'layout', t: 'Form layout', sec: 'Layout', why: 'How the fields of a form sit together on the page.',
-      ctl: [ch('layout', 'Layout', Object.keys(LAYOUTS).map((id) => o(id, LAYOUTS[id][0], LAYOUTS[id][1]))),
+      ctl: [ch('layout', 'Layout', opts(LAYOUTS)),
         rg('fgap', 'Space between fields', 6, 40, 2, 'px', 'Pixels between one field and the next.')] },
     { id: 'inside', extra: 1, t: 'Inside the field', sec: 'Content', why: 'Small marks inside the field: an icon for the kind of entry, a button to clear it, a sign that it is right.',
-      ctl: [ch('inside', 'Inside the field', Object.keys(INSIDE).map((id) => o(id, INSIDE[id][0], INSIDE[id][1])))] },
+      ctl: [ch('inside', 'Inside the field', opts(INSIDE))] },
     { id: 'count', extra: 2, t: 'Character count', sec: 'Content', why: 'Shows how much has been typed against the most a field accepts.',
       ctl: [ch('count', 'Count', [o('off', 'No count', 'Nothing is shown about length.'), o('on', 'Show the count', 'A small count such as 11/40 at the end of the help line.')])] },
     { id: 'when', extra: 3, t: 'When errors show', sec: 'Behaviour', why: 'The moment a problem is pointed out. Too early nags; too late wastes effort.',
-      ctl: [ch('when', 'When', Object.keys(WHEN).map((id) => o(id, WHEN[id][0], WHEN[id][1])))] },
+      ctl: [ch('when', 'When', opts(WHEN))] },
     { id: 'mark', extra: 4, t: 'Required or optional', sec: 'Content', why: 'How people learn which fields they must fill in.',
-      ctl: [ch('mark', 'Marking', Object.keys(MARKS).map((id) => o(id, MARKS[id][0], MARKS[id][1])))] },
+      ctl: [ch('mark', 'Marking', opts(MARKS))] },
   ];
 
   const defaults = { style: 'outlined', label: 'above', corners: 'kit', height: 'kit', focus: 'ring', help: 'icon', layout: 'one', inside: 'none', count: 'off', when: 'leave', mark: 'star', bw: 1, ea: 100, fgap: 16 };
@@ -347,19 +345,15 @@
   ];
 
   const word = (v, d) => (typeof v === 'string' && /^[a-z0-9-]{1,24}$/.test(v) ? v : d);
-  const num = (v, a, b, d) => (typeof v === 'number' && isFinite(v) ? Math.min(b, Math.max(a, v)) : d);
   function fix(s) {
     ['style', 'label', 'focus', 'help', 'layout', 'inside', 'count', 'when', 'mark'].forEach((k) => { s[k] = word(s[k], defaults[k]); });
-    s.corners = s.corners === 'kit' || (typeof s.corners === 'number' && isFinite(s.corners)) ? (s.corners === 'kit' ? 'kit' : Math.round(num(s.corners, 0, 999, 8))) : 'kit';
-    s.height = s.height === 'kit' || (typeof s.height === 'number' && isFinite(s.height)) ? (s.height === 'kit' ? 'kit' : Math.round(num(s.height, 24, 80, 40))) : 'kit';
-    s.bw = Math.round(num(s.bw, 0.5, 4, 1) * 2) / 2;
-    s.ea = Math.round(num(s.ea, 20, 100, 100) / 5) * 5;
-    s.fgap = Math.round(num(s.fgap, 4, 48, 16));
+    s.corners = s.corners === 'kit' || (typeof s.corners === 'number' && isFinite(s.corners)) ? (s.corners === 'kit' ? 'kit' : Math.round(clamp(s.corners, 0, 999, 8))) : 'kit';
+    s.height = s.height === 'kit' || (typeof s.height === 'number' && isFinite(s.height)) ? (s.height === 'kit' ? 'kit' : Math.round(clamp(s.height, 24, 80, 40))) : 'kit';
+    s.bw = Math.round(clamp(s.bw, 0.5, 4, 1) * 2) / 2;
+    s.ea = Math.round(clamp(s.ea, 20, 100, 100) / 5) * 5;
+    s.fgap = Math.round(clamp(s.fgap, 4, 48, 16));
   }
-  function summary(s) {
-    const l = looks.find((x) => Object.keys(x.patch).every((k) => sameValue(x.patch[k], s[k])));
-    return l ? l.n : `${(STYLES[s.style] || [cap(s.style)])[0]} fields, ${nm(LABELS, s.label)}, ${nm(FOCUS, s.focus)} on focus`;
-  }
+  const summary = (s) => lookName(looks, s) || `${(STYLES[s.style] || [cap(s.style)])[0]} fields, ${nm(LABELS, s.label)}, ${nm(FOCUS, s.focus)} on focus`;
 
   STUDIO.add({
     id: 'inputs', ground: true, name: 'Inputs',

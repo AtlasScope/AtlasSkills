@@ -69,8 +69,6 @@ Then:
 | An empty list or dashboard | Say what will appear here, show what it looks like when full if that helps, and give one button for the first step. Never a blank area or the word "None" |
 | A choice the person cannot judge yet | Pick a sensible default and let them change it later. Do not ask a new person to configure something they have not used |
 | A permission (notifications, location, contacts) | Ask at the moment the person does something that needs it, and say what they get. Never on the first screen (Apple's Human Interface Guidelines) |
-| Something to learn | Teach it at the moment it is needed, on the real screen, in one line. A tour before use is skipped and forgotten |
-| Sample content | Offer it if the product is hard to judge empty. Label it as an example and make it easy to clear |
 | Several setup steps | Show how many there are and which are done. Let the person leave and come back without losing anything |
 | The first result | Confirm it in plain words and point to one next step |
 

@@ -26,5 +26,3 @@ Read `<skill>/references/evidence.md`, and `<skill>/references/frameworks.md` fo
 ## Output
 
 `<out>/routing.md` holds the route inventory table (path, identifies, query state, layouts, guards, inbound links), the findings, and the current site map and nav graph files. Diagnose's report carries the verdict on whether URLs match the product model and the defects that break direct entry or history.
-
-Read-only playbook. Do not add redirects or change routes.

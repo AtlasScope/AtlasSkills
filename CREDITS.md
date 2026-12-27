@@ -22,7 +22,7 @@ Until version 2.0.0 the design kit shipped 35 skills by the authors below. They 
 | Paul Hudson | `swiftui-pro` | [twostraws/SwiftUI-Agent-Skill](https://github.com/twostraws/SwiftUI-Agent-Skill) |
 | Christopher Greer | `ux-writing` | [content-designer/ux-writing-skill](https://github.com/content-designer/ux-writing-skill) |
 
-Until version 2.0.0 the engineering kit shipped 14 skills by Matt Pocock, copied from his repository under the MIT license. They no longer ship with AtlasSkills, and none of their text is in it. They showed what an engineering kit should cover, and they are worth installing from him. [What replaced what](plugin/README.md#what-replaced-what) lists the AtlasSkills command for each.
+Until version 2.0.0 the engineering kit shipped 14 skills by Matt Pocock, copied from his repository under the MIT license. They no longer ship with AtlasSkills, and none of their text is in it. They showed what an engineering kit should cover, and they are worth installing from him. [What replaced what](plugin/README.md#what-replaced-what) lists the AtlasSkills command for each one people typed.
 
 | Author | Skills the engineering kit used to ship | Source |
 |---|---|---|

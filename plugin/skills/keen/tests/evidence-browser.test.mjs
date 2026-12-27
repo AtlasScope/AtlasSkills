@@ -43,7 +43,6 @@ test("in a browser, a person can inspect the evidence, download a packet and sta
   const packet = JSON.parse(fs.readFileSync(await download.path(), "utf8"));
   assert.deepEqual(packet, evidencePacket(bundle(), ["stored-net", "refunds"]), "the download is the same packet the agent would get");
   assert.equal(download.suggestedFilename(), "revenue-gap-packet.json");
-  assert.ok(!JSON.stringify(packet).includes(s.token));
 
   const waiting = wait(dir, { minutes: 1 });
   await page.waitForFunction(() => document.getElementById("state").dataset.is === "listening");

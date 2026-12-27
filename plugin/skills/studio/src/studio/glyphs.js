@@ -47,7 +47,6 @@ const GLYPHS = (() => {
   });
 
   /* ---- style values ---- */
-  const clamp = (v, a, b, d) => (typeof v === 'number' && isFinite(v) ? Math.min(b, Math.max(a, v)) : d);
   const r2 = (x) => Math.round(x * 100) / 100;
   const LABEL_PX = 15;
   const stemEm = (w) => 0.03 + w * 0.00016; // how thick a letter's stroke is, as a share of its size, at a thickness
@@ -88,5 +87,5 @@ const GLYPHS = (() => {
   }
 
   const plain = { stroke: 1.75, match: 'off', fill: 'line', cap: 'round', join: 'round', corner: 2, rough: 0, optical: 'on', lw: 500 }; // the style used when Icons is not open
-  return { clamp, r2, LABEL_PX, strokeFor, glyph, plain };
+  return { r2, LABEL_PX, strokeFor, glyph, plain };
 })();

@@ -5,7 +5,6 @@
 // nothing and needs no browser, so it covers what text can show; the skills' own browser checks cover the rest.
 import fs from "node:fs";
 import path from "node:path";
-import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const ORDER = ["answer", "why", "decision", "picture", "size", "detail"];
@@ -78,7 +77,7 @@ export function pageFrom(input) {
   return null;
 }
 
-const invoked = process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+const invoked = process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url));
 if (invoked) {
   let raw = "";
   try { raw = fs.readFileSync(0, "utf8"); } catch { process.exit(0); }

@@ -182,7 +182,6 @@ button.fb-x:hover{background:color-mix(in srgb,var(--k-text) 8%,transparent);col
 .art:has(.fb)>.art-in,.cmp-art:has(.fb)>.art-in{width:100%;transform:none!important;height:100%}
 .looks .art:has(.fb){min-height:260px}
 .tiles .art:has(.fb),.looks .art:has(.fb){height:auto}
-.look.feature .art.big:has(.fb){height:auto;min-height:260px}
 .tiles:has(.fb){align-items:start}
 @media (max-width:899px){.tiles.wide:has(.fb),.looks:has(.fb){grid-template-columns:minmax(0,1fr)}.tiles .art:has(.fb){min-height:0}}
 /* the example page: the Saved / Needs a look / Failed line and the badge */

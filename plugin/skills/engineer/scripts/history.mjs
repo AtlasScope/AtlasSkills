@@ -16,22 +16,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { buildGraph, relations, generatedFiles } from "./structure.mjs";
+import { buildGraph, relations, generatedFiles, git, repoName } from "./structure.mjs";
 
 const P = path.posix;
-
-function git(root, args) {
-  return execFileSync("git", ["-c", "core.quotepath=false", ...args], { cwd: root, encoding: "utf8", maxBuffer: 512 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, GIT_OPTIONAL_LOCKS: "0" } });
-}
-
-function repoName(root) {
-  try {
-    const url = git(root, ["remote", "get-url", "origin"]).trim();
-    const m = /[/:]([\w.-]+\/[\w.-]+?)(\.git)?$/.exec(url);
-    if (m) return m[1];
-  } catch { /* no remote */ }
-  return path.basename(root);
-}
 
 /** First-parent commits from a pinned revision, each with every path it changed against its first parent. */
 export function collect(root, { ref = "HEAD", limit = 300, since = null } = {}) {
@@ -209,11 +196,10 @@ export function toText(r) {
 }
 
 function main(argv) {
-  const o = { targets: [], ref: "HEAD", limit: 300, since: null, maxFiles: 50, minSupport: 2, top: 15, generated: [], includeGenerated: false, json: false, root: null, structure: true };
+  const o = { targets: [], ref: "HEAD", limit: 300, since: null, maxFiles: 50, minSupport: 2, top: 15, generated: [], includeGenerated: false, json: false, root: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i], v = () => { if (i + 1 >= argv.length) throw new Error(`${a} needs a value`); return argv[++i]; };
     if (a === "--json") o.json = true;
-    else if (a === "--no-structure") o.structure = false;
     else if (a === "--include-generated") o.includeGenerated = true;
     else if (a === "--ref") o.ref = v();
     else if (a === "--limit") o.limit = Number(v());
@@ -244,16 +230,12 @@ function main(argv) {
   const candidates = new Set(history.commits.flatMap((c) => c.files.map((f) => f.path)));
   const tracked = new Set(git(root, ["ls-tree", "-r", "--name-only", "-z", history.revision]).split("\0").filter(Boolean));
   // The current tree's structure labels generated outputs and says which co-changes have a relationship behind them.
-  let links = null, built = new Set(), g = null;
+  const g = buildGraph(root);
   const live = (list) => list.filter((t) => g.repo.kind(t.replace(/\/$/, "")));
-  if (o.structure) {
-    g = buildGraph(root);
-    links = relations(g, live(targets), 3);
-    built = generatedFiles(g);
-  }
-  const generated = new Set([...generatedPaths(root, [...candidates].filter((p) => tracked.has(p)), o.generated.map(rel)), ...built]);
+  const links = relations(g, live(targets), 3);
+  const generated = new Set([...generatedPaths(root, [...candidates].filter((p) => tracked.has(p)), o.generated.map(rel)), ...generatedFiles(g)]);
   const a = analyze(history, targets, { maxFiles: o.maxFiles, minSupport: o.minSupport, top: o.top, includeGenerated: o.includeGenerated, generated, exists: (p) => tracked.has(p), links });
-  if (g) for (const p of a.pairs) p.link = live([p.a]).length ? relations(g, [p.a], 3).get(p.b.replace(/\/$/, "")) ?? null : null;
+  for (const p of a.pairs) p.link = live([p.a]).length ? relations(g, [p.a], 3).get(p.b.replace(/\/$/, "")) ?? null : null;
   if (!a.perTarget.some((t) => t.commits || t.inBroadCommits)) console.error(`No commit in this window touched ${targets.join(", ")}. Check the path, or widen --limit or --since.`);
   const r = report(root, history, a, targets, o.ref);
   process.stdout.write((o.json ? JSON.stringify(r, null, 2) : toText(r)) + "\n");

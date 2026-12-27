@@ -24,9 +24,7 @@ DS33 to DS42 are requests about screen sizes, from real sessions before December
 
 DS43 to DS61 cover the other Keen jobs the same way, from the same sessions and with the same limits. They show the words people use where the job table says something else: "simplify" for distill, "soft" and "slop" for a timid screen (tone, turned up), "crisp this up" for the finishing passes, "plan this out" for shape. No real request was found for writing PRODUCT.md, and too few for `audit`, `harden`, `document` and screen speed to test them with real wording.
 
-Keen went from 22 jobs to 13 in 7.0.0. Cases written for a removed job now expect its successor (`layout` to `distill`, `variants` to `shape`, `bolder` and `quieter` to `tone`, `init` to `document`, `polish` to the finishing passes of `distill`, `type` and `colour`, `onboard` and `convert` to `/traction activation` and `/traction conversion`, `optimize` and `extract` to `/engineer improve` and `/engineer extract`). The requests are unchanged; where a successor was also in `disallowed`, it was taken out of that list. A typed old name, as in DS09, should run its successor and say so in one line.
-
-Refactoring became its own command, `/refactor`, in 8.0.0. `/engineer` no longer reshapes code: EN16 and EN17 keep their requests and now expect it to name `/refactor` and edit nothing. Engineer's job for repeated design values, which was `/engineer refactor`, is `/engineer extract`. NG03 checks that `/refactor` does not start from ordinary talk.
+A typed old name, as in DS09, should run its successor and say so in one line. NG03 checks that `/refactor` does not start from ordinary talk.
 
 To add one, take the request as typed, remove names of people, products and repositories, keep the wording otherwise, and set `source` to `observed`. Put roughly one in four in the held-out set.
 
@@ -48,7 +46,3 @@ Routes are written as the router shows them: a command (`/keen critique`, `/moti
 4. Save the run as `tests/routing/results/<yyyy-mm-dd>-<agent>.csv` with the header `id,agent,agent_version,plugins,route,pass,notes`.
 
 When a router changes, run the stable set and the held-out set. If a case passed in the previous run and fails now, keep the old behaviour unless the new one is better for a stated reason, and write that reason in `notes`. After a release, add a few fresh held-out cases written without looking at the router text.
-
-## Cases from a router log
-
-Versions before 3.0.0 could keep a router log, `.artifacts/agent-kit/router-log.jsonl`, in each project: one line per pick, then one line saying whether the person accepted it, redirected or stopped. AtlasSkills no longer writes one. When someone sends an old log, `node tests/routing/from-log.mjs <file>` prints a draft for each pick and a count of outcomes. A redirected pick is the most useful kind: it is a request the router got wrong in the eyes of the person who typed it. Treat drafts like any other new case: remove project details, decide `expect` against the router's own text (Keen's job tables, or the engineering references), and add the case as `stable` or `heldout`.

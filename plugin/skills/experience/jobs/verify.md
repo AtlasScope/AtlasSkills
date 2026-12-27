@@ -60,4 +60,4 @@ One finding record per real problem (`<skill>/references/evidence.md`), class re
 
 ## Output
 
-`<out>/journeys/` holds `journeys.json`, `journey-log.json`, `transitions.md` and `transitions.mmd` from the runner, and `journeys.md`, which you write: the reproduced findings and a coverage table (journey × viewport × finished, passed or failed). Keep one `journeys.json` that can be run again: put steps that can only happen once (joining, creating a record) in a separate setup spec. In chat, say what was reproduced, what passed, what could not be tested and why, in plain words.
+`<out>/journeys/` holds `journey-log.json`, `transitions.md` and `transitions.mmd` from the runner, `journeys.json`, which you save there, and `journeys.md`, which you write: the reproduced findings and a coverage table (journey × viewport × finished, passed or failed). Keep one `journeys.json` that can be run again: put steps that can only happen once (joining, creating a record) in a separate setup spec. In chat, say what was reproduced, what passed, what could not be tested and why, in plain words.

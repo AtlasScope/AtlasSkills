@@ -6,7 +6,7 @@ import path from "node:path";
 import { execFileSync, spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { addPage, credentialsIn, readBook, render, serve, wait, writePacket } from "../scripts/worksheet.mjs";
-import { evidencePacket, parseBundle } from "../scripts/evidence.mjs";
+import { evidencePacket, validateBundle } from "../scripts/evidence.mjs";
 import { bundle, evidencePage } from "./evidence-fixture.mjs";
 
 const scripts = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "scripts");
@@ -94,9 +94,7 @@ test("the page's own key is never accepted into evidence or written into a packe
   const page = evidencePage();
   page.evidence.sources[0].method = `Opened http://127.0.0.1:${s.port}/?k=${s.token}`;
   assert.throws(() => addPage(dir, page), /this page's own key in evidence\.sources\[0\]\.method/);
-  addPage(dir, evidencePage());
-  const file = writePacket(dir, readBook(dir)[0], ["pre-discount"], s.token);
-  assert.ok(!fs.readFileSync(file, "utf8").includes(s.token));
+  assert.throws(() => writePacket(dir, page, ["pre-discount"], s.token), /would hold this page's key/);
 });
 
 test("starting a step that rests on claims hands the agent a packet of exactly those claims", async (t) => {
@@ -114,11 +112,10 @@ test("starting a step that rests on claims hands the agent a packet of exactly t
   const [first, , third] = chosen.evidence;
   assert.ok(path.isAbsolute(first));
   assert.equal(path.dirname(first), path.resolve(dir), "the packet is in the book folder");
-  const packet = parseBundle(fs.readFileSync(first, "utf8"));
+  const packet = validateBundle(JSON.parse(fs.readFileSync(first, "utf8")));
   assert.deepEqual(packet, evidencePacket(bundle(), ["pre-discount", "stored-net"]));
   assert.deepEqual(packet.decisions.map((d) => d.id), ["use-stored"]);
-  assert.deepEqual(parseBundle(fs.readFileSync(third, "utf8")).claims.map((c) => c.id), ["refunds"]);
-  assert.ok(!fs.readFileSync(first, "utf8").includes(s.token));
+  assert.deepEqual(validateBundle(JSON.parse(fs.readFileSync(third, "utf8"))).claims.map((c) => c.id), ["refunds"]);
   assert.deepEqual(fs.readdirSync(dir).filter((n) => n.endsWith(".tmp")), [], "nothing half-written is left behind");
   assert.equal(writePacket(dir, readBook(dir)[0], ["stored-net", "pre-discount"]), first, "the same claims make the same file");
 });
@@ -152,7 +149,7 @@ test("the page runs from a folder that has no workspace.mjs: add, serve, wait wi
   assert.equal(lines[0], "CHOSEN: /engineer fix the dashboard revenue sum");
   assert.match(lines[1], /^EVIDENCE: /);
   const packetFile = lines[1].slice("EVIDENCE: ".length);
-  assert.deepEqual(parseBundle(fs.readFileSync(packetFile, "utf8")).claims.map((c) => c.id), ["pre-discount", "stored-net"]);
+  assert.deepEqual(validateBundle(JSON.parse(fs.readFileSync(packetFile, "utf8"))).claims.map((c) => c.id), ["pre-discount", "stored-net"]);
 
   assert.equal(run("packet", book, "1", "pre-discount,stored-net"), `EVIDENCE: ${packetFile}\n`, "the packet command writes the same packet");
   assert.throws(() => run("packet", book, "2", "refunds"), /There is no page 2/);

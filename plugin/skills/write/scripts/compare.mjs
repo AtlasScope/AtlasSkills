@@ -2,25 +2,13 @@
 // compare.mjs: what an edit changed, in numbers, and whether the facts survived.
 //
 //   node compare.mjs <before> <after> [--tighten] [--json] [--terms <file>]
-//
-// Facts are the things an edit must not drop or change without the writer knowing:
-// numbers, dates, money, percentages, URLs, code, proper nouns and quoted strings.
-// Every one found in the before is looked for in the after. Exit 0 when nothing was
-// lost or altered and the edit added no findings, 1 otherwise, 2 on a usage error.
-//
-// --tighten adds one gate, Shape, and it only fails when something is lost: a heading dropped, list
-// items fewer, a code block changed, or a bold label whose words no longer appear anywhere. Adding
-// headings or lists is allowed, and a label turned into a heading or lead-in passes. Length, long
-// sentences, notes left in prose, added linking phrases, grown list items, sentences that end on a
-// trailing "-ing" clause, labels that are no longer bold, runs of short subject-first sentences and one
-// adverb leaned on through the passage are listed "to look at": places to read again, never failures.
+// --help says what counts as a fact, what --tighten gates and the exit codes.
 
-import { splitSentences as _split } from './lib/readability.mjs';
-import { STOPWORDS as _STOP } from './lib/tables.mjs';
+import { countWords, splitSentences } from './lib/readability.mjs';
+import { STOPWORDS } from './lib/tables.mjs';
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { countWords as _count } from './lib/readability.mjs';
 import { analyse, buildDoc, newFindings, parseTerms, DISCLAIMER, RULE_IDS } from './prose.mjs';
 
 const MONTH = '(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)';
@@ -182,9 +170,8 @@ export function compareFacts(beforeText, afterText) {
   return { lost, altered, added, kept };
 }
 
-/** Full comparison of two documents. */
 const stem = (w) => w.toLowerCase().replace(/[^a-z0-9]/g, '').replace(/(?:ing|ed|es|s)$/, '');
-const contentStems = (t) => (t.match(/[A-Za-z][A-Za-z'-]{3,}/g) || []).filter((w) => !_STOP.has(w.toLowerCase())).map(stem).filter((w) => w.length >= 3);
+const contentStems = (t) => (t.match(/[A-Za-z][A-Za-z'-]{3,}/g) || []).filter((w) => !STOPWORDS.has(w.toLowerCase())).map(stem).filter((w) => w.length >= 3);
 /**
  * Sentences of the before whose content words mostly do not appear anywhere in the after. Numbers and names are
  * checked by compareFacts; this catches a claim made in ordinary words that an edit removed whole.
@@ -193,8 +180,8 @@ export function droppedSentences(beforeText, afterText) {
   const plain = (t) => String(t).replace(FENCED, ' ').replace(/^#{1,6}\s.*$/gm, ' ').replace(/[*_`>#]/g, ' ').replace(/^\s*[-+]\s+/gm, '');
   const have = new Set(contentStems(plain(afterText)));
   const out = [];
-  for (const raw of _split(plain(beforeText))) {
-    const sentence = (typeof raw === 'string' ? raw : raw.text || '').replace(/\s+/g, ' ').trim();
+  for (const raw of splitSentences(plain(beforeText))) {
+    const sentence = raw.text.replace(/\s+/g, ' ').trim();
     const words = [...new Set(contentStems(sentence))];
     if (words.length < 4) continue;
     const kept = words.filter((w) => have.has(w)).length / words.length;
@@ -227,7 +214,7 @@ function sections(doc) {
   const out = [{ heading: '(opening)', words: 0 }];
   for (const u of doc.units) {
     if (u.type === 'heading') out.push({ heading: u.text.trim(), words: 0 });
-    else out[out.length - 1].words += _count(u.text);
+    else out[out.length - 1].words += countWords(u.text);
   }
   return out.filter((s, i) => i > 0 || s.words > 0);
 }
@@ -328,7 +315,7 @@ export function tightenGates(beforeText, afterText) {
   if (b.stats.codeBlocks !== a.stats.codeBlocks) shape.push({ what: 'code blocks', before: a.stats.codeBlocks, after: b.stats.codeBlocks, text: 'Code blocks must be kept exactly.' });
   const stems = (u) => new Set(contentStems(u.text));
   const grewItems = [];
-  const afterItems = lb.map((u) => ({ u, set: stems(u), words: _count(u.text) }));
+  const afterItems = lb.map((u) => ({ u, set: stems(u), words: countWords(u.text) }));
   for (const u of la) {
     const mine = [...stems(u)];
     if (!mine.length) continue;
@@ -337,7 +324,7 @@ export function tightenGates(beforeText, afterText) {
       const share = mine.filter((w) => c.set.has(w)).length / mine.length;
       if (share >= 0.6 && (!best || share > best.share)) best = { ...c, share };
     }
-    const words = _count(u.text);
+    const words = countWords(u.text);
     if (!best) continue;
     const sentencesBefore = (a.byUnit.get(u) || []).length; const sentencesAfter = (b.byUnit.get(best.u) || []).length;
     const paragraph = sentencesAfter >= 3 && sentencesAfter > sentencesBefore;
@@ -427,6 +414,7 @@ export function renderGates(g) {
   return out.join('\n');
 }
 
+/** Full comparison of two documents. */
 export function compare(beforeText, afterText, opts = {}) {
   const a = analyse(beforeText, opts);
   const b = analyse(afterText, opts);

@@ -7,7 +7,6 @@ The user invokes this after a session that cost more than it should have: repeat
 - **Evidence from the record, not from memory.** Go back through the conversation, the commands run, the diffs and the commit history. Quote or point at the moment for each finding. If part of the session is no longer visible to you (it was compacted or happened elsewhere), say which part and do not reconstruct it.
 - **Blameless, in both directions.** Describe what was done and what made it look reasonable at the time: what was known, what the instructions said, what the tools reported. Do not write "I was careless", and do not write "the request was unclear" as a way of moving the fault to the user. The question is which condition, if changed, would have produced a different action.
 - **No single root cause.** Asking "why" five times down one line produces one tidy chain and one culprit, and real failures seldom have that shape. Ask how each step came about and expect several contributing conditions. Follow more than one branch.
-- **Propose, then wait.** Changes to standing instructions, hooks, scripts or checks are shown as exact edits and applied after one yes for the list.
 
 ## Method
 

@@ -243,24 +243,16 @@ export function scanFile(file) {
     navMeta,
     urlHelpers,
     urlObjects,
-    client: /^\s*['"]use client['"]/.test(text),
     useStates,
     queryKeysRead: [...new Set([...queryKeysRead, ...destructuredQuery])],
     readsSearchParams: has(/useSearchParams|searchParams|useLocation\(\)\.search|location\.search|useQueryState|useSearch\(/),
-    readsParams: has(/useParams|params\b/),
-    usesPathname: has(/usePathname|useLocation|location\.pathname/),
     context: has(/createContext\(/),
     provider: has(/\.Provider\b|Provider\s*value=|<\w+Provider\b/),
-    store: has(/\bcreate\(\s*\(?\s*set\b|configureStore|atom\(|createSlice|proxy\(/),
-    storage: [...text.matchAll(/(local|session)Storage\.(?:get|set)Item\(\s*['"`]([^'"`]+)/g)].map((m) => `${m[1]}:${m[2]}`),
-    scrollHandling: has(/scrollTo\(|scrollIntoView|scrollRestoration|<ScrollRestoration|preventScrollReset|scroll\s*:\s*false/),
-    focusHandling: has(/\.focus\(|autoFocus|tabIndex=\{?-1/),
     overlay: has(/role\s*=\s*['"]dialog['"]|<dialog\b|aria-modal|<(Dialog|Modal|Drawer|Sheet|Popover|SlideOver)\b/),
     tabs: has(/role\s*=\s*['"]tab['"]|<Tabs?\b|TabList|TabsTrigger/),
     activeStrategy,
     ariaCurrent: has(/aria-current/),
     derivedCrumbs: has(/split\(\s*['"]\/['"]\s*\)/) && has(/join\(\s*['"]\/['"]\s*\)/) && has(/href|to=/),
-    popstate: has(/popstate|beforeunload|useBlocker|onbeforeunload/),
     mobileNavHint: has(/md:hidden|sm:hidden|lg:hidden|hamburger|MobileNav|mobile-?menu|aria-label=["'][^"']*menu/i),
     hiddenBelowBreakpoint: [...text.matchAll(/<(nav|aside|header)\b[^>]*className\s*=\s*["'{`][^"'`]*\bhidden\s+(sm|md|lg|xl):(flex|block|grid)/g)].map((m) => ({ tag: m[1], bp: m[2], line: lineOf(text, m.index) })),
     tokens: contentTokens(text),
@@ -286,11 +278,10 @@ function formFields(text) {
   const ATTRS = /((?:[^<>{}"'`]|"[^"]*"|'[^']*'|\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})*)\/?>/y;
   for (const m of body.matchAll(/<([A-Za-z][\w.]*)(?=[\s/>])/g)) {
     const tag = m[1];
-    if (!(tag === 'input' || tag === 'select' || tag === 'textarea' || FIELD_COMPONENT.test(tag))) continue;
-    ATTRS.lastIndex = m.index + m[0].length;
-    const attrs = ATTRS.exec(body)?.[1] ?? '';
     const native = tag === 'input' || tag === 'select' || tag === 'textarea';
     if (!native && !FIELD_COMPONENT.test(tag)) continue;
+    ATTRS.lastIndex = m.index + m[0].length;
+    const attrs = ATTRS.exec(body)?.[1] ?? '';
     const attr = (n) => { const a = attrs.match(new RegExp(`\\b${n}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|\\{\\s*['"\`]([^'"\`]*)['"\`]\\s*\\})`)); return a ? a[1] ?? a[2] ?? a[3] : null; };
     const type = attr('type');
     if (type && NOT_A_FIELD.has(type.toLowerCase())) continue;
@@ -299,15 +290,12 @@ function formFields(text) {
   return out;
 }
 
-// The page's own name for itself, when it is written as plain text: the first <h1>, and a metadata or <title> title.
+// The page's own name for itself, when it is written as plain text: the first <h1>.
 function headings(text) {
   const h1s = [...text.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)];
   const plain = h1s.map((m) => ({ m, t: m[1].replace(/\{\s*['"\`]([^'"\`]*)['"\`]\s*\}/g, '$1') })).find((x) => !/[<{]/.test(x.t) && x.t.trim());
-  const meta = text.match(/\bmetadata\b[^=;]*=\s*\{[\s\S]{0,600}?\btitle\s*:\s*(['"\`])([^'"\`$]+)\1/) || text.match(/<title>([^<{]+)<\/title>/i);
   return {
     heading: plain ? { text: plain.t.replace(/\s+/g, ' ').trim(), line: lineOf(text, plain.m.index) } : null,
-    headingUnreadable: !plain && h1s.length > 0,
-    title: meta ? (meta[2] ?? meta[1]).replace(/\s+/g, ' ').trim() : null,
   };
 }
 

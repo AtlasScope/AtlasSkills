@@ -22,7 +22,7 @@ The rule in SKILL.md still holds above all four: the person's request in this co
 
 ## The Direction section
 
-Keen writes and updates this section of DESIGN.md. Write it only when work sets or changes a direction; routine jobs read it and leave it alone. Keep it under forty lines. A future runtime reads it by these exact headings, so keep them.
+Keen writes and updates this section of DESIGN.md. Write it only when work sets or changes a direction; routine jobs read it and leave it alone. Keep it under forty lines. Later jobs read it by these exact headings, so keep them.
 
 ```markdown
 ## Direction

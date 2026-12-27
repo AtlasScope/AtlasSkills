@@ -33,9 +33,9 @@ A name is a handle for searching and for talking to other people. The job the mo
 | "slides in from the side", "panel", "drawer" | **Slide-over / drawer** | Translate from off-screen along one axis | [patterns.md](patterns.md) drawer |
 | "comes up from the bottom and I can drag it down" | **Bottom sheet** | A panel tied to the finger, with snap points and a throw-to-dismiss | [gestures.md](gestures.md), [patterns.md](patterns.md) |
 | "the background dims" | **Scrim** (backdrop fade) | A dark layer fading in behind a dialog or sheet | [patterns.md](patterns.md) dialog |
-| "wipes across", "is revealed like a curtain" | **Clip reveal** (mask or `clip-path` reveal) | The visible area grows; the content does not move | [web.md](web.md) |
+| "wipes across", "is revealed like a curtain" | **Clip reveal** (mask or `clip-path` reveal) | The visible area grows; the content does not move | [performance.md](performance.md) |
 | "letters appear one at a time", "typing effect" | **Typewriter**, or per-character stagger | Text revealed a character or word at a time. Hard on screen readers and slow readers; rarely worth it | [accessibility.md](accessibility.md) |
-| "draws itself", "the line traces the logo" | **Stroke draw** (path drawing) | An SVG outline's dash offset animates from the path's length to zero | [web.md](web.md) |
+| "draws itself", "the line traces the logo" | **Stroke draw** (path drawing) | An SVG outline's dash offset animates from the path's length to zero | [patterns.md](patterns.md) |
 
 ## How one thing becomes another
 
@@ -47,9 +47,9 @@ A name is a handle for searching and for talking to other people. The job the mo
 | "the whole page slides to the next", "pages transition like an app" | **Page transition** (View Transitions on the web) | The browser snapshots the old and new page and animates between them | [web.md](web.md), [patterns.md](patterns.md) page changes |
 | "the highlight slides from tab to tab", "the pill follows my selection" | **Sliding indicator** (shared layout indicator) | One highlight element moves between items; it is a shared element in miniature | [patterns.md](patterns.md) tabs |
 | "the number rolls", "counts up", "digits spin like an odometer" | **Number roll** (ticker) or **count-up** | Digits translate vertically per place, or the value steps through intermediate numbers | [patterns.md](patterns.md) number changes |
-| "icon turns into another icon", "hamburger becomes an X" | **Icon morph** | Two states of one icon with their strokes animated between positions | [web.md](web.md) |
+| "icon turns into another icon", "hamburger becomes an X" | **Icon morph** | Two states of one icon with their strokes animated between positions | No entry; [web.md](web.md) has the tools |
 | "it opens up", "expands in place", "accordion" | **Height expand** (disclosure) | A container's height animates between closed and its content's height | [patterns.md](patterns.md) accordion |
-| "flips over like a card" | **Flip** (3D rotate) | Rotation about the vertical or horizontal axis with perspective, the back face hidden | [web.md](web.md) |
+| "flips over like a card" | **Flip** (3D rotate) | Rotation about the vertical or horizontal axis with perspective, the back face hidden | No entry; [web.md](web.md) has the tools |
 
 ## Touch and scroll
 
@@ -64,7 +64,7 @@ A name is a handle for searching and for talking to other people. The job the mo
 | "things appear as I scroll down" | **Scroll reveal** (scroll-triggered entrance) | An entrance animation that starts when an element comes into view, once | [patterns.md](patterns.md) reveal on scroll |
 | "it animates as I scroll, and backwards when I scroll up" | **Scroll-linked animation** (scrubbing) | Progress is tied to scroll position, not time | [patterns.md](patterns.md) scroll-linked |
 | "the header shrinks", "it sticks then changes" | **Collapsing header** (scroll-driven header) | A scroll-linked change of a sticky bar's height, opacity or title size | [patterns.md](patterns.md) scroll-linked |
-| "it stays put while the rest scrolls, then lets go" | **Pinning** (sticky section) | An element fixed for a stretch of scroll while content beside or inside it changes | [web.md](web.md) |
+| "it stays put while the rest scrolls, then lets go" | **Pinning** (sticky section) | An element fixed for a stretch of scroll while content beside or inside it changes | [choreography.md](choreography.md) |
 | "it tilts toward my mouse", "follows the cursor" | **Pointer tilt / magnetic hover** | Transform driven by pointer position. Decoration; does nothing on touch | [judgment.md](judgment.md) |
 
 ## Waiting and attention
@@ -77,7 +77,7 @@ A name is a handle for searching and for talking to other people. The job the mo
 | "it gently grows and shrinks", "breathing", "glowing dot" | **Pulse** | A slow loop of scale or opacity. Draws the eye for as long as it runs, so it must stop | [judgment.md](judgment.md) |
 | "it shows the change before the server answers" | **Optimistic update** | The interface commits the change at once and reverses it if the request fails | [patterns.md](patterns.md) optimistic updates |
 | "confetti", "a little celebration" | **Celebration** (success moment) | A one-time expressive animation after real work is finished | [patterns.md](patterns.md) success |
-| "a ripple spreads from where I tapped" | **Ripple** (touch ripple) | A circle expanding from the touch point. Android's standard press feedback | [native.md](native.md) |
+| "a ripple spreads from where I tapped" | **Ripple** (touch ripple) | A circle expanding from the touch point. Android's standard press feedback | No entry; Android draws it |
 | "the little message slides in at the corner and goes away" | **Toast** (snackbar on Android) | A short-lived message entering from an edge and leaving by itself | [patterns.md](patterns.md) toast |
 
 ## When motion goes wrong

@@ -61,8 +61,7 @@ export function readPage(html) {
   let current = '';
   const flush = () => { const t = squash(current); if (t) sentences.push(t); current = ''; };
   const ctx = () => ({
-    nav: stack.some((e) => e.name === 'nav' || e.name === 'footer' || e.name === 'header' && e.hasNav),
-    footer: stack.some((e) => e.name === 'footer'),
+    nav: stack.some((e) => e.name === 'nav' || e.name === 'footer'),
     fine: stack.some((e) => e.fine),
     hidden: stack.some((e) => e.hidden),
     code: stack.some((e) => e.name === 'pre' || e.name === 'code' || e.name === 'kbd' || e.name === 'samp'),
@@ -110,7 +109,7 @@ export function readPage(html) {
     if (name === 'input') {
       const type = (a.type || 'text').toLowerCase();
       if (type === 'checkbox' || type === 'radio') checkboxes.push({ type, checked: 'checked' in a, id: a.id, name: a.name, line, wordAt: words.length, inLabel: stack.filter((e) => e.name === 'label').pop() || null, ...ctx() });
-      if (type === 'submit' || type === 'button') clickables.push({ kind: 'button', label: squash(a.value || 'Submit'), href: null, line, wordAt: words.length, buttonLike: true, primary: /primary|cta/i.test(a.class || ''), ...ctx() });
+      if (type === 'submit' || type === 'button') clickables.push({ kind: 'button', label: squash(a.value || 'Submit'), href: null, line, wordAt: words.length, buttonLike: true, ...ctx() });
     }
     if (VOID.has(name) || /\/>$/.test(tok)) continue;
     stack.push(el);
@@ -127,12 +126,12 @@ export function readPage(html) {
     const label = squash(e.text) || squash(e.a['aria-label'] || '');
     if (!label) return;
     const cls = e.a.class || '';
-    const c = { nav: false, footer: false, fine: false, hidden: e.hidden, main: false, utility: isUtility(e.a, label) };
-    for (const s of stack) { if (s.name === 'main' || s.a.role === 'main') c.main = true; if (s.name === 'nav' || s.name === 'footer') c.nav = true; if (s.name === 'footer') c.footer = true; if (s.fine) c.fine = true; if (s.hidden) c.hidden = true; }
+    const c = { nav: false, fine: false, hidden: e.hidden, main: false, utility: isUtility(e.a, label) };
+    for (const s of stack) { if (s.name === 'main' || s.a.role === 'main') c.main = true; if (s.name === 'nav' || s.name === 'footer') c.nav = true; if (s.fine) c.fine = true; if (s.hidden) c.hidden = true; }
     clickables.push({
       kind: e.name === 'a' ? 'link' : 'button', label, href: e.a.href ?? null, line: e.line, wordAt: e.startWord,
       buttonLike: e.name === 'button' || BUTTON_CLASS.test(cls) || e.a.role === 'button',
-      primary: /primary|cta/i.test(cls), ...c,
+      ...c,
     });
   }
 

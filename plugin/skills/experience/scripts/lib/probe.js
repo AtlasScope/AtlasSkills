@@ -51,7 +51,6 @@
       links: links.slice(0, 60).map((a) => ({ text: text(a, 40), href: a.getAttribute('href') ? rel(a.href) : null, current: isCurrent(a) || a.getAttribute('aria-selected') === 'true' })),
     });
   });
-  const main = document.querySelector('main,[role=main]') || document.body;
   const fields = [...document.querySelectorAll('input,textarea,select')].filter((f) => visible(f) && !['password', 'hidden', 'submit', 'button', 'file'].includes(f.type) && !/cc-|one-time-code|password|card|cvc|iban/i.test((f.autocomplete || '') + ' ' + (f.name || '') + ' ' + (f.id || '')))
     .slice(0, 30).map((f) => ({ name: f.getAttribute('aria-label') || f.labels?.[0]?.innerText?.trim().slice(0, 40) || f.name || f.id || f.placeholder || f.tagName.toLowerCase(), value: fieldValue(f) }));
   const h1 = document.querySelector('h1');
@@ -79,6 +78,5 @@
     // Text checks look at the whole page: the title, every heading and the body text (headings often sit
     // outside <main>). Kept in memory only; the runner drops it before writing.
     mainText: opts.text ? [document.title, ...[...document.querySelectorAll('h1,h2,h3')].map((h) => h.innerText), document.body.innerText || ''].join(' ').replace(/\s+/g, ' ').slice(0, 12000) : undefined,
-    mainTextLength: (main.innerText || '').length,
   };
 })()

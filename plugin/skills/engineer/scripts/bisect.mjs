@@ -37,7 +37,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { git, repoName, makeCopy, placeFolders, environment, runCommand, scrubPaths, clip, stopOnSignal, envNote, defaultTimeout, checkXcodeCopy } from "./case.mjs";
+import { git, repoName, makeCopy, placeFolders, environment, runCommand, scrubPaths, clip, stopOnSignal, envNote, defaultTimeout, checkXcodeCopy, okRun, short, runText } from "./case.mjs";
 import { folderArg, ruleOfThree } from "./repeat.mjs";
 
 const USAGE = 'Usage: node bisect.mjs --good <rev> --bad <rev> [--runs <n>] [--setup "<command>"] [--all-parents] [--timeout <s>] [--link <path>]... [--copy <path>]... [--root <repo>] [--keep] [--with-secrets] [--json] (--run "<command>" | -- <program> [args...])';
@@ -76,8 +76,7 @@ function commitInfo(root, sha) {
 }
 
 export function checkOptions(o) {
-  const okRun = typeof o.run === "string" ? o.run.trim() : Array.isArray(o.run) && o.run.length && o.run.every((x) => typeof x === "string");
-  if (!okRun) throw new Error('Give the command to run: --run "<command>", or -- <program> [args...]');
+  if (!okRun(o.run)) throw new Error('Give the command to run: --run "<command>", or -- <program> [args...]');
   if (!o.good || !o.bad) throw new Error("Name both ends: --good <a revision where it passes> --bad <a later one where it fails>");
   if (!Number.isInteger(o.runs) || o.runs < 1 || o.runs > 1000) throw new Error("--runs must be a whole number from 1 to 1000");
   if (!(Number.isFinite(o.timeout) && o.timeout > 0 && o.timeout <= 3600)) throw new Error("--timeout is 1 to 3600 seconds");
@@ -180,8 +179,6 @@ export async function bisect(root, options) {
   }
 }
 
-const short = (s) => (s ? s.slice(0, 7) : "?");
-const runText = (r) => (Array.isArray(r) ? r.join(" ") : r);
 const oneLine = (c) => `${short(c.sha)}  ${c.date.slice(0, 10)}  "${c.subject}"`;
 
 export function report(root, out) {
@@ -290,7 +287,6 @@ export function parseArgs(argv) {
 async function main(argv) {
   const { json, help, root: from, ...o } = parseArgs(argv);
   if (help) { console.log(USAGE); return 0; }
-  checkOptions({ runs: 1, timeout: defaultTimeout(o.run), setup: null, ...o });
   const root = fs.realpathSync(git(from ? path.resolve(from) : process.cwd(), ["rev-parse", "--show-toplevel"]).trim());
   stopOnSignal();
   const r = report(root, await bisect(root, o));

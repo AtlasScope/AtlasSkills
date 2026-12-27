@@ -71,8 +71,7 @@ async function scanHistory(repo, maxCommits, headFiles) {
         const prev = found.get(key);
         // Log runs newest first, so the last sighting is the oldest commit that added it. A sighting in a test
         // never replaces one in the source.
-        if (prev && isSampleFile(path) && !isSampleFile(prev.path)) prev.times++;
-        else found.set(key, { ...hit, path, commit: commit.id, date: commit.date, times: (prev?.times || 0) + 1 });
+        if (!(prev && isSampleFile(path) && !isSampleFile(prev.path))) found.set(key, { ...hit, path, commit: commit.id, date: commit.date });
       }
     },
   });
@@ -207,7 +206,6 @@ async function main(argv) {
   // What is tracked, and what the ignore rules say.
   const tracked = git(repo, ['ls-files', '-z']).split('\0').filter(Boolean);
   const trackedSet = new Set(tracked);
-  const root = (name) => trackedSet.has(name) || existsSync(join(repo, name));
   const sensitiveNow = [];
   for (const p of tracked) for (const [re, what] of SENSITIVE_NAME) if (re.test(p)) { sensitiveNow.push(`${p} (${what})`); break; }
   if (sensitiveNow.length) add('high', 'sensitive-files-tracked', `${plural(sensitiveNow.length, 'tracked file')} that usually hold${sensitiveNow.length === 1 ? 's' : ''} secrets`, 'Judged by name only. If any holds a real secret, rotate it first; removing the file later does not take it out of history.', sensitiveNow);
@@ -220,7 +218,7 @@ async function main(argv) {
   const pkgs = pkgPaths.map((p) => ({ path: p, dir: dirname(join(repo, p)), json: readJson(join(repo, p)) })).filter((p) => p.json);
   const allDeps = new Set(pkgs.flatMap((p) => ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies'].flatMap((k) => Object.keys(p.json[k] || {}))));
   const rootNames = readdirSync(repo);
-  if (!root('.gitignore')) add('medium', 'no-gitignore', 'No .gitignore at the top level', 'Build output, dependencies and local secrets can be committed by accident.');
+  if (!trackedSet.has('.gitignore') && !existsSync(join(repo, '.gitignore'))) add('medium', 'no-gitignore', 'No .gitignore at the top level', 'Build output, dependencies and local secrets can be committed by accident.');
   const wanted = [];
   const envHere = existsSync(join(repo, '.env')) && !trackedSet.has('.env');
   const usesEnv = envHere || tracked.some((p) => /(^|\/)\.env\.[^/]+$/.test(p)) || ENV_READERS.some((d) => allDeps.has(d));

@@ -82,5 +82,3 @@
 .ic-sec{margin-bottom:12px!important;padding-bottom:6px;border-bottom:1px solid var(--ic-line);font-size:12px;font-weight:500;color:var(--ic-mut);letter-spacing:.01em}
 .ic-pal{min-height:100%}
 .ic-sheet.ic-pal{width:100%}
-@media (prefers-reduced-motion:reduce){.ic *{transition:none!important;animation:none!important}}
-.rm .ic *{transition:none!important;animation:none!important}

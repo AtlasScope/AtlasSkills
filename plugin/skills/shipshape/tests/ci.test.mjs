@@ -2,11 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync, readFileSync, chmodSync } from 'node:fs';
 import { join } from 'node:path';
-import { run, runJson, ids, get, fixtures, fakeGh, snapshot } from './helpers.mjs';
+import { run, runJson, ids, get, has, fixtures, fakeGh, snapshot } from './helpers.mjs';
 import { checkWorkflow, analyseRuns } from '../scripts/ci.mjs';
 import { plantedRuns, tempDir, FAKE } from './fixture.mjs';
 
-const has = (finding, re) => finding.items.some((i) => re.test(i));
 const issueIds = (yaml, root = '/nonexistent') => checkWorkflow('w.yml', yaml, root).issues.map((i) => i.id).sort();
 
 test('planted workflow: every planted setting is reported with its line', () => {

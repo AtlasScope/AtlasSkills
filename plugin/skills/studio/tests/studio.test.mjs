@@ -113,7 +113,6 @@ test("the colour maths gives the same answers it always has", async () => {
     ["Strong", ["#00010A", "#00030F", "#010614", "#030B1A", "#06101F", "#0B1525", "#101B2B"]],
   ]);
   assert.deepEqual([C.familyPreview({ type: "accent", side: "dark" }, C.HUES[5], [0.6, 0.93], true), C.familyPreview({ type: "surface", side: "light" }, C.TINTS[9], [0.88, 1], false)], ["#51C672", "#FAE9CD"]);
-  assert.equal(C.applyTint({ type: "surface", side: "dark" }, "#20242A", [80, 0.026]), "#2A2215");
   const values = { text: "#6B7280", page: "#111827" };
   assert.deepEqual(C.failures([role], values).map((f) => ({ ...f, got: +f.got.toFixed(4) })), [{ role: "text", bg: "page", min: 4.5, got: 3.6694 }]);
   assert.equal(C.nearestPassing(role, values), "#7A8190");

@@ -65,7 +65,6 @@
   const named = (a, v) => (a.find((x) => sameValue(x[0], v)) || a[0]);
 
   /* ---- numbers ---- */
-  const lim = (v, a, b, d) => (typeof v === 'number' && isFinite(v) ? Math.min(b, Math.max(a, v)) : d);
   const em = (px) => +(px / 16).toFixed(3) + 'em';
   const gutPx = (s, K) => (s.gutter === 'kit' ? K.sp.gap : s.gutter);
   const widthPx = (s) => { if (s.maxw === 'full') return 99999; if (s.maxw !== 'kit') return s.maxw; const sp = shared('spacing'); return (sp && sp.maxw) || 880; };
@@ -108,7 +107,6 @@
   const ic = (Q, name, px) => `<span class="k-ic ly-ic">${Q.K.icon(name, px || 18)}</span>`;
   const btn = (Q, t, cls) => `<span class="ly-btn${cls ? ' ' + cls : ''}">${esc(t)}</span>`;
   const pic = (cls) => `<div class="ly-pic${cls ? ' ' + cls : ''}"><i></i><i></i><b></b></div>`;
-  const bars = (n) => Array.from({ length: n }, (_, i) => `<span class="k-bar" style="width:${i === n - 1 ? 58 : 100 - (i % 2) * 8}%"></span>`).join('');
   const guides = (d) => `<div class="ly-gd">${'<i></i>'.repeat(d.c)}</div>`;
   /* A row of blocks across the grid. items: [weight, html, class] */
   function gr(d, items, cls) {
@@ -219,9 +217,7 @@
     const s = Q.s, d = Q.dp, w = Q.w, ph = s.phone, first = ph === 'first', P = s.pattern, has = (k) => !o.parts || o.parts.includes(k);
     if (ph === 'shrink') return `<div class="ly-sqo"><div class="ly-sqi" style="width:80em">${deskBody(Q, Q.dk, o)}</div></div>`;
     let blocks;
-    const head = P === 'split' || !has('hdr') ? '' : hdr(Q, d, { peek: o.peek });
-    const sx = (k) => ['s1', 's2', 's3'].filter(has).includes(k);
-    const S = (parts) => secs(Q, d, parts.filter(sx));
+    const head = P === 'split' || !has('hdr') ? '' : hdr(Q, d, {});
     if (P === 'split') {
       const wd = `<div class="ly-hero ly-hp"><b class="ly-brand">${esc(w.name)}</b>${words(Q)}</div>`;
       blocks = first ? [wd, pic('ly-band')] : [pic('ly-band'), wd];
@@ -237,8 +233,8 @@
       blocks = first ? [det, list] : [list, det];
     } else if (P === 'aside') {
       const as = `<div class="ly-card ly-panel"><span class="ly-lab">${esc(w.field)}</span><span class="ly-field">${esc(w.placeholder) || '&nbsp;'}</span><span class="ly-hint">${esc(w.hint)}</span>${btn(Q, w.action, 'ly-full')}</div>`;
-      blocks = first ? [as, hero(Q, d), S(['s1', 's2'])] : [hero(Q, d), S(['s1', 's2']), as];
-    } else blocks = [has('hero') ? hero(Q, d) : '', S(['s1', 's2', 's3'])];
+      blocks = first ? [as, hero(Q, d), secs(Q, d, ['s1', 's2'])] : [hero(Q, d), secs(Q, d, ['s1', 's2']), as];
+    } else blocks = [has('hero') ? hero(Q, d) : '', secs(Q, d, ['s1', 's2', 's3'])];
     return head + `<div class="ly-body"><div class="ly-in ly-pgd">${blocks.join('')}</div></div>` + (has('foot') ? foot(Q, d) : '');
   }
   function phoneChrome(Q) {
@@ -259,7 +255,6 @@
   /* ---- the drawing: a computer, a phone, or both ---- */
   function frame(s, o) {
     const Q = ctx(s), K = Q.K, mw = widthPx(s), show = o.show || 'both';
-    if (o.guides != null) { Q.dk.guides = o.guides && !Q.dk.free; Q.dp.guides = o.guides; }
     const peek = !!o.peek, tall = o.size === 'live' ? '' : ' ly-clip';
     const cap = (t) => (o.size === 'live' ? `<figcaption>${t}</figcaption>` : '');
     const desk = show === 'phone' ? '' : `<figure class="ly-fig"><div class="ly-dev ly-desk${peek ? ' ly-peek' : ''}${o.bottom ? ' ly-peekb' : ''}${tall}" style="--ly-mw:${mw > 9999 ? 'none' : em(mw)};--ly-edge:${mw > 9999 ? 1.5 : Q.dk.edge}em"><div class="ly-scroll">${o.body ? o.body(Q) : deskBody(Q, Q.dk, o)}</div></div>${cap('Computer, 1280 px wide')}</figure>`;
@@ -309,7 +304,6 @@
   const scene = (s) => ({ vars: {
     '--sc-ly-cols': SCOLS[s.pattern] || '1fr', '--sc-ly-align': CENTER[s.hero] ? 'center' : 'start', '--sc-ly-justify': CENTER[s.hero] ? 'center' : 'flex-start', '--sc-ly-hm': CENTER[s.hero] ? 'auto' : '0',
   } });
-  const share = (s) => ({ layout: { pattern: s.pattern, cols: s.cols, hero: s.hero, rhythm: s.rhythm, phone: s.phone, head: s.head, align: s.halign } });
 
   /* ---- checks and the proposal ---- */
   function warn(s) {
@@ -385,23 +379,20 @@
     const pick = (k, list, d) => { const f = ids(list).find((v) => sameValue(v, s[k])); s[k] = f !== undefined ? f : typeof s[k] === 'string' && /^[\w-]{1,40}$/.test(s[k]) ? s[k] : d; };
     pick('pattern', PATTERNS, 'column'); pick('hero', HEROES, 'split'); pick('rhythm', RHYTHMS, 'open'); pick('phone', PHONES, 'stack');
     pick('head', HEADS, 'scrolls'); pick('foot', FOOTS, 'line'); pick('halign', HALIGN, 'left'); pick('show', SHOWS, 'both');
-    s.cols = s.cols === 'free' ? 'free' : Math.round(lim(+s.cols, 2, 24, 12));
-    s.gutter = s.gutter === 'kit' ? 'kit' : Math.round(lim(+s.gutter, 0, 64, 24));
-    s.maxw = s.maxw === 'kit' || s.maxw === 'full' ? s.maxw : Math.round(lim(+s.maxw, 360, 1600, 880));
-    s.side = Math.round(lim(+s.side, 160, 320, 224)); s.share = Math.round(lim(+s.share, 30, 70, 46));
+    s.cols = s.cols === 'free' ? 'free' : Math.round(clamp(+s.cols, 2, 24, 12));
+    s.gutter = s.gutter === 'kit' ? 'kit' : Math.round(clamp(+s.gutter, 0, 64, 24));
+    s.maxw = s.maxw === 'kit' || s.maxw === 'full' ? s.maxw : Math.round(clamp(+s.maxw, 360, 1600, 880));
+    s.side = Math.round(clamp(+s.side, 160, 320, 224)); s.share = Math.round(clamp(+s.share, 30, 70, 46));
     if (s.guides !== 'on') s.guides = 'off';
   }
-  const summary = (s) => {
-    const l = looks.find((x) => Object.keys(x.patch).every((k) => sameValue(x.patch[k], s[k])));
-    return l ? l.n : `${named(PATTERNS, s.pattern)[1]}, ${s.cols === 'free' ? 'no fixed grid' : s.cols + ' columns'}`;
-  };
+  const summary = (s) => lookName(looks, s) || `${named(PATTERNS, s.pattern)[1]}, ${s.cols === 'free' ? 'no fixed grid' : s.cols + ' columns'}`;
 
   STUDIO.add({
     id: 'layout', name: 'Layout', ground: true,
     title: () => 'page layout',
     defaults, today: X.today || {}, measured: !!X.measured,
     groups, keep: ['guides', 'show'], looks,
-    fix, vars, still, live, scene, share, warn, notes, summary,
+    fix, vars, still, live, scene, warn, notes, summary,
     reach: [['system', 'The page templates', 'Change the shared page layouts and grid, so every page of that kind follows them.'], ['one', 'Only the pages shown', 'Change the layout of the pages in the preview and leave the shared templates alone.']],
     tile: (c) => (TILES[c.k] ? { wide: true } : null),
     tall: () => true,

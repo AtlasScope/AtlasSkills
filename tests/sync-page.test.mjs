@@ -5,7 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { FILES, DECISION_FILES, KEEN, drift, syncPage } from "../scripts/sync-page.mjs";
+import { FILES, DECISION_FILES, KEEN, drift, syncPage, unbranded } from "../scripts/sync-page.mjs";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -46,8 +46,7 @@ test("a skill that carries the decision page rule must carry its template and ch
   assert.deepEqual(drift(root), []);
 });
 
-test("a skill that builds a page without the AtlasScope header is caught", async () => {
-  const { unbranded } = await import("../scripts/sync-page.mjs");
+test("a skill that builds a page without the AtlasScope header is caught", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "sync-brand-"));
   const skill = "plugin/skills/probe";
   fs.mkdirSync(path.join(root, skill, "scripts"), { recursive: true });

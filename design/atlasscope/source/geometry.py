@@ -31,7 +31,6 @@ PAIRS = {"At": -38, "tl": 1, "la": -16, "as": -7, "sS": 18, "Sc": 6, "co": 3, "o
 #   t_right  the t's crossbar sits on the right of the stem only
 #   tops     shallow angled cut on the tops of t and l, low at the left
 #   p_foot   the same cut, turned half a circle, on the foot of the p
-#   e_open   the e's bar stops short of the left side
 CUSTOM = {"t_right", "tops", "p_foot"}
 CUT_DROP = 46.0        # how far the angled cut falls across one stem
 
@@ -96,7 +95,7 @@ def _poly_path(pts):
 
 def letter_path(ch, x, y, s):
     """One wordmark letter, with the custom details in CUSTOM applied. Falls back to the plain outline."""
-    todo = {"t": {"t_right", "tops"}, "l": {"tops"}, "p": {"p_foot"}, "e": {"e_open"}}.get(ch, set()) & CUSTOM
+    todo = {"t": {"t_right", "tops"}, "l": {"tops"}, "p": {"p_foot"}}.get(ch, set()) & CUSTOM
     if not todo:
         return glyph_path(ch, x, y, s)
     from pathops import Path, op, PathOp
@@ -115,17 +114,14 @@ def letter_path(ch, x, y, s):
         p = cut([(b[0] - 2, b[3] + 5), (b[2] + 2, b[3] + 5), (b[0] - 2, b[3] - CUT_DROP)])
     if ch == "p":
         p = cut([(b[0] - 2, b[1] - 5), (b[0] + stem + 2, b[1] - 5), (b[0] + stem + 2, b[1] + CUT_DROP)])
-    if ch == "e":
-        p = cut([(b[0] + 122, 227), (b[0] + 122 + 78, 227), (b[0] + 122 + 78, 310), (b[0] + 122, 310)])
     pen = SVGPathPen(None, ntos=f)
     p.draw(TransformPen(pen, (s, 0, 0, -s, x, y)))
     return pen.getCommands()
 
 
-def wordmark_a(stroke=None, apex=None):
+def wordmark_a():
     """Crossbar-free A: flat top, flat feet, sharp inner notch. Returns (points, width), y up."""
-    t = stroke or A_STROKE
-    a = apex or A_APEX
+    t, a = A_STROKE, A_APEX
     hw = t / COS                       # leg width measured along the baseline
     half = a / 2 + CAP * TAN           # half width at the baseline
     inner_y = CAP + (a / 2) / TAN - hw / TAN   # height of the inner notch
@@ -150,8 +146,6 @@ def wordmark(text="AtlasScope"):
             x += w + A_RSB
         else:
             _, _, adv, b = glyph(ch)
-            if i == 0:
-                x -= b[0]
             out.append(("g", ch, x))
             x += adv + TRACK
         x += PAIRS.get(ch + nxt, 0)
@@ -220,7 +214,6 @@ def symbol_path(x, y, s, **kw):
     ix, iy = ri * math.sin(sp), cy + ri * math.cos(sp)
     d += (f"M{P(-ex, ey)}A{f(ro * s)} {f(ro * s)} 0 0 1 {P(ex, ey)}L{P(ix, iy)}"
           f"A{f(ri * s)} {f(ri * s)} 0 0 0 {P(-ix, iy)}Z")
-    m["foot_x"] = orx
     return d, m
 
 

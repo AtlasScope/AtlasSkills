@@ -6,7 +6,6 @@
 {
   const T = Object.assign({ measured: false, today: {}, drop: [] }, P.motion || {});
   const SANS = 'system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
-  const clamp = (v, a, b, d) => (typeof v === 'number' && isFinite(v) ? Math.min(b, Math.max(a, v)) : d);
   const r1 = (x) => Math.round(x * 10) / 10;
   const lerp = (a, p) => a[0] + (a[1] - a[0]) * p;
 
@@ -513,16 +512,15 @@
     if (['spring', 'bouncy'].includes(s.ease) && s.dur > 500 && s.stagger > 0 && s.seq !== 'together') out.push({ k: 'ease', soft: true, t: 'Bouncing movement on several items one after another keeps the page restless for a long time.' });
     return out;
   }
-  const fmtMs = (n) => `${n}ms`;
   function notes(s) {
     const t = timesOf(s), e = easeOf(s), soft = softOf(e), out = [];
-    out.push(`Motion tokens: --motion-fast: ${fmtMs(t.fast)} (hover, press, switches); --motion-base: ${fmtMs(t.dur)} (things arriving); --motion-slow: ${fmtMs(t.slow)} (panels and page changes); --ease-standard: ${e.css}; --ease-soft: ${soft.css} (fades and colour, which never overshoot). Leaving is quicker than arriving: use --motion-fast and --ease-soft when something goes away.`);
+    out.push(`Motion tokens: --motion-fast: ${t.fast}ms (hover, press, switches); --motion-base: ${t.dur}ms (things arriving); --motion-slow: ${t.slow}ms (panels and page changes); --ease-standard: ${e.css}; --ease-soft: ${soft.css} (fades and colour, which never overshoot). Leaving is quicker than arriving: use --motion-fast and --ease-soft when something goes away.`);
     if (s.ease === 'spring' || s.ease === 'bouncy') out.push(`Motion spring: the curve is a CSS linear() list, so it needs no library. Browsers without linear() fall back to ${EASE_BY.overshoot.css}: wrap it in @supports not (transition-timing-function: linear(0, 1)).`);
     const d = ENTER[s.enter] ? ENTER[s.enter](s.dist) : null;
     out.push(`Motion arrival: ${(ENTER_NAMES[s.enter] || ENTER_NAMES.none)[0].toLowerCase()}${d ? ` (${enterCap(s).toLowerCase()})` : ''}. ` + (s.seq === 'together' ? 'Everything arrives together.' : `Items follow one another ${s.stagger}ms apart, ${(SEQ_BY[s.seq] || SEQ[1])[1].toLowerCase()}, with the total delay capped at ${Math.round(Math.min(480, s.stagger * 6))}ms so long lists do not make people wait.`));
     const h = (PRESS[s.press] || PRESS.none);
-    out.push(`Motion touch response: ${h.n.toLowerCase()}. ` + (s.press === 'none' ? 'No change on hover or press.' : `Hover: transform ${h.h.t}, box-shadow ${h.h.s}, filter ${h.h.f}. Press: transform ${h.d_.t}, filter ${h.d_.f}. Transition: transform, box-shadow, filter ${fmtMs(t.fast)} ${e.css}. Hover effects only where a pointer exists (@media (hover: hover)).`));
-    out.push(`Motion page changes: ${(PAGE[s.page] || PAGE.none).n.toLowerCase()}, ${fmtMs(t.slow)}${['fade', 'dip', 'scale', 'rise'].includes(s.page) ? ` with ${soft.css}` : ''}. Loading: ${LOAD[s.load][0].toLowerCase()}.`);
+    out.push(`Motion touch response: ${h.n.toLowerCase()}. ` + (s.press === 'none' ? 'No change on hover or press.' : `Hover: transform ${h.h.t}, box-shadow ${h.h.s}, filter ${h.h.f}. Press: transform ${h.d_.t}, filter ${h.d_.f}. Transition: transform, box-shadow, filter ${t.fast}ms ${e.css}. Hover effects only where a pointer exists (@media (hover: hover)).`));
+    out.push(`Motion page changes: ${(PAGE[s.page] || PAGE.none).n.toLowerCase()}, ${t.slow}ms${['fade', 'dip', 'scale', 'rise'].includes(s.page) ? ` with ${soft.css}` : ''}. Loading: ${LOAD[s.load][0].toLowerCase()}.`);
     out.push(`Motion less-motion rule: @media (prefers-reduced-motion: reduce) { ${s.reduce === 'fade'
       ? `movement, scaling and blur are removed and every arrival and page change becomes a plain fade of about ${clamp(s.dur, 140, 260)}ms using --ease-soft; spring and bounce curves are not used; looping loaders become a gentle fade`
       : 'transitions and animations are switched off (use 0.01ms, not none, so end states and events still happen); changes are instant'} }. The in-page Less motion switch uses the same rule.`);

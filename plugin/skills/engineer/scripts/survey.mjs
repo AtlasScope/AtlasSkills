@@ -35,7 +35,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { buildGraph, relations, generatedFiles, bodyRange, entryOf, repoName } from "./structure.mjs";
+import { buildGraph, relations, generatedFiles, bodyRange, entryOf, git, repoName } from "./structure.mjs";
 import { lift, generatedPaths } from "./history.mjs";
 import { swiftFunctions, modulesOf } from "./swift.mjs";
 import { xcodeModules } from "./xcode.mjs";
@@ -47,12 +47,7 @@ const LOCK = /(^|\/)(package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-loc
 const VENDORED = /(^|\/)(node_modules|vendor|vendored|third[_-]party|bower_components|dist|build|out|coverage|\.next)\//;
 const MINIFIED = /\.min\.(js|css)$|\.map$/i;
 const BINARY = /\.(png|jpe?g|gif|webp|avif|ico|icns|svg|pdf|zip|gz|tgz|woff2?|ttf|otf|eot|mp[34]|mov|webm|wav|bin|exe|dll|so|dylib|wasm|psd|sketch|fig)$/i;
-const GENERATED_HEAD = /\b(generated|do not edit|don't edit|auto-?generated)\b/i;
 const LOOK_FIRST = 7;
-
-function git(root, args) {
-  return execFileSync("git", ["-c", "core.quotepath=false", ...args], { cwd: root, encoding: "utf8", maxBuffer: 1024 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, GIT_OPTIONAL_LOCKS: "0" } });
-}
 
 // ------------------------------------------------------------------------------------- small pure parts
 
@@ -211,7 +206,6 @@ export function measure(history, g, { paths = [], top = 10, maxCommitFiles = 40,
     let why = skipReason(p, generated);
     const text = why ? null : repo.read(p);
     if (!why && text === null) why = repo.onDisk(p) ? "binary" : "missing";
-    if (!why && GENERATED_HEAD.test(text.split("\n").slice(0, 6).join("\n")) && generated.has(p)) why = "generated";
     const s = why ? null : shape(text);
     if (s && (s.meanLength > 300 || (s.lines <= 3 && s.longest > 2000))) why = "minified";
     if (why) { skipped[why]++; continue; }

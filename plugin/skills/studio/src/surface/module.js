@@ -203,15 +203,12 @@
 
   /* ---- words: the project's own where the agent found them ---- */
   function words() {
-    let r0 = [], r1_ = [];
-    try { r0 = (CX.rows && CX.rows[0]) || []; r1_ = (CX.rows && CX.rows[1]) || []; } catch {}
-    let field = '', ph = '';
-    try { field = CX.field; ph = CX.placeholder; } catch {}
+    const K = kitWords(), r = K.rows[1] || [];
     const menu = Array.isArray(WD.menu) && WD.menu.length ? WD.menu.map(String).slice(0, 4) : ['Rename', 'Duplicate', 'Move to folder', 'Delete'];
     return {
-      title: String(WD.title || r0[0] || 'Weekly summary'), text: String(WD.text || 'Sent to your team every Monday morning.'),
-      label: String(WD.label || field || 'Email'), ph: String(WD.placeholder || ph || 'name@example.com'),
-      row: [String(WD.row || r1_[0] || 'Billing export'), String(r1_[1] || 'Updated yesterday')], menu,
+      title: String(WD.title || K.rows[0][0] || 'Weekly summary'), text: String(WD.text || 'Sent to your team every Monday morning.'),
+      label: String(WD.label || K.field), ph: String(WD.placeholder || K.placeholder || 'name@example.com'),
+      row: [String(WD.row || r[0] || 'Billing export'), String(r[1] || 'Updated yesterday')], menu,
     };
   }
 
@@ -247,9 +244,8 @@
   }
 
   /* ---- what other studios and the example page use ---- */
-  function sceneLightNow() { try { return sceneLight(); } catch { return null; } }
   function scene(s) {
-    const L = look(s, sceneLightNow());
+    const L = look(s, sceneLight());
     return { vars: {
       '--sc-radius': L.r + 'px', '--sc-radius-sm': L.rs + 'px', '--sc-border': L.bw + 'px', '--sc-border-a': String(r2(L.bw > 0 ? L.ba : 0)),
       '--sc-shadow': L.raisedOnly, '--sc-card-alpha': String(r2(L.ea)), '--sc-blur': (s.blur || 0) + 'px', '--sc-texture': L.tex,
@@ -385,7 +381,6 @@
       { material: 'satin', radius: 16, depth: 62, shadow: 'layered', edge: 'lit', bw: 1, ba: 16, light: 'topleft', hl: 80, tex: 'brushed', texa: 30, layers: 'lighter' }),
   ];
 
-  const clamp = (v, a, b, d) => (typeof v === 'number' && isFinite(v) ? lim(v, a, b) : d);
   const oneOf = (v, list, d) => (list.includes(v) ? v : d);
   function fix(s) {
     s.material = oneOf(s.material, Object.keys(MATS), 'solid');
@@ -407,10 +402,7 @@
   function touch(s, k) {
     if ((k === 'bw' || k === 'ba') && s.edge === 'none' && (k === 'bw' ? s.bw : s.ba) > 0) s.edge = 'hairline';
   }
-  function summary(s) {
-    const l = looks.find((x) => Object.keys(x.patch).every((k) => sameValue(x.patch[k], s[k])));
-    return l ? l.n : `${MATS[s.material] || 'Surface'}, ${s.radius}px corners, depth ${s.depth}`;
-  }
+  const summary = (s) => lookName(looks, s) || `${MATS[s.material] || 'Surface'}, ${s.radius}px corners, depth ${s.depth}`;
 
   STUDIO.add({
     id: 'surface', ground: true, name: 'Surface',

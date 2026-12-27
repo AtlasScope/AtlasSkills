@@ -91,7 +91,3 @@ For a whole repository, distinguish the cumulative result from progress since an
 Say how you checked behavior and where the evidence ends. Identify tests changed, removed or skipped and what protects those cases. Flag suspicious behavior you preserved with locations and any valuable work left undone. Put technical detail below the outcome.
 
 A defect that needs fixing is `/engineer`. Getting the result reviewed and released is `/shipshape`. Each runs only when the user types it, so name the command and do not start it.
-
-## Harness
-
-Every AtlasSkills command is command-only: the Skill tool (Claude Code) cannot call one, so read its SKILL.md and follow it, in Codex too; their `/refactor` request is the explicit invocation.

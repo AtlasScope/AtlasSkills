@@ -210,7 +210,6 @@ document.getElementById("brand").textContent = D.brand;
 // Each item carries its own choices: [code, label, tone]. Tone is go, keep, remove or later.
 const ASK = { fix: "Your call", wording: "Your call", sides: "Which side is right?", options: "Which way?" };
 const FIXLABEL = { fix: "Proposed fix", wording: "Proposed fix", sides: "Once you choose", options: "The options" };
-const label = (it, c) => (it.choices.find((x) => x[0] === c) || [c, c])[1];
 const SEV = { 5: "Embarrassing", 4: "Hurts", 3: "Annoying", 2: "Rough edge", 1: "Rough edge" };
 let state = {};   // id -> { c: choice, n: comment }
 try { state = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { state = {}; }

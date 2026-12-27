@@ -10,11 +10,10 @@ import { generatedOutputs } from "../../library/build.mjs";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const skills = "plugin/skills";
-const engineering = skills;
 const refs = [
-  `${engineering}/engineer/references/start-here.md`,
-  `${engineering}/engineer/references/investigations.md`,
-  `${engineering}/database/references/prompts.md`,
+  `${skills}/engineer/references/start-here.md`,
+  `${skills}/engineer/references/investigations.md`,
+  `${skills}/database/references/prompts.md`,
 ];
 const run = (dir, script, ...args) => spawnSync(process.execPath, [path.join(dir, script), ...args], { encoding: "utf8" });
 const snapshot = (dir) => Object.fromEntries(generatedOutputs.flatMap(o => o.files.map(f => path.join(o.dir, f))).map((f) => {
@@ -27,7 +26,7 @@ test("library verifier is read-only on stale outputs, missing files and generato
   try {
     // Copy the generator inputs and generated outputs, not the entire plugin/fixture collection.
     // Every skill's SKILL.md goes too: the verifier checks each library command against the skills that ship.
-    for (const p of ["library", "scripts", `${skills}/keen/jobs`, `${engineering}/engineer/references`, `${engineering}/database/references`,
+    for (const p of ["library", "scripts", `${skills}/keen/jobs`, `${skills}/engineer/references`, `${skills}/database/references`,
       ...fs.readdirSync(path.join(repo, skills)).map((s) => `${skills}/${s}/SKILL.md`).filter((f) => fs.existsSync(path.join(repo, f)))]) {
       const target = path.join(dir, p);
       fs.mkdirSync(path.dirname(target), { recursive: true });

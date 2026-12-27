@@ -37,7 +37,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { git, repoName, inside, refuseLinks, makeCopy, placeFolders, environment, runCommand, scrubPaths, clip, stopOnSignal, envNote, defaultTimeout, checkXcodeCopy } from "./case.mjs";
+import { git, repoName, inside, refuseLinks, makeCopy, placeFolders, environment, runCommand, scrubPaths, clip, stopOnSignal, envNote, defaultTimeout, checkXcodeCopy, okRun, short, runText, SLOW } from "./case.mjs";
 import { folderArg } from "./repeat.mjs";
 import { readLog } from "./xcode.mjs";
 
@@ -117,8 +117,7 @@ export function changedFiles(root, base) {
 }
 
 export function checkOptions(o) {
-  const okRun = typeof o.run === "string" ? o.run.trim() : Array.isArray(o.run) && o.run.length && o.run.every((x) => typeof x === "string");
-  if (!okRun) throw new Error('Give the command that runs the tests: --run "<command>", or -- <program> [args...]');
+  if (!okRun(o.run)) throw new Error('Give the command that runs the tests: --run "<command>", or -- <program> [args...]');
   if (!(Number.isFinite(o.timeout) && o.timeout > 0 && o.timeout <= 3600)) throw new Error("--timeout is 1 to 3600 seconds");
   return o;
 }
@@ -158,7 +157,7 @@ export async function redgreen(root, options) {
       const dirs = [fs.realpathSync(dir), dir];
       const full = { stdout: scrubPaths(res.stdout, dirs), stderr: scrubPaths(res.stderr, dirs) };
       // a build or test log of thousands of lines: name the first error and the failed tests, at file:line
-      const read = SWIFT_RUN.test(runText(o.run)) ? readLog(`${full.stdout}\n${full.stderr}`) : null;
+      const read = SLOW.test(runText(o.run)) ? readLog(`${full.stdout}\n${full.stderr}`) : null;
       const found = read ? { status: read.status, errors: read.errors.slice(0, 3), tests: read.tests.slice(0, 6), setup: read.setup.map((x) => x.why), executed: read.executed } : undefined;
       return { full, found, exit: res.exit, signal: res.signal, error: res.error, ms: res.ms, stdout: clip(full.stdout), stderr: clip(full.stderr), revision: copy.revision, ...(o.keep ? { copy: dir } : {}) };
     };
@@ -185,9 +184,6 @@ export async function redgreen(root, options) {
   }
 }
 
-const short = (s) => (s ? s.slice(0, 7) : "?");
-const runText = (r) => (Array.isArray(r) ? r.join(" ") : r);
-const SWIFT_RUN = /\bxcodebuild\b|\bswift\s+(test|build)\b/;
 const foundText = (f) => !f ? [] : [
   `    read from the log: ${f.status}${f.executed != null ? `, ${f.executed} test(s) ran` : ""}`,
   ...f.errors.map((e) => `    error ${e.file ? `${e.file}:${e.line}` : ""} ${e.message}`.slice(0, 240)),
@@ -274,7 +270,6 @@ export function parseArgs(argv) {
 async function main(argv) {
   const { json, help, root: from, ...o } = parseArgs(argv);
   if (help) { console.log(USAGE); return 0; }
-  checkOptions({ timeout: defaultTimeout(o.run), ...o });
   const cwd = process.cwd();
   const root = fs.realpathSync(git(from ? path.resolve(from) : cwd, ["rev-parse", "--show-toplevel"]).trim());
   // test paths are given from where the command is typed; the repository wants them from its top

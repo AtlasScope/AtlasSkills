@@ -9,21 +9,15 @@
 // and --run to the folder this file is in.
 import fs from "node:fs";
 import path from "node:path";
-import { createRequire } from "node:module";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
+import { findChromium } from "./playwright.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-async function playwright() {
-  // Look beside this file first, then in the folder the command was run from (the project root).
-  const fromCwd = createRequire(path.join(process.cwd(), "x.js"));
-  for (const name of ["@playwright/test", "playwright", "playwright-core"]) {
-    try { const m = await import(name); if (m.chromium) return m.chromium; } catch { /* try the next place */ }
-    try { const m = await import(pathToFileURL(fromCwd.resolve(name)).href); const c = m.chromium || m.default?.chromium; if (c) return c; } catch { /* try the next name */ }
-  }
+const chromium = await findChromium();
+if (!chromium) {
   console.error("Playwright was not found beside this script or in the folder you ran it from. Run it from the root of a project that has Playwright installed. Do not install it for this; capture with your own browser tool instead.");
   process.exit(3);
 }
-const chromium = await playwright();
 const a = process.argv; const g = (n, d) => { const i = a.indexOf(`--${n}`); return i >= 0 ? a[i + 1] : d; };
 const RUN = path.resolve(g("run", HERE));
 const width = Number(g("width", "1440")); const phone = width < 700;

@@ -2,10 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { run, runJson, ids, get, fixtures, snapshot, fakeGh } from './helpers.mjs';
+import { run, runJson, ids, get, has, fixtures, snapshot, fakeGh } from './helpers.mjs';
 import { FAKE, makeRepo, tempDir } from './fixture.mjs';
-
-const has = (finding, re) => finding.items.some((i) => re.test(i));
 
 test('planted repository: branches are sorted by what can be proved', () => {
   const { planted } = fixtures();

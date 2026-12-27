@@ -99,10 +99,6 @@ export function buildDoc(source, { terms } = {}) {
 
 // The score. Four parts, each a penalty with a cap, each a density per 1,000 words
 // (texts under 500 words are counted as 500 so that one finding cannot sink a note).
-//   formula          5.0 points per formula finding per 1,000 words, cap 50
-//   filler words     2.5 points per filler-word finding per 1,000 words, cap 25
-//   plain language   1.5 points per plain-language finding per 1,000 words, cap 15
-//   length, rhythm   40 x share of sentences over 30 words, plus 1 point per rhythm finding per 1,000 words, cap 10
 // Questions (consistency, initialisms) and notes (passive voice) are not scored.
 export const SCORE_PARTS = [
   { id: 'formula', label: 'formula patterns', per: 5, cap: 50 },
@@ -141,7 +137,6 @@ export function analyse(source, { terms, only, skip } = {}) {
   for (const f of findings) counts[f.rule] = (counts[f.rule] || 0) + 1;
   return { stats: doc.stats, score: score(doc.stats, findings), findings, counts };
 }
-export const analyze = analyse;
 
 // These rules put counts in the text they report, so an unrelated edit rewords an old finding. They are
 // recognised by what they are about: numbers dropped, and names in one order however often each is used.

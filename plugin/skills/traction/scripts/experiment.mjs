@@ -119,10 +119,8 @@ export function formatCheck(r) {
     out.push(`${num(r.control.visitors)} people saw ${cn} and ${num(r.treatment.visitors)} saw ${tn}. A ${r.srm.splitLabel} split of ${num(total)} people should give about ${r.srm.expected.map((e) => num(e)).join(' and ')}. A gap this large happens by chance about ${oneIn(r.srm.pValue)} (chi-square ${r.srm.chi2.toFixed(2)}, p = ${fmtP(r.srm.pValue)}).`);
     out.push(`The raw numbers show ${tn} at ${pct(r.treatment.rate.p, 2)} against ${pct(r.control.rate.p, 2)} for ${cn} (${signed(r.diff.diff)} points, p = ${fmtP(r.test.pValue)}). ${r.test.pValue < r.alpha ? 'That looks like a win, and it' : 'That'} cannot be trusted: if the missing or extra people differ from the rest, the comparison is biased in a direction nobody can tell from here.`);
     out.push('Find the cause first. Usual suspects: one version loads slower or errors so people leave before being counted, a redirect, bots filtered from one group only, the test started at different times for each group, or assignment tied to something that is not random. Then rerun.');
-  } else if (r.verdict === 'better') {
-    out.push(`${tn} did better. It converted ${pct(r.treatment.rate.p, 2)} against ${pct(r.control.rate.p, 2)} for ${cn}: ${signed(r.diff.diff)} points, and the true difference is likely between ${between}.`);
-  } else if (r.verdict === 'worse') {
-    out.push(`${tn} did worse. It converted ${pct(r.treatment.rate.p, 2)} against ${pct(r.control.rate.p, 2)} for ${cn}: ${signed(r.diff.diff)} points, and the true difference is likely between ${between}.`);
+  } else if (r.verdict === 'better' || r.verdict === 'worse') {
+    out.push(`${tn} did ${r.verdict}. It converted ${pct(r.treatment.rate.p, 2)} against ${pct(r.control.rate.p, 2)} for ${cn}: ${signed(r.diff.diff)} points, and the true difference is likely between ${between}.`);
   } else {
     out.push(`No clear winner. ${tn} converted ${pct(r.treatment.rate.p, 2)} against ${pct(r.control.rate.p, 2)} for ${cn}. The true difference is likely between ${between}. ${r.diff.lower <= 0 && r.diff.upper >= 0 ? 'That range includes zero' : 'That range only just clears zero and the test statistic does not agree (p = ' + fmtP(r.test.pValue) + ')'}, so this test cannot tell a real change from chance.`);
   }

@@ -25,7 +25,6 @@
   const near = (v, list) => list.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a), list[0]);
   /* Section breaks may take a step or twice a step: they are the big spaces. */
   const bigOf = (sc) => [...new Set([...sc, ...sc.map((x) => x * 2)])].sort((a, b) => a - b);
-  const rem = (px) => +(px / 16).toFixed(3) + 'rem';
 
   /* ---- density: the room settings together ---- */
   const DENS = {
@@ -72,8 +71,7 @@
 
   function vars(s) {
     return {
-      '--sp-unit': s.unit + 'px', '--sp-pad': s.pad + 'px', '--sp-gap': s.gap + 'px', '--sp-stack': stack(s) + 'px', '--sp-section': s.section + 'px',
-      '--sp-row': s.row + 'px', '--sp-ctl': s.controlH + 'px', '--sp-padx': padPx(s) + 'px', '--sp-maxw': s.maxw + 'px',
+      '--sp-pad': s.pad + 'px', '--sp-section': s.section + 'px', '--sp-row': s.row + 'px',
     };
   }
 
@@ -167,7 +165,7 @@
 
   /* ---- what other studios and the example page use ---- */
   const scene = (s) => ({ vars: {
-    '--sc-space': s.unit + 'px', '--sc-pad': s.pad + 'px', '--sc-gap': s.gap + 'px', '--sc-stack': stack(s) + 'px', '--sc-section': s.section + 'px', '--sc-row': s.row + 'px',
+    '--sc-pad': s.pad + 'px', '--sc-gap': s.gap + 'px', '--sc-stack': stack(s) + 'px', '--sc-section': s.section + 'px', '--sc-row': s.row + 'px',
     '--sc-align': s.align === 'center' ? 'center' : 'start', '--sc-hero-m': s.align === 'center' ? 'auto' : '0', '--sc-maxw': s.maxw + 'px', '--sc-control-h': s.controlH + 'px',
   } });
   const share = (s) => ({ spacing: {
@@ -203,7 +201,6 @@
   /* ---- controls ---- */
   const PADN = { 8: 'Snug', 12: 'Close', 16: 'Tidy', 20: 'Comfortable', 24: 'Roomy', 32: 'Generous', 40: 'Spacious', 48: 'Very spacious' };
   const GAPN = { 4: 'Touching', 6: 'Very close', 8: 'Close', 12: 'Tidy', 16: 'Even', 20: 'Easy', 24: 'Roomy', 32: 'Wide' };
-  const TILES = { density: { wide: true }, system: { wide: true }, unit: { wide: true }, pad: { wide: true }, gap: { wide: true }, section: { wide: true }, align: { wide: true }, controlH: { wide: true }, padX: { wide: true }, maxw: { wide: true }, row: { wide: true }, guides: { wide: true } };
   const groups = [
     { id: 'density', t: 'Density', sec: 'Feel', why: 'How much room things get overall. It sets padding, gaps, sections and row height together; you can fine-tune each afterwards.',
       ctl: [ch('density', 'How much room', [...Object.keys(DENS).map((id) => o(id, DENS[id].n, DENS[id].d)), o('custom', 'Your own mix', 'The sizes you set step by step, not one of the presets.', (s) => s.density === 'custom')])] },
@@ -250,7 +247,6 @@
     L('touch', 'Touch friendly', 'Tall buttons, wide gaps and generous rows, made for fingers on a phone.', 'airy', { system: 'gentle', controlH: 52, gap: 20, maxw: 560, padX: 0.6 }),
   ];
 
-  const clamp = (v, a, b, d) => (typeof v === 'number' && isFinite(v) ? Math.min(b, Math.max(a, v)) : d);
   function fix(s) {
     if (!SYS[s.system]) s.system = 'steps';
     s.unit = Math.round(clamp(s.unit, 2, 16, 8));
@@ -273,10 +269,7 @@
       s.pad = near(s.pad, sc); s.gap = near(s.gap, sc); s.row = near(s.row, sc); s.section = near(s.section, big);
     }
   }
-  const summary = (s) => {
-    const l = looks.find((x) => Object.keys(x.patch).every((k) => sameValue(x.patch[k], s[k])));
-    return l ? l.n : `${DENS[s.density] ? DENS[s.density].n : 'Custom'} spacing, ${s.unit}px base`;
-  };
+  const summary = (s) => lookName(looks, s) || `${DENS[s.density] ? DENS[s.density].n : 'Custom'} spacing, ${s.unit}px base`;
 
   STUDIO.add({
     id: 'spacing', ground: true, name: 'Spacing',
@@ -285,7 +278,7 @@
     groups, keep: ['guides'], looks,
     fix, pick, vars, still, live, scene, share, warn, notes, summary,
     reach: [['system', 'The spacing scale', 'Change the shared spacing tokens, so every screen follows them.'], ['one', 'Only the screens shown', 'Change the spacing on the screens in the preview and leave the shared scale alone.']],
-    tile: (c) => TILES[c.k] || null,
+    tile: () => ({ wide: true }),
     tall: () => true,
   });
 }

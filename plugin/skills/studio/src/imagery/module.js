@@ -287,10 +287,7 @@
     s.grain = clampN(s.grain, 0, 100, 22);
     s.vivid = clampN(s.vivid, 0, 100, 60);
   }
-  function summary(s) {
-    const l = looks.find((x) => Object.keys(x.patch).every((k) => sameValue(x.patch[k], s[k])));
-    return l ? l.n : `${NAME.atmos[s.atmos] || 'Custom'} with ${(NAME.treat[s.treat] || 'custom').toLowerCase()} pictures`;
-  }
+  const summary = (s) => lookName(looks, s) || `${NAME.atmos[s.atmos] || 'Custom'} with ${(NAME.treat[s.treat] || 'custom').toLowerCase()} pictures`;
 
   STUDIO.add({
     id: 'imagery', ground: true, name: 'Imagery',

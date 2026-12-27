@@ -57,7 +57,6 @@ export function buildModel(root, { maxFiles } = {}) {
     const prefix = mount.path.replace(/\/\*$/, '');
     for (const r of routes.filter((x) => x.relative && x.file === mount.componentFile)) {
       r.path = (prefix + (r.path === '/' ? '' : r.path.startsWith('/') ? r.path : '/' + r.path)) || '/';
-      r.mountedFrom = mount.path;
       r.layouts = [...mount.layouts, mount.componentFile, ...r.layouts];
       r.params = (r.path.match(/:[\w]+|\*/g) || []).map((x) => x.replace(':', '') || 'splat');
     }
@@ -236,12 +235,9 @@ export function buildModel(root, { maxFiles } = {}) {
     const fields = own.filter((f) => !wrappers.has(f)).flatMap((f) => (scans.get(f)?.fields || []).map((x) => ({ ...x, file: rel(root, f) })));
     const mine = [pf, ...own.filter((f) => f !== pf && ownerOf.get(f)?.size === 1)];
     const named = mine.map((f) => ({ f, s: scans.get(f) })).find((x) => x.s?.heading);
-    const title = mine.map((f) => scans.get(f)?.title).find(Boolean) || null;
     return {
       fields,
       heading: named ? { text: named.s.heading.text, file: rel(root, named.f), line: named.s.heading.line } : null,
-      headingUnreadable: !named && mine.some((f) => scans.get(f)?.headingUnreadable),
-      title,
     };
   };
 
@@ -329,7 +325,7 @@ function deriveSignals(ctx) {
   // two addresses for one entity / identity in the query string
   for (const r of pages) {
     const f = absOf(r.file); const s = scans.get(f); if (!s) continue;
-    const keys = closureKeys(f, scans, ownerOf, r.path);
+    const keys = scans.get(f)?.queryKeysRead || [];
     const child = pages.find((x) => x.path.startsWith(r.path + '/:'));
     const sel = keys.filter((k) => OVERLAY_KEYS.test(k) || /id$/i.test(k));
     if (child && sel.length) sig(out, { area: 'routing', kind: 'entity-two-urls', title: `An item can be addressed as ${r.path}?${sel[0]}=… and as ${child.path}`, evidence: [{ file: r.file }, { file: child.file }], detail: 'Two URL shapes identify the same thing. Links, bookmarks and analytics split between them and Back behaves differently depending on which one the user came through.', verify: 'Open both URLs; compare what is shown and what Back does.' });
@@ -380,8 +376,7 @@ function deriveSignals(ctx) {
     // follow them to the next record.
     const userWork = s.useStates.some((u) => /draft|text|note|input|value|form|select|editing|compose|message|body|filter|query/i.test(u.name));
     if (scope.size >= Math.max(5, pages.length * 0.5) && !userWork) continue;
-    const fixedPrefix = commonPrefix([...scope]);
-    if (dyn.some((p) => p.startsWith(fixedPrefix)) && !out.some((o) => o.kind === 'state-above-entity' && o.evidence[0].file === rel(f))) {
+    if (!out.some((o) => o.kind === 'state-above-entity' && o.evidence[0].file === rel(f))) {
       sig(out, { area: 'continuity', kind: 'state-above-entity', title: `${rel(f)} keeps state above ${dyn[0]}`, evidence: [{ file: rel(f), line: s.useStates[0].line }], detail: `State named ${s.useStates.map((u) => u.name).join(', ')} survives when the user switches from one ${dyn[0]} to another. Anything entity-specific in it will leak between entities.`, verify: `Enter something on one ${dyn[0]}, go to another, and check.` });
     }
   }
@@ -434,7 +429,7 @@ function deriveSignals(ctx) {
   // routing: same state in path and query
   for (const r of pages) for (const p of r.params) {
     const listPath = r.path.slice(0, r.path.indexOf('/:' + p)).replace(/\/[^/:]+$/, (m) => (pages.some((x) => x.path === r.path.slice(0, r.path.indexOf('/:' + p)).replace(m, '')) ? '' : m));
-    const sibling = pages.find((x) => x !== r && (x.path === listPath || r.path.startsWith(x.path + '/')) && closureKeys(absOf(x.file), scans).concat(edges.filter((e) => e.targetRoute === x.path).flatMap((e) => e.query)).includes(p));
+    const sibling = pages.find((x) => x !== r && (x.path === listPath || r.path.startsWith(x.path + '/')) && (scans.get(absOf(x.file))?.queryKeysRead || []).concat(edges.filter((e) => e.targetRoute === x.path).flatMap((e) => e.query)).includes(p));
     if (sibling) sig(out, { area: 'routing', kind: 'state-two-forms', title: `"${p}" is in the path on ${r.path} and in the query on ${sibling.path}?${p}=`, evidence: [{ file: r.file }, { file: sibling.file }], detail: 'The same view has two URL shapes, usually rendered by different components. Links, active states and bookmarks split between them.', verify: 'Open both forms for the same value and compare page, nav highlight and Back.' });
   }
   // routing: helpers that build query strings without encoding
@@ -473,16 +468,5 @@ function deriveSignals(ctx) {
   return out;
 }
 
-
-function closureKeys(file, scans) {
-  return scans.get(file)?.queryKeysRead || [];
-}
 function groupBy(arr, fn) { const m = new Map(); for (const x of arr) { const k = fn(x); m.set(k, (m.get(k) || []).concat(x)); } return m; }
 function jaccard(a, b) { const A = new Set(a); const B = new Set(b); let i = 0; for (const x of A) if (B.has(x)) i++; return i / (A.size + B.size - i || 1); }
-function commonPrefix(paths) {
-  if (!paths.length) return '/';
-  const split = paths.map((p) => p.split('/'));
-  const out = [];
-  for (let i = 0; ; i++) { const s = split[0][i]; if (s == null || split.some((x) => x[i] !== s)) break; out.push(s); }
-  return out.join('/') || '/';
-}

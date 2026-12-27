@@ -293,16 +293,7 @@
   };
 
   /* ---- drawings: every colour inline, so many states can be drawn side by side ---- */
-  const bar = (bg, w, h = 4) => `<span class="pl-bar" style="background:${bg};width:${w}px;height:${h}px"></span>`;
-  const dots = (R) => `<span class="pl-dots"><i style="background:${R.ok}"></i><i style="background:${R.warn}"></i><i style="background:${R.bad}"></i></span>`;
   const edge = (c) => `box-shadow:inset 0 0 0 1px ${c}`;
-  const mini = (R) => `<div class="pl-mini" style="background:${R.page}">`
-    + `<div class="pl-mh" style="background:${R.surface};border-bottom:1px solid ${R.line}"><i style="background:${R.accent}"></i>${bar(R.text2, 22, 3)}${bar(R.text3, 16, 3)}</div>`
-    + '<div class="pl-mb"><div class="pl-col">'
-    + `<span class="pl-bar" style="background:${R.text};width:78px;height:8px;border-radius:3px"></span>${bar(R.text2, 90, 3)}${bar(R.text2, 70, 3)}${bar(R.text3, 48, 3)}`
-    + `<span class="pl-row"><span class="pl-btn" style="background:${R.fill}">${bar(R['on-fill'], 18, 3)}</span><span class="pl-bar" style="background:${R.accent};width:24px;height:3px"></span></span></div>`
-    + `<div class="pl-card" style="background:${R.surface};${edge(R.line)}">${bar(R.text, 30, 3)}<span class="pl-field" style="${edge(R.control)}"></span>${dots(R)}</div>`
-    + '</div></div>';
   const statusArt = (R) => `<div class="pl-mini pl-stat" style="background:${R.page}">`
     + [['ok', 'Saved'], ['warn', 'Needs a look'], ['bad', 'Failed']].map(([k, w]) => `<span class="pl-pill" style="background:${R.surface};${edge(R.line)};color:${R[k]}"><i style="background:${R[k]}"></i>${w}</span>`).join('') + '</div>';
   const wordsArt = (R) => `<div class="pl-mini pl-words" style="background:${R.page}">`
@@ -313,7 +304,7 @@
   /** A representative piece of the product with its own words, painted with the palette: every role at work. */
   const scenelet = (R, big) => {
     const links = (CX.links.length ? CX.links : ['Docs', 'Pricing']).slice(0, big ? 3 : 2);
-    const label = (STUDIO.has('button') ? ST.button.label : '') || (P.labels && P.labels[0] && two(P.labels[0])[0]) || 'Get started';
+    const label = kitWords().action;
     const f = shared('fonts'), ff = f ? `;font-family:${esc(f.body)}` : '', hf = f ? ` style="font-family:${esc(f.display)}"` : '';
     return `<div class="pl-scene${big ? ' big' : ''}" style="background:${R.page};color:${R.text}${ff}">`
       + `<div class="pl-sh" style="border-bottom:1px solid ${R.line}"><b>${esc(P.name)}</b><span style="color:${R.text2}">${links.map((l) => `<span>${esc(l)}</span>`).join('')}</span></div>`
@@ -330,14 +321,14 @@
   /** A look at a glance: one theme's page with the project's headline and its main action. */
   const swatchCard = (R, side) => {
     const f = shared('fonts'), ff = f ? `font-family:${esc(f.display)};` : '';
-    const label = (STUDIO.has('button') ? ST.button.label : '') || (P.labels && P.labels[0] && two(P.labels[0])[0]) || 'Get started';
+    const label = kitWords().action;
     return `<div class="pl-card2" style="${f ? `font-family:${esc(f.body)};` : ''}background:${R.page};color:${R.text};box-shadow:inset 0 0 0 1px ${R.line}"><span class="pl-sd" style="color:${R.text3}">${sideName(side)}</span>`
       + `<b style="${ff}">${esc(CX.headline || P.name)}</b><span class="pl-go" style="background:${R.fill};color:${R['on-fill']}">${esc(label)}</span></div>`;
   };
   /** A choice drawn as a small real page: the project's headline, a line of text, a link in the accent and the main
       button, so a palette is judged by what it does to words, not by bars. */
   const tileCard = (R) => {
-    const f = shared('fonts'), label = (STUDIO.has('button') ? ST.button.label : '') || (P.labels && P.labels[0] && two(P.labels[0])[0]) || 'Get started';
+    const f = shared('fonts'), label = kitWords().action;
     return `<div class="pl-tc" style="background:${R.page};color:${R.text};${f ? `font-family:${esc(f.body)};` : ''}">`
       + `<b style="${f ? `font-family:${esc(f.display)};` : ''}">${esc(CX.headline || P.name)}</b>`
       + `<span class="pl-tcp" style="color:${R.text2}">${esc(CX.body || 'A line of ordinary text underneath.')}</span>`

@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { run, tempFile } from './helpers.mjs';
 import { analyzeFunnel } from '../scripts/funnel.mjs';
-import { parseTime, guessDateOrder } from '../scripts/retention.mjs';
+import { analyzeRetention, parseTime, guessDateOrder } from '../scripts/retention.mjs';
 
 const funnel = (csv, ...args) => run('funnel.mjs', [tempFile('f.csv', csv).path, ...args]);
 const retention = (csv, ...args) => run('retention.mjs', [tempFile('e.csv', csv).path, ...args]);
@@ -117,8 +117,7 @@ test('retention: the first cohort of an export is marked and kept out of the hea
   assert.ok(j.warnings.some((w) => /starts when the data starts/.test(w)));
 });
 
-test('retention: a fixed set of cohorts that comes back more later is called a rise, not flattening', async () => {
-  const { analyzeRetention } = await import('../scripts/retention.mjs');
+test('retention: a fixed set of cohorts that comes back more later is called a rise, not flattening', () => {
   const c = (name) => ({ cohort: name, size: 400, active: [400, 120, 100, 80, 64, 64, 64, 64, 120] });
   const a = analyzeRetention([c('a'), c('b'), c('c')]);
   assert.equal(a.shape.verdict, 'rising');

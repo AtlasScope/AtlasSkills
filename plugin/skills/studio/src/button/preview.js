@@ -98,8 +98,7 @@ function previewHTML() {
   let html;
   if (MJ.split[s.split]) {
     try { html = MJ.split[s.split]({ S, AG, mainBtn, part, quiet, cls, fx: layers, esc, svg }); } catch (e) { report('split ' + s.split + ': ' + e.message); html = mainBtn(); }
-  } else if (!AG.length && usesChoice(s)) html = mainBtn();
-  else html = (LAYOUTS[s.split] || LAYOUTS.none)(rc, chip);
+  } else html = (LAYOUTS[s.split] || LAYOUTS.none)(rc, chip);
   return html;
 }
 function renderPreview() {

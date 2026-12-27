@@ -68,7 +68,6 @@ Strip unused sections. A routine update is the bottom line plus one paragraph. I
 
 These apply to both paths.
 
-
 - Translate jargon on first use in five words or fewer, or leave it out. If the repo keeps a glossary or vocabulary doc, use its plain terms.
 - Numbers carry a plain name and a unit: "about 2 days of work", "$40 a month", "3 of 12 pages broken".
 - Priority labels become meaning: P0 is "fix first: trust, safety, launch, or visible accuracy"; P1 is "important, not today's blocker"; P2 and lower is "useful later".

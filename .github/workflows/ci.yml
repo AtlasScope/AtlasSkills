@@ -39,7 +39,7 @@ jobs:
           # GitHub caps the PR-files API at 3000; never silently skip checks on a huge change.
           [ "$(printf '%s\n' "$diff" | wc -l)" -ge 3000 ] && all=true
           skillshape=$(changed_shape '^plugin/')
-          library=$(has '^(library/(library\.json|audit\.json|build\.mjs|check\.mjs|copy\.mjs|template\.html|dist/)|tests/library/(copy\.test|page)\.mjs$|scripts/build_(database_)?references\.mjs$|plugin/skills/(keen/(SKILL\.md$|jobs/)|engineer/(SKILL\.md$|references/(start-here|investigations)\.md$)|database/references/prompts\.md$|method/SKILL\.md$))')
+          library=$(has '^(library/(library\.json|build\.mjs|check\.mjs|copy\.mjs|template\.html|dist/)|tests/library/(copy\.test|page)\.mjs$|scripts/build_(database_)?references\.mjs$|plugin/skills/(keen/(SKILL\.md$|jobs/)|engineer/(SKILL\.md$|references/(start-here|investigations)\.md$)|database/references/prompts\.md$|method/SKILL\.md$))')
           routing=$(has '^(library/library\.json$|tests/routing/|plugin/(\.claude-plugin/plugin\.json$|skills/[^/]+/(SKILL\.md$|agents/openai\.yaml$)))')
           [ "$skillshape" = true ] && routing=true
           checker=$(has '^(library/(check\.mjs|build\.mjs|template\.html)$|scripts/build_(database_)?references\.mjs$|tests/library/)')
@@ -159,5 +159,5 @@ jobs:
         if: steps.changes.outputs.ea == 'true'
         working-directory: tests/experience
         # The browser scenarios require a running fixture app. Keep them opt-in; do
-        # not skip the static, privacy, transition and installer regressions.
+        # not skip the static, privacy and transition regressions.
         run: node --test "tests/*.test.mjs"

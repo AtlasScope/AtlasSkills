@@ -70,7 +70,6 @@ export function checkRefs(text, root) {
       if (!fitting.length) { results.push({ ...r, resolved: hits[0], status: 'line-out-of-range', note: `${hits[0]} has ${lines(hits[0]).length} lines` }); continue; }
       const f = fitting[0];
       r.resolved = f;
-      if (hits.length > 1) r.ambiguous = hits;
       if (start) {
         const body = lines(f);
         const ids = quotedIdentifiers(reportLine).filter((id) => body.some((l) => l.includes(id)));

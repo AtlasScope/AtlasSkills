@@ -33,7 +33,6 @@ button.ov-trig{cursor:pointer}
 .ov-backdrop-vignette .ov-scrim{background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.06) 0,rgba(0,0,0,calc(var(--ov-dim) + .4)) 105%)}
 .ov-backdrop-heavy .ov-scrim{background:rgba(0,0,0,.84)}
 .ov-backdrop-none .ov-scrim{background:none}
-.ov-which-tooltip .ov-scrim{display:none}
 
 /* the panel: position, then material */
 .ov-pnl{position:absolute;z-index:2;display:flex;flex-direction:column;gap:.7em;padding:1.1em 1.2em;color:var(--k-text);background:var(--k-raised);border-radius:var(--ov-r);box-shadow:inset 0 0 0 var(--k-bw) var(--k-line),var(--k-shadow);max-height:calc(100% - 16px);outline:none;

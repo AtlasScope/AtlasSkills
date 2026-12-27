@@ -22,4 +22,4 @@ Colour is relative, perceptual and semantic at once. Work in a space that matche
 
 ## Sources
 
-Ottosson, "A perceptual color space for image processing" (2020). CSS Color Module Level 4 (`oklch()`, `color-gamut`). Albers, *Interaction of Color* (1963). WCAG 2.2, 1.4.1, 1.4.3, 1.4.11. Brewer, ColorBrewer (2002). Fairchild, *Color Appearance Models* (3rd ed., 2013) on Helmholtz–Kohlrausch.
+Ottosson, "A perceptual color space for image processing" (2020). CSS Color Module Level 4 (`oklch()`). Media Queries Level 4 (`color-gamut`). Albers, *Interaction of Color* (1963). WCAG 2.2, 1.4.1, 1.4.3, 1.4.11. Brewer, ColorBrewer (2002). Fairchild, *Color Appearance Models* (3rd ed., 2013) on Helmholtz–Kohlrausch.

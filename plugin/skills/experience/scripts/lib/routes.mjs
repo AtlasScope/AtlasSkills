@@ -37,8 +37,6 @@ export function nextAppRoutes(root) {
     const sp = special(dir);
     const layouts = sp.layout ? [...ctx.layouts, rel(root, sp.layout)] : ctx.layouts;
     const templates = sp.template ? [...ctx.templates, rel(root, sp.template)] : ctx.templates;
-    const boundaries = { ...ctx.boundaries };
-    for (const k of ['loading', 'error', 'not-found']) if (sp[k]) boundaries[k] = rel(root, sp[k]);
     let entries = [];
     try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
     for (const e of entries) {
@@ -47,14 +45,14 @@ export function nextAppRoutes(root) {
         routes.push({
           path: p, file: rel(root, path.join(dir, e.name)), kind: PAGE_RE.test(e.name) ? 'page' : 'api', source: 'next-app',
           params: segs.filter((s) => s.startsWith(':') || s.startsWith('*')).map((s) => s.replace(/^[:*]|\?$/g, '')),
-          layouts, templates, boundaries, groups: ctx.groups, slot: ctx.slot, intercept: ctx.intercept,
+          layouts, templates, groups: ctx.groups, slot: ctx.slot, intercept: ctx.intercept,
         });
       }
     }
     for (const e of entries) {
       if (!e.isDirectory() || e.name.startsWith('_') || e.name === 'node_modules') continue;
       const n = e.name;
-      const next = { layouts, templates, boundaries, groups: ctx.groups, slot: ctx.slot, intercept: ctx.intercept };
+      const next = { layouts, templates, groups: ctx.groups, slot: ctx.slot, intercept: ctx.intercept };
       let seg;
       if (/^\(\.{1,3}\)|^\(\.\.\)\(\.\.\)/.test(n)) { next.intercept = n; seg = n.replace(/^(\(\.+\))+/, ''); }
       else if (/^\(.*\)$/.test(n)) { next.groups = [...ctx.groups, n]; seg = ''; }
@@ -67,7 +65,7 @@ export function nextAppRoutes(root) {
       visit(path.join(dir, n), [...segs, seg], next);
     }
   };
-  visit(appDir, [], { layouts: [], templates: [], boundaries: {}, groups: [], slot: null, intercept: null });
+  visit(appDir, [], { layouts: [], templates: [], groups: [], slot: null, intercept: null });
   return routes;
 }
 
@@ -88,7 +86,7 @@ export function nextPagesRoutes(root) {
       out.push({
         path: p, file: rel(root, path.join(d, e.name)), kind: segs[0] === 'api' ? 'api' : 'page', source: 'next-pages',
         params: parts.filter((s) => /^[:*]/.test(s)).map((s) => s.replace(/^[:*]|\?$/g, '')),
-        layouts: app ? [rel(root, app)] : [], templates: [], boundaries: {}, groups: [], slot: null, intercept: null,
+        layouts: app ? [rel(root, app)] : [], templates: [], groups: [], slot: null, intercept: null,
       });
     }
   };
@@ -126,7 +124,7 @@ export function flatRoutes(root) {
     out.push({
       path: '/' + segs.join('/'), file: rel(root, file), kind: isApi ? 'api' : 'page', source: 'flat-routes',
       params: segs.filter((s) => /^[:*]/.test(s)).map((s) => s.replace(/^[:*]|\?$/g, '') || 'splat'),
-      layouts, templates: [], boundaries: {}, groups: [], slot: null, intercept: null,
+      layouts, templates: [], groups: [], slot: null, intercept: null,
     });
   }
   return out;
@@ -143,7 +141,7 @@ export function tanstackRoutes(root, files) {
       out.push({
         path: '/' + segs.join('/'), file: rel(root, f), kind: 'page', source: 'tanstack',
         params: segs.filter((s) => /^[:*]/.test(s)).map((s) => s.slice(1) || 'splat'),
-        layouts: raw.split('/').filter((s) => s.startsWith('_')), templates: [], boundaries: {}, groups: [], slot: null, intercept: null,
+        layouts: raw.split('/').filter((s) => s.startsWith('_')), templates: [], groups: [], slot: null, intercept: null,
       });
     }
   }
@@ -235,7 +233,7 @@ function routeConfigRoutes(root, f, text) {
     out.push({
       path: full, file: rel(root, f), line: lineOf(text, c.at), kind: kindOf(c, source),
       source: 'react-router-7-config', componentFile: rel(root, file), params: (full.match(/:[\w]+|\*/g) || []).map((s) => s.replace(':', '') || 'splat'),
-      layouts: [shell, ...up.map((x) => (x.name === 'prefix' ? null : moduleOf(x)))].filter(Boolean).map((x) => rel(root, x)), templates: [], boundaries: {}, groups: [], slot: null, intercept: null,
+      layouts: [shell, ...up.map((x) => (x.name === 'prefix' ? null : moduleOf(x)))].filter(Boolean).map((x) => rel(root, x)), templates: [], groups: [], slot: null, intercept: null,
     });
   }
   return out;
@@ -273,7 +271,7 @@ export function reactRouterRoutes(root, files) {
           path: p, file: rel(root, f), line: lineOf(text, nd.start), kind, source: 'react-router-config', redirectTo: nd.props.elementTo, layoutElements: anc,
           element: el,
           params: (p.match(/:[\w]+|\*/g) || []).map((s) => s.replace(':', '') || 'splat'),
-          layouts: [], templates: [], boundaries: nd.props.errorElement ? { error: nd.props.errorElement } : {}, groups: [], slot: null, intercept: null,
+          layouts: [], templates: [], groups: [], slot: null, intercept: null,
         });
       }
     }
@@ -305,7 +303,7 @@ export function reactRouterRoutes(root, files) {
             path: full || '/', file: rel(root, f), line: lineOf(text, m.index), kind: navTo != null ? 'redirect' : selfClosing ? (full.endsWith('/*') ? 'mount' : 'page') : 'layout-route', source: 'react-router-jsx',
             redirectTo: navTo ?? undefined, relative: !stack.length && (raw == null || !raw.startsWith('/')), layoutElements: stack.map((x) => x.element).filter(Boolean),
             element: el ? el[1] : null, params: (full.match(/:[\w]+|\*/g) || []).map((s) => s.replace(':', '') || 'splat'),
-            layouts: [], templates: [], boundaries: {}, groups: [], slot: null, intercept: null,
+            layouts: [], templates: [], groups: [], slot: null, intercept: null,
           });
         }
         if (!selfClosing) stack.push({ path: full, element: el ? el[1] : null });

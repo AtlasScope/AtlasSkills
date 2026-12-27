@@ -211,7 +211,7 @@
       const pt2 = paint(s, K, rows.map((r) => r.v), rows.map((r) => r.ch)), round = s.cr >= 4, gap = round ? th * 0.45 : 2.5;
       let off = 0;
       rows.forEach((r, i) => {
-        const len = r.v / tot * C, seg = Math.max(1, len - gap - (round ? th * 0.0 : 0));
+        const len = r.v / tot * C, seg = Math.max(1, len - gap);
         out += `<circle class="dt-m dt-seg" cx="${cx}" cy="${cy}" r="${R.toFixed(1)}" stroke-width="${th}" stroke-linecap="${round ? 'round' : 'butt'}" stroke-dasharray="${seg.toFixed(1)} ${(C - seg).toFixed(1)}" stroke-dashoffset="${(-(off + (round ? gap / 2 : gap / 2))).toFixed(1)}" transform="rotate(-90 ${cx} ${cy})" style="color:${pt2.a(i)}" data-t="${esc(r.name + ': ' + fmtV(r.v, s) + ' (' + Math.round(r.v / tot * 100) + '%)')}"/>`;
         off += len;
         if (s.legend !== 'none') out += `<rect x="${(cx + R + th + 18).toFixed(1)}" y="${(cy - rows.length * 9 + i * 18 - 4).toFixed(1)}" width="9" height="9" rx="${Math.min(s.cr, 4.5)}" style="color:${pt2.a(i)};fill:currentColor"/><text class="dt-ax dt-lb" x="${(cx + R + th + 33).toFixed(1)}" y="${(cy - rows.length * 9 + i * 18 + 4.5).toFixed(1)}">${esc(r.name.length > 18 ? r.name.slice(0, 17) + '…' : r.name)}</text>`;
@@ -277,7 +277,6 @@
     return `<div class="kit dt dt-${how} ${cls(s)}" style="${kitCss(K)};${varsCss(vars(s))}">${inner}</div>`;
   }
   const numsTile = (s, K, D) => `<div class="dt-nt"><span class="dt-sl">${esc(D.stats[0].l)}</span><b class="dt-sv dt-nu">${esc(fmtV(D.stats[0].v, s))}</b>${[2, 1, 4].map((i) => `<div class="dt-nr"><span>${esc(D.rows[i % D.rows.length].name)}</span><b class="dt-nu">${esc(fmtV(D.rows[i % D.rows.length].v, s))}</b></div>`).join('')}</div>`;
-  const colTile = (s, K, nums2) => `<div class="dt-nt dt-colt">${nums2.map((v) => `<div class="dt-nr"><span class="dt-nu">${esc(fmtV(v, Object.assign({}, s, { fmt: 'full' })))}</span></div>`).join('')}</div>`;
 
   function still(s, opt = {}) {
     const K = kit(), D = dataset(K), k = opt.tile;
@@ -367,7 +366,6 @@
     out.push(`Chart: ${nameOf(CHARTS, s.chart)}, colours: ${nameOf(CCOL, s.ccol)}, grid and axes: ${nameOf(AXES, s.axes)}, ${s.cr >= 99 ? 'fully rounded' : s.cr + 'px'} corners, ${s.lw}px lines; two series are told apart by ${nameOf(LEG, s.legend)}. Draw charts as inline SVG from the same colour tokens as the rest of the interface.`);
     return out;
   }
-  const rem = (px) => +(px / 16).toFixed(3) + 'rem';
 
   /* ---- choices ---- */
   const TBL = [
@@ -499,17 +497,13 @@
     L('phone', 'Phone cards', 'Records as labelled cards and a ring for the share of the whole, with big touch targets.', { tbl: 'cards', head: 'quiet', fmt: 'unitshort', delta: 'arrow', tiles: 'plain', chart: 'ring', ccol: 'palette', status: 'dot', rowh: 48, cr: 4 }),
   ];
 
-  const clampN = (v, a, b, d) => (typeof v === 'number' && isFinite(v) ? Math.min(b, Math.max(a, v)) : d);
   function fix(s) {
     KEYS.forEach((k) => { if (typeof s[k] !== 'string' || !/^[\w-]+$/.test(s[k])) s[k] = defaults[k]; });
-    if (s.rowh !== 'kit') s.rowh = Math.round(clampN(s.rowh, 24, 72, defaults.rowh === 'kit' ? 40 : defaults.rowh));
-    s.cr = Math.round(clampN(s.cr, 0, 99, 2));
-    s.lw = Math.round(clampN(s.lw, 1, 6, 2) * 2) / 2;
+    if (s.rowh !== 'kit') s.rowh = Math.round(clamp(s.rowh, 24, 72, defaults.rowh === 'kit' ? 40 : defaults.rowh));
+    s.cr = Math.round(clamp(s.cr, 0, 99, 2));
+    s.lw = Math.round(clamp(s.lw, 1, 6, 2) * 2) / 2;
   }
-  const summary = (s) => {
-    const l = looks.find((x) => Object.keys(x.patch).every((k) => sameValue(x.patch[k], s[k])));
-    return l ? l.n : `${nameOf(TBL, s.tbl)} table, ${nameOf(CHARTS, s.chart)} chart`;
-  };
+  const summary = (s) => lookName(looks, s) || `${nameOf(TBL, s.tbl)} table, ${nameOf(CHARTS, s.chart)} chart`;
 
   STUDIO.add({
     id: 'data', ground: true, name: 'Data',

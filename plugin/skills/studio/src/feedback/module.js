@@ -4,10 +4,8 @@
 {
   const X = Object.assign({ measured: false, today: {}, drop: [] }, P.feedback || {});
   const HAS = !!(X.messages && typeof X.messages === 'object' && Object.keys(X.messages).length);
-  const clamp = (v, a, b, d) => (typeof v === 'number' && isFinite(v) ? Math.min(b, Math.max(a, v)) : d);
   const SAFE = /^[a-z0-9][a-z0-9-]{0,23}$/;
   const TYPES = [['ok', 'Success', 'check'], ['warn', 'Warning', 'alert'], ['bad', 'Error', 'close'], ['info', 'Information', 'info']];
-  const TNAME = { ok: 'success', warn: 'warning', bad: 'error', info: 'information' };
 
   /* ---- own small glyphs (used inside discs and rings, and when no Icons studio is open) ---- */
   const GL = { check: 'M5 12.5l4.5 4.5L19 7.5', alert: 'M12 6.5v7M12 17.4v.2', close: 'M7 7l10 10M17 7L7 17', info: 'M12 10.8v6.2M12 7v.2', folder: 'M4 7.5h6l2 2h8v9H4z', plus: 'M12 6v12M6 12h12' };
@@ -146,7 +144,7 @@
     const e = words(s, K).empty, k = s.empty, act = emptyAction(K);
     const art = { picture: PIC, icon: `<span class="fb-eic">${K.icon('folder', 28) || own('folder', 28, 1.8)}</span>`, dashed: `<span class="fb-eic fb-eplus">${own('plus', 18, 2.4)}</span>`, zero: '<span class="fb-zero">0</span>', words: '' }[k];
     const ghost = k === 'ghost' ? `<div class="fb-gh">${[0, 1, 2].map((i) => `<div class="fb-skr"><i class="fb-sk c"></i><span><i class="fb-sk" style="width:${72 - i * 12}%"></i><i class="fb-sk s" style="width:${44 + i * 8}%"></i></span></div>`).join('')}</div>` : '';
-    const btn = o.live ? `<button class="k-btn fb-ebtn" data-fbtoast="ok">${esc(act)}</button>` : `<span class="k-btn fb-ebtn">${esc(act)}</span>`;
+    const btn = o.live ? `<button class="k-btn fb-ebtn" data-fbt="ok">${esc(act)}</button>` : `<span class="k-btn fb-ebtn">${esc(act)}</span>`;
     return `<div class="fb-empty fb-e-${esc(k)}${o.small ? ' fb-small' : ''}">${art == null ? `<span class="fb-eic">${K.icon('folder', 28) || own('folder', 28, 1.8)}</span>` : art}${ghost}<b class="fb-et">${esc(e[0])}</b><span class="fb-eb">${esc(e[1])}</span><span class="fb-ea">${btn}${o.small ? '' : '<span class="fb-esec">Learn more</span>'}</span></div>`;
   }
   function moment(K, s, o = {}) {
@@ -184,8 +182,8 @@
     switch (k) {
       case 'style': return wrap(K, s, col(msgs(K, s, ['ok', 'bad'], { close: true, noact: true })));
       case 'corner': return wrap(K, s, col(msgs(K, s, ['ok', 'warn'], { noact: true })));
-      case 'tone': case 'tint': return wrap(K, s, col(msgs(K, s, ['ok', 'warn', 'bad', 'info'], { mini: true })));
-      case 'place': case 'width': return wrap(K, s, frame(K, s, s.place), 'fb-fw');
+      case 'tone': return wrap(K, s, col(msgs(K, s, ['ok', 'warn', 'bad', 'info'], { mini: true })));
+      case 'place': return wrap(K, s, frame(K, s, s.place), 'fb-fw');
       case 'loading': return wrap(K, s, `<div class="fb-ov">${loadHTML(K, s, {})}</div>`, 'fb-cen');
       case 'empty': return wrap(K, s, emptyHTML(K, s, {}), 'fb-cen');
       case 'voice': { const w = words(s, K).empty; return wrap(K, s, col(msgs(K, s, ['ok', 'bad'], {}) + `<p class="fb-vs"><b>${esc(w[0])}</b> ${esc(w[1])}</p>`)); }
@@ -239,13 +237,12 @@
       run = every(() => {
         p = Math.min(100, p + 2 + Math.random() * 2.4); box.innerHTML = progHTML(K, s, p);
         if (p >= 100) { clearInterval(run); box.innerHTML = moment(K, s, { live: true }); raise('ok'); later(() => { box.innerHTML = ''; }, 2600); }
-      }, 60); LT.push(run);
+      }, 60);
     }
     root.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-fbt],[data-fbrun],[data-fbm],[data-fbx],[data-fbtoast]');
+      const b = e.target.closest('[data-fbt],[data-fbrun],[data-fbm],[data-fbx]');
       if (!b) return;
       if (b.dataset.fbt) raise(b.dataset.fbt);
-      else if (b.dataset.fbtoast) raise(b.dataset.fbtoast);
       else if (b.hasAttribute('data-fbrun')) start();
       else if (b.dataset.fbm) { mode = mode === b.dataset.fbm ? 'list' : b.dataset.fbm; body(); }
       else if (b.hasAttribute('data-fbx')) gone(b.closest('.fb-msg'));
@@ -317,10 +314,7 @@
     out.push(`Voice (${nm('voice', s)}): success “${V.ok[0]}. ${V.ok[1]}”; error “${V.bad[0]}. ${V.bad[1]}”; empty “${V.empty[0]}. ${V.empty[1]}”`);
     return out;
   }
-  const summary = (s) => {
-    const l = looks.find((x) => Object.keys(x.patch).every((k) => sameValue(x.patch[k], s[k])));
-    return l ? l.n : `${nm('style', s)} messages, ${nm('tone', s)} tone, ${nm('loading', s)} while loading`;
-  };
+  const summary = (s) => lookName(looks, s) || `${nm('style', s)} messages, ${nm('tone', s)} tone, ${nm('loading', s)} while loading`;
 
   /* ---- controls ---- */
   const o2 = (a) => a.map((x) => o(x[0], x[1], x[2]));

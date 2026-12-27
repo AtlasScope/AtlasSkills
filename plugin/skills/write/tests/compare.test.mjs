@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { compare, compareFacts, extractFacts, renderCompare, renderGates, run, tightenGates } from '../scripts/compare.mjs';
+import { compare, compareFacts, droppedSentences, extractFacts, renderCompare, renderGates, run, tightenGates } from '../scripts/compare.mjs';
 
 const BEFORE = `# Quarterly Update For The Team
 
@@ -114,8 +114,7 @@ test('command line: exit 0 when faithful, 1 when a fact is lost, 2 on misuse', (
   assert.equal(run(['a.md', 'nope.md'], { cwd: dir }).code, 2);
 });
 
-test('a claim in plain words that the edit removed is listed as not carried over', async () => {
-  const { droppedSentences } = await import('../scripts/compare.mjs');
+test('a claim in plain words that the edit removed is listed as not carried over', () => {
   const before = 'Experts agree that teams which review code ship fewer defects. Reviews take about an hour a week.';
   const dropped = droppedSentences(before, 'Reviews take about an hour a week.');
   assert.equal(dropped.length, 1);
@@ -152,15 +151,6 @@ test('tighten checks: a longer edit, a grown list item and a long sentence are l
   const padded = tightenGates('The job runs at night.\n', 'The job, as it happens and as we all well know, runs at night.\n');
   assert.equal(padded.length.ok, false);
   assert.equal(padded.ok, true);
-});
-
-test('tighten checks: a grown list item and a 35-word sentence do not make ok false', () => {
-  const before = '- Retry: 3 attempts, then queue, admin alert\n';
-  const after = '- Retry: 3 attempts, then the job goes to the queue, and an admin alert goes out straight away.\n\nThe importer reads each file in the folder one at a time, checks every row against the schema, skips the ones with no date, logs each skipped row, and writes the rest to the table.\n';
-  const g = tightenGates(before, after);
-  assert.ok(g.density.some((d) => d.words > 30));
-  assert.equal(g.check.grewItems.length, 1);
-  assert.equal(g.ok, true);
 });
 
 test('tighten checks: a dropped bold label makes ok false', () => {

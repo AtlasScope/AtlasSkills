@@ -3,6 +3,8 @@
 const CT = {}; // control id -> control
 const onlyWith = (rule) => (s) => Object.entries(rule).every(([k, v]) => (Array.isArray(v) ? v : [v]).map(String).includes(String(s[k])));
 const sameValue = (a, b) => String(a) === String(b);
+/** The name of the finished look a state matches, or undefined. */
+const lookName = (looks, s) => (looks.find((x) => Object.keys(x.patch).every((k) => sameValue(x.patch[k], s[k]))) || {}).n;
 /** Choices the agent added for a module's key: MORE['palette.scheme'], and for the button plain MORE.material too. */
 const moreFor = (m, k) => [...(m.id === 'button' && Array.isArray(MO[k]) ? MO[k] : []), ...(Array.isArray(MO[m.id + '.' + k]) ? MO[m.id + '.' + k] : [])].filter(Array.isArray);
 
@@ -95,7 +97,6 @@ for (const m of STUDIO.mods) {
 }
 
 const ctlsFor = (mid, k) => Object.values(CT).filter((c) => c.mid === mid && c.k === k);
-const chipsFor = (mid, k) => ctlsFor(mid, k).find((c) => c.t === 'chips');
 const optOf = (c, v) => c.opts && c.opts.find((q) => sameValue(q.v, v));
 const avail = (op, s) => !op.when || op.when(s);
 const shown = (c, s) => !c.show || c.show(s);

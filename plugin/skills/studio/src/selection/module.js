@@ -90,19 +90,16 @@
   const COLOUR_ONLY = { box: ['colour'], chip: ['soft'], card: ['tint'] };
 
   /* ---- numbers and colours worked out from the foundations ---- */
-  const clamp = (v, a, b, d) => (typeof v === 'number' && isFinite(v) ? Math.min(b, Math.max(a, v)) : d);
-  const isHex = (x) => /^#[0-9a-f]{6}$/i.test(String(x || ''));
-  const onOf = (h) => (isHex(h) ? (R.lum(h) > 0.45 ? '#111418' : '#ffffff') : '#ffffff');
   const sizeOf = (s, K) => (s.size === 'kit' ? clamp(Math.round(K.sp.controlH * 0.5), 16, 28, 20) : s.size);
   const hitOf = (s, K) => sizeOf(s, K) + s.hit;
   const msOf = (s, K) => (s.speed === 'kit' ? K.mo.dur : SPEEDMS[s.speed] || K.mo.dur);
   function selOf(s, K) {
     const c = K.c;
-    if (s.sel === 'text') return [c.text, isHex(c.page) ? c.page : onOf(c.text)];
-    if (s.sel === 'ok') return [c.ok, onOf(c.ok)];
-    if (s.sel === 'fill') return [c.fill, c.onFill || onOf(c.fill)];
-    if (s.sel === 'warn') return [c.warn, onOf(c.warn)];
-    return [c.accent, c.onAccent || onOf(c.accent)];
+    if (s.sel === 'text') return [c.text, kitHex(c.page) ? c.page : kitOn(c.text)];
+    if (s.sel === 'ok') return [c.ok, kitOn(c.ok)];
+    if (s.sel === 'fill') return [c.fill, c.onFill || kitOn(c.fill)];
+    if (s.sel === 'warn') return [c.warn, kitOn(c.warn)];
+    return [c.accent, c.onAccent || kitOn(c.accent)];
   }
   const edgeOf = (s, K) => ({ faint: K.c.line, soft: K.c.control, clear: K.c.text3, bold: K.c.text2 }[s.off] || K.c.control);
 
@@ -111,7 +108,7 @@
     return {
       '--se-sz': sz + 'px', '--se-hit': hit + 'px', '--se-ch': Math.max(24, hit) + 'px', '--se-fs': Math.max(13, Math.round(sz * 0.7)) + 'px',
       '--se-on': on, '--se-onfg': onfg, '--se-edge': edgeOf(s, K), '--se-bw': (s.off === 'bold' ? 2 : s.off === 'faint' ? 1 : 1.5) + 'px',
-      '--se-t': msOf(s, K) + 'ms', '--se-e': K.mo.ease, '--se-ic': Math.round(sz * 0.62),
+      '--se-t': msOf(s, K) + 'ms', '--se-e': K.mo.ease,
     };
   }
   const rootCls = (s) => ['box', 'sw', 'chip', 'seg', 'card', 'sel', 'size', 'move', 'speed', 'off', 'slider', 'dis', 'hit', 'guide'].map((k) => `se-${k}-${String(s[k]).replace(/[^\w-]/g, '')}`).join(' ');
@@ -184,16 +181,14 @@
     return `<div class="se-strip"><div class="se-row">${cb(D, { on: true }, '')}${cb(D, {}, '')}${cb(D, { mixed: true }, '')}${rd(D, { on: true }, '')}${rd(D, {}, '')}${sw(D, { on: true }, '')}${sw(D, {}, '')}</div>`
       + `<div class="se-chips">${w.chips.slice(0, 3).map((x, i) => chip(D, { on: i === 0 }, x)).join('')}</div>${seg(D, w.segs, 1)}<div class="se-cards">${card(D, { on: true }, w.cards[0])}</div></div>`;
   }
-  function whole(s, D, small) {
+  function whole(s, D) {
     const g = (k) => parts[k](D, s, {});
-    if (small) return `<div class="se-pg">${pane(g('checks') + g('toggles'))}${pane(g('chips') + g('seg') + g('cards') + g('slider'))}</div>`;
     return `<div class="se-pg">${pane(g('checks') + g('radios') + g('toggles'))}${pane(g('chips') + g('seg') + g('cards'))}${pane(g('slider') + g('off'))}</div>`;
   }
 
   /* ---- tiles: crop to what the choice changes ---- */
-  const W2 = () => words();
   function sheet(s, st, D) {
-    const w = W2(), on = st === 'on' || st === 'focus';
+    const w = words(), on = st === 'on' || st === 'focus';
     if (st === 'mixed') return `<div class="se-sheet">${cb(D, { mixed: true }, 'All ' + w.checks.length.toString() + ' ' + (w.checks.length === 1 ? 'item' : 'items'))}<div class="se-ind">${cb(D, { on: true }, w.checks[0])}${cb(D, {}, w.checks[1] || w.checks[0])}</div></div>`;
     const f = { focus: st === 'focus', dis: st === 'dis' }, a = Object.assign({ on: st === 'on' || st === 'dis' }, f);
     return `<div class="se-sheet">${cb(D, a, w.checks[0])}${rd(D, a, w.radios[0])}${sw(D, a, w.toggles[0])}<div class="se-chips">${chip(D, a, w.chips[0])}${chip(D, Object.assign({}, f, { on: st === 'dis' ? false : on }), w.chips[1] || w.chips[0])}</div>${seg(D, w.segs, on || st === 'dis' ? 1 : 0, f)}${card(D, a, w.cards[0])}</div>`;
@@ -207,7 +202,7 @@
     return `<div class="se-time"><div class="se-bar"><i style="width:${pct}%"></i></div><b>${ms} ms</b><span>${s.speed === 'kit' ? 'from the Motion studio' : (SPEED[s.speed] || SPEED.steady)[0].toLowerCase()}</span></div>`;
   }
   function tileBody(s, k, D, K) {
-    const w = W2();
+    const w = words();
     if (k === 'box') return `<div class="se-two"><div>${cb(D, { on: true }, w.checks[0])}${cb(D, {}, w.checks[1] || w.checks[0])}${cb(D, { mixed: true }, w.checks[2] || w.checks[0])}</div><div>${rd(D, { on: true }, w.radios[0])}${rd(D, {}, w.radios[1] || w.radios[0])}</div></div>`;
     if (k === 'sw') return sw(D, { on: true }, w.toggles[0]) + sw(D, {}, w.toggles[1] || w.toggles[0]) + sw(D, { on: true, dis: true }, w.toggles[2] || w.toggles[0]);
     if (k === 'chip') return `<div class="se-chips">${w.chips.slice(0, 4).map((t, i) => chip(D, { on: i % 2 === 0 }, t)).join('')}</div>`;
@@ -270,9 +265,9 @@
     const only = Object.entries(COLOUR_ONLY).filter(([k, v]) => v.includes(s[k])).map(([k]) => ({ box: 'boxes', chip: 'chips', card: 'cards' }[k]));
     if (only.length) out.push({ k: Object.keys(COLOUR_ONLY).find((k) => COLOUR_ONLY[k].includes(s[k])), t: `On and off differ only by colour for ${list(only)}. Anyone who cannot tell the colours apart will not see which is chosen. Add a tick, an edge or a shadow.` });
     const [on] = selOf(s, K), edge = edgeOf(s, K), page = K.c.page;
-    if (isHex(edge) && isHex(page)) { const r = R.ratio(edge, page); if (r < 3) out.push({ k: 'off', t: `The edge of an unselected control is too faint against the page: ${R.showRatio(r)} to 1, and it needs 3 to 1.` }); }
+    if (kitHex(edge) && kitHex(page)) { const r = R.ratio(edge, page); if (r < 3) out.push({ k: 'off', t: `The edge of an unselected control is too faint against the page: ${R.showRatio(r)} to 1, and it needs 3 to 1.` }); }
     else if (s.off === 'faint') out.push({ k: 'off', t: 'A hairline edge on unselected controls is too faint to see easily. Choose a clearer edge so people can tell it is a control.' });
-    if (isHex(on) && isHex(page)) { const r = R.ratio(on, page); if (r < 3) out.push({ k: 'sel', t: `The chosen colour hardly stands out from the page: ${R.showRatio(r)} to 1, and it needs 3 to 1.` }); }
+    if (kitHex(on) && kitHex(page)) { const r = R.ratio(on, page); if (r < 3) out.push({ k: 'sel', t: `The chosen colour hardly stands out from the page: ${R.showRatio(r)} to 1, and it needs 3 to 1.` }); }
     return out;
   }
   function notes(s) {
@@ -290,7 +285,6 @@
 
   /* ---- controls ---- */
   const op = (T, extra) => Object.keys(T).map((v) => o(isNaN(+v) ? v : +v, T[v][0], T[v][1], extra));
-  const TILES = {}; ['box', 'sw', 'chip', 'seg', 'card', 'sel', 'size', 'hit', 'move', 'speed', 'off', 'dis', 'slider', 'guide'].forEach((k) => { TILES[k] = { wide: true }; });
   const groups = [
     { id: 'box', t: 'Boxes and dots', short: 'Boxes', sec: 'Controls', why: 'Checkboxes pick any number of things and radio buttons pick exactly one. This is how the box or dot looks, off, on and mixed.',
       ctl: [ch('box', 'Box and dot style', op(BOX))] },
@@ -337,10 +331,7 @@
     s.hit = Math.round(clamp(+s.hit, 0, 24, 10));
     if (s.guide !== 'on') s.guide = 'off';
   }
-  const summary = (s) => {
-    const l = looks.find((x) => Object.keys(x.patch).every((k) => sameValue(x.patch[k], s[k])));
-    return l ? l.n : `${(BOX[s.box] || [s.box])[0]} boxes, ${(SW[s.sw] || [s.sw])[0].toLowerCase()} switches`;
-  };
+  const summary = (s) => lookName(looks, s) || `${(BOX[s.box] || [s.box])[0]} boxes, ${(SW[s.sw] || [s.sw])[0].toLowerCase()} switches`;
 
   STUDIO.add({
     id: 'selection', ground: true, name: 'Selection',
@@ -349,7 +340,7 @@
     groups, keep: ['guide'], looks, states,
     fix, vars, still, live, warn, notes, summary,
     reach: [['system', 'The shared controls', 'Change the checkbox, switch, chip and card styles everywhere they are used.'], ['one', 'Only the controls shown', 'Restyle just the controls drawn here and leave the rest alone.']],
-    tile: (c) => TILES[c.k] || null,
+    tile: () => ({ wide: true }),
     tall: () => true,
   });
 }

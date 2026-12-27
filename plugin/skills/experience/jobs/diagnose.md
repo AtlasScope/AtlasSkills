@@ -68,10 +68,3 @@ Write `<output-dir>/report.md`:
 Before presenting it, run `ea refs <output-dir>/report.md --root .` and fix every reference it marks wrong, and check the counting claims (see "Check the report before sharing it" in `evidence.md`). Label findings verified or discovered.
 
 In chat, follow "Talking to the owner" in `evidence.md`: what is happening to users, the causes, what you recommend, the one decision you need, and the report path. Do not paste the report.
-
-## Rules
-
-- Read-only. No edits to the app, no commits, no `.gitignore` changes, unless the owner explicitly asks for implementation after reading the recommendation.
-- A smaller set of proven problems beats a long list of guesses.
-- ADRs and "locked" layouts are context, not constraints. Departing from one is allowed; say so.
-- Never trade away sign-in and permission boundaries, data integrity, public URL contracts, accessibility or operational safeguards for a cleaner structure.

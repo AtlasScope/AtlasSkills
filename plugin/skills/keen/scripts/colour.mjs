@@ -65,10 +65,10 @@ export const inSrgb = (lch) => fits(oklabToLinear(lchToLab(lch)));
 /** True when an OKLCH colour can be shown on a Display P3 screen (recent phones and laptops). */
 export const inP3 = (lch) => fits(mul(SRGB_TO_P3, oklabToLinear(lchToLab(lch))));
 
-/** The most chroma an sRGB (or P3) screen can show at this lightness and hue. */
-export function maxChroma(L, H, test = inSrgb) {
+/** The most chroma an sRGB screen can show at this lightness and hue. */
+export function maxChroma(L, H) {
   let lo = 0, hi = 0.5;
-  for (let i = 0; i < 24; i += 1) { const mid = (lo + hi) / 2; if (test([L, mid, H])) lo = mid; else hi = mid; }
+  for (let i = 0; i < 24; i += 1) { const mid = (lo + hi) / 2; if (inSrgb([L, mid, H])) lo = mid; else hi = mid; }
   return lo;
 }
 

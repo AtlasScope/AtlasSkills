@@ -12,7 +12,7 @@
   --bg: #ECEAE4; --surface: #FFFFFF; --sunk: #E4E1DA; --hover: #DEDAD1;
   --line: #B9B3A6; --line-soft: #D2CEC4;
   --ink: #0B0A08; --ink-2: #26231E; --ink-3: #4F4A41;
-  --accent: #8A4B00; --on-accent: #FFFFFF; --accent-soft: #F6E6CF;
+  --accent: #8A4B00; --accent-soft: #F6E6CF;
   --k-prompt: #00704A; --k-skill: #1849C4; --k-recipe: #BF1F5E; --on-k: #FFFFFF;
   --sans: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
   --mono: "Geist Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
@@ -23,7 +23,7 @@
 @media (prefers-color-scheme: dark) { :root {
   --bg: #070707; --surface: #1A1917; --sunk: #0F0E0D; --hover: #2A2825; --line: #4C4740; --line-soft: #34312C;
   --ink: #FFFFFF; --ink-2: #E6E2DA; --ink-3: #BDB7AB;
-  --accent: #F5A524; --on-accent: #120C02; --accent-soft: #2A1F0E;
+  --accent: #F5A524; --accent-soft: #2A1F0E;
   --k-prompt: #4BF0A8; --k-skill: #8CB6FF; --k-recipe: #FF7FB2; --on-k: #0B0B0A;
   --lift: inset 0 1px 0 rgba(255,255,255,.07), 0 1px 2px rgba(0,0,0,.6), 0 8px 20px -10px rgba(0,0,0,.7);
   --risk: #FF8A75;
@@ -76,8 +76,6 @@ h1.title { margin: 6px 0 0; font-size: clamp(28px, 3.4vw, 38px); font-weight: 60
 .cmdchip:hover { border-color: var(--c); }
 .cmdchip svg { width: 13px; height: 13px; opacity: .6; }
 .tag { font-size: 12px; font-weight: 600; padding: 0 8px; line-height: 20px; border-radius: 999px; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); white-space: nowrap; }
-.mark { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--on-k); background: var(--k-prompt); padding: 0 8px 0 6px; border-radius: 999px; line-height: 20px; white-space: nowrap; }
-.mark svg { width: 12px; height: 12px; }
 .risk { color: var(--risk); font-weight: 600; }
 .linkbtn { background: none; border: 0; padding: 0; color: var(--accent); font-size: inherit; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
 .linkbtn.code { font-family: var(--mono); font-size: .93em; letter-spacing: 0; }
@@ -239,8 +237,7 @@ footer.foot p { margin: 0; max-width: 80ch; }
 const LIB = JSON.parse(document.getElementById("library").textContent);
 const V = LIB.v3 || { tips: [], promptCats: [], when: {}, skillGroups: [], recipeGroups: [], recipes: [] };
 const NOT_SHOWN = LIB.notShown || {};
-const PATCH = V.patch || {};
-const E = [...LIB.entries, ...(LIB.keen || []), ...V.recipes.map(r => ({ ...r, sec: "recipe2" }))].filter(e => !NOT_SHOWN[e.id]).map(e => PATCH[e.id] ? { ...e, ...PATCH[e.id] } : e);
+const E = [...LIB.entries, ...(LIB.keen || []), ...V.recipes.map(r => ({ ...r, sec: "recipe2" }))].filter(e => !NOT_SHOWN[e.id]);
 const BY = Object.fromEntries(E.map(e => [e.id, e]));
 // An old link to a hidden entry opens what replaced it (an entry or a page recipe).
 const replacement = id => { for (let i = 0; i < 5 && !BY[id] && NOT_SHOWN[id] && typeof NOT_SHOWN[id] === "string"; i++) id = NOT_SHOWN[id]; return BY[id] ? id : null; };
@@ -266,7 +263,6 @@ const skillGroupItems = g => g.keen ? [...(LIB.keen || []), ...listOf(g.ids)] : 
 const SVG = {
   copy: '<svg class="i cp" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="2"/><path d="M10.5 3.5V3A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5"/></svg><svg class="i ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8.5l3 3 7-7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   chev: '<svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>',
-  check: '<svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 };
 const $ = s => document.querySelector(s);
 function h(tag, attrs, ...kids) {
@@ -329,12 +325,6 @@ function getsBack(e) {
   return MODE_GET[e.mode || e.dmode] || "";
 }
 const risky = e => !["think", "recipe", "recipe2"].includes(e.sec) && /edits|suggested fix|test that shows/i.test(getsBack(e));
-function tried(e) {
-  if (LIB.tried?.[e.id]) return LIB.tried[e.id];
-  if (e.runs?.length) return "Run on " + e.runs.map(r => r[0]).join(" and ") + ".";
-  if (e.reviewed) return "Run on a real project, " + e.reviewed + ".";
-  return null;
-}
 const needs = () => "The AtlasSkills plugin.";
 
 // Copy hands the agent everything it needs: the prompt, what it may change, what to bring back, when to stop.

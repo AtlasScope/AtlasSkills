@@ -35,7 +35,7 @@
      changes(s, base)    [{ c, label, from, to, known }] what Review lists, when the module knows better than key by key (optional)
 
    New categories the agent adds to a session (MORE.dims) are turned into ordinary groups by controls.js before any
-   module code sees them; their drawings get x-<id>-<value> classes and --x-<k> properties (see SKILL.md).
+   module code sees them; their drawings get x-<id>-<value> classes and --x-<k> properties (see references/more.md).
 
    Modules other than button are built into their own function scope so their names stay their own, and read their part of the
    project from P[id] (for example P.palette). State is only ever read from the `s` a function is given. */
@@ -56,13 +56,17 @@ const cap = (s) => String(s).charAt(0).toUpperCase() + String(s).slice(1);
 const varsCss = (v) => Object.entries(v || {}).map(([k, x]) => `${k}:${String(x).replace(/"/g, "'")}`).join(';');
 
 const P = Object.assign({
-  id: '', name: 'Your project', noun: 'main button', measured: false, startName: '', brand: ['Blue', 255, 0.17, 0.64],
+  id: '', name: 'Your project', noun: 'main button', measured: false, brand: ['Blue', 255, 0.17, 0.64],
   pageBg: '', column: 0, font: '', fontCss: '', labels: ['Get started'], subs: [], action: {}, choices: {}, secondary: [],
   system: [], specRules: 'Honour reduced motion.', afterNote: '', dropSteps: [], today: {}, sources: {},
   context: {}, palette: {}, type: {}, surface: {}, spacing: {}, motion: {}, icons: {},
   inputs: {}, selection: {}, cards: {}, navigation: {}, overlays: {}, feedback: {}, data: {}, layout: {}, imagery: {},
 }, PROJECT);
 const COLUMN = +P.column || 440;
+
+/** A number held between two limits, or the default when it is not a number. */
+const clamp = (v, a, b, d) => (typeof v === 'number' && isFinite(v) ? Math.min(b, Math.max(a, v)) : d);
+const rem = (px) => +(px / 16).toFixed(3) + 'rem';
 
 /* The studio's own light or dark: the person's last choice, else light. Designs keep their own colours. */
 const THEME_KEY = 'studio:theme';

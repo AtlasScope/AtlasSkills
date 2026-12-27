@@ -53,7 +53,6 @@ export function validateSteps(data) {
         if (leak.test(s.verify) || /\bset\s+-[a-z]*x/.test(s.verify)) errors.push(`${at}: "verify" would print the secret. Test it without printing it`);
       }
     }
-    if (s.verify === undefined && s.secret === undefined && s.confirm !== undefined && typeof s.confirm !== 'string') errors.push(`${at}: "confirm" must be text`);
   });
   return errors;
 }

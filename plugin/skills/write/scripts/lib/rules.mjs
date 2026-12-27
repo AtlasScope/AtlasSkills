@@ -319,7 +319,6 @@ function acronyms(doc) {
   const seen = new Set();
   const re = /\b([A-Z][A-Z0-9]{1,5})(s)?\b/g;
   doc.units.forEach((unit, idx) => {
-    if (unit.type === 'quote') return;
     const letters = unit.text.replace(/[^A-Za-z]/g, '');
     if (letters.length > 6 && letters === letters.toUpperCase()) return; // an all-capitals line
     re.lastIndex = 0;

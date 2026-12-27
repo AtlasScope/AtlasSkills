@@ -4,7 +4,6 @@ const PROJECT={
   name:'Your project',                 // shown in the title and the spec
   noun:'main button',                  // what is being designed: 'install button', 'checkout button'
   measured:false,                      // true when the values in `today` were measured from the project
-  startName:'',                        // first starting point; default 'Today' when measured, else 'Simple start'
   brand:['Blue',255,.17,.64],          // [plain name, oklch hue, chroma, lightness] of today's button colour
   pageBg:'',                           // the project's page background, e.g. '#000000'; adds a "Your page" background and starts there
   column:0,                            // width in px of the content column the button sits in on a computer; 0 means 440

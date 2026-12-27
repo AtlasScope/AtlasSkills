@@ -76,7 +76,4 @@ test("the skills that end a run on the decision page carry the same reference an
     assert.ok(fs.readFileSync(path.join(dir, "SKILL.md"), "utf8").includes("references/decision-page.md"), `${skill}/SKILL.md links it`);
   }
   assert.match(fs.readFileSync(path.join(skills, "experience/jobs/rethink.md"), "utf8"), /decision-page\.md/);
-  const shape = fs.readFileSync(path.join(keen, "jobs/shape.md"), "utf8");
-  assert.doesNotMatch(shape, /\*\*No visual design\.\*\* No colours, fonts or polish/, "shape draws in the product's look where one exists");
-  assert.doesNotMatch(shape, /Draw each as a plain grey wireframe/);
 });

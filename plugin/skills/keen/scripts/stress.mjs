@@ -126,7 +126,6 @@ export function install() {
   }
 
   function run(kind, selector) {
-    if (!make[kind]) return { error: `Unknown case "${kind}". Use one of: ${Object.keys(make).join(", ")}.` };
     restore();
     const root = selector ? document.querySelector(selector) : document.body;
     if (!root) return { error: `Nothing on the page matches ${selector}.` };

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { tooLong, LIMITS, addPage, bookDir, commandFor, commands, optionsOf, readBook, render, serve } from "../scripts/worksheet.mjs";
+import { tooLong, LIMITS, addPage, bookDir, commandFor, optionsOf, readBook, render, serve } from "../scripts/worksheet.mjs";
 
 const page1 = {
   tab: "Critique",
@@ -42,7 +42,6 @@ const state = async (s) => (await (await get(s, "/state")).json()).live;
 test("a step offers its options best first, and a plain step is its own option", () => {
   assert.deepEqual(optionsOf(page1.steps[0]).map((o) => o.command), ["/keen distill Today", "/keen type Today"]);
   assert.deepEqual(optionsOf(page1.steps[1]).map((o) => o.label), ["Fix the phone"]);
-  assert.equal(commands(page1).length, 4);
 });
 
 test("a pick resolves only to a command the page lists", () => {
@@ -200,10 +199,9 @@ test("a book is private to the person running it: folder, pages and the page key
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   fs.chmodSync(dir, 0o755); // an existing cache folder made before this change
   addPage(dir, page1);
-  const s = await up(t, dir);
+  await up(t, dir);
   const mode = (file) => fs.statSync(path.join(dir, file)).mode & 0o777;
   assert.equal(fs.statSync(dir).mode & 0o777, 0o700, "the folder lets no one else in");
   assert.equal(mode("page-1.json"), 0o600);
   assert.equal(mode("server.json"), 0o600, "the page key is readable by its owner alone");
-  assert.ok(s.token);
 });

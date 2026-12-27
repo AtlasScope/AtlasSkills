@@ -45,7 +45,6 @@ function withCtx(ctx, fn) {
   KIT_MEMO = null; // the kit is read from the foundations, which have just changed
   try { return fn(); } finally { for (const id in was) ST[id] = was[id]; KIT_MEMO = null; }
 }
-const sameCtx = (a, b) => Object.keys(a || {}).every((id) => !STUDIO.has(id) || !b[id] || sameLook(id, a[id], b[id]));
 /** The ways a studio's part of the proposal can reach. A component reaches one place, its family or the system; a
     foundation (colour, type, surface ...) says which of its own scopes fit. */
 const COMPONENT_REACH = [['one', 'Only this one', 'Change this one place and leave everything like it alone.'], ['family', 'Every one like it', 'Change the shared style, so every matching one follows.'], ['system', 'The design system', 'Change the foundations (colours, type, shared styles) that the rest is built from.']];
