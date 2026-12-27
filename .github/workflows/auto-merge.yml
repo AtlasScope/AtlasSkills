@@ -26,7 +26,9 @@ jobs:
   auto-merge:
     # One at a time for each pull request, and the step reads the labels as they are now, not as they were.
     concurrency:
-      group: auto-merge-${{ github.event.pull_request.number }}
+      # A push only re-checks the hold. It has its own group, because a new run replaces the one waiting in its group,
+      # and that one may be about to turn auto-merge on.
+      group: auto-merge-${{ github.event.pull_request.number }}${{ github.event.action == 'synchronize' && '-push' || '' }}
     if: >-
       github.event.pull_request.state == 'open' && github.event.pull_request.draft == false &&
       (!github.event.label || github.event.label.name == 'no-auto-merge')
@@ -44,10 +46,18 @@ jobs:
             github.event.action != 'labeled' && github.event.action != 'synchronize' }}
         run: |
           set -euo pipefail
-          read -r held on < <(gh pr view "$URL" --json labels,autoMergeRequest \
-            --jq '"\(any(.labels[]; .name == "no-auto-merge")) \(.autoMergeRequest != null)"')
+          state() {
+            gh pr view "$URL" --json labels,autoMergeRequest \
+              --jq '"\(any(.labels[]; .name == "no-auto-merge")) \(.autoMergeRequest != null)"'
+          }
+          read -r held on < <(state)
           if [ "$held" = true ]; then
-            if [ "$on" = true ]; then gh pr merge "$URL" --disable-auto; fi
+            if [ "$on" = true ]; then
+              gh pr merge "$URL" --disable-auto
+              # If the label came off meanwhile, that run saw auto-merge still on and left it, so put it back.
+              read -r held on < <(state)
+              if [ "$held" = false ] && [ "$on" = false ]; then gh pr merge "$URL" --auto --squash --delete-branch; fi
+            fi
           elif [ "$on" != true ] && [ "$MAY_ENABLE" = true ]; then
             gh pr merge "$URL" --auto --squash --delete-branch
           fi
