@@ -6,14 +6,16 @@
 # turns auto-merge back off, and removing it turns it on again. No other label
 # changes it, so auto-merge switched off by hand stays off. Drafts are skipped.
 # Turning it off takes a few seconds, and needs neither the switch nor the owner's
-# pull request. A pull request with a conflict runs no workflow, so a label added
-# then takes effect on the push that fixes the conflict.
+# pull request. On one whose checks are about to finish, that can come too late.
+# It runs from pull_request_target because GitHub starts no pull_request run while
+# a pull request has a conflict. That event uses this file from main with a token
+# that can write, so never check out or run the pull request's code here.
 # One of the required checks is merge-gate (merge-gate.yml): it holds anything
 # but docs until the pull request is labelled "simple" or "reviewed".
 name: Auto-merge
 
 on:
-  pull_request:
+  pull_request_target:
     types: [opened, reopened, ready_for_review, labeled, unlabeled, synchronize]
 
 permissions:
@@ -27,17 +29,18 @@ jobs:
       group: auto-merge-${{ github.event.pull_request.number }}
     if: >-
       github.event.pull_request.state == 'open' &&
-      (!github.event.label || github.event.label.name == 'no-auto-merge') &&
-      github.event.pull_request.draft == false &&
-      github.event.pull_request.head.repo.full_name == github.repository
+      (!github.event.label || github.event.label.name == 'no-auto-merge')
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
       - env:
           GH_TOKEN: ${{ github.token }}
           URL: ${{ github.event.pull_request.html_url }}
+          # Only these may turn auto-merge on. Turning it off needs nothing but the label.
           MAY_ENABLE: >-
-            ${{ vars.AUTO_MERGE == 'on' && github.event.pull_request.user.login == github.repository_owner &&
+            ${{ vars.AUTO_MERGE == 'on' && github.event.pull_request.draft == false &&
+            github.event.pull_request.head.repo.full_name == github.repository &&
+            github.event.pull_request.user.login == github.repository_owner &&
             github.event.action != 'labeled' && github.event.action != 'synchronize' }}
         run: |
           set -euo pipefail
