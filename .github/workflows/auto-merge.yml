@@ -2,31 +2,46 @@
 # leave draft. GitHub then merges once every required check and rule on main is
 # satisfied. Off unless the repository variable AUTO_MERGE is "on" (the kill
 # switch: Settings > Secrets and variables > Actions > Variables). Add the label
-# "no-auto-merge" to keep a PR open; drafts are skipped.
+# "no-auto-merge" to keep a PR open, before or after it is ready: adding it later
+# turns auto-merge back off, and removing it turns it on again. No other label
+# changes it, so auto-merge switched off by hand stays off. Drafts are skipped.
 # One of the required checks is merge-gate (merge-gate.yml): it holds anything
 # but docs until the pull request is labelled "simple" or "reviewed".
 name: Auto-merge
 
 on:
   pull_request:
-    types: [opened, reopened, ready_for_review, unlabeled]
+    types: [opened, reopened, ready_for_review, labeled, unlabeled]
 
 permissions:
   contents: write
   pull-requests: write
 
 jobs:
-  enable:
+  auto-merge:
+    # One at a time for each pull request, and the step reads the labels as they are now, so the label always wins.
+    concurrency:
+      group: auto-merge-${{ github.event.pull_request.number }}
     if: >-
       vars.AUTO_MERGE == 'on' &&
+      github.event.pull_request.state == 'open' &&
+      (!github.event.label || github.event.label.name == 'no-auto-merge') &&
       github.event.pull_request.draft == false &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.user.login == github.repository_owner &&
-      !contains(github.event.pull_request.labels.*.name, 'no-auto-merge')
+      github.event.pull_request.user.login == github.repository_owner
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
       - env:
           GH_TOKEN: ${{ github.token }}
           URL: ${{ github.event.pull_request.html_url }}
-        run: gh pr merge "$URL" --auto --squash --delete-branch
+          ACTION: ${{ github.event.action }}
+        run: |
+          set -euo pipefail
+          read -r held on < <(gh pr view "$URL" --json labels,autoMergeRequest \
+            --jq '"\(any(.labels[]; .name == "no-auto-merge")) \(.autoMergeRequest != null)"')
+          if [ "$held" = true ]; then
+            if [ "$on" = true ]; then gh pr merge "$URL" --disable-auto; fi
+          elif [ "$on" != true ] && [ "$ACTION" != labeled ]; then
+            gh pr merge "$URL" --auto --squash --delete-branch
+          fi
