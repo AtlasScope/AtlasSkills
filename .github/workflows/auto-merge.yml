@@ -12,12 +12,11 @@
 # that can write, so never check out or run the pull request's code here.
 # One of the required checks is merge-gate (merge-gate.yml): it holds anything
 # but docs until the pull request is labelled "simple" or "reviewed".
-# Pushes start no run: a push run would replace a waiting run that turns auto-merge on.
 name: Auto-merge
 
 on:
   pull_request_target:
-    types: [opened, reopened, ready_for_review, labeled, unlabeled]
+    types: [opened, reopened, ready_for_review, labeled, unlabeled, synchronize]
 
 permissions:
   contents: write
@@ -27,7 +26,9 @@ jobs:
   auto-merge:
     # One at a time for each pull request, and the step reads the labels as they are now, not as they were.
     concurrency:
-      group: auto-merge-${{ github.event.pull_request.number }}
+      # A push only re-checks the hold. It has its own group, because a new run replaces the one waiting in its group,
+      # and that one may be about to turn auto-merge on.
+      group: auto-merge-${{ github.event.pull_request.number }}${{ github.event.action == 'synchronize' && '-push' || '' }}
     if: >-
       github.event.pull_request.state == 'open' && github.event.pull_request.draft == false &&
       (!github.event.label || github.event.label.name == 'no-auto-merge')
@@ -42,7 +43,7 @@ jobs:
             ${{ vars.AUTO_MERGE == 'on' &&
             github.event.pull_request.head.repo.full_name == github.repository &&
             github.event.pull_request.user.login == github.repository_owner &&
-            github.event.action != 'labeled' }}
+            github.event.action != 'labeled' && github.event.action != 'synchronize' }}
         run: |
           set -euo pipefail
           read -r held on < <(gh pr view "$URL" --json labels,autoMergeRequest \
