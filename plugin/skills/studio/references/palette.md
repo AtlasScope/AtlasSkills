@@ -50,6 +50,9 @@ and proposed role by role. A product with one theme can ask for a matched twin (
 derived from the same greys, accent and status colours, drawn beside it, measured, and proposed as a new theme under
 the project's own light or dark selector.
 
+Older pages may give `hexes:{ page, surface, text, accent, fill, ok, warn, bad }` instead. Those become exact values
+for the thirteen standard roles and the rest are marked Proposed.
+
 ## Directions
 
 The looks and the direction controls (Light or dark, Greys, Accent colour, Main button, Status colours, Words) propose

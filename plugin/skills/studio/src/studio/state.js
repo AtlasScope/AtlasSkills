@@ -160,6 +160,7 @@ const cleanCtx = (ctx) => Object.fromEntries(Object.entries(ctx && typeof ctx ==
 /** Takes a saved snapshot back. Only data is read from it: nothing in it is ever run. */
 function restore(d) {
   if (!d || typeof d !== 'object') return false;
+  if (d.v === 2 && d.S) d = { v: 3, mods: { button: d.S }, view: { device: d.S.device, bg: d.S.bg, rm: d.S.rm }, ui: d.ui, scroll: d.scroll, at: d.at }; // the button studio's older format
   if (d.v !== 3 || !d.mods) return false;
   for (const m of STUDIO.mods) if (d.mods[m.id]) setState(m.id, cleanState(m.id, d.mods[m.id], true));
   for (const id in d.mods) if (!STUDIO.has(id) && d.mods[id] && typeof d.mods[id] === 'object') KEPT.mods[id] = d.mods[id];
@@ -181,7 +182,8 @@ function restore(d) {
   }
   for (const k in SCOPE) delete SCOPE[k];
   KEPT.scope = {};
-  if (d.scope && typeof d.scope === 'object') {
+  if (typeof d.scope === 'string' && d.scope) { for (const m of STUDIO.mods) if (!m.reach) SCOPE[m.id] = d.scope; } // one reach for the whole page, from before each studio had its own
+  else if (d.scope && typeof d.scope === 'object') {
     for (const [id, v] of Object.entries(d.scope)) {
       const m = STUDIO.by[id];
       if (m && reachOf(m).some((r) => r[0] === v)) SCOPE[id] = v; else if (!m) KEPT.scope[id] = v;

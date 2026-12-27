@@ -100,11 +100,13 @@
     against: (Array.isArray(r.against) ? r.against : []).filter((a) => Array.isArray(a) && ID_OK.test(String(a[0]))).map((a) => [String(a[0]), +a[1] || 0]),
     source: r.source === 'estimated' ? 'estimated' : 'measured',
   }));
+  /* Older pages name a few found colours by slot (P.palette.hexes); they become exact values for those slots. */
+  const HEXES = (PP.hexes && typeof PP.hexes === 'object') ? PP.hexes : {};
   const SLOT_TYPE = { ok: 'signal', warn: 'signal', bad: 'signal' };
   const SLOT_AGAINST = { text: [['page', 4.5], ['surface', 4.5]], text2: [['page', 4.5]], text3: [['page', 4.5], ['surface', 4.5]], accent: [['page', 4.5], ['surface', 4.5]], 'on-fill': [['fill', 4.5]], fill: [['page', 3]], control: [['page', 3]], ok: [['surface', 4.5]], warn: [['surface', 4.5]], bad: [['surface', 4.5]] };
   const RL = PROJECT_ROLES.length ? PROJECT_ROLES : ROLE.map(([id, n, d]) => ({
-    id, name: n, type: SLOT_TYPE[id] || id, side: 'dark', value: '', used: d, slot: id, note: '', tokens: [],
-    against: SLOT_AGAINST[id] || [], source: 'proposed',
+    id, name: n, type: SLOT_TYPE[id] || id, side: 'dark', value: C.HEX.test(String(HEXES[id])) ? String(HEXES[id]).toUpperCase() : '', used: d, slot: id, note: '', tokens: [],
+    against: SLOT_AGAINST[id] || [], source: C.HEX.test(String(HEXES[id])) ? (PP.measured === false ? 'estimated' : 'measured') : 'proposed',
   }));
   const RBY = Object.fromEntries(RL.map((r) => [r.id, r]));
   /* Light and dark. A project that has roles on both sides keeps both, drawn and changed together; one that has a
