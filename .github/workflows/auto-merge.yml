@@ -28,7 +28,7 @@ jobs:
     concurrency:
       group: auto-merge-${{ github.event.pull_request.number }}
     if: >-
-      github.event.pull_request.state == 'open' &&
+      github.event.pull_request.state == 'open' && github.event.pull_request.draft == false &&
       (!github.event.label || github.event.label.name == 'no-auto-merge')
     runs-on: ubuntu-latest
     timeout-minutes: 2
@@ -38,7 +38,7 @@ jobs:
           URL: ${{ github.event.pull_request.html_url }}
           # Only these may turn auto-merge on. Turning it off needs nothing but the label.
           MAY_ENABLE: >-
-            ${{ vars.AUTO_MERGE == 'on' && github.event.pull_request.draft == false &&
+            ${{ vars.AUTO_MERGE == 'on' &&
             github.event.pull_request.head.repo.full_name == github.repository &&
             github.event.pull_request.user.login == github.repository_owner &&
             github.event.action != 'labeled' && github.event.action != 'synchronize' }}
