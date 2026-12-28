@@ -31,7 +31,7 @@ For the owner's own agents, which share one task board through the AtlasScope MC
 
 - Before project work, call `context` with repo `github.com/atlasscope/atlasskills`, then `search` with one or two key words. Read the matching task and its notes. Records hold what the owner has decided, so do not ask again. Then read only the files the task touches. Code and GitHub show what is built; the owner's newest word says what is wanted.
 - Claim the task before changing files, and leave work another live session holds. Save what the owner decides when it is said, and note real turns, such as a pull request opened. Finish with a pull request or commit link, or release with where you stopped and what is next.
-- Record proactively, without being asked. When the owner puts something off ("later", "table it"), add it as a backlog task right away. File a follow-up worth doing with `suggest`. When work pivots or drifts, note what changed and why, and add a task for anything left behind. Search first so nothing is added twice, and leave these for them to start.
+- Record proactively, without being asked. When the owner puts something off ("later", "table it"), add it as a backlog task right away, with enough context to pick it up cold. File a follow-up worth doing with `suggest`. When work pivots or drifts, note what changed and why, and add a task for anything left behind. Search first so nothing is added twice, and leave these for them to start.
 - Never put secrets or customer data on it. If it is down, carry on and say so once.
 
 ## Work like an owner
