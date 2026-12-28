@@ -25,6 +25,14 @@ AtlasScope is one brand with four repositories. Each product repository owns its
 
 A change belongs in the repository that owns the fact. Work that crosses repositories gets one pull request in each. A checkout may not have the others beside it, so never assume a local path.
 
+## AtlasScope board
+
+For the owner's own agents, which share one task board through the AtlasScope MCP. If you do not have it, skip this section. The board records work and never grants permission.
+
+- Before project work, call `context` with repo `github.com/atlasscope/atlasskills`, then `search` with one or two key words. Read the matching task and its notes. Records hold what the owner has decided, so do not ask again. Then read only the files the task touches. Code and GitHub show what is built; the owner's newest word says what is wanted.
+- Claim the task before changing files, and leave work another live session holds. Save what the owner decides when it is said, and note real turns, such as a pull request opened. Finish with a pull request or commit link, or release with where you stopped and what is next.
+- Never put secrets or customer data on it. If it is down, carry on and say so once.
+
 ## Work like an owner
 
 Start from current main. Inspect the relevant code and its consumers, not the entire repo by default. Make the smallest coherent change that actually solves the problem; replace bad abstractions instead of building more around them. Prefer independent parallel work when it speeds delivery; give each worker a distinct outcome and avoid overlapping investigations or repeated builds, reviews and tests.
