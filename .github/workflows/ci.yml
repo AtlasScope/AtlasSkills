@@ -109,7 +109,8 @@ jobs:
         run: |
           version="$(node -p "require('./tests/experience/package.json').devDependencies.playwright")"
           npm install --prefix "$RUNNER_TEMP/motion-playwright" --no-audit --no-fund "playwright@$version"
-          "$RUNNER_TEMP/motion-playwright/node_modules/.bin/playwright" install --with-deps chromium
+          # All browser suites use the default headless shell. Headed tests would need full Chromium too.
+          "$RUNNER_TEMP/motion-playwright/node_modules/.bin/playwright" install --with-deps --only-shell chromium
           echo "MOTION_PLAYWRIGHT_DIR=$RUNNER_TEMP/motion-playwright" >> "$GITHUB_ENV"
 
       - name: Test the Motion scripts
