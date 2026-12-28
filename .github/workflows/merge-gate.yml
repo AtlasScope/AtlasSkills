@@ -5,7 +5,7 @@
 #
 # It passes when one of these is true:
 #   1. Docs only: every changed file is a document (DOCS) outside the product folders and agent rules (PRODUCT).
-#   2. The label "simple": a small change no user would notice. At most SIMPLE_MAX changed lines outside docs,
+#   2. The label "simple": a small change, small visual tweaks included. At most SIMPLE_MAX changed lines outside docs,
 #      no file in GUARDED, and no image, binary or bare rename.
 #   3. The label "reviewed": a code review ran on this exact change and what it found was fixed.
 #   4. A Dependabot content pin: opened by Dependabot on a PIN_PREFIX branch, every commit by Dependabot, and
@@ -120,5 +120,5 @@ jobs:
             fi
             say "Passes: labelled simple ($code_lines changed lines outside docs)."; exit 0
           fi
-          say "Held: $code_files file(s) outside docs changed. If no user would notice the change, label it simple (at most $SIMPLE_MAX lines, no guarded files). Otherwise run a code review, fix what it finds, and label it reviewed. Add the label after the last push."
+          say "Held: $code_files file(s) outside docs changed. If it is small, label it simple (at most $SIMPLE_MAX lines, no guarded files, nothing touching data, sign-in, keys or money). Otherwise run a code review, fix what it finds, and label it reviewed. Add the label after the last push."
           exit 1
