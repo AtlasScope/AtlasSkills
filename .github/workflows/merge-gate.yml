@@ -39,9 +39,9 @@ jobs:
       ACTION: ${{ github.event.action }}
       EVENT_LABEL: ${{ github.event.label.name }}
       EVENT_SHA: ${{ github.event.pull_request.head.sha }}
-      DOCS: '(\.md$|^LICENSE$|^\.gitignore$)'
+      DOCS: '(\.md$|^LICENSE$)'
       PRODUCT: '^(plugin|library|\.claude-plugin|\.cursor-plugin|\.agents)/|^(AGENTS|CLAUDE)\.md$|^\.claude/'
-      GUARDED: '^(\.github/|plugin/(hooks|bin)/|scripts/install-local\.sh$)|^(AGENTS|CLAUDE)\.md$|^\.claude/|^(\.claude-plugin|\.cursor-plugin|\.agents)/'
+      GUARDED: '^(\.github/|\.gitignore$|\.nvmrc$|plugin/(hooks|bin|\.[a-z]+-plugin)/|plugin/skills/[^/]+/scripts/|library/.*\.mjs$|tests/library/page\.mjs$|scripts/(check-[^/]+\.mjs|install-local\.sh)$)|^(AGENTS|CLAUDE)\.md$|^\.claude/|^(\.claude-plugin|\.cursor-plugin|\.agents)/'
       PIN_PREFIX: ''
       PIN_FILES: ''
       SIMPLE_MAX: '60'
