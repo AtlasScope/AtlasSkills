@@ -1,6 +1,6 @@
 // What every Copy button gives for a library item, wherever it is copied from: the portable library page and its
 // Markdown cheat sheet (library/build.mjs), and the website with its Markdown twins and MCP server
-// (scripts/build-content.mjs in AtlasScope/AtlasScopeSite). One implementation, so a prompt never carries different
+// (website/scripts/build-content.mjs in the workspace repository). One implementation, so a prompt never carries different
 // permissions because of where it was copied. What an investigation may change comes only from library.json's composer:
 // the line for its mode, plus composer.iso when it tests on a separate database. Node standard library only, no
 // imports.

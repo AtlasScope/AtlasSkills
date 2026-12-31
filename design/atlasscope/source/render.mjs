@@ -1,15 +1,18 @@
 // Turns SVG files into PNGs. Usage: node render.mjs <in.svg> <out.png> [width]  (repeatable via a JSON job list on stdin)
-// sharp comes from the installed packages of the website checkout (AtlasScope/AtlasScopeSite), the same one
-// export_site.py writes into: a folder named AtlasScopeSite beside this repository, or ATLASSCOPE_SITE.
+// Use the same checkout as export_site.py for sharp.
 import { createRequire } from "node:module";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 const beside = dirname(fileURLToPath(new URL("../../../", import.meta.url)));
-const site = [process.env.ATLASSCOPE_SITE && resolve(process.env.ATLASSCOPE_SITE), join(beside, "AtlasScopeSite")]
-  .find((dir) => dir && existsSync(join(dir, "node_modules", "sharp")));
-if (!site) {
-  console.error("render.mjs: sharp not found. Run npm ci in a checkout of AtlasScope/AtlasScopeSite beside this repository, or set ATLASSCOPE_SITE to it.");
+const override = process.env.ATLASSCOPE_SITE;
+const site = override
+  ? (existsSync(resolve(override, "website")) ? resolve(override, "website") : resolve(override))
+  : ["AtlasScopeMCP", "atlasscope-mcp", "atlasscopemcp"]
+    .map((name) => join(beside, name, "website"))
+    .find((dir) => existsSync(join(dir, "app")) && existsSync(join(dir, "components")));
+if (!site || !existsSync(join(site, "node_modules", "sharp"))) {
+  console.error("render.mjs: run npm ci in the website folder and set ATLASSCOPE_SITE to it.");
   process.exit(1);
 }
 const sharp = createRequire(join(site, "package.json"))("sharp");

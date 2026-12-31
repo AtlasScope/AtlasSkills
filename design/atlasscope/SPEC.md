@@ -109,12 +109,12 @@ Licence: Montserrat is under the SIL Open Font License 1.1 ([source/fonts/Montse
 | `svg/padded/` | The same with clear space built in |
 | `png/` | Transparent PNGs: lockup 600/1200/2400, wordmark 500/1000/2000, symbol 256/512/1024 wide |
 | `icons/` | `favicon.svg`, `favicon.ico` (16, 32, 48), `apple-touch-icon.png` (180), app icons 64 to 1024, maskable 192 and 512 |
-| `social/` | Avatars 400 and 1024 (dark and light), share images 1200×630 and 1280×640, and the AtlasSkills site's link preview (`og-atlasskills-1200x630`) |
+| `social/` | Avatars 400 and 1024 (dark and light), share images 1200×630 and 1280×640, and the default AtlasSkills link preview (`og-atlasskills-1200x630`) |
 | `applications/` | Mock-ups: headers, avatar, app icon, share image, size test |
 | `spec/` | Construction sheet |
 | `source/` | `geometry.py` (every number), `build.py` (regenerates everything), the font and its licence |
 
-To regenerate: `python3 design/atlasscope/source/build.py`. It needs Python with fontTools, skia-pathops and Pillow (`pip install fonttools skia-pathops pillow`), and, for PNG rendering, the installed packages of a checkout of AtlasScope/AtlasScopeSite (run `npm ci` there; the build finds it beside this repository or through `ATLASSCOPE_SITE`). No output file contains live text or refers to a font.
+To regenerate: `python3 design/atlasscope/source/build.py`. It needs Python with fontTools, skia-pathops and Pillow (`pip install fonttools skia-pathops pillow`), and, for PNG rendering, the website’s installed packages. Run `npm ci` in the `website/` folder of the [workspace repository](../../AGENTS.md#sister-repositories). No output file contains live text or refers to a font.
 
 ## Preliminary similarity review
 
@@ -141,4 +141,5 @@ Sources: [Creative Bloq on the Artemis logo](https://creativebloq.com/design/log
 
 - Desktop header and shared footer use the 159 × 32 CSS px lockup. The compact header uses a 24 × 32 CSS px symbol. Keep both at intrinsic size; the site aligns the SVG origin to the device grid.
 - The site uses the refined 1200 × 630 card for Open Graph and X, the 512 × 512 light icon for organization metadata, and advertises dedicated 16, 32 and 48 px PNG favicons alongside the fallback ICO. The SVG is available at `/icon.svg`.
-- The favicon, Apple touch icon, social card, organization logo and generated navigation component are copied into the website repository, AtlasScope/AtlasScopeSite, by `source/export_site.py <path to its checkout>`. Without a path it uses `ATLASSCOPE_SITE`, then a checkout named `AtlasScopeSite` or `atlasscope-site` next to this repository.
+- Run `python3 design/atlasscope/source/export_site.py <website folder>` from the repository root to copy the favicon, Apple touch icon, organization logo and navigation component. The path can also name the checkout containing `website/`. Without an argument, the exporter and PNG renderer use `ATLASSCOPE_SITE`, then look for `website/` in a sibling checkout named `AtlasScopeMCP` or `atlasscope-mcp`. Set the variable explicitly when working in a separate worktree.
+- The website owns its social preview and alt text. The exporter supplies the default AtlasSkills pair only when both are missing. Run `python3 design/atlasscope/source/test_export_site.py` to check the destination and preview handling in temporary folders.

@@ -115,7 +115,7 @@ node library/build.mjs
 
 ## Website
 
-[atlasscope.dev](https://www.atlasscope.dev) lives in its own repository, AtlasScope/AtlasScopeSite. It builds a page for every prompt, skill and symptom from a pinned copy of this repository's `library/` and `plugin/`, adds `.md` twins and `llms.txt` for agents, hosts an eight-step beginner guide at `/start`, offers optional accounts for Starred items and collections, and serves the read-only `/mcp` endpoint. [CONTRIBUTING.md](CONTRIBUTING.md#what-the-website-reads-from-here) lists what it reads from here.
+[atlasscope.dev](https://www.atlasscope.dev) builds a page for every prompt, skill and symptom from a pinned copy of this repository's `library/` and `plugin/`, adds `.md` twins and `llms.txt` for agents, hosts an eight-step beginner guide at `/start`, lets existing account holders manage Starred items and collections, and serves the read-only `/mcp` endpoint. [CONTRIBUTING.md](CONTRIBUTING.md#what-the-website-reads-from-here) lists what it reads from here.
 
 ## Layout
 
