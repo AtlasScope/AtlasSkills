@@ -29,7 +29,7 @@ Grow original capabilities around the existing Keen workspace, with shared evide
 ## Key Decisions
 
 - Public access: all library content remains readable and copyable without sign-in. Accounts add sync and sharing, not a gate.
-- Public MCP stays read-only, rate-limited, capped and disableable. The website, its accounts and its MCP server are built and run from AtlasScope/AtlasScopeSite.
+- Public MCP stays read-only, rate-limited, capped and disableable. The website, its accounts and its MCP server share a repository with the AtlasScope workspace.
 - One coherent local workspace; reuse its contracts instead of inventing a new runtime for every skill. Product skills and prompts must work for people outside this repository.
 - Router behavior is opt-in where supported; do not hijack ordinary chat. Respect existing installation and command compatibility.
 

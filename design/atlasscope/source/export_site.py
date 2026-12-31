@@ -1,33 +1,36 @@
 """Copies the AtlasScope logo into the website: icons, share image and the header logo component.
 
-The website is its own repository, AtlasScope/AtlasScopeSite, which deploys www.atlasscope.dev. Run after build.py,
-with a checkout of it beside this one or named explicitly:
+Run after build.py. The argument or ATLASSCOPE_SITE may name the website folder
+or the checkout that contains it. Submit the changes in the workspace repository.
 
-  python3 design/atlasscope/source/export_site.py ../AtlasScopeSite
-  ATLASSCOPE_SITE=../AtlasScopeSite python3 design/atlasscope/source/export_site.py
-
-With neither, it looks next to this repository for a checkout named AtlasScopeSite.
-Then open a pull request in AtlasScopeSite.
+  python3 design/atlasscope/source/export_site.py ../AtlasScopeMCP/website
 """
 import os, shutil, sys
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-REPO = os.path.dirname(os.path.dirname(ROOT))
+REPO = Path(ROOT).resolve().parents[1]
 
 
 def site_dir():
     arg = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("ATLASSCOPE_SITE")
+    # Keep the lookup in step with render.mjs. An explicit path must never fall through to a different checkout.
     if arg:
-        path = os.path.abspath(arg)
+        base = Path(arg)
+        candidates = [base / "website" if (base / "website").is_dir() else base]
     else:
-        path = os.path.join(os.path.dirname(REPO), "AtlasScopeSite")
-    # The site checkout has app/ and components/ at its root. Refuse anything else, including any
-    # folder inside this repository.
-    if not all(os.path.isdir(os.path.join(path, d)) for d in ("app", "components")) or path.startswith(REPO + os.sep):
-        sys.exit(f"export_site.py: {path} is not a checkout of AtlasScope/AtlasScopeSite. "
-                 "Pass the path to one, or set ATLASSCOPE_SITE.")
-    return path
+        candidates = [REPO.parent / name / "website" for name in ("AtlasScopeMCP", "atlasscope-mcp", "atlasscopemcp")]
+    for candidate in candidates:
+        site = candidate.resolve()
+        if site == REPO or REPO in site.parents:
+            continue
+        if (site / "app").is_dir() and (site / "components").is_dir():
+            return site
+    sys.exit("export_site.py: pass a website folder with app/ and components/ outside AtlasSkills, "
+             "or set ATLASSCOPE_SITE to it.")
+
+
 sys.path.insert(0, HERE)
 import geometry as G
 import build as B
@@ -40,7 +43,6 @@ COPIES = {
     "icons/favicon-48.png": "app/icon3.png",
     "icons/apple-touch-icon.png": "app/apple-icon.png",
     "icons/app-icon-light-512.png": "public/brand/atlasscope-logo.png",
-    "social/og-atlasskills-1200x630.png": "app/opengraph-image.png",
 }
 
 
@@ -50,8 +52,12 @@ def main():
         target = os.path.join(SITE, dst)
         os.makedirs(os.path.dirname(target), exist_ok=True)
         shutil.copyfile(os.path.join(ROOT, src), target)
-    with open(os.path.join(SITE, "app/opengraph-image.alt.txt"), "w") as fh:
-        fh.write("AtlasSkills by AtlasScope\n")
+    # A website with its own social preview owns the image and description together.
+    image = SITE / "app/opengraph-image.png"
+    alt = SITE / "app/opengraph-image.alt.txt"
+    if not image.exists() and not alt.exists():
+        shutil.copyfile(os.path.join(ROOT, "social/og-atlasskills-1200x630.png"), image)
+        alt.write_text("AtlasSkills by AtlasScope\n", encoding="utf-8")
     # header logo: the lockup for wide screens, the symbol alone for narrow ones
     full_w, mark_w, word, syms = header_logo()
     sym_paths = "\n".join(f'        <path className="aslogo__sym aslogo__sym--{k}" d="{d}" />' for k, d in syms)

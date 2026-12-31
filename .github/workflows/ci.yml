@@ -1,7 +1,7 @@
 # Fast checks for pull requests. One job, named "ci", which branch rules require.
 # It always reports, and skips the steps whose files the PR does not touch, so a
-# docs-only PR finishes quickly. The website, in AtlasScope/AtlasScopeSite, builds
-# and tests against this repository when its pin to it moves.
+# docs-only PR finishes quickly. The website runs its own checks in the workspace
+# repository when it updates its pinned copy of AtlasSkills.
 name: CI
 
 on:

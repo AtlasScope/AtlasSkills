@@ -14,12 +14,11 @@ Current code and explicit user direction outrank historical plans. Ongoing strat
 
 ## Sister repositories
 
-AtlasScope is one brand with four repositories. Each product repository owns its own facts; the website presents them.
+AtlasScope is one brand with three repositories. Each product repository owns its own facts; the website presents them.
 
 | Repository | What it is |
 |---|---|
-| AtlasScope/AtlasScopeSite | The website at atlasscope.dev, for all three products. Private. |
-| AtlasScope/AtlasScopeMCP | AtlasScope, the paid product: a task board for coding agents, reached through an MCP server. Private. |
+| AtlasScope/AtlasScopeMCP | The AtlasScope task board and the website at atlasscope.dev for all three products. Website changes currently go in `website/`. Private. |
 | **AtlasScope/AtlasSkills (this repository)** | AtlasSkills, the free plugin of skills. Public. The website reads it from a pinned copy. |
 | AtlasScope/AtlasDeploy | AtlasDeploy, the free iPhone app for Vercel. Private. |
 
